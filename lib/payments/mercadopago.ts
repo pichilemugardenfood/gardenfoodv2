@@ -5,6 +5,7 @@
 //   - Webhooks:   GET /v1/payments/{id} | /preapproval/{id} | /authorized_payments/{id}
 // Auth is Bearer ACCESS_TOKEN (no HMAC signing needed).
 
+import { preapprovalRecurrence } from "./preapproval";
 import type {
   CreatePaymentInput,
   CreatePaymentResult,
@@ -85,7 +86,6 @@ export async function createSubscription(
     backUrl = `${siteUrl.origin}/suscripcion/confirmar`;
   }
 
-  const isYearly = input.interval === "yearly";
   const data = await mpFetch<{
     id: string;
     init_point: string;
@@ -98,10 +98,7 @@ export async function createSubscription(
       payer_email: input.payerEmail,
       notification_url: notificationUrl,
       auto_recurring: {
-        frequency: isYearly ? 12 : 1,
-        frequency_type: "months",
-        transaction_amount: input.transactionAmount,
-        currency_id: "CLP",
+        ...preapprovalRecurrence(input.interval, input.transactionAmount),
         ...(input.freeTrialDays
           ? { free_trial: { frequency: input.freeTrialDays, frequency_type: "days" } }
           : {}),

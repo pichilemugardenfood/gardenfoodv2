@@ -84,6 +84,7 @@ export async function POST(request: Request) {
     .insert({
       user_id: user.id,
       plan: tier,
+      checkout_amount_clp: amount,
       interval,
       status: "pending",
       terminos_aceptados_at: new Date().toISOString(),
@@ -152,9 +153,12 @@ export async function POST(request: Request) {
       provider_subscription_id: created.subscriptionId,
       paid_via: "mercadopago",
     })
-    .eq("id", draft.id);
+    .eq("id", draft.id)
+    .select("id")
+    .single();
   if (updateError) {
     console.error("[payments/subscribe] update failed", updateError);
+    return NextResponse.json({ error: "Could not link subscription" }, { status: 500 });
   }
 
   // Record the pending subscription on the profile; the webhook upgrades the
