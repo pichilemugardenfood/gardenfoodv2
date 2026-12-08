@@ -156,7 +156,7 @@ export async function getHuertos(userId: string): Promise<HuertoResumen[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("gf_huertos")
-    .select("id, nombre, terreno_geojson, superficie_m2, created_at")
+    .select("id, nombre, terreno_geojson, superficie_m2, comuna, created_at")
     .eq("user_id", userId)
     .order("created_at", { ascending: true });
 
@@ -170,7 +170,9 @@ export async function getHuertos(userId: string): Promise<HuertoResumen[]> {
       id: row.id as string,
       nombre: (row.nombre as string) ?? "Mi huerto",
       superficieM2: Number(row.superficie_m2 ?? 0),
-      centro: feature ? terrenoCentro(feature.geometry.coordinates) : null,
+      centro: feature
+        ? { ...terrenoCentro(feature.geometry.coordinates), comuna: (row.comuna as string | null) ?? null }
+        : null,
       feature,
     };
   });

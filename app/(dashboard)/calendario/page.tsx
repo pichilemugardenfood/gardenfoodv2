@@ -1,7 +1,7 @@
-import { CalendarioView, type Sugerencia } from "@/components/calendario/CalendarioView";
-import { getCultivos, getTareasDelMes } from "@/lib/huerto/data";
-import { getEspeciePorDbKey, getTareasDelMes as getTareasAgronomicasDelMes } from "@/lib/agronomy";
-import { MESES } from "@/lib/fechas";
+import { CalendarioView } from "@/components/calendario/CalendarioView";
+import { sugerenciasDelMes } from "@/lib/calendario/sugerencias";
+import { hoyLocal } from "@/lib/climate/alertas";
+import { getTareasDelMes } from "@/lib/huerto/data";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function CalendarioPage() {
@@ -11,37 +11,21 @@ export default async function CalendarioPage() {
   } = await supabase.auth.getUser();
   if (!user) return null;
 
-  const now = new Date();
-  const anio = now.getFullYear();
-  const mes = now.getMonth() + 1;
+  // Año y mes en hora de Chile, no del servidor (UTC en Vercel).
+  const [anio, mes] = hoyLocal().split("-").map(Number);
   const mesISO = String(mes).padStart(2, "0");
 
-  const [tareas, cultivos] = await Promise.all([
+  const [tareas, sugerencias] = await Promise.all([
     getTareasDelMes(user.id, mesISO, anio),
-    getCultivos(user.id),
+    sugerenciasDelMes(user.id, mes),
   ]);
-
-  const sugerencias: Sugerencia[] = [];
-  for (const cultivo of cultivos) {
-    const especie = getEspeciePorDbKey(cultivo.especie);
-    if (!especie) continue;
-    const tareasAgro = getTareasAgronomicasDelMes(especie.dbKey, MESES[mes - 1]);
-    for (const t of tareasAgro) {
-      sugerencias.push({
-        dbKey: especie.dbKey,
-        tipo: t.tipo,
-        descripcion: t.descripcion,
-        mes: MESES[mes - 1],
-      });
-    }
-  }
 
   return (
     <div className="flex flex-col gap-4">
       <div>
         <h1 className="font-heading text-2xl font-semibold">Calendario</h1>
         <p className="text-sm text-muted-foreground">
-          Tareas programadas y sugerencias agronómicas.
+          Tus actividades agendadas. Toca un día para agregar tareas o sugerencias.
         </p>
       </div>
       <CalendarioView

@@ -91,7 +91,7 @@ function TarjetaSuelo({
   );
 }
 
-export function SueloForm() {
+export function SueloForm({ onGuardado }: { onGuardado?: (id: SueloId) => void } = {}) {
   const router = useRouter();
   const [suelo, setSuelo] = useState<SueloId | null>(null);
   const [cargando, setCargando] = useState(true);
@@ -183,6 +183,7 @@ export function SueloForm() {
         return;
       }
       toast.success("Tipo de suelo guardado. Se aplicará a todos tus riegos.");
+      onGuardado?.(id);
       router.refresh();
     });
   }

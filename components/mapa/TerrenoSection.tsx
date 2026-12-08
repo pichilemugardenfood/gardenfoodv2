@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Check, ChevronLeft, ChevronRight, Maximize, MousePointerClick, Pencil, X } from "lucide-react";
@@ -11,6 +11,7 @@ import { TerrenoMap, type HuertoMapa, type TerrenoMapHandle } from "@/components
 import { EditarArbolDialog } from "@/components/huerto/EditarArbolDialog";
 import { actualizarHuerto, crearHuerto, eliminarHuerto } from "@/lib/huerto/huertos";
 import { agregarArbolEnMapa } from "@/lib/huerto/huertos";
+import { useAptitudZona } from "@/hooks/useAptitudZona";
 import { listarEspecies } from "@/lib/huerto/actions";
 import {
   formatAreaM2,
@@ -22,7 +23,8 @@ import {
 import { FREE_LIMITS, limitesDe, type PlanAcceso } from "@/lib/payments/plans";
 import type { Arbol } from "@/types";
 
-type HuertoItem = HuertoMapa & { superficieM2: number };
+/** `comuna`: la que el usuario fijó para el huerto, o null (se usa el centroide). */
+type HuertoItem = HuertoMapa & { superficieM2: number; comuna?: string | null };
 
 type OpcionEspecie = { dbKey: string; nombre: string };
 
@@ -203,7 +205,13 @@ export function TerrenoSection({
   huertoId?: string | null;
   onHuertoChange?: (id: string | null) => void;
   /** Datos ya cargados en servidor (/huerto): evitan refetchear huertos+árboles en cliente. */
-  huertosIniciales?: { id: string; nombre: string; superficieM2: number; feature: HuertoItem["feature"] | null }[];
+  huertosIniciales?: {
+    id: string;
+    nombre: string;
+    superficieM2: number;
+    feature: HuertoItem["feature"] | null;
+    centro?: { comuna?: string | null } | null;
+  }[];
   arbolesIniciales?: Arbol[];
   /** Especie seleccionada para plantar. `null` = ninguna elegida. */
   especieAgregar?: string | null;
@@ -217,7 +225,9 @@ export function TerrenoSection({
   const router = useRouter();
   const [huertos, setHuertos] = useState<HuertoItem[]>(() =>
     (huertosIniciales ?? []).flatMap((h) =>
-      h.feature ? [{ id: h.id, nombre: h.nombre, feature: h.feature, superficieM2: h.superficieM2 }] : [],
+      h.feature
+        ? [{ id: h.id, nombre: h.nombre, feature: h.feature, superficieM2: h.superficieM2, comuna: h.centro?.comuna ?? null }]
+        : [],
     ),
   );
   const [arboles, setArboles] = useState<Arbol[]>(() => arbolesIniciales ?? []);
@@ -235,7 +245,23 @@ export function TerrenoSection({
   const [modoMarcaInterno, setModoMarcaInterno] = useState(false);
   const [especieActivaInterna, setEspecieActivaInterna] = useState<string | null>(null);
   const modoMarca = controlado ? (plantando ?? false) : modoMarcaInterno;
-  const especieActiva = controlado ? (especieAgregar ?? null) : especieActivaInterna;
+  // Standalone (asistente) no hay selector: se planta la primera especie apta
+  // en la zona del huerto activo, nunca una «no apta» (el servidor también la
+  // rechaza). Al tocar el mapa se vuelve a evaluar en el punto exacto.
+  const huertoParaZona = huertos.find((h) => h.id === huertoId) ?? huertos[0] ?? null;
+  const centroParaZona = useMemo(
+    () =>
+      huertoParaZona
+        ? { ...terrenoCentro(huertoParaZona.feature.geometry.coordinates), comuna: huertoParaZona.comuna ?? null }
+        : null,
+    [huertoParaZona],
+  );
+  const { aptitud, aptitudEn } = useAptitudZona(centroParaZona);
+  const especieInternaApta =
+    especieActivaInterna && !aptitud(especieActivaInterna).bloqueada
+      ? especieActivaInterna
+      : (especies.find((e) => !aptitud(e.dbKey).bloqueada)?.dbKey ?? null);
+  const especieActiva = controlado ? (especieAgregar ?? null) : especieInternaApta;
   const mapaRef = useRef<TerrenoMapHandle>(null);
   const [renombrandoId, setRenombrandoId] = useState<string | null>(null);
   const [nombreBorrador, setNombreBorrador] = useState("");
@@ -269,7 +295,7 @@ export function TerrenoSection({
           const [huertosRes, arbolesRes, perfilRes, especiesRes] = await Promise.all([
             supabase
               .from("gf_huertos")
-              .select("id, nombre, terreno_geojson, superficie_m2, created_at")
+              .select("id, nombre, terreno_geojson, superficie_m2, comuna, created_at")
               .eq("user_id", user.id)
               .order("created_at", { ascending: true }),
             supabase
@@ -292,6 +318,7 @@ export function TerrenoSection({
                   nombre: (row.nombre as string) ?? "Mi huerto",
                   feature,
                   superficieM2: Number(row.superficie_m2 ?? 0),
+                  comuna: (row.comuna as string | null) ?? null,
                 },
               ];
             });
@@ -343,7 +370,9 @@ export function TerrenoSection({
       huertosInicialesRef.current = huertosIniciales;
       setHuertos(
         huertosIniciales.flatMap((h) =>
-          h.feature ? [{ id: h.id, nombre: h.nombre, feature: h.feature, superficieM2: h.superficieM2 }] : [],
+          h.feature
+        ? [{ id: h.id, nombre: h.nombre, feature: h.feature, superficieM2: h.superficieM2, comuna: h.centro?.comuna ?? null }]
+        : [],
         ),
       );
     }
@@ -467,6 +496,13 @@ export function TerrenoSection({
   ): Promise<string | null> {
     if (!especieActiva) {
       toast.error("Elige la especie activa para agregar.");
+      return null;
+    }
+    const apt = aptitudEn(especieActiva, { lat, lng });
+    if (apt.bloqueada) {
+      toast.error(
+        `Esa especie no es apta en la zona de este huerto${apt.razon ? `: ${apt.razon}` : ""}. Elige otra en el selector.`,
+      );
       return null;
     }
     const result = await agregarArbolEnMapa({ huertoId, lat, lng, especie: especieActiva });
@@ -654,6 +690,10 @@ export function TerrenoSection({
             key={arbolEditando.id}
             arbol={arbolEditando}
             especies={especies}
+            centroHuerto={(() => {
+              const h = huertos.find((x) => x.id === arbolEditando.huertoId);
+              return h ? terrenoCentro(h.feature.geometry.coordinates) : null;
+            })()}
             onCerrar={() => setArbolEditando(null)}
             onActualizado={(actualizado) => {
               setArboles((prev) =>

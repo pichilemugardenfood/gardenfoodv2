@@ -10,8 +10,7 @@ export default function CalculadorasPage() {
       <div>
         <h1 className="font-heading text-2xl font-semibold">Calculadoras</h1>
         <p className="text-sm text-muted-foreground">
-          Herramientas prácticas para planificar tu huerto. Funcionan sin necesidad de iniciar sesión.
-        </p>
+          Herramientas prácticas para planificar tu huerto.        </p>
       </div>
 
       <Card>

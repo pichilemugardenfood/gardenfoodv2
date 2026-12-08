@@ -497,7 +497,8 @@ export const VIABILIDAD: Record<string, Record<number, ViabilidadEntry>> = {
     2: { v: "no", razon: "Sin horas de frío y calor extremo" },
     3: { v: "riesgo", razon: "Horas de frío marginales" },
     4: { v: "riesgo", razon: "Horas de frío marginales" },
-    5: { v: "si", razon: "Viable" },
+    // Revisado: pide ~700 horas de frío y la zona junta 300-600.
+    5: { v: "riesgo", razon: "Pocas horas de frío para la mora (pide unas 700): brota y produce de forma irregular" },
     6: { v: "si", razon: "Viable" },
     7: { v: "si", razon: "Viable" },
     8: { v: "si", razon: "Viable" },
@@ -591,7 +592,8 @@ export const VIABILIDAD: Record<string, Record<number, ViabilidadEntry>> = {
     8: { v: "no", razon: "Heladas frecuentes" },
     9: { v: "riesgo", razon: "Viable en microclimas costeros protegidos" },
     10: { v: "no", razon: "Heladas de interior dañan la planta" },
-    11: { v: "riesgo", razon: "Viable en microclimas costeros protegidos" },
+    // Revisado: misma razón que el palto en la zona 11 (máxima de enero 23 °C, la más fresca del catálogo, igual que la 17 donde ya es "no").
+    11: { v: "no", razon: "Costa de O'Higgins: verano demasiado fresco para que cuaje y madure" },
     12: { v: "no", razon: "Heladas de interior dañan la planta" },
     13: { v: "no", razon: "Clima demasiado frío" },
     14: { v: "no", razon: "Clima demasiado frío" },
@@ -613,7 +615,8 @@ export const VIABILIDAD: Record<string, Record<number, ViabilidadEntry>> = {
     8: { v: "riesgo", razon: "Riesgo de heladas" },
     9: { v: "riesgo", razon: "Viable en sectores costeros protegidos" },
     10: { v: "riesgo", razon: "Riesgo de heladas de interior" },
-    11: { v: "si", razon: "Viable, clima costero moderado" },
+    // Revisado: igual que la zona 17 (mismo calor de verano), donde ya es "no".
+    11: { v: "no", razon: "Costa de O'Higgins: verano demasiado fresco para que el fruto madure" },
     12: { v: "riesgo", razon: "Riesgo de heladas de interior" },
     13: { v: "no", razon: "Clima demasiado frío" },
     14: { v: "no", razon: "Clima demasiado frío" },
@@ -657,7 +660,11 @@ export const VIABILIDAD: Record<string, Record<number, ViabilidadEntry>> = {
     8: { v: "riesgo", razon: "Riesgo de heladas" },
     9: { v: "si", razon: "Viable, clima costero moderado" },
     10: { v: "riesgo", razon: "Riesgo de heladas de interior" },
-    11: { v: "si", razon: "Viable, clima costero moderado" },
+    // Corrección manual (dic 2026): el Excel maestro lo daba «si». En la costa y
+    // el secano de O'Higgins (Pichilemu, Paredones, Litueche, Lolol…) falta
+    // calor para cuajar y madurar y hiela en el secano interior. Misma regla
+    // en la base: migración 0051.
+    11: { v: "no", razon: "Costa y secano de O'Higgins: le falta calor para cuajar y madurar, y hiela en el secano interior" },
     12: { v: "riesgo", razon: "Riesgo de heladas de interior" },
     13: { v: "riesgo", razon: "Riesgo de heladas" },
     14: { v: "no", razon: "Heladas de invierno frecuentes" },

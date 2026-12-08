@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { Droplets, Leaf, Bug, Scissors, CalendarDays, Sprout, Info, Lightbulb, Flower2, MapPinned, ChevronDown, ChevronUp, Eye, Lock } from "lucide-react";
+import { Droplets, Leaf, Bug, Scissors, CalendarDays, Sprout, Info, Lightbulb, Flower2, MapPinned, ChevronDown, ChevronUp, Eye, Lock, Layers, Ban } from "lucide-react";
+import { SueloForm } from "@/components/perfil/SueloForm";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -20,18 +21,26 @@ import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/
 import { CartesianGrid, Line, LineChart, XAxis, YAxis } from "recharts";
 import { NutricionGuia } from "@/components/especies/NutricionGuia";
 import { useMemo } from "react";
-import { usePerfilZona } from "@/hooks/usePerfilZona";
+import { usePerfilZona, zonaDeComuna } from "@/hooks/usePerfilZona";
 import { useTrackedView } from "@/hooks/useTrackedView";
 import { cn } from "@/lib/utils";
-import { type FichaEspecie, type Especie, getFenologia, getConsejos, getMacrozona } from "@/lib/agronomy";
+import { type FichaEspecie, type Especie, getFenologia, getConsejos, getMacrozona, getEspeciePorDbKey, VIABILIDAD } from "@/lib/agronomy";
+import { construirLineaVida, esSiempreverde } from "@/lib/agronomy/lineaVida";
+import { LineaVidaArbol } from "@/components/fenologia/LineaVidaArbol";
 import { numeroDe, tipoFoto } from "@/lib/landing/catalogo";
 import { TiraMeses } from "@/components/marca/TiraMeses";
 import { tiraDeEspecie } from "@/lib/landing/tira";
-import { indicePorZona, type ComunaCatalogo, type ZonaCatalogo } from "@/lib/agronomy/catalogo";
+import { indicePorComuna, indicePorZona, type ComunaCatalogo, type ZonaCatalogo } from "@/lib/agronomy/catalogo";
 import type { SueloId, ZonaRiegoId } from "@/lib/riego/datos";
 import { obtenerRiegoBase } from "@/lib/riego/client-cache";
 import { calcularRiego } from "@/lib/riego/calc";
 import type { RiegoBasePayload } from "@/lib/riego/actions";
+
+/** `?huerto=` de la URL: la ficha abierta desde las recomendaciones de un huerto. */
+function leerHuertoDeUrl(): string | null {
+  return new URLSearchParams(window.location.search).get("huerto");
+}
+const sinSuscripcion = () => () => {};
 
 type TabId = "calendario" | "riego" | "nutricion" | "sanidad" | "poda" | "cosecha" | "fenologia" | "consejos" | "info";
 
@@ -165,7 +174,62 @@ function TabCalendario({ cal }: { cal: FichaEspecie["cal"] }) {
 
 const MESES_LARGOS = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"] as const;
 
-function TabRiego({ dbKey, especieNombre, sueloId, zonaRiegoId }: { dbKey: string; especieNombre: string; sueloId: SueloId | null; zonaRiegoId: ZonaRiegoId }) {
+/**
+ * Riego con una pestaña anidada «Tipo de suelo». El suelo vivía en /perfil,
+ * lejos de donde se nota su efecto; aquí se cambia con un toque y los litros
+ * y la frecuencia se recalculan a la vista. Se guarda igual en el perfil, así
+ * que aplica a todas las especies.
+ */
+function TabRiego({
+  conSesion,
+  onCambiarSuelo,
+  ...props
+}: {
+  dbKey: string;
+  especieNombre: string;
+  sueloId: SueloId | null;
+  zonaRiegoId: ZonaRiegoId;
+  conSesion: boolean;
+  onCambiarSuelo: (id: SueloId) => void;
+}) {
+  const [vista, setVista] = useState<"riego" | "suelo">("riego");
+  return (
+    <Tabs value={vista} onValueChange={(v) => setVista(v as "riego" | "suelo")} className="w-full min-w-0 gap-4">
+      <TabsList variant="line" className="w-full justify-start">
+        <TabsTrigger value="riego" className="gap-1.5">
+          <Droplets className="size-4" /> Riego por mes
+        </TabsTrigger>
+        <TabsTrigger value="suelo" className="gap-1.5">
+          <Layers className="size-4" /> Tipo de suelo
+        </TabsTrigger>
+      </TabsList>
+      <TabsContent value="riego">
+        <CalculoRiego {...props} onVerSuelo={() => setVista("suelo")} />
+      </TabsContent>
+      <TabsContent value="suelo" className="flex flex-col gap-3">
+        <p className="text-sm text-muted-foreground">
+          Se mide una vez por terreno con el test de la cinta y se aplica a todos tus riegos (litros y frecuencia), en
+          todas las especies.
+        </p>
+        {conSesion ? (
+          <SueloForm
+            onGuardado={(id) => {
+              onCambiarSuelo(id);
+              setVista("riego");
+            }}
+          />
+        ) : (
+          <p className="rounded-xl border border-dashed px-4 py-3 text-sm">
+            <Link href="/login" className="font-medium underline underline-offset-2">Inicia sesión</Link> para guardar tu
+            tipo de suelo.
+          </p>
+        )}
+      </TabsContent>
+    </Tabs>
+  );
+}
+
+function CalculoRiego({ dbKey, especieNombre, sueloId, zonaRiegoId, onVerSuelo }: { dbKey: string; especieNombre: string; sueloId: SueloId | null; zonaRiegoId: ZonaRiegoId; onVerSuelo: () => void }) {
   const [base, setBase] = useState<RiegoBasePayload | null>(null);
   const [baseKey, setBaseKey] = useState<string | null>(null);
   const [error, setError] = useState(false);
@@ -298,12 +362,15 @@ function TabRiego({ dbKey, especieNombre, sueloId, zonaRiegoId }: { dbKey: strin
         {sueloId && suelo ? (
           <div className="flex flex-1 flex-col gap-1 text-sm sm:border-l sm:pl-4">
             <span className="inline-flex items-start gap-1.5 font-semibold"><Droplets className="mt-0.5 size-4 shrink-0 text-primary" /> Cálculo ajustado a suelo {suelo.nombre.toLowerCase()} (×{String(suelo.factor).replace(".", ",")}){edad ? ` y a un árbol ${edad.nombre.toLowerCase()}` : ""} (×{String(edad.factorLitros).replace(".", ",")})</span>
-            <span className="text-xs text-muted-foreground">Zona {zonaRiego?.nombre.toLowerCase() ?? "valle central"} · frecuencia ÷{String(zonaRiego.factorClima).replace(".", ",")} · <Link href="/perfil" className="underline underline-offset-2">cambiar en tu perfil</Link></span>
+            <span className="text-xs text-muted-foreground">Zona {zonaRiego?.nombre.toLowerCase() ?? "valle central"} · frecuencia ÷{String(zonaRiego.factorClima).replace(".", ",")} · <Link href="/perfil" className="underline underline-offset-2">cambiar comuna en tu perfil</Link></span>
+            <button type="button" onClick={onVerSuelo} className="w-fit text-xs font-medium text-primary underline underline-offset-2">
+              Cambiar tipo de suelo
+            </button>
           </div>
         ) : (
           <div className="flex flex-1 flex-col gap-1 text-sm sm:border-l sm:pl-4">
             <span className="font-medium">Suelo no definido — valores base en suelo franco (referencia de la guía).</span>
-            <span className="text-xs text-muted-foreground"><Link href="/perfil" className="underline underline-offset-2">Define tu tipo de suelo en tu perfil</Link> y estos litros y frecuencias se recalculan solos.</span>
+            <span className="text-xs text-muted-foreground"><button type="button" onClick={onVerSuelo} className="font-medium text-primary underline underline-offset-2">Define tu tipo de suelo</button> y estos litros y frecuencias se recalculan solos.</span>
           </div>
         )}
       </div>
@@ -424,130 +491,22 @@ function TabCosecha({ cos }: { cos: FichaEspecie["cos"] }) {
   );
 }
 
-const MESES_ABBR = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"] as const;
-const MES_TO_NUM: Record<string, number> = Object.fromEntries(MESES_ABBR.map((m, i) => [m.toLowerCase(), i + 1])) as Record<string, number>;
-function parseMesRange(s: string): number[] | null {
-  if (!s || s.trim() === "—" || s.trim() === "-") return null;
-  const parts = s.split("-").map((p) => p.trim().slice(0, 3).toLowerCase());
-  if (parts.length === 1) {
-    const n = MES_TO_NUM[parts[0]];
-    return n ? [n] : null;
-  }
-  const a = MES_TO_NUM[parts[0]];
-  const b = MES_TO_NUM[parts[1]];
-  if (!a || !b) return null;
-  if (a <= b) return Array.from({ length: b - a + 1 }, (_, i) => a + i);
-  return [...Array.from({ length: 12 - a + 1 }, (_, i) => a + i), ...Array.from({ length: b }, (_, i) => i + 1)];
-}
-
-function TabFenologia({ dbKey, ficha, zonaId, zona }: { dbKey: string; ficha: FichaEspecie; zonaId: number; zona: ZonaCatalogo | null }) {
-  // La zona llega resuelta desde `FichaEspecieView`: esta tab tenía su propia
-  // consulta a `perfiles`, la segunda de la ficha, y solo se refrescaba al
-  // cambiar de especie. Con deps `[dbKey]` el cambio de comuna tampoco la
-  // actualizaba.
+function TabFenologia({ dbKey, zonaId, zona }: { dbKey: string; ficha: FichaEspecie; zonaId: number; zona: ZonaCatalogo | null }) {
+  // La zona llega resuelta desde `FichaEspecieView` (una sola lectura del
+  // perfil para toda la ficha). Propuesta A: línea de vida del árbol, con las
+  // etapas derivadas de los hitos de la macrozona (ver `lib/agronomy/lineaVida.ts`).
   const zonaNombre = zona?.nombre ?? null;
   const entrada = getFenologia(dbKey, zonaId);
-  if (!entrada) return <p className="text-sm text-muted-foreground">Sin datos para tu zona {zonaNombre ? `(${zonaNombre})` : ""}.</p>;
-
-  /* El Gantt mostraba una fila por macrozona del país y resaltaba la del
-     usuario. Con la zona ya resuelta desde el perfil, el resto son datos de
-     otra gente: la fila que importa es la propia, y leerla entre cinco más
-     obligaba a buscarla.
-
-     El match es por `MACROZONA_MAP` y no por el nombre de la zona: las filas
-     de `ficha.fenologia` están etiquetadas por macrozona («Santiago-RM»,
-     «Transición»…) mientras `dim_zonas_agro` nombra la zona fina («Santiago Sur - Buin»).
-     Comparar ambos strings nunca coincidía, así que el resaltado de la fila
-     del usuario no se veía nunca y la fila propia salía como cualquier otra. */
-  const macrozona = getMacrozona(zonaId);
-  const filas = (ficha.fenologia as unknown as Array<{ macrozona: string; codigo: string; brotacion: string; floracion: string; cuaja: string; cosIni: string; cosFin: string; poda: string; nota: string }>).filter(
-    (row) => row.macrozona === macrozona,
-  );
+  const especie = getEspeciePorDbKey(dbKey);
+  const linea = entrada ? construirLineaVida(entrada, { siempreverde: esSiempreverde(especie?.grupo) }) : null;
+  if (!entrada || !linea) return <p className="text-sm text-muted-foreground">Sin datos para tu zona {zonaNombre ? `(${zonaNombre})` : ""}.</p>;
 
   return (
     <div className="flex flex-col gap-4">
-      <Card className="overflow-hidden rounded-2xl">
-        <CardHeader className="pb-3">
-          <div className="flex items-center gap-2">
-            <Badge className="gap-1 rounded-full"><Flower2 className="size-3" /> Fenología en tu zona</Badge>
-            {zonaNombre ? <Badge variant="outline" className="rounded-full border-primary/30 bg-primary/5 text-primary">{zonaNombre}</Badge> : null}
-          </div>
-          <CardDescription className="text-xs">Brotación · Floración · Cuaja · Cosecha · Poda a lo largo del año</CardDescription>
-        </CardHeader>
-        <CardContent className="overflow-x-auto">
-          <div className="min-w-[640px]">
-            <div className="grid grid-cols-[110px_repeat(12,1fr)] gap-1 text-[11px] font-medium">
-              <div className="text-muted-foreground">Mes</div>
-              {MESES_ABBR.map((m) => (
-                <div key={m} className="text-center text-muted-foreground">{m}</div>
-              ))}
-              {filas.length === 0 ? (
-                <p className="col-span-13 py-4 text-sm text-muted-foreground">
-                  La ficha no tiene una curva de {dbKey} para la macrozona {macrozona}.
-                </p>
-              ) : filas.map((row) => (
-                  <div key={row.macrozona} className="contents">
-                    <div className="flex items-center gap-1 rounded-lg bg-primary px-2 py-1.5 text-xs font-medium text-primary-foreground">
-                      <span className="hidden size-1.5 rounded-full bg-current sm:inline-block" aria-hidden />
-                      {row.macrozona}
-                    </div>
-                    {Array.from({ length: 12 }, (_, i) => {
-                      const mesNum = i + 1;
-                      const inBrot = parseMesRange(row.brotacion)?.includes(mesNum);
-                      const inFlor = parseMesRange(row.floracion)?.includes(mesNum);
-                      const inCuaja = parseMesRange(row.cuaja)?.includes(mesNum);
-                      const inCos = (() => {
-                        const r = parseMesRange(row.cosIni);
-                        const r2 = parseMesRange(row.cosFin);
-                        if (!r || !r2) return false;
-                        // Cosecha es rango cosIni-cosFin
-                        const start = r[0];
-                        const end = r2[0];
-                        if (start <= end) return mesNum >= start && mesNum <= end;
-                        return mesNum >= start || mesNum <= end;
-                      })();
-                      const inPoda = parseMesRange(row.poda)?.includes(mesNum);
-                      return (
-                        <div key={i} className="flex flex-col gap-1 py-1">
-                          <div className="grid grid-rows-5 gap-0.5">
-                            <div className={cn("h-1.5 rounded-full", inBrot ? "bg-emerald-500" : "bg-transparent")} title={`Brotación: ${row.brotacion}`} />
-                            <div className={cn("h-1.5 rounded-full", inFlor ? "bg-pink-500" : "bg-transparent")} title={`Floración: ${row.floracion}`} />
-                            <div className={cn("h-1.5 rounded-full", inCuaja ? "bg-amber-500" : "bg-transparent")} title={`Cuaja: ${row.cuaja}`} />
-                            <div className={cn("h-1.5 rounded-full", inCos ? "bg-primary" : "bg-transparent")} title={`Cosecha: ${row.cosIni}–${row.cosFin}`} />
-                            <div className={cn("h-1.5 rounded-full", inPoda ? "bg-slate-500" : "bg-transparent")} title={`Poda: ${row.poda}`} />
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                ))}
-            </div>
-            {filas.length === 0 ? null : (
-            <div className="mt-3 flex flex-wrap gap-2 text-xs">
-              <span className="inline-flex items-center gap-1.5 rounded-full border px-2 py-1"><span className="size-2 rounded-full bg-emerald-500" /> Brotación</span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border px-2 py-1"><span className="size-2 rounded-full bg-pink-500" /> Floración</span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border px-2 py-1"><span className="size-2 rounded-full bg-amber-500" /> Cuaja</span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border px-2 py-1"><span className="size-2 rounded-full bg-primary" /> Cosecha</span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border px-2 py-1"><span className="size-2 rounded-full bg-slate-500" /> Poda</span>
-            </div>
-            )}
-          </div>
-        </CardContent>
-      </Card>
-
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-      {[
-        { k: "Brotación", v: entrada.brotacion },
-        { k: "Floración", v: entrada.floracion },
-        { k: "Cuaja", v: entrada.cuaja },
-        { k: "Cosecha", v: `${entrada.cos_ini} – ${entrada.cos_fin}` },
-      ].map(item => (
-        <Card key={item.k} className="rounded-2xl text-center">
-          <CardHeader className="pb-2"><CardDescription className="">{item.k}</CardDescription><CardTitle className="text-lg">{item.v}</CardTitle></CardHeader>
-        </Card>
-      ))}
-      <Card className="rounded-2xl sm:col-span-2 lg:col-span-4"><CardContent className="pt-6"><p className="rounded-xl bg-muted px-3 py-2 text-xs leading-relaxed text-muted-foreground">{entrada.notas}</p></CardContent></Card>
-      </div>
+      <LineaVidaArbol linea={linea} especieNombre={especie?.nombre ?? dbKey} zonaNombre={zonaNombre} />
+      {entrada.notas ? (
+        <p className="rounded-xl bg-muted px-3 py-2 text-xs leading-relaxed text-muted-foreground">{entrada.notas}</p>
+      ) : null}
     </div>
   );
 }
@@ -585,9 +544,16 @@ export function FichaEspecieView({
   comunas,
   zonas,
   enPagina = false,
+  huertoId = null,
 }: {
   /** En la página pública el nombre es el h1; dentro del sheet del huerto, h2. */
   enPagina?: boolean;
+  /**
+   * Huerto en cuya zona se evalúa la ficha al abrirla (desde el mapa o desde
+   * las recomendaciones de ese huerto). Sin él, la página lo lee de
+   * `?huerto=`, y si no hay, se usa la comuna del perfil.
+   */
+  huertoId?: string | null;
   especie: Especie;
   ficha: FichaEspecie;
   locked?: boolean;
@@ -611,7 +577,36 @@ export function FichaEspecieView({
   // Una sola lectura de comuna y suelo para toda la ficha. Antes cada tab que
   // necesitaba la zona hacía su propia consulta, y `NutricionGuia` además la
   // congelaba en un inicializador de estado (ver `fix-vincular-perfil-zona`).
-  const { zonaId, zonaRiegoId, sueloId, esDefault } = usePerfilZona(comunas);
+  const perfil = usePerfilZona(comunas);
+  const { sueloId: sueloPerfil, conSesion, huertos } = perfil;
+  // Dónde se evalúa la ficha: la comuna del perfil o la de un huerto. Quien
+  // tiene huertos en Pichilemu y en Quillota no puede recibir el mismo
+  // veredicto para los dos.
+  // `undefined` = el usuario no ha elegido; manda el huerto de origen.
+  const [ubicacionElegida, setUbicacionElegida] = useState<string | null | undefined>(undefined);
+  const huertoDeUrl = useSyncExternalStore(sinSuscripcion, leerHuertoDeUrl, () => null);
+  const huertoPedido = ubicacionElegida !== undefined ? ubicacionElegida : (huertoId ?? huertoDeUrl);
+  const indiceComunas = useMemo(() => indicePorComuna(comunas), [comunas]);
+  const huertoActivo = huertos.find((h) => h.id === huertoPedido) ?? null;
+  const { zonaId, zonaRiegoId, esDefault } = huertoActivo
+    ? zonaDeComuna(huertoActivo.comuna, indiceComunas)
+    : perfil;
+  const comunaEvaluada = huertoActivo?.comuna ?? perfil.comuna;
+  const opcionesUbicacion = [
+    ...(perfil.comuna ? [{ id: null as string | null, etiqueta: `Mi comuna · ${perfil.comuna}` }] : []),
+    ...huertos.map((h) => ({ id: h.id as string | null, etiqueta: `${h.nombre} · ${h.comuna}` })),
+  ];
+  const idActivo = huertoActivo?.id ?? null;
+  // El suelo elegido en Riego › Tipo de suelo se aplica al instante, sin
+  // esperar a que el hook vuelva a leer el perfil.
+  const [sueloElegido, setSueloElegido] = useState<SueloId | null>(null);
+  const sueloId = sueloElegido ?? sueloPerfil;
+  // Especie no apta en la zona del usuario: los cuidados (riego, nutrición,
+  // fenología de su zona) no se muestran de entrada, para no invitar a
+  // plantarla. Se pueden abrir a propósito como referencia de otra zona.
+  const viabZona = !esDefault ? VIABILIDAD[especie.dbKey]?.[zonaId] : undefined;
+  const noAptaEnZona = viabZona?.v === "no";
+  const [verComoReferencia, setVerComoReferencia] = useState(false);
   // Las tabs que muestran nombre, clima y temperaturas necesitan el objeto
   // completo, no solo el id. `getFenologia` y `getMacrozona` siguen con el id.
   const zonasPorId = useMemo(() => indicePorZona(zonas), [zonas]);
@@ -687,6 +682,32 @@ export function FichaEspecieView({
         </div>
       </div>
 
+      {!locked && opcionesUbicacion.length > 1 ? (
+        <div className="flex flex-col gap-2">
+          <p className="text-[13px] font-semibold">Evaluada en</p>
+          <div role="radiogroup" aria-label="Zona en que se evalúa la ficha" className="scrollbar-none flex gap-2 overflow-x-auto">
+            {opcionesUbicacion.map((o) => (
+              <button
+                key={o.id ?? "perfil"}
+                type="button"
+                role="radio"
+                aria-checked={o.id === idActivo}
+                onClick={() => {
+                  setUbicacionElegida(o.id);
+                  setVerComoReferencia(false);
+                }}
+                className={cn(
+                  "shrink-0 rounded-full border px-3 py-1.5 text-[13px] whitespace-nowrap transition-colors",
+                  o.id === idActivo ? "border-foreground bg-foreground text-background" : "hover:bg-muted/50",
+                )}
+              >
+                {o.etiqueta}
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : null}
+
       {(() => {
         const tabs = (
           <Tabs defaultValue="calendario" className="w-full min-w-0 gap-4">
@@ -711,7 +732,7 @@ export function FichaEspecieView({
             </div>
 
             <TabsContent value="calendario"><TabCalendario cal={ficha.cal} /></TabsContent>
-            <TabsContent value="riego"><TabRiego dbKey={especie.dbKey} especieNombre={especie.nombre} sueloId={sueloId} zonaRiegoId={zonaRiegoId} /></TabsContent>
+            <TabsContent value="riego"><TabRiego dbKey={especie.dbKey} especieNombre={especie.nombre} sueloId={sueloId} zonaRiegoId={zonaRiegoId} conSesion={conSesion} onCambiarSuelo={setSueloElegido} /></TabsContent>
             <TabsContent value="nutricion"><NutricionGuia dbKey={especie.dbKey} especieNombre={especie.nombre} region={zona?.region ?? null} esDefault={esDefault} /></TabsContent>
             <TabsContent value="sanidad"><TabSanidad san={ficha.san} /></TabsContent>
             <TabsContent value="poda"><TabPoda poda={ficha.poda} /></TabsContent>
@@ -722,6 +743,27 @@ export function FichaEspecieView({
           </Tabs>
         );
 
+        if (!locked && noAptaEnZona && !verComoReferencia) {
+          return (
+            <div role="alert" className="flex flex-col gap-3 rounded-2xl border border-destructive/30 bg-destructive/5 p-5">
+              <p className="flex items-center gap-2 font-semibold">
+                <Ban className="size-4 text-destructive" aria-hidden />
+                {especie.nombre} no es apto en {comunaEvaluada ? `${comunaEvaluada} (${zona?.nombre ?? "su zona"})` : (zona?.nombre ?? "tu zona")}
+              </p>
+              <p className="max-w-[62ch] text-sm leading-relaxed text-muted-foreground">
+                {viabZona?.razon ? `${viabZona.razon}. ` : ""}No se puede plantar {huertoActivo ? `en ${huertoActivo.nombre}` : "en tus huertos de esta zona"}, y por
+                eso no mostramos sus cuidados de riego, nutrición y fenología para ella.
+                {opcionesUbicacion.length > 1 ? " Si tienes un huerto en otra zona, elígelo arriba para ver la ficha evaluada allí." : ""}
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <Button render={<Link href={huertoActivo ? `/recomendadas?huerto=${huertoActivo.id}` : "/recomendadas"} />}>Ver especies aptas</Button>
+                <Button variant="ghost" onClick={() => setVerComoReferencia(true)}>
+                  Ver la ficha igual, como referencia de otra zona
+                </Button>
+              </div>
+            </div>
+          );
+        }
         if (!locked) return tabs;
 
         return (

@@ -11,6 +11,7 @@ import {
   puedeAgregarCultivo,
   type PlanAcceso,
 } from "@/lib/payments/plans";
+import { rechazoPorZona } from "@/lib/huerto/aptitud-servidor";
 
 export async function getPlanDe(
   supabase: Awaited<ReturnType<typeof createClient>>,
@@ -47,6 +48,9 @@ export async function agregarCultivo(input: z.input<typeof AGREGAR_CULTIVO>) {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return { error: "No autenticado." };
+
+  const noApta = await rechazoPorZona(supabase, user.id, parsed.especie);
+  if (noApta) return { error: noApta };
 
   const plan = await getPlanDe(supabase, user.id);
   if (plan === "gratuito") {
@@ -219,6 +223,9 @@ export async function agregarArbol(input: z.input<typeof AGREGAR_ARBOL>) {
   } = await supabase.auth.getUser();
   if (!user) return { error: "No autenticado." };
 
+  const noApta = await rechazoPorZona(supabase, user.id, parsed.especie);
+  if (noApta) return { error: noApta };
+
   const plan = await getPlanDe(supabase, user.id);
   if (plan === "gratuito") {
     const { count } = await supabase
@@ -279,6 +286,29 @@ export async function actualizarArbol(
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return { error: "No autenticado." };
+
+  if (parsed.especie !== undefined || parsed.huertoId !== undefined) {
+    // Solo si CAMBIA la especie o el huerto: un árbol que ya existe con una
+    // especie no apta (dato viejo) se puede seguir editando sin bloquearlo, pero
+    // no se puede cambiar a una especie no apta ni llevarlo a un huerto en una
+    // zona donde no se da. La zona es la del huerto destino.
+    const { data: actual } = await supabase
+      .from("gf_arboles")
+      .select("especie, huerto_id")
+      .eq("id", id)
+      .eq("user_id", user.id)
+      .maybeSingle();
+    if (actual) {
+      const especieFinal = parsed.especie ?? (actual.especie as string);
+      const huertoFinal =
+        parsed.huertoId !== undefined ? parsed.huertoId : ((actual.huerto_id as string | null) ?? null);
+      const cambia = especieFinal !== actual.especie || huertoFinal !== (actual.huerto_id ?? null);
+      if (cambia) {
+        const noApta = await rechazoPorZona(supabase, user.id, especieFinal, { huertoId: huertoFinal });
+        if (noApta) return { error: noApta };
+      }
+    }
+  }
 
   if (parsed.huertoId !== undefined && parsed.huertoId !== null) {
     const { data: huerto } = await supabase
