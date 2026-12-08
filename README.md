@@ -96,14 +96,318 @@ El registro y el reset de contraseña usan un callback PKCE server-side en `/aut
 
 ### Base de datos
 
-Las migraciones de Supabase viven en `supabase/migrations/`:
+Supabase (PostgreSQL) es la **única fuente** de los datos agronómicos y de usuario. Las migraciones viven en `supabase/migrations/`. Los cambios en producción se ensayan antes con `rollback` y después se aplican con `supabase db query --remote -f <archivo>`.
 
-```bash
-npx supabase link --project-ref <ref>
-npx supabase db push
+La base tiene tres zonas:
+
+| Zona | Tablas | Quién escribe |
+| --- | --- | --- |
+| **Catálogo** (`dim_*`) | Comunas, zonas, macrozonas, especies, meses, suelos, edades… Cada una tiene una llave y nada más se repite. | Migraciones |
+| **Hechos agronómicos** (`fact_*`, `especies_*`) | Datos de cada especie, cruzados con una dimensión: por zona, macrozona, mes, etapa o posición (`n`). | Migraciones |
+| **Usuarios** (`perfiles`, `gf_*`) | Huertos, árboles, tareas, suscripciones, consentimiento y telemetría. | La app (con RLS) |
+
+#### 1. Geografía y clima
+
+La ubicación de un usuario es **solo su comuna**. La región, la zona agroclimática, la macrozona y la zona de riego se derivan siempre de `dim_comunas`; no se guardan en los perfiles ni en los huertos.
+
+```mermaid
+erDiagram
+    dim_macrozonas ||--o{ dim_comunas : "macrozona_id"
+    dim_zonas_agro ||--o{ dim_comunas : "zona_agro_id"
+    dim_zonas_riego ||--o{ dim_comunas : "zona_riego_id"
+    dim_zonas_agro ||--|| fact_clima_zona : "zona_agro_id"
+
+    dim_comunas {
+        text comuna_id PK
+        text comuna UK "nombre oficial; lo referencian perfiles y huertos"
+        text region
+        text macrozona_id FK
+        int zona_agro_id FK
+        text zona_riego_id FK
+        float lat
+        float lng
+    }
+    dim_macrozonas {
+        text macrozona_id PK "NOR VAL RM CSU TRA SUR"
+        text macrozona
+        numeric factor_n "factores de fertilización"
+    }
+    dim_zonas_agro {
+        int zona_agro_id PK "1 a 20"
+        text zona_agro
+        text tipo_clima
+    }
+    dim_zonas_riego {
+        text zona_riego_id PK
+        numeric factor_clima
+        int desfase_meses
+    }
+    fact_clima_zona {
+        int zona_agro_id PK, FK
+        int t_min_absoluta_c
+        int horas_frio_min
+        int heladas_dias_max
+    }
 ```
 
-Incluyen: `perfiles`, `gf_user_consents` (CMP, expiración 390 días), `gf_analytics_events` (telemetría con índices analíticos), `gf_user_audiences` (perfiles comerciales), `gf_sponsorships` (inventario publicitario), políticas RLS y un job `pg_cron` que refresca las audiencias cada 6 horas (`/api/v1/admin/audiences/refresh`).
+#### 2. Especies: ficha, fenología y viabilidad
+
+`dim_especies` es el centro. Las tablas `especies_*` tienen una fila por especie (relación 1:1). Las demás tablas `fact_*` cruzan la especie con otra dimensión. Las secciones de la ficha son listas ordenadas por `n`.
+
+```mermaid
+erDiagram
+    dim_especies ||--|| especies_bc : "especie_id"
+    dim_especies ||--o| especies_ficha_bd20 : "especie_id"
+    dim_especies ||--o{ fact_viabilidad_zona : "especie_id"
+    dim_zonas_agro ||--o{ fact_viabilidad_zona : "zona_agro_id"
+    dim_especies ||--o{ fact_fenologia : "especie_id"
+    dim_macrozonas ||--o{ fact_fenologia : "macrozona_id"
+    dim_especies ||--o{ fact_tareas_mes : "especie_id"
+    dim_meses ||--o{ fact_tareas_mes : "mes_n"
+    dim_especies ||--o{ fact_ficha_riego : "especie_id"
+    dim_especies ||--o{ fact_ficha_fertilizacion : "especie_id"
+    dim_especies ||--o{ fact_sanidad : "especie_id"
+    dim_especies ||--o{ fact_poda : "especie_id"
+    dim_especies ||--o{ fact_consejos : "especie_id"
+
+    dim_especies {
+        text especie_id PK "duraznero, palto..."
+        text alias_riego UK "dbKey de la app; lo referencian las tablas gf_*"
+        text especie
+        text nombre_cientifico
+        text grupo
+    }
+    especies_bc {
+        text especie_id PK, FK
+        text dificultad
+        text horas_frio
+        text grupo_plantacion
+        text ficha_cosecha_cuando "descripción y cosecha de la ficha"
+    }
+    especies_ficha_bd20 {
+        text especie_id PK, FK
+        text clima_ideal
+        text variedades
+        text polinizacion
+    }
+    fact_viabilidad_zona {
+        text especie_id FK "una fila por especie y zona: 600"
+        int zona_agro_id FK
+        text viabilidad
+        text razon
+    }
+    fact_fenologia {
+        text especie_id FK "una fila por especie y macrozona: 180"
+        text macrozona_id FK
+        text brotacion
+        text floracion
+        text cosecha_inicio
+    }
+    fact_tareas_mes {
+        text especie_id FK "calendario: 30 especies x 12 meses"
+        int mes_n FK
+        text etapa
+        text riego
+        text alerta_tarea
+    }
+    fact_ficha_riego {
+        text especie_id PK, FK
+        int n PK
+        text etapa
+        text frecuencia
+    }
+    fact_ficha_fertilizacion {
+        text especie_id PK, FK
+        int n PK
+        text producto
+        text dosis
+    }
+    fact_sanidad {
+        text especie_id PK, FK
+        int n PK
+        text problema
+        bool en_ficha "true = se muestra"
+    }
+    fact_poda {
+        text especie_id PK, FK
+        int n PK
+        text tipo_poda
+        bool en_ficha
+    }
+    fact_consejos {
+        text especie_id PK, FK
+        int n PK
+        text consejo
+        bool en_ficha
+    }
+```
+
+#### 3. Calculadora de riego
+
+Los litros y la frecuencia salen de cruzar la especie (por mes o por etapa) con factores de catálogo: suelo, zona de riego, edad del árbol y humedad.
+
+```mermaid
+erDiagram
+    dim_especies ||--o{ fact_riego_mes : "especie_id"
+    dim_meses ||--o{ fact_riego_mes : "mes_n"
+    dim_especies ||--o{ fact_riego_etapa : "especie_id"
+    dim_etapas ||--o{ fact_riego_etapa : "codigo_etapa"
+
+    fact_riego_mes {
+        text especie_id FK
+        int mes_n FK
+        int dias_min
+        int litros_max
+        bool reposo
+    }
+    fact_riego_etapa {
+        text especie_id FK
+        text codigo_etapa FK
+        int litros_max
+    }
+    dim_suelos {
+        text suelo_id PK
+        numeric factor_suelo
+    }
+    dim_edad {
+        int edad_n PK
+        numeric factor_litros
+    }
+    dim_humedad {
+        int humedad_n PK
+        numeric factor_riego
+    }
+    dim_zonas_riego {
+        text zona_riego_id PK
+        numeric factor_clima
+    }
+```
+
+#### 4. Usuarios
+
+Todo cuelga de `auth.users`, y al borrar el usuario se borra en cascada. Las especies se referencian por `dim_especies.alias_riego` y las comunas por `dim_comunas.comuna`, siempre con llave foránea.
+
+```mermaid
+erDiagram
+    auth_users ||--|| perfiles : "id"
+    auth_users ||--o{ gf_huertos : "user_id"
+    gf_huertos ||--o{ gf_arboles : "huerto_id"
+    gf_arboles ||--o{ gf_aplicaciones : "arbol_id"
+    gf_huertos ||--o{ gf_aplicaciones : "territorio_huerto_id"
+    auth_users ||--o{ gf_tareas : "user_id"
+    auth_users ||--o{ gf_registro : "user_id"
+    auth_users ||--o{ gf_cultivos : "user_id"
+    auth_users ||--o{ gf_subscriptions : "user_id"
+    auth_users ||--o{ gf_user_consents : "user_id"
+    auth_users ||--o{ gf_analytics_events : "user_id"
+    perfiles ||--o| gf_user_audiences : "user_id"
+    dim_comunas ||--o{ perfiles : "comuna"
+    dim_comunas ||--o{ gf_huertos : "comuna"
+    dim_especies ||--o{ gf_arboles : "especie = alias_riego"
+    dim_edad ||--o{ gf_arboles : "edad_n"
+
+    perfiles {
+        uuid id PK, FK
+        text comuna FK "única fuente de la ubicación"
+        text plan "copia de la suscripción vigente"
+        text tipo_suelo
+        numeric superficie_m2 "suma de sus huertos"
+    }
+    gf_huertos {
+        uuid id PK
+        uuid user_id FK
+        text comuna FK
+        jsonb terreno_geojson
+        numeric superficie_m2
+    }
+    gf_arboles {
+        uuid id PK
+        uuid huerto_id FK
+        text especie FK
+        int edad_n FK
+        text metodo_riego
+    }
+    gf_aplicaciones {
+        uuid id PK
+        uuid arbol_id FK "o bien territorio_huerto_id"
+        uuid territorio_huerto_id FK
+        text producto
+        numeric gramos
+    }
+    gf_tareas {
+        uuid id PK
+        date fecha
+        text especie FK
+        text estado
+    }
+    gf_subscriptions {
+        uuid id PK
+        uuid user_id FK
+        text plan
+        text status
+    }
+    gf_analytics_events {
+        uuid id PK
+        text comuna "foto del momento del evento"
+        jsonb payload
+    }
+```
+
+Fuera de los diagramas quedan tres tablas sueltas, sin relaciones: `gf_sponsorships` (avisos), `gf_subscription_plans` y `gf_cron_config`.
+
+#### Cómo llegan los datos a la app
+
+```mermaid
+flowchart LR
+    BD[(Supabase)] -- "lectura con caché de 1 h<br/>etiqueta base-agro" --> SRV[Servidor Next]
+    SRV -- "solo lo que difiere<br/>de la copia" --> NAV[Navegador]
+    BD -- "pnpm datos:generar" --> GEN["*.generado.ts<br/>copia de respaldo"]
+    GEN -. "si la base no responde" .-> SRV
+    BD -- "pnpm datos:comprobar<br/>y auditoría (CI diario)" --> CI{¿Coinciden?}
+```
+
+- **Lectura:** `lib/agronomy/base-lectura.ts` (viabilidad y comunas), `contenido-lectura.ts` (fichas, fenología y consejos) y `especies-lectura.ts` (catálogo). Las usan tanto el servidor como el generador, así que la app y la copia de respaldo no pueden divergir.
+- **Copias de respaldo:** `base.generado.ts`, `contenido.generado.ts` y `especies.generado.ts`. No se editan a mano.
+- **CI:** el job `datos` falla si una copia no coincide con la base, o si la auditoría encuentra una especie viable en una zona donde el clima la descarta.
+
+#### Reglas para no volver a desnormalizar
+
+1. **Un dato vive en un solo lugar.** Antes de agregar una columna o una tabla, busca si el dato ya existe: revisa estos diagramas y `types/database.types.ts`. Si existe, se referencia con una llave foránea; no se copia.
+2. **No se guarda lo que se puede derivar.** Ejemplos: la región o la zona de un usuario (salen de su comuna), el nombre de un mes junto a `mes_n`, el nombre de una macrozona junto a `macrozona_id`. Si hace falta mostrarlo, se hace un join.
+3. **Los datos agronómicos no van en el código.** Nada de arrays de especies, zonas o fichas en TypeScript: se leen de la base con las funciones de `lib/agronomy`. Si cambia el contenido, se cambia la base y se corre `pnpm datos:generar`.
+4. **Toda tabla nueva lleva:**
+   - llave primaria;
+   - llaves foráneas a las dimensiones: `ON DELETE RESTRICT` hacia el catálogo y `ON DELETE CASCADE` desde `auth.users`;
+   - RLS activado.
+5. **Toda corrección de datos pasa por una migración.** Primero se ensaya con `rollback`, después se aplica. Luego se corre `pnpm datos:generar` y se hace commit de las copias.
+
+Excepciones deliberadas, que no deben multiplicarse:
+
+| Columna | Por qué está repetida |
+| --- | --- |
+| `perfiles.superficie_m2` | Es la suma de los huertos del usuario y se recalcula al guardar un huerto (`lib/huerto/huertos.ts`). |
+| `perfiles.plan`, `subscription_status` | Copian la suscripción vigente para decidir el acceso sin un join. Las escribe solo el webhook de pagos. |
+| `gf_analytics_events.comuna`, `region` | Son una foto del momento del evento: si el usuario se muda, el evento antiguo no debe cambiar. |
+
+#### Pendientes conocidos
+
+Lo que la app lee está normalizado y el CI lo comprueba. Quedan estos restos del Excel original:
+
+- **pH y suelo están dos veces y no coinciden.** `dim_especies.ph_ideal` y `suelo_preferido` (página de riego) contra `especies_bc.ph` y `tipo_suelo` (ficha). Por ejemplo, el cerezo dice 6.0–7.0 en una y 6.5 a 7.5 en la otra.
+- **`dim_especies` repite 5 columnas de `fact_nutrientes_anual`:** rendimiento, marco, densidad, parcialización y confianza. Hoy los valores son iguales.
+- **Tablas importadas que la app no usa:**
+  - `fact_plagas`, que se superpone con `fact_sanidad`;
+  - `fact_labores_mes` y `fact_manejo_estacion`, que se superponen con `fact_tareas_mes`;
+  - `fact_fert_programa`, `fact_fert_organica`, `fact_nutrientes_anual`, `cat_fert_casero`, `cat_fert_tecnico`, `dim_parcializacion`, `dim_edad_nutricion` y `fact_sugerencias`.
+
+  Hay que decidir si se integran o se borran.
+- **Textos repetidos junto a su llave:** `mes` junto a `mes_n` en las tablas `fact_*_mes`, y `macrozona` en `fact_fenologia`. Hoy coinciden en todas las filas.
+- **Viabilidad en dos niveles:** `fact_fenologia.viable` (macrozona) y `fact_viabilidad_zona` (zona). La auditoría vigila que sean coherentes.
+- **Restos sin uso:**
+  - `perfiles.terreno_geojson` y `tipo_huerto` quedaron de antes de `gf_huertos`;
+  - `_respaldo_mojibake_0049` es un respaldo temporal;
+  - `gf_user_audiences.user_id` tiene dos llaves foráneas.
+- **La región es texto libre** en `dim_comunas`; no existe una tabla `dim_regiones`.
 
 ## Scripts
 
@@ -114,6 +418,9 @@ Incluyen: `perfiles`, `gf_user_consents` (CMP, expiración 390 días), `gf_analy
 | `pnpm lint`       | ESLint                                   |
 | `pnpm typecheck`  | TypeScript estricto (`tsc --noEmit`)     |
 | `pnpm test`       | Tests unitarios (Vitest)                 |
+| `pnpm datos:generar`   | Regenera las copias de respaldo desde la base |
+| `pnpm datos:comprobar` | Falla si una copia difiere de la base (CI)    |
+| `pnpm datos:auditar`   | Busca incoherencias entre viabilidad y clima  |
 
 ## Privacidad y consentimiento
 
