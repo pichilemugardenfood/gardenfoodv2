@@ -246,7 +246,7 @@ export function MarcadorConsejos({ datos }: { datos: ConsejoNuevo[] }) {
               <span
                 className={`rounded-full border px-2.5 py-1 ${
                   si + no === datos.length
-                    ? "border-emerald-600 text-emerald-700 dark:text-emerald-400"
+                    ? "border-primary text-primary"
                     : "border-neutral-300 dark:border-neutral-700"
                 }`}
               >

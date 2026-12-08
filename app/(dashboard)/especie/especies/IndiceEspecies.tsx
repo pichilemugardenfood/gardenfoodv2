@@ -95,7 +95,7 @@ export function IndiceEspecies({
                     <span className="font-heading text-base font-semibold">{especie.nombre}</span>
                     <span className="text-xs text-muted-foreground">ficha completa de cuidados</span>
                   </div>
-                  <Badge variant="secondary" className="rounded-full px-1.5 py-0 text-[10px]">
+                  <Badge variant="secondary" className="rounded-full px-1.5 py-0 text-[11px]">
                     activo
                   </Badge>
                 </div>
@@ -105,9 +105,9 @@ export function IndiceEspecies({
                     {cantidad > 0 ? `${cantidad} en tu huerto` : "sin ejemplares"}
                   </Badge>
                   {momentoActual ? (
-                    <Badge className="rounded-full">
-                      <Leaf className="size-3" /> {momentoActual}
-                    </Badge>
+                    <p className="flex w-full items-start gap-1.5 text-[13px] leading-snug text-muted-foreground">
+                      <Leaf className="mt-0.5 size-3.5 shrink-0" aria-hidden /> {momentoActual}
+                    </p>
                   ) : null}
                 </div>
               </CardContent>
@@ -125,7 +125,7 @@ export function IndiceEspecies({
                     <span className="text-xs text-muted-foreground">ficha básica</span>
                   </div>
                   {enUso.includes(especie.dbKey) ? (
-                    <Badge variant="secondary" className="rounded-full px-1.5 py-0 text-[10px]">
+                    <Badge variant="secondary" className="rounded-full px-1.5 py-0 text-[11px]">
                       en tu huerto
                     </Badge>
                   ) : null}

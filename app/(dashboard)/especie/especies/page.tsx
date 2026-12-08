@@ -1,4 +1,3 @@
-import { Leaf } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import {
@@ -47,9 +46,6 @@ export default async function EspeciesIndex() {
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-1.5">
-        <Badge variant="secondary" className="w-fit gap-1.5 rounded-full px-2.5 py-1">
-          <Leaf className="size-3" /> Especies
-        </Badge>
         <h1 className="font-heading text-2xl font-semibold tracking-tight sm:text-[1.9rem]">
           Cuidados por especie
         </h1>

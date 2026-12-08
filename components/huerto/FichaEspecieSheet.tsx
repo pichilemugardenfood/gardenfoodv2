@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { repararTexto } from "@/lib/texto/mojibake";
 import Link from "next/link";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { FichaEspecieView } from "@/components/especies/FichaEspecieView";
@@ -61,9 +62,9 @@ function useCatalogosAlAbrir(): { comunas: ComunaCatalogo[] | null; zonas: ZonaC
         setZonas(
           data.map((r) => ({
             id: Number(r.zona_agro_id),
-            nombre: (r.zona_agro as string) ?? "",
-            region: (r.region as string) ?? "",
-            clima: (r.tipo_clima as string) ?? "",
+            nombre: repararTexto(r.zona_agro as string) ?? "",
+            region: repararTexto(r.region as string) ?? "",
+            clima: repararTexto(r.tipo_clima as string) ?? "",
             txMax: numeroDeCelda(r.t_max_enero),
             tnMin: numeroDeCelda(r.t_min_julio),
             pp: numeroDeCelda(r.precipitacion_anual_mm),

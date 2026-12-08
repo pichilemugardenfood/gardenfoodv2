@@ -139,13 +139,13 @@ function CalendarioMeses({
   const nombreDe = (mes: number) => nombreMesEnCalendario(mes, guia.momentos);
 
   return (
-    <Card className="overflow-hidden rounded-2xl border-primary/20 shadow-sm">
+    <Card className="overflow-hidden rounded-2xl border-primary/20">
       <CardHeader className="gap-1 pb-3">
         {/* El badge «Los meses en que le toca» se quitó junto con la leyenda de
             colores: los doce círculos ya dicen mes a mes si hay aplicación y
             cuántas, así que el rótulo repetía lo que estaba justo debajo. */}
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="outline" className="gap-1 rounded-full font-mono text-xs">
+          <Badge variant="outline" className="gap-1 rounded-full tabular-nums text-xs">
             <CalendarDays className="size-3" /> {region}
           </Badge>
         </div>
@@ -321,7 +321,7 @@ function BloqueMomento({
   const tema = TEMA_MOMENTO[momento.orden];
 
   return (
-    <Card className="overflow-hidden rounded-2xl shadow-sm">
+    <Card className="overflow-hidden rounded-2xl">
       {/* Cabecera a color: el número + el color son el mismo código que el
           calendario, así que el usuario ya sabe dónde está antes de leer. */}
       <div className={cn("flex items-center gap-3 px-4 py-3", tema.punto)}>

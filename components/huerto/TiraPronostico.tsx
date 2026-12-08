@@ -55,7 +55,7 @@ export function TiraPronostico({ dias }: { dias: DiaPronostico[] }) {
             <span className="text-[11px] font-medium text-muted-foreground">
               {esHoy ? "Hoy" : NOMBRE_DIA[diaSemanaDe(d.fecha)]}
             </span>
-            <span className="font-mono text-[10px] text-muted-foreground">
+            <span className="tabular-nums text-[10px] text-muted-foreground">
               {dia} {NOMBRE_MES[mes - 1]}
             </span>
             <IconoClima

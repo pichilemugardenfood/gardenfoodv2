@@ -220,7 +220,7 @@ export function CalendarioView({
                   )}
                 >
                   <div className="flex min-w-0 flex-col gap-0.5">
-                    <span className="rounded bg-muted px-1.5 py-0.5 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+                    <span className="rounded bg-muted px-1.5 py-0.5 text-[12px] font-medium text-muted-foreground">
                       {ETIQUETA_TIPO[t.tipo]}
                     </span>
                     <p className="text-sm text-foreground">{t.texto}</p>
@@ -285,7 +285,7 @@ export function CalendarioView({
                     className="flex items-center justify-between gap-3 rounded-lg border border-dashed px-4 py-3"
                   >
                     <div className="flex min-w-0 flex-col gap-0.5">
-                      <span className="rounded bg-muted px-1.5 py-0.5 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+                      <span className="rounded bg-muted px-1.5 py-0.5 text-[12px] font-medium text-muted-foreground">
                         {ETIQUETA_TIPO[s.tipo]}
                       </span>
                       <p className="text-sm text-foreground">{s.descripcion}</p>

@@ -275,7 +275,7 @@ export default async function HuertoPage() {
             <TabsTrigger value="clima" className="gap-1.5 rounded-lg">
               <Thermometer className="size-4" />
               Clima
-              <Badge variant={alertas.length > 0 ? "destructive" : "outline"} className="ml-1 rounded-full px-1.5 py-0 text-[10px]">
+              <Badge variant={alertas.length > 0 ? "destructive" : "outline"} className="ml-1 rounded-full px-1.5 py-0 text-[11px]">
                 {alertas.length}
               </Badge>
             </TabsTrigger>
@@ -288,7 +288,7 @@ export default async function HuertoPage() {
                   abría igual, así que el número no significaba nada. */}
               <Badge
                 variant={tareasPendientes > 0 ? "default" : "outline"}
-                className="ml-1 rounded-full px-1.5 py-0 text-[10px]"
+                className="ml-1 rounded-full px-1.5 py-0 text-[11px]"
               >
                 {tareasPendientes}
               </Badge>
@@ -310,11 +310,11 @@ export default async function HuertoPage() {
         {/* CLIMA — bento */}
         <TabsContent value="clima" className="mt-2">
           <div className="grid gap-4">
-            <Card className="rounded-2xl shadow-sm">
+            <Card className="rounded-2xl">
               <CardHeader className="pb-3">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex gap-3">
-                    <span className="hidden size-9 items-center justify-center rounded-xl bg-cosecha/10 text-cosecha-ink sm:inline-flex">
+                    <span className="hidden size-9 shrink-0 items-center justify-center rounded-full bg-ink text-ink-foreground sm:inline-flex">
                       <AlertTriangle className="size-4" />
                     </span>
                     <div className="flex flex-col gap-1">
@@ -359,7 +359,7 @@ export default async function HuertoPage() {
                 ) : null}
 
                 <div className="flex flex-col gap-2">
-                  <span className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+                  <span className="text-[12px] font-medium text-muted-foreground">
                     Los próximos 7 días
                   </span>
                   <TiraPronostico dias={clima?.pronostico?.dias ?? []} />
@@ -409,7 +409,7 @@ export default async function HuertoPage() {
         {/* TAREAS — bento split */}
         <TabsContent value="tareas" className="mt-2">
           <div className="grid gap-4 lg:grid-cols-12">
-            <Card className="rounded-2xl shadow-sm lg:col-span-8">
+            <Card className="rounded-2xl lg:col-span-8">
               <CardHeader className="pb-3">
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5">
@@ -473,27 +473,27 @@ export default async function HuertoPage() {
             </Card>
 
             <div className="flex flex-col gap-4 lg:col-span-4">
-              <Card className="rounded-2xl bg-primary text-primary-foreground shadow-sm">
+              <Card className="rounded-2xl bg-ink text-ink-foreground ring-0">
                 <CardHeader className="pb-3">
-                  <CardTitle className="text-base text-white">Ritmo de la semana</CardTitle>
-                  <CardDescription className="text-white/70">Mantén el impulso</CardDescription>
+                  <CardTitle className="text-base text-ink-foreground">Ritmo de la semana</CardTitle>
+                  <CardDescription className="text-ink-foreground/70">Mantén el impulso</CardDescription>
                 </CardHeader>
                 <CardContent className="flex flex-col gap-3">
                   <div className="flex items-center justify-between rounded-xl bg-white/10 px-3 py-2.5">
                     <span className="text-sm text-white">Progreso hoy</span>
-                    <span className="font-mono text-sm font-semibold text-white">
+                    <span className="tabular-nums text-sm font-semibold">
                       {tareas.filter((t) => t.estado === "completada").length}/{tareas.length}
                     </span>
                   </div>
                   <Button
                     variant="secondary"
                     size="sm"
-                    className="w-full rounded-full bg-white text-primary hover:bg-white/90"
+                    className="w-full bg-ink-foreground text-ink hover:bg-ink-foreground/90"
                     render={<Link href="/calendario" />}
                   >
                     Ver semana completa <ArrowRight data-icon="inline-end" />
                   </Button>
-                  <p className="text-xs leading-relaxed text-white/60">
+                  <p className="text-xs leading-relaxed text-ink-foreground/60">
                     Tip: marca tus tareas al atardecer para que el calendario de mañana se ajuste.
                   </p>
                 </CardContent>
@@ -536,15 +536,10 @@ export default async function HuertoPage() {
           título de Clima y en la propia card. Plantar algo nuevo es una
           decisión de la próxima temporada, no lo primero que se hace un
           miércoles; el huerto que ya existe va primero. */}
-      <Card className="overflow-hidden rounded-2xl border-primary/20 shadow-sm">
+      <Card className="overflow-hidden rounded-2xl">
         <CardHeader className="gap-3">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="flex flex-col gap-1.5">
-              <div className="flex items-center gap-2">
-                <Badge className="gap-1 rounded-full">
-                  <Sparkles className="size-3" /> Recomendadas para tu zona
-                </Badge>
-              </div>
               <CardTitle className="text-lg leading-tight">
                 {perfil?.comuna ? `Qué plantar en ${perfil.comuna}` : "Configura tu comuna"}
               </CardTitle>
@@ -554,7 +549,7 @@ export default async function HuertoPage() {
                   : "Configura tu comuna para ver qué puedes cultivar con éxito."}
               </CardDescription>
             </div>
-            <div className="hidden items-center gap-1.5 rounded-full border bg-card px-2.5 py-1.5 shadow-sm sm:flex">
+            <div className="hidden items-center gap-1.5 rounded-full border bg-card px-3 py-1.5 sm:flex">
               <span className="size-2 rounded-full bg-primary" />
               <span className="text-xs font-medium">{recom.si.length} óptimas</span>
               <Separator orientation="vertical" className="mx-1 h-3" />
