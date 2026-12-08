@@ -4,7 +4,7 @@ import {
   comunasCatalogo,
   buscarComuna,
   viabilidades,
-  FICHAS,
+  fichaDe,
   getEspeciesPorZona,
   getCalendarioPorMes,
   getTareasDelMes,
@@ -50,8 +50,8 @@ describe("agronomy data layer", () => {
 
   it("cada especie tiene calendario de 12 meses", () => {
     for (const especie of ESPECIES) {
-      expect(FICHAS[especie.dbKey], especie.dbKey).toBeTruthy();
-      expect(FICHAS[especie.dbKey].cal).toHaveLength(12);
+      expect(fichaDe(especie.dbKey), especie.dbKey).toBeTruthy();
+      expect(fichaDe(especie.dbKey)!.cal).toHaveLength(12);
     }
   });
 
@@ -71,7 +71,7 @@ describe("agronomy data layer", () => {
       "Diciembre",
     ];
     for (const especie of ESPECIES) {
-      const meses = FICHAS[especie.dbKey].cal.map((m) => m.mes);
+      const meses = fichaDe(especie.dbKey)!.cal.map((m) => m.mes);
       expect([...meses].sort()).toEqual([...MESES].sort());
     }
   });

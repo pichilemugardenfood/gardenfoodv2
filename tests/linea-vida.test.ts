@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { FENOLOGIA } from "@/lib/agronomy/fenologia";
+import { contenidoVigente } from "@/lib/agronomy/contenido";
 import {
   avanceTemporada,
   construirLineaVida,
@@ -38,7 +38,7 @@ describe("construirLineaVida", () => {
   });
 
   it("cada mes cae en una sola etapa, en todas las especies y macrozonas", () => {
-    for (const [especie, zonas] of Object.entries(FENOLOGIA)) {
+    for (const [especie, zonas] of Object.entries(contenidoVigente()).map(([k, c]) => [k, c.fenologia] as const)) {
       for (const [zona, entrada] of Object.entries(zonas)) {
         if (!entrada) continue;
         const linea = construirLineaVida(entrada, { siempreverde: false });

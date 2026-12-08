@@ -1,5 +1,5 @@
 import { ESPECIES } from "@/lib/agronomy";
-import { FICHAS } from "@/lib/agronomy";
+import { fichaDe } from "@/lib/agronomy";
 
 export const SINTOMAS = [
   { id: "amarillas", l: "Hojas amarillas", kw: ["amarill", "clorosis"] },
@@ -37,7 +37,7 @@ export function diagnosticar(idsSeleccionados: SintomaId[]): ResultadoDiagnostic
   const out: ResultadoDiagnostico[] = [];
 
   for (const especie of ESPECIES) {
-    const db = FICHAS[especie.dbKey];
+    const db = fichaDe(especie.dbKey);
     if (!db?.san) continue;
     for (const s of db.san) {
       const txt = (s.sintoma ?? "").toLowerCase();

@@ -3,8 +3,10 @@ import { sugerenciasDelMes } from "@/lib/calendario/sugerencias";
 import { hoyLocal } from "@/lib/climate/alertas";
 import { getTareasDelMes } from "@/lib/huerto/data";
 import { createClient } from "@/lib/supabase/server";
+import { asegurarBaseAgro } from "@/lib/agronomy/base-servidor";
 
 export default async function CalendarioPage() {
+  await asegurarBaseAgro();
   const supabase = await createClient();
   const {
     data: { user },

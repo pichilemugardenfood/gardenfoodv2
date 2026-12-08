@@ -15,8 +15,10 @@ import { SobreEspecie } from "@/components/marca/SobreEspecie";
 import { CATALOGO, numeroDe } from "@/lib/landing/catalogo";
 import { ESPECIES, esMuestraGratuis } from "@/lib/agronomy";
 import { tiraDeEspecie } from "@/lib/landing/tira";
+import { asegurarBaseAgro } from "@/lib/agronomy/base-servidor";
 
 export default async function Home() {
+  await asegurarBaseAgro();
   const supabase = await createClient();
   const {
     data: { user },

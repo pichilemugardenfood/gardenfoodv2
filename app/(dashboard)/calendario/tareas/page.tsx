@@ -8,12 +8,14 @@ import { fechaLargaChile, hoyLocal } from "@/lib/climate/alertas";
 import { MESES } from "@/lib/fechas";
 import { getTareasDelDia, getTareasDelMes } from "@/lib/huerto/data";
 import { createClient } from "@/lib/supabase/server";
+import { asegurarBaseAgro } from "@/lib/agronomy/base-servidor";
 
 /**
  * Agenda › Tareas sugeridas. Arriba lo de hoy (antes vivía en una pestaña de
  * Mi huerto); abajo lo que la app recomienda este mes, listo para agendar.
  */
 export default async function TareasSugeridasPage() {
+  await asegurarBaseAgro();
   const supabase = await createClient();
   const {
     data: { user },

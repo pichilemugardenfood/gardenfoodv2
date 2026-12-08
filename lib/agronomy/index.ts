@@ -1,9 +1,9 @@
 import { buscarComuna, getZonaIdDeComuna, type ComunaEntry } from "./comunas";
-import { CONSEJOS } from "./consejos";
 import { GRUPO_DISTANCIA } from "./distancias";
 import { ESPECIES, type Especie } from "./especies";
-import { FENOLOGIA, MACROZONA_MAP, type FenologiaEntrada } from "./fenologia";
-import { FICHAS, type CalMes, type FichaEspecie } from "./fichas";
+import { fenologiaDe, MACROZONA_MAP, type FenologiaEntrada } from "./fenologia";
+import { fichaDe, type CalMes, type FichaEspecie } from "./fichas";
+import { contenidoDe } from "./contenido";
 import { viabilidades, type Viabilidad } from "./viabilidad";
 import { ZONA_NEUTRA_ID } from "./catalogo";
 import type { Mes } from "@/lib/fechas";
@@ -16,7 +16,7 @@ export type {
   FichaEspecie,
   Viabilidad,
 };
-export { CONSEJOS, ESPECIES, FENOLOGIA, FICHAS, GRUPO_DISTANCIA, MACROZONA_MAP, buscarComuna, getZonaIdDeComuna, viabilidades };
+export { ESPECIES, GRUPO_DISTANCIA, MACROZONA_MAP, fichaDe, fenologiaDe, buscarComuna, getZonaIdDeComuna, viabilidades };
 export { comunasCatalogo } from "./base";
 
 export { MESES } from "@/lib/fechas";
@@ -116,7 +116,7 @@ export function getViabilidad(dbKey: string, zonaId: number): Viabilidad | null 
 }
 
 export function getCalendario(dbKey: string): FichaEspecie["cal"] | null {
-  return FICHAS[dbKey]?.cal ?? null;
+  return fichaDe(dbKey)?.cal ?? null;
 }
 
 export function getCalendarioPorMes(
@@ -169,7 +169,7 @@ export function getAlertasDelMes(
 }
 
 export function getFicha(dbKey: string): FichaEspecie | null {
-  return FICHAS[dbKey] ?? null;
+  return fichaDe(dbKey);
 }
 
 export function getMacrozona(zonaId: number): string {
@@ -181,12 +181,12 @@ export function getFenologia(
   zonaId: number,
 ): FenologiaEntrada | null {
   const macrozona = getMacrozona(zonaId);
-  const fen = FENOLOGIA[dbKey]?.[macrozona];
+  const fen = fenologiaDe(dbKey)[macrozona];
   return fen ?? null;
 }
 
 export function getConsejos(dbKey: string): string[] {
-  return CONSEJOS[dbKey] ?? [];
+  return contenidoDe(dbKey)?.consejos ?? [];
 }
 
 export function getDistanciaDeGrupo(
@@ -198,7 +198,7 @@ export function getDistanciaDeGrupo(
 export function getGrupoDistancia(
   dbKey: string,
 ): { dist: string; porM2: number } | null {
-  const ficha = FICHAS[dbKey];
+  const ficha = fichaDe(dbKey);
   if (!ficha?.gr) return null;
   return getDistanciaDeGrupo(ficha.gr);
 }
