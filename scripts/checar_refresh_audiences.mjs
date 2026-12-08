@@ -14,12 +14,24 @@
  *   3. Que la consulta devuelve un error de verdad, no solo un tipo.
  *
  * Uso: node scripts/checar_refresh_audiences.mjs
+ * Si Node no confia en la CA del servidor, agrega
+ * sslmode=verify-full&sslrootcert=/ruta/a/ca.pem a DATABASE_URL.
  */
 import pg from "pg";
 import { readFileSync } from "node:fs";
 
 const m = /DATABASE_URL\s*=\s*"?([^"\r\n]+)"?/.exec(readFileSync(".env.local", "utf8"));
-const db = new pg.Client({ connectionString: m[1].trim(), ssl: { rejectUnauthorized: false } });
+const db = new pg.Client({ connectionString: m[1].trim(), ssl: { rejectUnauthorized: true } });
+// pg permite que los parametros SSL de DATABASE_URL reemplacen la opcion ssl.
+const ssl = db.ssl;
+if (
+  (ssl !== true && (!ssl || typeof ssl !== "object")) ||
+  ssl.rejectUnauthorized === false ||
+  ssl.checkServerIdentity ||
+  (ssl.rejectUnauthorized !== true && process.env.NODE_TLS_REJECT_UNAUTHORIZED === "0")
+) {
+  throw new Error("La conexion a Postgres requiere verificar el certificado y el nombre del servidor (sslmode=verify-full).");
+}
 await db.connect();
 
 console.log("== 1. columnas que pide refresh.ts vs las que existen ==");
