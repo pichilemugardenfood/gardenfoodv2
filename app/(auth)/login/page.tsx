@@ -3,15 +3,13 @@
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { Leaf, Lock, LogIn, Mail, ShieldCheck } from "lucide-react";
+import { Lock, LogIn, Mail } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
-import { Separator } from "@/components/ui/separator";
 import { createClient } from "@/lib/supabase/client";
 import { nextSeguro } from "@/lib/auth/next";
 
@@ -60,19 +58,10 @@ function LoginForm() {
   const hasError = !!error;
 
   return (
-    <Card className="overflow-hidden rounded-[1.25rem] border-foreground/10 shadow-lg">
-      <div className="h-1 w-full bg-primary" aria-hidden />
-      <CardHeader className="gap-3 pb-4">
-        <div className="flex items-center justify-between gap-3">
-          <Badge variant="secondary" className="gap-1.5 rounded-full">
-            <Leaf className="size-3" /> Bienvenido de vuelta
-          </Badge>
-          <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-            <ShieldCheck className="size-3.5 text-primary" /> Seguro
-          </span>
-        </div>
+    <Card className="gap-6 overflow-visible rounded-none bg-transparent py-0 shadow-none ring-0 [--card-spacing:0px]">
+      <CardHeader className="gap-2">
         <div className="flex flex-col gap-1">
-            <CardTitle className="text-xl leading-none">Iniciar sesión</CardTitle>
+            <CardTitle className="display text-[2.6rem] sm:text-5xl">Iniciar sesión</CardTitle>
             <CardDescription className="text-[13px] leading-relaxed">
               Entra a tu huerto para ver tus tareas y alertas de hoy.
             </CardDescription>
@@ -153,22 +142,6 @@ function LoginForm() {
           </FieldDescription>
         </form>
 
-        <div className="flex flex-col gap-3">
-          <div className="flex items-center gap-2">
-            <Separator className="flex-1" />
-            <span className="font-mono text-[11px] uppercase tracking-wide text-muted-foreground">o continúa con</span>
-            <Separator className="flex-1" />
-          </div>
-          <div className="grid grid-cols-2 gap-2">
-            <Button variant="outline" className="rounded-full" type="button" disabled>
-              Google
-            </Button>
-            <Button variant="outline" className="rounded-full" type="button" disabled>
-              Apple
-            </Button>
-          </div>
-          <p className="text-center font-mono text-[11px] text-muted-foreground">Próximamente · Por ahora usa correo y clave</p>
-        </div>
       </CardContent>
     </Card>
   );

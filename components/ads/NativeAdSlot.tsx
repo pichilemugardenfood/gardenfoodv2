@@ -16,7 +16,7 @@ export function NativeAdSlot({ sponsorship }: { sponsorship: Sponsorship }) {
       className="rounded-xl border bg-card p-4 text-card-foreground shadow-xs"
     >
       <div className="mb-2 flex items-center justify-between gap-2">
-        <Badge variant="secondary" className="text-[10px] uppercase tracking-wide">
+        <Badge variant="secondary" className="text-[11px] font-semibold">
           Patrocinado
         </Badge>
         <span className="text-xs text-muted-foreground">{sponsorship.adPartnerId}</span>

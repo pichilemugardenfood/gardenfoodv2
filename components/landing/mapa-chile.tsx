@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 
 import { ESPECIES } from "@/lib/agronomy/especies";
@@ -21,136 +22,117 @@ type Banda = {
   nombre: string;
   clima: string;
   zonas: number[];
-  fill: string;
-  hover: string;
-  /** Sin tooltip ni highlight: la banda se muestra pero no reacciona al cursor. */
-  sinTooltip?: boolean;
 };
 
 const BANDAS: Banda[] = [
-  { id: "norte", nombre: "Norte árido", clima: "Desértico · sin heladas · riego obligatorio", zonas: [1, 2], fill: "rgba(245,158,11,0.20)", hover: "rgba(245,158,11,0.55)" },
-  { id: "norte-chico", nombre: "Norte Chico", clima: "Semiárido · heladas leves de invierno", zonas: [3, 4], fill: "rgba(249,115,22,0.20)", hover: "rgba(249,115,22,0.55)" },
-  { id: "centro", nombre: "Centro", clima: "Mediterráneo · estaciones marcadas", zonas: [5, 6, 7, 8, 9], fill: "rgba(16,185,129,0.20)", hover: "rgba(16,185,129,0.55)" },
-  { id: "centro-sur", nombre: "Centro-Sur", clima: "Mediterráneo húmedo · veranos secos", zonas: [10, 11, 12, 13, 14], fill: "rgba(20,184,166,0.20)", hover: "rgba(20,184,166,0.55)" },
-  { id: "sur", nombre: "Sur", clima: "Templado lluvioso · presión de hongos", zonas: [15, 16, 17, 18, 19], fill: "rgba(56,189,248,0.20)", hover: "rgba(56,189,248,0.55)" },
-  { id: "austral", nombre: "Zona Austral", clima: "Frío, lluvia y viento · casi nada frutal se da fácil aquí", zonas: [20], fill: "rgba(100,116,139,0.22)", hover: "rgba(100,116,139,0.22)", sinTooltip: true },
+  { id: "norte", nombre: "Norte árido", clima: "Desértico, sin heladas. Riego obligatorio.", zonas: [1, 2] },
+  { id: "norte-chico", nombre: "Norte Chico", clima: "Semiárido, con heladas leves de invierno.", zonas: [3, 4] },
+  { id: "centro", nombre: "Centro", clima: "Mediterráneo, con estaciones marcadas.", zonas: [5, 6, 7, 8, 9] },
+  { id: "centro-sur", nombre: "Centro-Sur", clima: "Mediterráneo húmedo, veranos secos.", zonas: [10, 11, 12, 13, 14] },
+  { id: "sur", nombre: "Sur", clima: "Templado lluvioso, con presión de hongos.", zonas: [15, 16, 17, 18, 19] },
+  { id: "austral", nombre: "Austral", clima: "Frío, lluvia y viento: casi ningún frutal se da fácil.", zonas: [20] },
 ];
 
-function facilesDe(banda: Banda): string[] {
+function facilesDe(banda: Banda) {
   return ESPECIES.filter(
     (e) =>
       e.dificultad === "Fácil" &&
       banda.zonas.some((z) => VIABILIDAD[e.dbKey]?.[z]?.v === "si"),
-  ).map((e) => e.dbKey);
+  );
 }
 
+/**
+ * Chile por bandas climáticas. Se elige la banda con chips (táctil y teclado)
+ * o tocando el mapa; la banda activa toma el verde y el resto queda en gris.
+ * Debajo, los frutales fáciles de esa banda con su foto (hasta 4: el teaser
+ * público; el detalle de cada ficha sigue exigiendo cuenta salvo el duraznero).
+ */
 export function MapaChile() {
-  const contenedor = useRef<HTMLDivElement>(null);
-  const [hoverId, setHoverId] = useState<string | null>(null);
-  const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
-
+  const [activaId, setActivaId] = useState("centro");
   const facilesPorBanda = useMemo(
     () => Object.fromEntries(BANDAS.map((b) => [b.id, facilesDe(b)])),
     [],
   );
-
-  function mover(e: React.MouseEvent<SVGPathElement>, bandaId: string) {
-    // La zona austral no muestra tooltip: el olivo/aceituna no va ahí
-    // y ninguna especie "fácil" es viable en la zona 20.
-    if (BANDAS.find((b) => b.id === bandaId)?.sinTooltip) {
-      salir();
-      return;
-    }
-    const rect = contenedor.current?.getBoundingClientRect();
-    if (!rect) return;
-    setHoverId(bandaId);
-    setPos({
-      x: Math.min(Math.max(e.clientX - rect.left, 90), rect.width - 90),
-      y: e.clientY - rect.top,
-    });
-  }
-
-  function salir() {
-    setHoverId(null);
-    setPos(null);
-  }
-
-  const banda = BANDAS.find((b) => b.id === hoverId) ?? null;
-  const dbKeys = banda ? facilesPorBanda[banda.id] ?? [] : [];
-  // Teaser público: hasta 3 nombres por banda. El detalle (ficha) sí exige cuenta.
-  const visibles = dbKeys.slice(0, 3);
-  const ocultas = Math.max(0, dbKeys.length - visibles.length);
-
-  const nombrePorDbKey = useMemo(() => {
-    const m = new Map<string, string>();
-    for (const e of ESPECIES) m.set(e.dbKey, e.nombre);
-    return m;
-  }, []);
+  const activa = BANDAS.find((b) => b.id === activaId) ?? BANDAS[2];
+  const especies = facilesPorBanda[activa.id] ?? [];
+  const visibles = especies.slice(0, 4);
+  const ocultas = Math.max(0, especies.length - visibles.length);
 
   return (
-    <div ref={contenedor} className="relative" onMouseLeave={salir}>
-      <svg
-        viewBox={VIEWBOX}
-        className="h-auto w-full"
-        role="img"
-        aria-label="Mapa de Chile dividido en 6 bandas climáticas; pasa el cursor para ver frutales fáciles de cada zona"
-      >
-        <title>Chile — bandas climáticas de GardenFood</title>
+    <div className="flex flex-col gap-8">
+      <div role="radiogroup" aria-label="Banda climática" className="-mx-4 flex gap-2 overflow-x-auto scrollbar-none px-4 sm:mx-0 sm:flex-wrap sm:px-0">
+        {BANDAS.map((b) => {
+          const on = b.id === activa.id;
+          return (
+            <button
+              key={b.id}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              onClick={() => setActivaId(b.id)}
+              className={
+                "press h-10 shrink-0 rounded-full border px-4 text-[14px] font-medium transition-colors " +
+                (on
+                  ? "border-ink bg-ink text-ink-foreground"
+                  : "border-input bg-background text-foreground hover:border-foreground")
+              }
+            >
+              {b.nombre}
+            </button>
+          );
+        })}
+      </div>
+
+      <svg viewBox={VIEWBOX} className="hidden h-auto w-full sm:block" role="img" aria-label={`Mapa de Chile. Banda seleccionada: ${activa.nombre}`}>
+        <title>Chile por bandas climáticas</title>
         {BANDAS.map((b, i) => (
           <path
             key={b.id}
             d={PATHS[i]}
-            fill={b.id === hoverId ? b.hover : b.fill}
-            stroke="currentColor"
-            strokeWidth={0.6}
+            onClick={() => setActivaId(b.id)}
             className={
-              b.sinTooltip
-                ? "text-foreground/25"
-                : "cursor-pointer text-foreground/25 transition-[fill] duration-150"
+              "cursor-pointer stroke-background transition-[fill] duration-300 " +
+              (b.id === activa.id ? "fill-primary" : "fill-foreground/12 hover:fill-foreground/25")
             }
-            onMouseMove={(e) => mover(e, b.id)}
-            onClick={(e) => mover(e, b.id)}
-            onMouseLeave={salir}
+            strokeWidth={0.5}
           />
         ))}
       </svg>
 
-      {banda && pos ? (
-        <div
-          className="pointer-events-none absolute z-10 w-64 -translate-x-1/2 -translate-y-[calc(100%+12px)] rounded-xl border bg-popover p-3 text-popover-foreground shadow-lg"
-          style={{ left: pos.x, top: pos.y }}
-          role="tooltip"
-        >
-          <p className="text-sm font-semibold leading-tight">{banda.nombre}</p>
-          <p className="mt-0.5 text-[11px] leading-snug text-muted-foreground">{banda.clima}</p>
-          <div className="mt-2 flex flex-col gap-1">
-            {visibles.length > 0
-              ? visibles.map((k) => (
-                  <Link
-                    key={k}
-                    href={`/especies/${ESPECIES.find((e) => e.dbKey === k)?.slug ?? ""}`}
-                    className="rounded-lg bg-primary/10 px-2 py-1 text-xs font-medium text-foreground transition-colors hover:bg-primary/20"
-                  >
-                    {nombrePorDbKey.get(k) ?? k}
-                  </Link>
-                ))
-              : null}
-            {ocultas > 0 ? (
-              <Link
-                href="/explorar"
-                className="rounded-lg border border-dashed px-2 py-1 text-[11px] font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
-              >
-                +{ocultas} más en el catálogo
-              </Link>
-            ) : null}
-            {dbKeys.length === 0 ? (
-              <p className="text-[11px] text-muted-foreground">
-                Casi nada se da “fácil” aquí.
-              </p>
-            ) : null}
-          </div>
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:items-start">
+        <div aria-live="polite">
+          <p className="display text-[2.75rem] sm:text-6xl">{activa.nombre}</p>
+          <p className="mt-3 max-w-[38ch] text-[17px] leading-relaxed text-foreground/75">{activa.clima}</p>
+          <p className="mt-3 text-[15px] font-medium">
+            {especies.length > 0
+              ? `${especies.length} frutales fáciles y viables en esta banda.`
+              : "Ningún frutal fácil es viable aquí."}
+          </p>
         </div>
-      ) : null}
+        {visibles.length > 0 ? (
+          <ul className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-4">
+            {visibles.map((e) => (
+              <li key={e.slug}>
+                <Link href={`/especies/${e.slug}`} className="group flex flex-col gap-2 outline-none">
+                  <span className="relative block aspect-square overflow-hidden rounded-2xl bg-stage group-focus-visible:ring-3 group-focus-visible:ring-ring/50">
+                    {e.imagen ? (
+                      <Image src={e.imagen} alt="" fill sizes="(min-width: 1024px) 15vw, 45vw" className="object-contain p-[12%] mix-blend-multiply dark:mix-blend-normal transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none" />
+                    ) : null}
+                  </span>
+                  <span className="text-[15px] font-semibold tracking-tight">{e.nombre}</span>
+                </Link>
+              </li>
+            ))}
+            {ocultas > 0 ? (
+              <li className="col-span-2 sm:col-span-4">
+                <Link href="/explorar" className="text-[14px] font-semibold text-primary hover:underline">
+                  Y {ocultas} más en el catálogo
+                </Link>
+              </li>
+            ) : null}
+          </ul>
+        ) : null}
+      </div>
     </div>
   );
 }

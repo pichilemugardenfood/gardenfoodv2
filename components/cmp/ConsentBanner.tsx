@@ -102,10 +102,10 @@ export function ConsentBanner({ userId }: { userId?: string | null }) {
       <div
         role="region"
         aria-label="Privacidad y consentimiento"
-        className="fixed inset-x-0 bottom-0 z-50 border-t bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/90"
+        className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-background/95 backdrop-blur-xl supports-[backdrop-filter]:bg-background/85"
       >
-        <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:gap-4">
-          <p className="text-xs leading-relaxed text-muted-foreground sm:flex-1">
+        <div className="mx-auto flex w-full max-w-7xl flex-col gap-3 px-4 py-3 sm:px-6 lg:flex-row lg:items-center lg:gap-8 lg:px-10">
+          <p className="max-w-[62ch] text-[12px] leading-relaxed text-muted-foreground lg:flex-1">
             La analítica de producto corre de forma agregada bajo interés legítimo — puedes{" "}
             <strong>oponerte</strong> rechazando. Publicidad personalizada, geolocalización precisa,
             compartición con socios y vinculación de dispositivos requieren tu consentimiento.{" "}
@@ -117,14 +117,14 @@ export function ConsentBanner({ userId }: { userId?: string | null }) {
               Cookies
             </a>
           </p>
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-            <Button size="sm" className="h-10 rounded-full px-4" onClick={() => void elegir(TODO_SI)}>
+          <div className="grid shrink-0 grid-cols-2 gap-2 sm:flex sm:items-center">
+            <Button size="sm" className="h-10 px-4" onClick={() => void elegir(TODO_SI)}>
               Aceptar todo
             </Button>
             <Button
               size="sm"
               variant="outline"
-              className="h-10 rounded-full px-4"
+              className="h-10 px-4"
               onClick={() => void elegir(TODO_NO)}
             >
               Rechazar todo
@@ -132,7 +132,7 @@ export function ConsentBanner({ userId }: { userId?: string | null }) {
             <Button
               size="sm"
               variant="ghost"
-              className="h-10 rounded-full px-4"
+              className="col-span-2 h-9 px-4 sm:h-10"
               onClick={() => setManage(true)}
             >
               Gestionar
