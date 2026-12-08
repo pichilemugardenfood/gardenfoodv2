@@ -9,6 +9,9 @@
     "lint": "eslint",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
+    "datos:generar": "tsx scripts/generar_base_agro.mts",
+    "datos:comprobar": "tsx scripts/generar_base_agro.mts --comprobar",
+    "datos:auditar": "tsx scripts/auditar_coherencia_viabilidad.mjs",
     "marca": "node scripts/generate-marca.mjs && node scripts/patch-og-marca.mjs && node scripts/check-marca.mjs",
     "marca:check": "node scripts/check-marca.mjs"
   },
@@ -48,6 +51,7 @@
     "pg": "^8.23.1",
     "sharp": "^0.35.3",
     "tailwindcss": "^4.3.3",
+    "tsx": "^4.23.15",
     "typescript": "^5.9.3",
     "vitest": "^4.1.10"
   },
