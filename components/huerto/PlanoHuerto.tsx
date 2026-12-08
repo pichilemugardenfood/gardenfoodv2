@@ -25,9 +25,9 @@ import {
   ANCHO_VISTA,
   MARGEN_VISTA,
   bboxEnMetros,
+  cantidadUnidades,
   colorDeEspecie,
   crearVistaPlano,
-  expandirUnidades,
   latLngDesdePos,
   posAVista,
 } from "@/lib/huerto/plano";
@@ -370,20 +370,16 @@ export function PlanoHuerto({
   }, [vista]);
   const unidadesALanzar = useMemo(
     () =>
-      expandirUnidades(
-        arboles
-          .filter((a) => !a.huertoId || a.huertoId === huerto?.id)
-          .map((a) => ({ especie: a.especie, cantidad: a.cantidad })),
-      ).length,
+      arboles.reduce(
+        (total, a) =>
+          !a.huertoId || a.huertoId === huerto?.id ? total + cantidadUnidades(a.cantidad) : total,
+        0,
+      ),
     [arboles, huerto?.id],
   );
   const unidadesNuevas = useMemo(
     () =>
-      expandirUnidades(
-        arboles
-          .filter((a) => !a.huertoId)
-          .map((a) => ({ especie: a.especie, cantidad: a.cantidad })),
-      ).length,
+      arboles.reduce((total, a) => (!a.huertoId ? total + cantidadUnidades(a.cantidad) : total), 0),
     [arboles],
   );
   const nadaPorSincronizar = unidadesALanzar === 0 && arbolesPlano.length === 0;
