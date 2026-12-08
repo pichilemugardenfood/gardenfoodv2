@@ -39,7 +39,7 @@ export function FotoSobre({
       alt=""
       fill
       sizes={sizes}
-      priority={prioridad}
+      loading={prioridad ? "eager" : undefined}
       className={cn(
         "transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04] motion-reduce:transition-none",
         tipo === "recorte" ? "object-contain p-[12%] mix-blend-multiply dark:mix-blend-normal" : "object-cover",

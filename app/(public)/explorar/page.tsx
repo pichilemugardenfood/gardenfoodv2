@@ -61,7 +61,7 @@ export default async function ExplorarPage() {
         ))}
       </nav>
 
-      {grupos.map(({ grupo, especies }) => (
+      {grupos.map(({ grupo, especies }, gi) => (
         <section
           key={grupo}
           id={`grupo-${grupo.toLowerCase().replace(/\s+/g, "-")}`}
@@ -72,11 +72,12 @@ export default async function ExplorarPage() {
             {grupo}
           </h2>
           <ul className="mt-6 grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 sm:gap-x-4 lg:grid-cols-4 xl:grid-cols-5">
-            {especies.map((especie) => (
+            {especies.map((especie, ei) => (
               <li key={especie.slug}>
                 <SobreEspecie
                   especie={especie}
                   mesActual={mesActual}
+                  prioridad={gi === 0 && ei < 5}
                   bloqueada={esAnonimo && !esMuestraGratuis(especie.slug)}
                   sizes="(min-width: 1280px) 18vw, (min-width: 1024px) 22vw, (min-width: 640px) 30vw, 46vw"
                 />

@@ -21,7 +21,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
               alt=""
               width={720}
               height={720}
-              priority
+              loading="eager"
               className="h-auto max-h-[62vh] w-auto max-w-[78%] object-contain mix-blend-multiply"
             />
           </div>
@@ -41,7 +41,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
               <BrandMark />
               <span className="font-heading text-[17px] font-bold tracking-[-0.03em]">GardenFood</span>
             </Link>
-            <Image src="/frutas/duraznero.webp" alt="" width={120} height={120} priority className="pointer-events-none absolute -right-3 -bottom-6 size-[104px] mix-blend-multiply dark:mix-blend-normal" />
+            <Image src="/frutas/duraznero.webp" alt="" width={120} height={120} loading="eager" className="pointer-events-none absolute -right-3 -bottom-6 size-[104px] mix-blend-multiply dark:mix-blend-normal" />
           </div>
 
           <div className="flex min-h-0 flex-1 overflow-y-auto px-4 pt-8 pb-10 sm:p-8 lg:p-12">
