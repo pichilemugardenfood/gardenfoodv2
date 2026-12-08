@@ -123,9 +123,7 @@ begin
 end;
 $$;
 
--- Registro en el historial, igual que scripts/aplicar_migraciones.mjs.
-insert into supabase_migrations.schema_migrations (version, name)
-values (to_char(now() at time zone 'utc', 'YYYYMMDDHH24MISS'), 'repara_texto_doble_codificado')
-on conflict do nothing;
+-- Sin registro en supabase_migrations.schema_migrations: en este proyecto
+-- (gardenfood-v2) ese esquema no existe y el insert abortaba la transacción.
 
 commit;
