@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { especieDelCatalogo } from "@/lib/agronomy/especieValida";
 import { createClient } from "@/lib/supabase/server";
 import type { ArbolUpdate } from "@/lib/supabase/tipos";
 import { ESPECIES } from "@/lib/agronomy";
@@ -32,7 +33,7 @@ export async function listarEspecies(): Promise<
 }
 
 const AGREGAR_CULTIVO = z.object({
-  especie: z.string().min(1).max(80),
+  especie: especieDelCatalogo,
   cantidad: z.number().int().min(1).max(1000).default(1),
 });
 
@@ -177,7 +178,7 @@ export async function eliminarTarea(id: string) {
 
 const AGREGAR_TAREA = z.object({
   fecha: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-  especie: z.string().nullable().optional(),
+  especie: especieDelCatalogo.nullable().optional(),
   tipo: z.enum(["riego", "nutricion", "sanidad", "personalizada"]),
   texto: z.string().min(1).max(300),
   origenId: z.string().nullable().optional(),
@@ -209,7 +210,7 @@ export async function agregarTarea(input: z.infer<typeof AGREGAR_TAREA>) {
 }
 
 const AGREGAR_ARBOL = z.object({
-  especie: z.string().min(1).max(80),
+  especie: especieDelCatalogo,
   cantidad: z.number().int().min(1).max(1000).default(1),
   fechaPlantacion: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
   observaciones: z.string().max(500).nullable().optional(),
@@ -255,7 +256,7 @@ export async function agregarArbol(input: z.input<typeof AGREGAR_ARBOL>) {
 }
 
 const ACTUALIZAR_ARBOL = z.object({
-  especie: z.string().min(1).max(80).optional(),
+  especie: especieDelCatalogo.optional(),
   cantidad: z.number().int().min(1).max(1000).optional(),
   fechaPlantacion: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
   observaciones: z.string().max(500).nullable().optional(),
@@ -443,7 +444,7 @@ export async function marcarAsistenteCompletado() {
 /* ---------- Cuidados por especie: «Lo eché» (Propuesta E / módulo Especies) ---------- */
 
 const REGISTRAR_APLICACION = z.object({
-  especie: z.string().min(1).max(80),
+  especie: especieDelCatalogo,
   arbolId: z.string().uuid().nullable().optional(),
   huertoId: z.string().uuid().nullable().optional(),
   momento: z.string().min(1).max(80),
