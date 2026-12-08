@@ -16,6 +16,8 @@ import {
 } from "@/components/ui/select";
 import { agregarCultivo } from "@/lib/huerto/actions";
 import type { Especie } from "@/lib/agronomy";
+import { AvisoRiesgoEspecie, EtiquetaEspecieAptitud } from "@/components/huerto/AptitudEspecie";
+import { useAptitudZona } from "@/hooks/useAptitudZona";
 
 type Uso = { actual: number; limite: number | null };
 
@@ -23,6 +25,7 @@ export function AgregarCultivo({ especies, uso }: { especies: Especie[]; uso?: U
   const [especie, setEspecie] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const router = useRouter();
+  const { aptitud } = useAptitudZona();
 
   const enLimite = !!uso && uso.limite !== null && uso.actual >= uso.limite;
 
@@ -84,13 +87,17 @@ export function AgregarCultivo({ especies, uso }: { especies: Especie[]; uso?: U
             <SelectValue placeholder="Elige una especie…" />
           </SelectTrigger>
           <SelectContent className="max-h-72">
-            {especies.map((e) => (
-              <SelectItem key={e.dbKey} value={e.dbKey}>
-                {e.nombre} — {e.clima}
-              </SelectItem>
-            ))}
+            {especies.map((e) => {
+              const a = aptitud(e.dbKey);
+              return (
+                <SelectItem key={e.dbKey} value={e.dbKey} disabled={a.bloqueada}>
+                  <EtiquetaEspecieAptitud nombre={e.nombre} sufijo={`— ${e.clima}`} aptitud={a} />
+                </SelectItem>
+              );
+            })}
           </SelectContent>
         </Select>
+        <AvisoRiesgoEspecie dbKey={especie} aptitud={especie ? aptitud(especie) : null} />
       </div>
       <div className="flex flex-col gap-2">
         <p className="text-xs text-muted-foreground">

@@ -201,7 +201,11 @@ export interface HuertoResumen {
   id: string;
   nombre: string;
   superficieM2: number;
-  centro: { lat: number; lng: number } | null;
+  /**
+   * Centro del polígono. `comuna` es la que el usuario fijó para el huerto, o
+   * `null` si nunca la fijó (entonces se toma la del centroide más cercano).
+   */
+  centro: { lat: number; lng: number; comuna?: string | null } | null;
   feature: TerrenoFeature | null;
 }
 

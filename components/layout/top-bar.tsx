@@ -3,20 +3,15 @@ import { ShieldCheck, User } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { BrandMark } from "@/components/layout/BrandMark";
+import { SeccionesNav } from "@/components/layout/SeccionesNav";
 import { SignOutButton } from "@/components/layout/SignOutButton";
 import { createClient } from "@/lib/supabase/server";
 
-const LINKS_USUARIO = [
-  { href: "/huerto", label: "Mi huerto" },
-  { href: "/recomendadas", label: "Recomendadas" },
-  { href: "/calendario", label: "Calendario" },
-  { href: "/cosechas", label: "Cosechas" },
-  { href: "/explorar", label: "Biblioteca" },
-] as const;
-
+/* Sin «Calculadoras»: se sacó de la navegación de visita. Antes de
+   registrarse la calculadora entregaba gratis el resultado que la cuenta
+   promete, y competía con «Crear cuenta». La ruta sigue existiendo. */
 const LINKS_VISITA = [
   { href: "/explorar", label: "Especies" },
-  { href: "/calculadoras", label: "Calculadoras" },
   { href: "/pricing", label: "Planes" },
 ] as const;
 
@@ -36,7 +31,7 @@ function GuestNav() {
         ))}
       </ul>
       {/* En móvil solo Especies + Entrar: la marca, dos textos y la píldora
-          caben en 360 px sin desbordar. Calculadoras y Planes viven en el pie. */}
+          caben en 360 px sin desbordar. Planes vive en el pie. */}
       <Link
         href="/explorar"
         className="inline-flex h-10 items-center rounded-full px-3 text-[14px] font-medium text-foreground/80 hover:text-foreground md:hidden"
@@ -62,20 +57,9 @@ function GuestNav() {
 function UserNav({ esAdmin }: { esAdmin?: boolean }) {
   return (
     <nav aria-label="Principal" className="flex items-center gap-1 sm:gap-2">
-      {/* Los 5 links + Admin + Perfil + salir necesitan ~760 px con la marca:
-          arrancan en lg (1024). Debajo, la barra inferior hace de navegación. */}
-      <ul className="hidden items-center lg:flex">
-        {LINKS_USUARIO.map(({ href, label }) => (
-          <li key={href}>
-            <Link
-              href={href}
-              className="inline-flex h-10 items-center rounded-full px-3 text-[14px] font-medium text-foreground/80 transition-colors hover:text-foreground"
-            >
-              {label}
-            </Link>
-          </li>
-        ))}
-      </ul>
+      {/* Los 3 botones de sección arrancan en lg (1024). Debajo, la barra
+          inferior hace de navegación con los mismos tres. */}
+      <SeccionesNav />
       {esAdmin ? (
         <Button variant="ghost" size="sm" className="text-primary" render={<Link href="/admin" />}>
           <ShieldCheck data-icon="inline-start" />

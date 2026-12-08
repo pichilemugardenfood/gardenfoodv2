@@ -60,6 +60,14 @@ export const PLANS: PlanDef[] = [
 
 export const PAID_TIERS: PlanTier[] = ["huertero", "cosecha", "full"];
 
+/**
+ * Los pagos con Mercado Pago todavía no están listos para producción. Mientras
+ * esté apagado, /pricing muestra los planes con un aviso de «Muy pronto» y la
+ * API de suscripción no crea cobros. Se enciende con
+ * `NEXT_PUBLIC_PAGOS_HABILITADOS=true` (es pública porque la lee la página).
+ */
+export const PAGOS_HABILITADOS = process.env.NEXT_PUBLIC_PAGOS_HABILITADOS === "true";
+
 export function isPaidTier(plan: string | null | undefined): plan is PlanTier {
   return !!plan && (PAID_TIERS as string[]).includes(plan);
 }

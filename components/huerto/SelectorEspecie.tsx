@@ -1,5 +1,7 @@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ESPECIES } from "@/lib/agronomy";
+import type { AptitudEspecie } from "@/lib/agronomy/aptitud";
+import { EtiquetaEspecieAptitud } from "@/components/huerto/AptitudEspecie";
 
 /**
  * Selector de especie para plantar, fuera del mapa.
@@ -26,7 +28,10 @@ export function SelectorEspecie({
   onChange,
   deshabilitado = false,
   className = "",
+  aptitud,
 }: {
+  /** Aptitud por zona: las «no» salen deshabilitadas con su razón. */
+  aptitud?: (dbKey: string) => AptitudEspecie;
   /** `dbKey` de la especie activa. */
   valor: string | null;
   onChange: (dbKey: string | null) => void;
@@ -57,11 +62,14 @@ export function SelectorEspecie({
         <SelectValue>{(v: string | null) => nombreDe(v)}</SelectValue>
       </SelectTrigger>
       <SelectContent className="max-h-72">
-        {especies.map((e) => (
-          <SelectItem key={e.dbKey} value={e.dbKey}>
-            {e.nombre}
-          </SelectItem>
-        ))}
+        {especies.map((e) => {
+          const a = aptitud?.(e.dbKey);
+          return (
+            <SelectItem key={e.dbKey} value={e.dbKey} disabled={a?.bloqueada}>
+              {a ? <EtiquetaEspecieAptitud nombre={e.nombre} aptitud={a} /> : e.nombre}
+            </SelectItem>
+          );
+        })}
       </SelectContent>
     </Select>
   );
