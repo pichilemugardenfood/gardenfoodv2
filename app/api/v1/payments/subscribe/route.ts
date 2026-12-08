@@ -117,7 +117,7 @@ export async function POST(request: Request) {
     created = await createSubscription({
       externalReference: draft.id,
       payerEmail: email,
-      reason: `GardenFood ${plan.name} ${interval === "yearly" ? "anual" : "mensual"}`,
+      reason: `AgroFrutal ${plan.name} ${interval === "yearly" ? "anual" : "mensual"}`,
       transactionAmount: amount,
       interval,
       backUrl,

@@ -29,10 +29,10 @@ const SITE_URL = rawSiteUrl.trim().replace(/^["']|["']$/g, "");
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  applicationName: "GardenFood",
+  applicationName: "AgroFrutal",
   title: {
-    default: "GardenFood — tu huerto frutal, por comuna",
-    template: "%s · GardenFood",
+    default: "AgroFrutal — tu huerto frutal, por comuna",
+    template: "%s · AgroFrutal",
   },
   description:
     "Cuándo podar, regar y qué fertilizante necesita tu tierra: consejos agronómicos por comuna para Chile.",
@@ -50,17 +50,17 @@ export const metadata: Metadata = {
     type: "website",
     locale: "es_CL",
     url: "/",
-    siteName: "GardenFood",
-    title: "GardenFood — tu huerto frutal, por comuna",
+    siteName: "AgroFrutal",
+    title: "AgroFrutal — tu huerto frutal, por comuna",
     description:
       "Consejos agronómicos por comuna para tu huerto frutal en Chile.",
     images: [
-      { url: "/og.png", width: 1200, height: 630, alt: "GardenFood" },
+      { url: "/og.png", width: 1200, height: 630, alt: "AgroFrutal" },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "GardenFood — tu huerto frutal, por comuna",
+    title: "AgroFrutal — tu huerto frutal, por comuna",
     description:
       "Consejos agronómicos por comuna para tu huerto frutal en Chile.",
     images: ["/og.png"],
@@ -68,19 +68,23 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
   appleWebApp: {
     capable: true,
-    title: "GardenFood",
+    title: "AgroFrutal",
     statusBarStyle: "default",
   },
 };
 
 const jsonLd = {
   "@context": "https://schema.org",
-  "@type": "Organization",
-  name: "GardenFood",
+  "@type": "WebSite",
+  name: "AgroFrutal",
   url: SITE_URL,
   description:
     "Consejos agronómicos por comuna para tu huerto frutal en Chile.",
-  logo: `${SITE_URL}/icon.png`,
+  publisher: {
+    "@type": "Organization",
+    name: "GardenFood",
+    logo: `${SITE_URL}/icon.png`,
+  },
 };
 
 export const viewport: Viewport = {

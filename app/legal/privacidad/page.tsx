@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Política de Privacidad — GardenFood",
+  title: "Política de Privacidad",
   robots: { index: false, follow: false },
 };
 
@@ -73,7 +73,7 @@ export default function PrivacidadPage() {
         No vendemos ni entregamos tus datos personales. El modelo es clean-room: una marca compra
         la entrega de publicidad contra un segmento (por ejemplo, «personas interesadas en fertilizantes orgánicos») y recibe solo reportes de entrega agregados — impresiones, clics
         y CTR de grupos de mínimo 50 usuarios, sin ningún dato identificable. Los datos personales
-        nunca salen de GardenFood. Tus datos solo se computan en esos segmentos si tienes vigente
+        nunca salen de AgroFrutal. Tus datos solo se computan en esos segmentos si tienes vigente
         el consentimiento «Compartir con socios comerciales» (revocable en cualquier momento desde
         tu perfil); la publicidad contextual se sirve sin datos de comportamiento y la
         personalizada únicamente con tu consentimiento.

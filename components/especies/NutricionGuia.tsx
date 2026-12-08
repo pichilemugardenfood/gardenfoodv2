@@ -602,7 +602,7 @@ export function NutricionGuia({
             ))}
           </div>
           <p className="text-xs leading-relaxed text-muted-foreground">
-            Preparado por Gardenfood a partir del Boletín INIA N° 426 y de estudios de INIA, la
+            Preparado por GardenFood a partir del Boletín INIA N° 426 y de estudios de INIA, la
             Universidad de Concepción y la Universidad de Talca. Estas cantidades reponen lo que la
             planta se lleva en una temporada; no reemplazan un análisis de suelo. Verifica siempre la
             etiqueta del envase: cambia entre proveedores.
