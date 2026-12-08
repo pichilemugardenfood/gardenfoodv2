@@ -16,6 +16,13 @@ export interface ComunaEntry {
   lng: number;
 }
 
+export interface RegionEntry {
+  /** Nombre oficial, el que guarda dim_comunas (p. ej. «Metropolitana de Santiago»). */
+  region: string;
+  /** Nombre para selectores y etiquetas (p. ej. «Metropolitana»). */
+  corto: string;
+}
+
 /**
  * La viabilidad y las comunas que usa la app, leídas de la base.
  *
@@ -30,7 +37,7 @@ export interface ComunaEntry {
  */
 let datos: DatosBase = BASE_GENERADA;
 let firma = firmaDe(BASE_GENERADA);
-let derivados: { viabilidad: Record<string, Record<number, ViabilidadEntry>>; comunas: ComunaEntry[] } | null = null;
+let derivados: { viabilidad: Record<string, Record<number, ViabilidadEntry>>; comunas: ComunaEntry[]; regiones: RegionEntry[] } | null = null;
 
 /** Huella de los datos (FNV-1a), para saber si cambiaron sin compararlos enteros. */
 export function firmaDe(d: DatosBase): string {
@@ -52,6 +59,9 @@ export function firmaBaseAgro(): string {
 /** Reemplaza los datos vigentes. Idempotente: con la misma firma no hace nada. */
 export function usarBaseAgro(nuevos: DatosBase | null | undefined, firmaNueva?: string): void {
   if (!nuevos) return;
+  // Datos con otra forma (p. ej. de una caché anterior a un cambio de
+  // formato): se ignoran y sigue lo vigente, en vez de romper la página.
+  if (!Array.isArray(nuevos.comunas) || !Array.isArray(nuevos.regiones) || typeof nuevos.viabilidad !== "object") return;
   const f = firmaNueva ?? firmaDe(nuevos);
   if (f === firma) return;
   datos = nuevos;
@@ -68,13 +78,19 @@ function derivar() {
     viabilidad[k] = porZona;
   }
   const comunas = datos.comunas.map(([comuna, region, zonaId, lat, lng]) => ({ comuna, region, zonaId, lat, lng }));
-  derivados = { viabilidad, comunas };
+  const regiones = datos.regiones.map(([region, corto]) => ({ region, corto }));
+  derivados = { viabilidad, comunas, regiones };
   return derivados;
 }
 
 /** Matriz especie (dbKey) → zona → veredicto y razón. */
 export function viabilidades(): Record<string, Record<number, ViabilidadEntry>> {
   return derivar().viabilidad;
+}
+
+/** Las regiones de norte a sur: nombre oficial (el de dim_comunas) y nombre corto. */
+export function regionesCatalogo(): RegionEntry[] {
+  return derivar().regiones;
 }
 
 /** Las comunas del catálogo, ordenadas por nombre. */

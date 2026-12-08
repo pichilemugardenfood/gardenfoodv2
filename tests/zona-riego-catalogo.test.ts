@@ -34,9 +34,9 @@ function zonaRiegoDeZonaId(zonaId: number | null | undefined): string {
   return "S2";
 }
 
-/** Las 346 comunas vienen de data/dim_comunas.csv, versionado. */
+/** Las 346 comunas vienen de tests/fixtures/dim_comunas.csv (foto fija del catálogo). */
 function cargarComunas(): Comuna[] {
-  const csv = readFileSync(join(process.cwd(), "data", "dim_comunas.csv"), "utf8");
+  const csv = readFileSync(join(process.cwd(), "tests", "fixtures", "dim_comunas.csv"), "utf8");
   const lineas = csv.split("\n").filter((l) => !l.startsWith("#") && l.trim());
   const cab = lineas[0].split(",");
   const iComuna = cab.indexOf("comuna");

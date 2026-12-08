@@ -123,7 +123,7 @@ describe("los tres nombres que cambian en pantalla", () => {
 });
 
 describe("por qué el mapa comuna→zona NO se migró", () => {
-  const csv = readFileSync(join(process.cwd(), "data", "dim_comunas.csv"), "utf8");
+  const csv = readFileSync(join(process.cwd(), "tests", "fixtures", "dim_comunas.csv"), "utf8");
   const lineas = csv.split("\n").filter((l) => !l.startsWith("#") && l.trim());
   const cab = lineas[0].split(",");
   const iZona = cab.indexOf("zona_agro_id");

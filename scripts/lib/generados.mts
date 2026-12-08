@@ -22,6 +22,9 @@ ${especies}
   comunas: [
 ${d.comunas.map((c) => `    ${lit(c)},`).join("\n")}
   ],
+  regiones: [
+${d.regiones.map((r) => `    ${lit(r)},`).join("\n")}
+  ],
 };
 `;
 }

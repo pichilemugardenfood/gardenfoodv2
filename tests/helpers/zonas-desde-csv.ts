@@ -44,7 +44,7 @@ const COLUMNAS = [
 ] as const;
 
 function cargar(): Record<number, ZonaCatalogo> {
-  const csv = readFileSync(join(process.cwd(), "data", "dim_zonas_agro.csv"), "utf8");
+  const csv = readFileSync(join(process.cwd(), "tests", "fixtures", "dim_zonas_agro.csv"), "utf8");
   // \r?\n: con core.autocrlf (Windows) el CSV llega en CRLF y la última
   // columna quedaba como "estacion_agromet\r".
   const lineas = csv.split(/\r?\n/).filter((l) => !l.startsWith("#") && l.trim());

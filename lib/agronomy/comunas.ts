@@ -1,7 +1,7 @@
 // Catálogo de comunas: sale de la base (dim_comunas) a través de base.ts.
 // Acá quedan las búsquedas por nombre; la lista ya no se escribe a mano.
 
-import { comunasCatalogo, type ComunaEntry } from "./base";
+import { comunasCatalogo, regionesCatalogo, type ComunaEntry } from "./base";
 
 export type { ComunaEntry } from "./base";
 
@@ -84,14 +84,15 @@ export function claveRegion(region: string | null | undefined): string {
     .trim();
 }
 
-const REGIONES_NORTE_A_SUR = [
-  "Arica y Parinacota", "Tarapacá", "Antofagasta", "Atacama", "Coquimbo", "Valparaíso",
-  "Metropolitana", "O'Higgins", "Maule", "Ñuble", "Biobío", "Araucanía", "Los Ríos",
-  "Los Lagos", "Aysén", "Magallanes",
-].map(claveRegion);
-
-/** Posición de la región de norte a sur, para ordenar selectores (99 si no se reconoce). */
+/** Posición de la región de norte a sur (dim_regiones.orden), para ordenar selectores (99 si no se reconoce). */
 export function ordenRegion(region: string | null | undefined): number {
-  const i = REGIONES_NORTE_A_SUR.indexOf(claveRegion(region));
+  const clave = claveRegion(region);
+  const i = regionesCatalogo().findIndex((r) => claveRegion(r.region) === clave);
   return i < 0 ? 99 : i;
+}
+
+/** Nombre corto de la región («Metropolitana de Santiago» → «Metropolitana»); el mismo texto si no se reconoce. */
+export function nombreCortoRegion(region: string): string {
+  const clave = claveRegion(region);
+  return regionesCatalogo().find((r) => claveRegion(r.region) === clave)?.corto ?? region;
 }

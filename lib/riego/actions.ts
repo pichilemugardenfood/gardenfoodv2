@@ -83,8 +83,6 @@ export interface RiegoEspecieRow {
   nombreCientifico: string;
   grupo: string;
   mantencionL: number;
-  suelo: string;
-  ph: string;
   copaRefM: number;
 }
 
@@ -184,7 +182,7 @@ const getRiegoEspecie = unstable_cache(
     // del Excel cuelgan de especie_id.
     const { data: ficha } = await supabase
       .from("dim_especies")
-      .select("especie_id, alias_riego, nombre_en_excel_riego, nombre_cientifico, grupo, riego_mantencion_l, suelo_preferido, ph_ideal, copa_ref_m")
+      .select("especie_id, alias_riego, nombre_en_excel_riego, nombre_cientifico, grupo, riego_mantencion_l, copa_ref_m")
       .eq("alias_riego", dbKey)
       .maybeSingle();
     if (!ficha) return null;
@@ -224,8 +222,6 @@ const getRiegoEspecie = unstable_cache(
             nombreCientifico: especie.data.nombre_cientifico as string,
             grupo: especie.data.grupo as string,
             mantencionL: N(especie.data.riego_mantencion_l),
-            suelo: especie.data.suelo_preferido as string,
-            ph: especie.data.ph_ideal as string,
             copaRefM: N(especie.data.copa_ref_m, 2),
           }
         : null,

@@ -12,6 +12,8 @@
     "datos:generar": "tsx scripts/generar_base_agro.mts",
     "datos:comprobar": "tsx scripts/generar_base_agro.mts --comprobar",
     "datos:auditar": "tsx scripts/auditar_coherencia_viabilidad.mjs",
+    "datos:tipos": "supabase gen types typescript --remote --schema public > types/database.types.tmp && node scripts/cabecera_tipos.mjs",
+    "datos:esquema": "node scripts/generar_esquema_json.mjs",
     "marca": "node scripts/generate-marca.mjs && node scripts/patch-og-marca.mjs && node scripts/check-marca.mjs",
     "marca:check": "node scripts/check-marca.mjs"
   },

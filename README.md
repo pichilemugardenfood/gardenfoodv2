@@ -98,11 +98,13 @@ El registro y el reset de contraseña usan un callback PKCE server-side en `/aut
 
 Supabase (PostgreSQL) es la **única fuente** de los datos agronómicos y de usuario. Las migraciones viven en `supabase/migrations/`. Los cambios en producción se ensayan antes con `rollback` y después se aplican con `supabase db query --remote -f <archivo>`.
 
-La base tiene tres zonas:
+La base tiene tres zonas, más el esquema `archivo`, que guarda lo importado que la app no usa. Ese esquema no se expone por la API.
+
+Para ver el esquema completo e interactivo, abre `/esquema` en la app. Se regenera con `pnpm datos:esquema`.
 
 | Zona | Tablas | Quién escribe |
 | --- | --- | --- |
-| **Catálogo** (`dim_*`) | Comunas, zonas, macrozonas, especies, meses, suelos, edades… Cada una tiene una llave y nada más se repite. | Migraciones |
+| **Catálogo** (`dim_*`, `cat_*`) | Regiones, comunas, zonas, macrozonas, especies, meses, suelos, edades, fertilizantes… Cada una tiene una llave y nada más se repite. | Migraciones |
 | **Hechos agronómicos** (`fact_*`, `especies_*`) | Datos de cada especie, cruzados con una dimensión: por zona, macrozona, mes, etapa o posición (`n`). | Migraciones |
 | **Usuarios** (`perfiles`, `gf_*`) | Huertos, árboles, tareas, suscripciones, consentimiento y telemetría. | La app (con RLS) |
 
@@ -112,6 +114,8 @@ La ubicación de un usuario es **solo su comuna**. La región, la zona agroclim�
 
 ```mermaid
 erDiagram
+    dim_regiones ||--o{ dim_comunas : "region"
+    dim_regiones ||--o{ dim_zonas_agro : "region"
     dim_macrozonas ||--o{ dim_comunas : "macrozona_id"
     dim_zonas_agro ||--o{ dim_comunas : "zona_agro_id"
     dim_zonas_riego ||--o{ dim_comunas : "zona_riego_id"
@@ -120,12 +124,17 @@ erDiagram
     dim_comunas {
         text comuna_id PK
         text comuna UK "nombre oficial; lo referencian perfiles y huertos"
-        text region
+        text region FK
         text macrozona_id FK
         int zona_agro_id FK
         text zona_riego_id FK
         float lat
         float lng
+    }
+    dim_regiones {
+        text region PK "nombre oficial"
+        text nombre_corto "el que se muestra"
+        int orden "de norte a sur"
     }
     dim_macrozonas {
         text macrozona_id PK "NOR VAL RM CSU TRA SUR"
@@ -135,6 +144,7 @@ erDiagram
     dim_zonas_agro {
         int zona_agro_id PK "1 a 20"
         text zona_agro
+        text region FK "región principal de la zona"
         text tipo_clima
     }
     dim_zonas_riego {
@@ -379,7 +389,7 @@ flowchart LR
    - llave primaria;
    - llaves foráneas a las dimensiones: `ON DELETE RESTRICT` hacia el catálogo y `ON DELETE CASCADE` desde `auth.users`;
    - RLS activado.
-5. **Toda corrección de datos pasa por una migración.** Primero se ensaya con `rollback`, después se aplica. Luego se corre `pnpm datos:generar` y se hace commit de las copias.
+5. **Toda corrección de datos pasa por una migración.** Primero se ensaya con `rollback`, después se aplica. Luego se corren `pnpm datos:generar` y `pnpm datos:tipos`, y se hace commit de lo que cambie. Los CSV de `tests/fixtures/` son fotos fijas para los tests, no la fuente.
 
 Excepciones deliberadas, que no deben multiplicarse:
 
@@ -391,23 +401,12 @@ Excepciones deliberadas, que no deben multiplicarse:
 
 #### Pendientes conocidos
 
-Lo que la app lee está normalizado y el CI lo comprueba. Quedan estos restos del Excel original:
+Lo que la app lee está normalizado y el CI lo comprueba. Quedan estos pendientes:
 
-- **pH y suelo están dos veces y no coinciden.** `dim_especies.ph_ideal` y `suelo_preferido` (página de riego) contra `especies_bc.ph` y `tipo_suelo` (ficha). Por ejemplo, el cerezo dice 6.0–7.0 en una y 6.5 a 7.5 en la otra.
-- **`dim_especies` repite 5 columnas de `fact_nutrientes_anual`:** rendimiento, marco, densidad, parcialización y confianza. Hoy los valores son iguales.
-- **Tablas importadas que la app no usa:**
-  - `fact_plagas`, que se superpone con `fact_sanidad`;
-  - `fact_labores_mes` y `fact_manejo_estacion`, que se superponen con `fact_tareas_mes`;
-  - `fact_fert_programa`, `fact_fert_organica`, `fact_nutrientes_anual`, `cat_fert_casero`, `cat_fert_tecnico`, `dim_parcializacion`, `dim_edad_nutricion` y `fact_sugerencias`.
-
-  Hay que decidir si se integran o se borran.
-- **Textos repetidos junto a su llave:** `mes` junto a `mes_n` en las tablas `fact_*_mes`, y `macrozona` en `fact_fenologia`. Hoy coinciden en todas las filas.
+- **La guía de fertilización sale de un JSON en el código** (`supabase/fertilizacion_seed.json`, de 600 KB) y no de `fact_fert_programa`, `cat_fert_casero` ni `dim_edad_nutricion`. Los datos coinciden; falta cambiar la lectura (fase 5b).
 - **Viabilidad en dos niveles:** `fact_fenologia.viable` (macrozona) y `fact_viabilidad_zona` (zona). La auditoría vigila que sean coherentes.
-- **Restos sin uso:**
-  - `perfiles.terreno_geojson` y `tipo_huerto` quedaron de antes de `gf_huertos`;
-  - `_respaldo_mojibake_0049` es un respaldo temporal;
-  - `gf_user_audiences.user_id` tiene dos llaves foráneas.
-- **La región es texto libre** en `dim_comunas`; no existe una tabla `dim_regiones`.
+- **Zona y macrozona en el código:** `MACROZONA_MAP` y el mapeo de regiones de la guía de fertilización. La zona 12 abarca comunas de dos macrozonas, así que no se puede derivar de la zona sola.
+- **Llaves `clave` de texto concatenado** (por ejemplo `especie_id|mes_n`) en algunas tablas `fact_*`, en vez de una llave compuesta. Hoy son coherentes en todas las filas.
 
 ## Scripts
 
@@ -421,6 +420,8 @@ Lo que la app lee está normalizado y el CI lo comprueba. Quedan estos restos de
 | `pnpm datos:generar`   | Regenera las copias de respaldo desde la base |
 | `pnpm datos:comprobar` | Falla si una copia difiere de la base (CI)    |
 | `pnpm datos:auditar`   | Busca incoherencias entre viabilidad y clima  |
+| `pnpm datos:tipos`     | Regenera `types/database.types.ts` desde la base |
+| `pnpm datos:esquema`   | Regenera el diagrama interactivo de `/esquema` |
 
 ## Privacidad y consentimiento
 

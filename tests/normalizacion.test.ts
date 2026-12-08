@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { zonaDesdeClima } from "@/lib/agronomy/catalogo";
-import { claveRegion, ubicacionDeComuna } from "@/lib/agronomy/comunas";
+import { claveRegion, nombreCortoRegion, ordenRegion, ubicacionDeComuna } from "@/lib/agronomy/comunas";
 import { audienceMatchesTargeting } from "@/lib/ads/targeting";
 
 const fila = { zona_agro_id: 1, zona_agro: "Arica", region: "Arica y Parinacota", tipo_clima: "Desértico", estacion_agromet: "X" };
@@ -69,6 +69,15 @@ describe("datos vigentes de la base", () => {
     }
     expect(firmaBaseAgro()).toBe(FIRMA_GENERADA);
     expect(getZonaIdDeComuna("Pichilemu")).toBe(11);
+  });
+
+  it("ignora datos con otra forma (caché anterior a un cambio de formato)", () => {
+    const vieja = structuredClone(BASE_GENERADA) as Partial<typeof BASE_GENERADA>;
+    delete vieja.regiones;
+    usarBaseAgro(vieja as typeof BASE_GENERADA, "otra-firma");
+    expect(firmaBaseAgro()).toBe(FIRMA_GENERADA);
+    expect(ordenRegion("Metropolitana de Santiago")).toBe(6);
+    expect(nombreCortoRegion("La Araucanía")).toBe("Araucanía");
   });
 
   it("la aptitud de un huerto usa la matriz vigente", () => {
