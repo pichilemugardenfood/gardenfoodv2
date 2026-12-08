@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowRight, Leaf, Mail, Lock, User, MapPinned } from "lucide-react";
+import { ArrowRight, Mail, Lock, User, MapPinned } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -137,17 +137,14 @@ export default function RegistroPage() {
 
   return (
     <>
-      <Card className="overflow-hidden rounded-[1.25rem] border-foreground/10 shadow-lg">
-        <div className="h-1 w-full bg-primary" aria-hidden />
+      <Card className="gap-6 overflow-visible rounded-none bg-transparent py-0 shadow-none ring-0 [--card-spacing:0px]">
         <CardHeader className="gap-3 pb-4">
           <div className="flex items-center justify-between gap-3">
-            <Badge variant="secondary" className="gap-1.5 rounded-full">
-              <Leaf className="size-3" /> Gratis · 2 minutos
-            </Badge>
-            <span className="font-mono text-[11px] uppercase tracking-wide text-muted-foreground">Paso 1 de 2</span>
+            <span className="text-[13px] font-semibold text-primary">Gratis · 2 minutos</span>
+            <span className="text-[13px] text-muted-foreground">Paso 1 de 2</span>
           </div>
           <div className="flex flex-col gap-1">
-            <CardTitle className="text-xl leading-none">Crear cuenta</CardTitle>
+            <CardTitle className="display text-[2.6rem] sm:text-5xl">Crear cuenta</CardTitle>
             <CardDescription className="text-[13px] leading-relaxed">
               Tu huerto a la medida de tu comuna. Sin tarjeta, cancela cuando quieras.
             </CardDescription>
@@ -312,7 +309,7 @@ export default function RegistroPage() {
           <div className="flex flex-col gap-3">
             <div className="flex items-center gap-2">
               <Separator className="flex-1" />
-              <span className="font-mono text-[11px] uppercase tracking-wide text-muted-foreground">¿ya tienes cuenta?</span>
+              <span className="text-[13px] text-muted-foreground">¿ya tienes cuenta?</span>
               <Separator className="flex-1" />
             </div>
             <Button variant="outline" className="h-11 w-full rounded-full" render={<Link href="/login" />}>

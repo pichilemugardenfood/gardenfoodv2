@@ -179,7 +179,7 @@ function TooltipCustomizado(props: {
   return (
     <div className="rounded-lg border bg-popover px-3 py-2 text-xs shadow-md">
       <p className="font-medium">{p.etiqueta}</p>
-      <p className="mt-0.5 font-mono tabular-nums">{Math.round(p.temp)} °C</p>
+      <p className="mt-0.5 tabular-nums ">{Math.round(p.temp)} °C</p>
       <p className="text-muted-foreground">{p.condicion}</p>
       <p className="text-muted-foreground">{p.probLluvia}% de lluvia</p>
     </div>

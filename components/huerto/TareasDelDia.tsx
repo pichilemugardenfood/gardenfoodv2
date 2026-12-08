@@ -75,7 +75,7 @@ export function TareaCard({ tarea }: { tarea: Tarea }) {
     >
       <div className="flex min-w-0 flex-col gap-0.5">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded bg-muted px-1.5 py-0.5 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+          <span className="rounded bg-muted px-1.5 py-0.5 text-[12px] font-medium text-muted-foreground">
             {ETIQUETA_TIPO[tarea.tipo]}
           </span>
           {tarea.especie ? (
@@ -144,7 +144,7 @@ export function TareasDelDia({ tareas }: { tareas: Tarea[] }) {
         >
           <div className="flex min-w-0 flex-col gap-0.5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded bg-muted px-1.5 py-0.5 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+              <span className="rounded bg-muted px-1.5 py-0.5 text-[12px] font-medium text-muted-foreground">
                 {ETIQUETA_TIPO[t.tipo]}
               </span>
               {t.especie ? (

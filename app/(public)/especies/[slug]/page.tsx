@@ -33,6 +33,6 @@ export default async function EspeciePage({
   const [comunas, zonas] = await Promise.all([getComunas(), getZonas()]);
 
   return (
-    <FichaEspecieView especie={especie} ficha={ficha} locked={locked} comunas={comunas} zonas={zonas} />
+    <FichaEspecieView enPagina especie={especie} ficha={ficha} locked={locked} comunas={comunas} zonas={zonas} />
   );
 }

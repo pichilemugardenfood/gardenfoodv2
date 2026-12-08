@@ -123,7 +123,7 @@ export default async function FichaEspecie(props: {
           programa.map((p) => {
             const activos = activosDe(p.detalle);
             return (
-              <Card key={`${p.metodo}-${p.orden}`} className="rounded-2xl shadow-sm">
+              <Card key={`${p.metodo}-${p.orden}`} className="rounded-2xl">
                 <CardHeader className="pb-3">
                   {/* El título son los meses, no el estado fenológico del XLSX
                       («cuando engorda la fruta»): es la calendarización la que
@@ -184,7 +184,7 @@ export default async function FichaEspecie(props: {
 
       {/* Fenología + trazabilidad */}
       <div className="grid gap-4 lg:grid-cols-2">
-        <Card className="rounded-2xl shadow-sm">
+        <Card className="rounded-2xl">
           <CardHeader className="pb-2">
             <CardTitle className="text-sm">Calendario anual · cuándo le toca</CardTitle>
             <CardDescription className="text-xs">
@@ -214,7 +214,7 @@ export default async function FichaEspecie(props: {
           </CardContent>
         </Card>
 
-        <Card className="rounded-2xl bg-muted/30 shadow-sm">
+        <Card className="rounded-2xl bg-muted/30">
           <CardHeader className="pb-2">
             <CardTitle className="text-sm">De dónde salen estos números</CardTitle>
           </CardHeader>

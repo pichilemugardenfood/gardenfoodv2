@@ -30,9 +30,9 @@ export function AdminTabs() {
             href={href}
             aria-current={activo ? "page" : undefined}
             className={cn(
-              "rounded-full px-3.5 py-1.5 text-sm font-medium whitespace-nowrap",
+              "inline-flex h-10 items-center rounded-full px-4 text-sm font-medium whitespace-nowrap transition-colors",
               activo
-                ? "bg-primary text-primary-foreground"
+                ? "bg-ink text-ink-foreground"
                 : "text-muted-foreground hover:bg-muted hover:text-foreground",
             )}
           >

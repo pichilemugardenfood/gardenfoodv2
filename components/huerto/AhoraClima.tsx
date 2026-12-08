@@ -102,13 +102,13 @@ function Dato({
 }) {
   return (
     <div className="flex flex-col gap-0.5">
-      <dt className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+      <dt className="flex items-center gap-1.5 text-[12px] font-medium text-muted-foreground">
         {Icono ? <Icono className="size-3" aria-hidden /> : null}
         {etiqueta}
       </dt>
       <dd
         className={cn(
-          "font-mono text-sm tabular-nums",
+          "tabular-nums text-sm ",
           valor ? "text-foreground" : "text-muted-foreground/50",
         )}
       >

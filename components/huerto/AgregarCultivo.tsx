@@ -74,7 +74,7 @@ export function AgregarCultivo({ especies, uso }: { especies: Especie[]; uso?: U
         <div className="flex items-center justify-between gap-2">
           <Label htmlFor="especie">Especie</Label>
           {uso && uso.limite !== null ? (
-            <span className="rounded-full bg-muted px-2 py-0.5 font-mono text-[11px] text-muted-foreground">
+            <span className="rounded-full bg-muted px-2 py-0.5 tabular-nums text-[11px] text-muted-foreground">
               {uso.actual}/{uso.limite} en plan gratuito
             </span>
           ) : null}

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Check, Minus } from "lucide-react";
 import { PLANS, type BillingInterval } from "@/lib/payments/plans";
 
 function formatCLP(n: number): string {
@@ -49,24 +50,28 @@ export default function PricingPage() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl py-10">
-      <div className="mb-8 text-center">
-        <h1 className="text-3xl font-bold">Planes GardenFood</h1>
-        <p className="mt-2 text-muted-foreground">
-          Lleva tu huerto al siguiente nivel. Cancela cuando quieras.
-        </p>
-        <div className="mt-4 inline-flex gap-1 rounded-full border p-1">
+    <div className="flex flex-col gap-10">
+      <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="display text-[3.25rem] sm:text-7xl lg:text-[5.5rem]">Planes</h1>
+          <p className="mt-4 max-w-[48ch] text-[17px] leading-relaxed text-foreground/75">
+            Empieza gratis. Pasa a un plan cuando tu huerto crezca. Cancela cuando quieras.
+          </p>
+        </div>
+        <div role="group" aria-label="Frecuencia de cobro" className="inline-flex shrink-0 gap-1 self-start rounded-full bg-muted p-1 sm:self-auto">
           <button
             type="button"
             onClick={() => setInterval("monthly")}
-            className={`rounded-full px-4 py-1 text-sm ${interval === "monthly" ? "bg-primary text-primary-foreground" : ""}`}
+            aria-pressed={interval === "monthly"}
+            className={`press h-10 rounded-full px-5 text-[14px] font-medium transition-colors ${interval === "monthly" ? "bg-ink text-ink-foreground" : "text-foreground/70 hover:text-foreground"}`}
           >
             Mensual
           </button>
           <button
             type="button"
             onClick={() => setInterval("yearly")}
-            className={`rounded-full px-4 py-1 text-sm ${interval === "yearly" ? "bg-primary text-primary-foreground" : ""}`}
+            aria-pressed={interval === "yearly"}
+            className={`press h-10 rounded-full px-5 text-[14px] font-medium transition-colors ${interval === "yearly" ? "bg-ink text-ink-foreground" : "text-foreground/70 hover:text-foreground"}`}
           >
             Anual (2 meses gratis)
           </button>
@@ -74,9 +79,9 @@ export default function PricingPage() {
       </div>
 
       {/* Aviso Ley del Consumidor: retracto, débito automático, cancelación */}
-      <div className="mx-auto mb-8 max-w-3xl rounded-xl border bg-muted/40 p-5">
+      <div id="terminos" className="scroll-mt-24 rounded-3xl bg-stage p-5 sm:p-7">
         <h2 className="mb-2 text-sm font-semibold">Condiciones de la contratación electrónica</h2>
-        <p className="text-sm text-muted-foreground">
+        <p className="max-w-[62ch] text-sm leading-relaxed text-muted-foreground">
           Al suscribirte contratas un servicio digital con <strong>débito automático
           recurrente</strong> vía Mercado Pago, con el monto e intervalo del plan elegido. Tienes{" "}
           <strong>derecho de retracto dentro de los 10 días corridos</strong> siguientes a la
@@ -102,8 +107,8 @@ export default function PricingPage() {
         </label>
       </div>
 
-      <div className="grid gap-6 md:grid-cols-4">
-        <Card className="flex flex-col border-dashed">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Card className="flex flex-col rounded-3xl py-6 ring-border [--card-spacing:--spacing(6)]">
           <CardHeader>
             <div className="flex items-center justify-between">
               <CardTitle>Gratis</CardTitle>
@@ -111,12 +116,12 @@ export default function PricingPage() {
             </div>
             <CardDescription>Prueba el huerto sin pagar nada.</CardDescription>
             <div className="mt-3">
-              <span className="text-3xl font-bold">$0</span>
+              <span className="font-heading text-4xl font-bold tracking-tight tabular-nums">$0</span>
               <span className="text-muted-foreground">/para siempre</span>
             </div>
           </CardHeader>
           <CardContent className="flex-1">
-            <ul className="space-y-2 text-sm">
+            <ul className="space-y-2.5 text-[14px]">
               {[
                 "Hasta 3 cultivos y 1 árbol",
                 "Calendario y tareas",
@@ -125,22 +130,22 @@ export default function PricingPage() {
                 "Calculadoras y diagnóstico",
                 "Con anuncios patrocinados",
               ].map((f) => (
-                <li key={f} className="flex gap-2">
-                  <span className="text-primary">✓</span>
+                <li key={f} className="flex gap-2.5">
+                  <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
                   <span>{f}</span>
                 </li>
               ))}
             </ul>
             <ul className="mt-4 space-y-2 border-t pt-4 text-sm text-muted-foreground">
               {["Sin logros", "Sin analítica de producción"].map((f) => (
-                <li key={f} className="flex gap-2">
-                  <span>✕</span>
+                <li key={f} className="flex gap-2.5">
+                  <Minus className="mt-0.5 size-4 shrink-0" aria-hidden />
                   <span>{f}</span>
                 </li>
               ))}
             </ul>
           </CardContent>
-          <CardFooter>
+          <CardFooter className="border-0 bg-transparent pt-2">
             <Button
               variant="outline"
               className="w-full"
@@ -157,7 +162,7 @@ export default function PricingPage() {
           return (
             <Card
               key={plan.tier}
-              className={`flex flex-col ${active ? "ring-2 ring-primary" : ""}`}
+              className={`flex flex-col rounded-3xl py-6 [--card-spacing:--spacing(6)] ${active ? "ring-2 ring-primary" : "ring-border"}`}
             >
               <CardHeader>
                 <div className="flex items-center justify-between">
@@ -166,21 +171,21 @@ export default function PricingPage() {
                 </div>
                 <CardDescription>{plan.tagline}</CardDescription>
                 <div className="mt-3">
-                  <span className="text-3xl font-bold">{formatCLP(price)}</span>
+                  <span className="font-heading text-4xl font-bold tracking-tight tabular-nums">{formatCLP(price)}</span>
                   <span className="text-muted-foreground">/{interval === "yearly" ? "año" : "mes"}</span>
                 </div>
               </CardHeader>
               <CardContent className="flex-1">
-                <ul className="space-y-2 text-sm">
+                <ul className="space-y-2.5 text-[14px]">
                   {plan.features.map((f) => (
-                    <li key={f} className="flex gap-2">
-                      <span className="text-primary">✓</span>
+                    <li key={f} className="flex gap-2.5">
+                      <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
                       <span>{f}</span>
                     </li>
                   ))}
                 </ul>
               </CardContent>
-              <CardFooter className="flex-col gap-3">
+              <CardFooter className="flex-col gap-3 border-0 bg-transparent pt-2">
                 <Button
                   className="w-full"
                   disabled={submitting || !terminosAceptados}
@@ -194,6 +199,11 @@ export default function PricingPage() {
                     ? "Redirigiendo a Mercado Pago…"
                     : "Suscribirse"}
                 </Button>
+                {!terminosAceptados ? (
+                  <a href="#terminos" className="text-center text-[13px] text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+                    Acepta las condiciones de arriba para suscribirte
+                  </a>
+                ) : null}
                 {error && active && (
                   <p className="text-sm text-destructive">{error}</p>
                 )}
@@ -203,8 +213,10 @@ export default function PricingPage() {
         })}
       </div>
 
-      {/* TEST mode helper — visible only when using TEST token (sandbox) */}
-      <details className="mx-auto mt-8 max-w-2xl rounded-lg border bg-muted/30 p-4 text-sm">
+      {/* Ayuda de sandbox: solo en desarrollo local. En producción (y en los
+          previews de Vercel) no se renderiza: expone datos de prueba. */}
+      {process.env.NODE_ENV !== "production" ? (
+      <details className="order-last rounded-2xl border border-border p-4 text-sm">
         <summary className="cursor-pointer font-medium">¿Cómo probar en sandbox? (solo TEST)</summary>
         <div className="mt-3 flex flex-col gap-2 text-muted-foreground">
           <p>En el checkout de Mercado Pago usa <b>exactamente</b>:</p>
@@ -219,6 +231,7 @@ export default function PricingPage() {
           <p className="text-xs">Prueba directa (sin pasar por tu app): <a className="underline" href="https://www.mercadopago.cl/subscriptions/checkout?preapproval_id=8ba5e1478a934b21983797727d4cf3bc&activation=true" target="_blank" rel="noopener">init_point de prueba huertero 9990</a> (payer `gardenfood.tester.1787264643@example.com`).</p>
         </div>
       </details>
+      ) : null}
     </div>
   );
 }

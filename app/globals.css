@@ -7,9 +7,13 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-fraunces);
+  --font-heading: var(--font-archivo);
+  --font-display: var(--font-archivo);
+  --color-stage: var(--stage);
+  --color-ink: var(--ink);
+  --color-ink-foreground: var(--ink-foreground);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -57,171 +61,190 @@
 }
 
 :root {
-  /* Cuaderno de campo: escritorio de papel cálido + fichas claras con tinta.
-     El fondo NO es blanco: oklch(0.93 0.028 92) ≈ #eee8d3. */
-  --background: oklch(0.93 0.028 92);
-  --foreground: oklch(0.23 0.05 150);
-  --card: oklch(0.975 0.014 95);
-  --card-foreground: oklch(0.23 0.05 150);
-  --popover: oklch(0.975 0.014 95);
-  --popover-foreground: oklch(0.23 0.05 150);
-  --primary: oklch(0.43 0.095 141);
-  --primary-foreground: oklch(0.985 0.012 100);
-  --secondary: oklch(0.9 0.024 92);
-  --secondary-foreground: oklch(0.3 0.06 150);
-  --muted: oklch(0.905 0.026 92);
-  --muted-foreground: oklch(0.43 0.03 145);
-  --accent: oklch(0.87 0.03 92);
-  --accent-foreground: oklch(0.32 0.06 150);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.83 0.025 92);
-  --input: oklch(0.83 0.025 92);
-  --ring: oklch(0.43 0.095 141);
-  /* Acento único para datos/detalles gráficos — nunca para CTA (eso es verde).
-     ≈ #b36139; solo tamaños grandes o gráficos por contraste. */
+  /* Sistema "Sobre de semillas": tinta sobre blanco, escenario gris para las
+     fotos y un solo verde de marca para acción y mes activo. El color de la
+     página lo ponen las fotos de fruta, no la interfaz. */
+  --background: #ffffff;
+  --foreground: #111111;
+  --card: #ffffff;
+  --card-foreground: #111111;
+  --popover: #ffffff;
+  --popover-foreground: #111111;
+  /* Verde GardenFood: blanco encima da 5,3:1. Único acento de la interfaz. */
+  --primary: #0a7d3e;
+  --primary-foreground: #ffffff;
+  --secondary: #f5f5f5;
+  --secondary-foreground: #111111;
+  --muted: #f5f5f5;
+  /* 4,9:1 sobre #f5f5f5 y 5,3:1 sobre blanco. */
+  --muted-foreground: #6b6b6d;
+  --accent: #ededed;
+  --accent-foreground: #111111;
+  --destructive: #d30005;
+  --border: #e5e5e5;
+  --input: #cacacb;
+  --ring: #0a7d3e;
+  /* Escenario de foto (sobre de semillas) y tinta para botones secundarios. */
+  --stage: #f5f5f5;
+  --ink: #111111;
+  --ink-foreground: #ffffff;
+  /* Acento de datos (gráficos, cifras de cosecha). Nunca para CTA. */
   --cosecha: oklch(0.58 0.12 45);
-  /* Terracota tinta: la misma familia, oscurecida para texto pequeño (6.4:1). */
   --cosecha-ink: oklch(0.48 0.11 45);
-  /* ── Los 3 momentos del año (ficha de especie · tab Nutrición) ──────────
-     Paleta Gardenfood, no la del prototipo: verde de marca + el oro cálido
-     del papel + la familia terracota de --cosecha. Se eligieron así, y no
-     --chart-1..3, porque los círculos y las cabeceras llevan texto BLANCO
-     encima y --chart-2 (ámbar) solo da 2,49:1 contra blanco.
-
-     Contraste verificado contra blanco (WCAG, texto normal ≥ 4,5:1):
-       momento-0 #976700 → 4,93:1   momento-1 #2f5c28 → 7,79:1
-       momento-2 #9a4729 → 6,33:1
-     El orden importa: los momentos 0 y 1 SÍ comparten el mes de traspaso,
-     así que van en tonos muy distintos (oro vs verde). Los dos cálidos
-     (0 oro y 2 terracota) nunca quedan adyacentes en el calendario.
-     Los `-ink` son para texto pequeño sobre papel: 7,3–9,4:1. */
+  /* Los 3 momentos del año (ficha · Nutrición). Llevan texto blanco encima:
+     momento-0 4,93:1 · momento-1 5,3:1 · momento-2 6,33:1. */
   --momento-0: oklch(0.55 0.12 78);
-  --momento-1: oklch(0.43 0.095 141);
+  --momento-1: #0a7d3e;
   --momento-2: oklch(0.5 0.12 40);
   --momento-0-ink: oklch(0.38 0.11 78);
-  --momento-1-ink: oklch(0.43 0.095 141);
+  --momento-1-ink: #0a6a35;
   --momento-2-ink: oklch(0.42 0.12 38);
-  /* Sombra tinta sólida (print) para .card-tinta, sin blur lodoso. */
-  --tinta-shadow: oklch(0.82 0.03 90);
-  --chart-1: oklch(0.43 0.095 141);
+  --tinta-shadow: transparent;
+  --chart-1: #0a7d3e;
   --chart-2: oklch(0.72 0.1 85);
-  --chart-3: oklch(0.55 0.09 180);
-  --chart-4: oklch(0.62 0.08 35);
-  --chart-5: oklch(0.45 0.07 250);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.93 0.028 92);
-  --sidebar-foreground: oklch(0.23 0.05 150);
-  --sidebar-primary: oklch(0.43 0.095 141);
-  --sidebar-primary-foreground: oklch(0.985 0.012 100);
-  --sidebar-accent: oklch(0.9 0.024 92);
-  --sidebar-accent-foreground: oklch(0.3 0.06 150);
-  --sidebar-border: oklch(0.83 0.025 92);
-  --sidebar-ring: oklch(0.43 0.095 141);
+  --chart-3: oklch(0.55 0.09 220);
+  --chart-4: oklch(0.62 0.1 35);
+  --chart-5: #6b6b6d;
+  --radius: 0.75rem;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #111111;
+  --sidebar-primary: #0a7d3e;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #f5f5f5;
+  --sidebar-accent-foreground: #111111;
+  --sidebar-border: #e5e5e5;
+  --sidebar-ring: #0a7d3e;
 }
 
 .dark {
-  --background: oklch(0.19 0.03 150);
-  --foreground: oklch(0.94 0.02 100);
-  --card: oklch(0.23 0.035 150);
-  --card-foreground: oklch(0.94 0.02 100);
-  --popover: oklch(0.23 0.035 150);
-  --popover-foreground: oklch(0.94 0.02 100);
-  --primary: oklch(0.75 0.085 141);
-  --primary-foreground: oklch(0.19 0.03 150);
-  --secondary: oklch(0.28 0.04 140);
-  --secondary-foreground: oklch(0.94 0.02 100);
-  --muted: oklch(0.27 0.035 145);
-  --muted-foreground: oklch(0.72 0.03 120);
-  --accent: oklch(0.3 0.05 100);
-  --accent-foreground: oklch(0.94 0.02 100);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.75 0.085 141);
-  --chart-1: oklch(0.75 0.085 141);
-  --chart-2: oklch(0.72 0.1 85);
-  --chart-3: oklch(0.6 0.09 180);
-  --chart-4: oklch(0.65 0.08 35);
-  --chart-5: oklch(0.55 0.07 250);
+  --background: #0b0b0c;
+  --foreground: #f5f5f7;
+  --card: #161617;
+  --card-foreground: #f5f5f7;
+  --popover: #1d1d1f;
+  --popover-foreground: #f5f5f7;
+  --primary: #3ccf74;
+  --primary-foreground: #06140b;
+  --secondary: #1d1d1f;
+  --secondary-foreground: #f5f5f7;
+  --muted: #1d1d1f;
+  --muted-foreground: #a1a1a6;
+  --accent: #2a2a2c;
+  --accent-foreground: #f5f5f7;
+  --destructive: #ff5a52;
+  --border: rgb(255 255 255 / 0.1);
+  --input: rgb(255 255 255 / 0.16);
+  --ring: #3ccf74;
+  --stage: #1d1d1f;
+  --ink: #f5f5f7;
+  --ink-foreground: #111111;
   --cosecha: oklch(0.72 0.1 45);
   --cosecha-ink: oklch(0.78 0.09 50);
   /* Los rellenos de los momentos NO se aclaran en oscuro: llevan texto
-     blanco encima y en claro ya están justos (4,9–7,8:1); aclararlos los
-     deja entre 2,5 y 3,8:1. Sobre el card oscuro (L 0,23) un relleno de
-     L 0,43–0,55 se separa de sobra. Solo sube la tinta. */
+     blanco encima. Solo sube la tinta. */
   --momento-0: oklch(0.55 0.12 78);
-  --momento-1: oklch(0.43 0.095 141);
+  --momento-1: #0a7d3e;
   --momento-2: oklch(0.5 0.12 40);
   --momento-0-ink: oklch(0.8 0.11 82);
-  --momento-1-ink: oklch(0.78 0.09 141);
+  --momento-1-ink: #3ccf74;
   --momento-2-ink: oklch(0.78 0.1 45);
-  --tinta-shadow: oklch(0.13 0.02 150);
-  --sidebar: oklch(0.21 0.03 150);
-  --sidebar-foreground: oklch(0.94 0.02 100);
-  --sidebar-primary: oklch(0.75 0.085 141);
-  --sidebar-primary-foreground: oklch(0.19 0.03 150);
-  --sidebar-accent: oklch(0.28 0.04 140);
-  --sidebar-accent-foreground: oklch(0.94 0.02 100);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.75 0.085 141);
+  --tinta-shadow: transparent;
+  --chart-1: #3ccf74;
+  --chart-2: oklch(0.72 0.1 85);
+  --chart-3: oklch(0.65 0.09 220);
+  --chart-4: oklch(0.65 0.1 35);
+  --chart-5: #a1a1a6;
+  --sidebar: #0b0b0c;
+  --sidebar-foreground: #f5f5f7;
+  --sidebar-primary: #3ccf74;
+  --sidebar-primary-foreground: #06140b;
+  --sidebar-accent: #1d1d1f;
+  --sidebar-accent-foreground: #f5f5f7;
+  --sidebar-border: rgb(255 255 255 / 0.1);
+  --sidebar-ring: #3ccf74;
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
+  html {
+    @apply font-sans;
+    scrollbar-color: color-mix(in oklch, var(--foreground) 25%, transparent) transparent;
+  }
   body {
     @apply bg-background text-foreground;
     touch-action: manipulation;
   }
-  html {
-    @apply font-sans;
-  }
   h1,
   h2,
   h3 {
-    @apply font-heading tracking-tight text-balance;
+    @apply font-heading text-balance;
+    letter-spacing: -0.022em;
+  }
+  ::selection {
+    background-color: var(--primary);
+    color: var(--primary-foreground);
+  }
+  input,
+  textarea {
+    caret-color: var(--primary);
+  }
+  a {
+    text-underline-offset: 0.2em;
+  }
+  p,
+  li,
+  dd {
+    text-wrap: pretty;
+  }
+  :focus-visible {
+    outline-offset: 2px;
   }
 }
 
-/* Ficha con tinta: la firma del cuaderno. Borde tinta + sombra dura sólida
-   (print, sin blur). Solo en cards protagonista, no en todo. */
+/* Voz display (Nike): grotesca condensada en mayúsculas, solo para momentos
+   grandes de las páginas públicas. Los títulos de la app usan font-heading. */
+@utility display {
+  font-family: var(--font-display);
+  font-stretch: 68%;
+  font-weight: 800;
+  text-transform: uppercase;
+  line-height: 0.88;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+
+/* Ficha protagonista: plana, hairline, sin sombra (Nike/Apple: la jerarquía la
+   dan la foto y el espacio, no la elevación). Se conserva el nombre para no
+   tocar los call-sites del dashboard. */
 @utility card-tinta {
   background-color: var(--card);
-  border: 1.5px solid color-mix(in oklch, var(--foreground) 50%, transparent);
-  border-radius: 14px;
-  box-shadow: 3px 3px 0 0 var(--tinta-shadow);
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) * 1.5);
 }
 
-/* Card clicable: levante honesto para lo que NAVEGA. Solo transform/opacity
-   (compositor), propiedades explícitas, sin motion si el usuario lo pide.
-   Usar junto a .card-tinta en protagonistas, o solo en rows (ver row-click).
-   Regla: si no navega ni acciona, NO lleva hover. */
+/* Card clicable: lo que NAVEGA responde. Borde que se oscurece + leve
+   levante; nada de sombras duras. */
 @utility card-click {
-  transition-property: transform, box-shadow, border-color;
-  transition-duration: 150ms;
-  transition-timing-function: ease-out;
+  transition-property: transform, border-color, background-color;
+  transition-duration: 200ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   &:hover {
-    transform: translate(-1px, -1px);
-    border-color: color-mix(in oklch, var(--foreground) 70%, transparent);
-    box-shadow: 5px 5px 0 0 var(--tinta-shadow);
+    border-color: color-mix(in oklch, var(--foreground) 35%, transparent);
   }
   &:active {
-    transform: translate(1px, 1px);
-    box-shadow: 1px 1px 0 0 var(--tinta-shadow);
+    transform: scale(0.985);
   }
   @media (prefers-reduced-motion: reduce) {
     transition-duration: 0ms;
-    &:hover,
     &:active {
       transform: none;
     }
   }
 }
 
-/* Oculta la barra de scroll sin sacar el scroll: para carruseles táctiles
-   (pestañas de la ficha) donde la barra ocupa alto y empuja el layout.
-   El degradado de borde da la pista de que hay más contenido. */
+/* Oculta la barra de scroll sin sacar el scroll: para carruseles táctiles. */
 @utility scrollbar-none {
   scrollbar-width: none;
   -ms-overflow-style: none;
@@ -230,32 +253,33 @@
   }
 }
 
-/* Row clicable: para filas/listas que navegan. Tinta de fondo + borde,
-   sin levante (en listas el translate se siente nervioso). */
+/* Row clicable: filas/listas que navegan. Tinte de fondo, sin levante. */
 @utility row-click {
-  transition-property: background-color, border-color, box-shadow;
+  transition-property: background-color, border-color;
   transition-duration: 150ms;
   transition-timing-function: ease-out;
   &:hover {
-    background-color: var(--card);
-    border-color: color-mix(in oklch, var(--foreground) 50%, transparent);
-    box-shadow: 2px 2px 0 0 var(--tinta-shadow);
+    background-color: var(--muted);
+    border-color: color-mix(in oklch, var(--foreground) 25%, transparent);
   }
 }
-/* Grano de papel: film-grain sutil sobre todo el viewport (e-ink-paper).
-   Estático (sin motion), pointer-events none, no afecta legibilidad. */
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.055'/%3E%3C/svg%3E");
+
+/* Botón: se hunde al presionar (Apple scale 0.97). */
+@utility press {
+  transition-property: transform, background-color, color, border-color;
+  transition-duration: 160ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  &:active {
+    transform: scale(0.97);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &:active {
+      transform: none;
+    }
+  }
 }
 
-/* Controles del mapa (Leaflet + Geoman) al estilo del sistema: fondo card,
-   borde y radio del tema en vez del gris/plano de fábrica. Los tooltips son
-   `title` nativos (los traduce Geoman con setLang("es")). */
+
 .leaflet-bar,
 .leaflet-control-layers {
   border: 1px solid var(--border);
