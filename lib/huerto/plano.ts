@@ -336,13 +336,25 @@ export type UnidadArbol = {
   observaciones: string | null;
 };
 
-export function expandirUnidades(filas: FilaArbol[]): UnidadArbol[] {
-  return filas.flatMap((fila) => {
-    const n = Math.max(1, Math.floor(fila.cantidad) || 1);
-    return Array.from({ length: n }, () => ({
+export function cantidadUnidades(cantidad: number): number {
+  return Math.max(1, Math.floor(cantidad) || 1);
+}
+
+export function expandirUnidades(filas: FilaArbol[], cupo: number): UnidadArbol[] | null {
+  if (!Number.isSafeInteger(cupo) || cupo < 0) return null;
+  // Comprueba el total antes de materializar cualquier unidad.
+  let restante = cupo;
+  for (const fila of filas) {
+    const n = cantidadUnidades(fila.cantidad);
+    if (n > restante) return null;
+    restante -= n;
+  }
+
+  return filas.flatMap((fila) =>
+    Array.from({ length: cantidadUnidades(fila.cantidad) }, () => ({
       especie: fila.especie,
       fecha_plantacion: fila.fecha_plantacion ?? null,
       observaciones: fila.observaciones ?? null,
-    }));
-  });
+    })),
+  );
 }
