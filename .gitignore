@@ -51,3 +51,8 @@ testsprite_tests/tmp/config.json
 # Python (scripts/*.py no empaquetan bytecode en el repo)
 __pycache__/
 *.pyc
+
+# Impeccable / Claude local state
+.claude/settings.local.json
+.impeccable/questions/
+.impeccable/mocks/

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Droplets, Leaf, Bug, Scissors, CalendarDays, Sprout, Citrus, Info, Lightbulb, Flower2, MapPinned, ChevronDown, ChevronUp, Eye, Lock } from "lucide-react";
+import { Droplets, Leaf, Bug, Scissors, CalendarDays, Sprout, Info, Lightbulb, Flower2, MapPinned, ChevronDown, ChevronUp, Eye, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -24,6 +24,9 @@ import { usePerfilZona } from "@/hooks/usePerfilZona";
 import { useTrackedView } from "@/hooks/useTrackedView";
 import { cn } from "@/lib/utils";
 import { type FichaEspecie, type Especie, getFenologia, getConsejos, getMacrozona } from "@/lib/agronomy";
+import { numeroDe, tipoFoto } from "@/lib/landing/catalogo";
+import { TiraMeses } from "@/components/marca/TiraMeses";
+import { tiraDeEspecie } from "@/lib/landing/tira";
 import { indicePorZona, type ComunaCatalogo, type ZonaCatalogo } from "@/lib/agronomy/catalogo";
 import type { SueloId, ZonaRiegoId } from "@/lib/riego/datos";
 import { obtenerRiegoBase } from "@/lib/riego/client-cache";
@@ -49,11 +52,11 @@ function CurvaDemandaHidrica({ puntos, especieNombre }: { puntos: { mes: string;
   const max = Math.max(10, ...puntos.map((p) => p.litros));
 
   return (
-    <Card className="overflow-hidden rounded-2xl border-primary/20 shadow-sm">
+    <Card className="overflow-hidden rounded-2xl border-primary/20">
       <CardHeader className="gap-1 pb-2">
         <div className="flex items-center gap-2">
           <Badge className="gap-1 rounded-full"><Droplets className="size-3" /> Curva de demanda hídrica</Badge>
-          <span className="font-mono text-xs text-muted-foreground">{especieNombre}</span>
+          <span className="text-xs text-muted-foreground">{especieNombre}</span>
         </div>
         <CardTitle className="text-base leading-tight">Litros por árbol por riego — Base GARDENFOOD mes a mes</CardTitle>
         <CardDescription className="text-xs">Valores de la Base de Datos Técnica, ajustados a tu suelo y a la edad. En reposo casi no pide agua; el pico está en crecimiento y maduración.</CardDescription>
@@ -100,33 +103,31 @@ function TabCalendario({ cal }: { cal: FichaEspecie["cal"] }) {
 
   return (
     <div className="flex flex-col gap-4">
-      {/* Hero mes actual — bento large */}
-      <Card className="overflow-hidden rounded-2xl border-primary/20 bg-gradient-to-br from-primary/[0.08] via-card to-amber-500/[0.05] shadow-sm">
-        <CardHeader className="gap-2 pb-3">
-          <div className="flex items-center gap-2">
-            <Badge className="gap-1 rounded-full"><CalendarDays className="size-3" /> Mes actual</Badge>
-            <span className="font-mono text-xs text-muted-foreground">{actual.mes} · {actual.etapa}</span>
-            <span className="ml-auto size-2 animate-pulse rounded-full bg-emerald-500" aria-hidden />
-          </div>
-          <CardTitle className="text-xl">{actual.mes} — {actual.etapa}</CardTitle>
-        </CardHeader>
-        <CardContent className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      {/* Este mes: lo que toca ahora, en filas de la misma medida. */}
+      <section className="overflow-hidden rounded-3xl bg-stage" aria-label={`Este mes: ${actual.mes}`}>
+        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-1 px-5 pt-5 sm:px-6 sm:pt-6">
+          <p className="display text-[2.75rem] text-primary sm:text-6xl">{actual.mes}</p>
+          <p className="pb-1 text-[15px] text-muted-foreground">{actual.etapa}</p>
+        </div>
+        <dl className="mt-4 grid border-t border-border sm:grid-cols-2 lg:grid-cols-4">
           {[
-            { k: "Riego", v: actual.riego, icon: Droplets, color: "bg-sky-500/10 text-sky-700" },
-            { k: "Nutrición", v: actual.nutr, icon: Leaf, color: "bg-emerald-500/10 text-emerald-700" },
-            { k: "Sanidad", v: actual.san, icon: Bug, color: "bg-amber-500/10 text-amber-700" },
-            { k: "Alerta", v: actual.alerta, icon: Info, color: "bg-red-500/10 text-red-700" },
+            { k: "Riego", v: actual.riego, icon: Droplets },
+            { k: "Nutrición", v: actual.nutr, icon: Leaf },
+            { k: "Sanidad", v: actual.san, icon: Bug },
+            { k: "Atención", v: actual.alerta, icon: Info },
           ].map((item) => (
-            <div key={item.k} className="flex flex-col gap-2 rounded-xl border bg-card p-3 shadow-sm">
-              <div className={cn("inline-flex size-7 items-center justify-center rounded-lg", item.color)}>
-                <item.icon className="size-4" />
+            <div key={item.k} className="flex gap-3 border-b border-border px-5 py-4 sm:px-6 lg:border-r lg:border-b-0 lg:last:border-r-0">
+              <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-ink text-ink-foreground">
+                <item.icon className="size-4" aria-hidden />
+              </span>
+              <div className="min-w-0">
+                <dt className="text-[13px] text-muted-foreground">{item.k}</dt>
+                <dd className="mt-0.5 text-[15px] leading-snug font-medium">{item.v}</dd>
               </div>
-              <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{item.k}</span>
-              <span className="text-sm leading-relaxed">{item.v}</span>
             </div>
           ))}
-        </CardContent>
-      </Card>
+        </dl>
+      </section>
 
       {/* resto con botón */}
       {!showAll ? (
@@ -138,7 +139,7 @@ function TabCalendario({ cal }: { cal: FichaEspecie["cal"] }) {
         <>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {resto.map((c) => (
-              <div key={c.mes} className="flex flex-col gap-2 rounded-xl border bg-card p-4 shadow-sm">
+              <div key={c.mes} className="flex flex-col gap-2 rounded-xl border bg-card p-4">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-sm font-semibold">{c.mes}</span>
                   <Badge variant="outline" className="rounded-full text-[11px]">{c.etapa}</Badge>
@@ -148,7 +149,7 @@ function TabCalendario({ cal }: { cal: FichaEspecie["cal"] }) {
                   <li><span className="font-medium">Riego:</span> <span className="text-muted-foreground">{c.riego}</span></li>
                   <li><span className="font-medium">Nutrición:</span> <span className="text-muted-foreground">{c.nutr}</span></li>
                   <li><span className="font-medium">Sanidad:</span> <span className="text-muted-foreground">{c.san}</span></li>
-                  <li className="rounded-lg bg-amber-500/10 px-2 py-1 text-xs"><span className="font-medium">Alerta:</span> {c.alerta}</li>
+                  <li className="rounded-lg bg-muted px-2 py-1 text-xs"><span className="font-medium">Alerta:</span> {c.alerta}</li>
                 </ul>
               </div>
             ))}
@@ -314,11 +315,11 @@ function TabRiego({ dbKey, especieNombre, sueloId, zonaRiegoId }: { dbKey: strin
         const baseFreq = f.diasMin === f.diasMax ? `Cada ${f.diasMin} días` : `Cada ${f.diasMin}–${f.diasMax} días`;
         const freqAjustada = `Cada ${f.cadaDias} días`;
         return (
-          <Card key={f.mes} className={cn("flex flex-col rounded-2xl transition-shadow hover:shadow-sm", active && "border-primary/40 shadow-sm ring-1 ring-primary/10")}>
+          <Card key={f.mes} className={cn("flex flex-col rounded-2xl transition-shadow hover:shadow-sm", active && "border-primary/40 ring-1 ring-primary/10")}>
             <CardHeader className="pb-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <Badge variant={active ? "default" : "secondary"} className="rounded-full text-[11px]">{f.etapa}</Badge>
-                {active && <Badge className="gap-1 rounded-full text-[10px]"><span className="size-1.5 rounded-full bg-white animate-pulse" /> Este mes</Badge>}
+                {active && <Badge className="gap-1 rounded-full text-[11px]"><span className="size-1.5 rounded-full bg-white animate-pulse" /> Este mes</Badge>}
               </div>
               <CardTitle className="text-sm">{MESES_LARGOS[f.mes - 1]}</CardTitle>
               <CardDescription className="text-xs">{freqAjustada} · {volAjustado}</CardDescription>
@@ -359,7 +360,7 @@ function TabSanidad({ san }: { san: FichaEspecie["san"] }) {
   return (
     <div className="grid gap-3 sm:grid-cols-2">
       {san.map((s, i) => (
-        <div key={i} className={cn("flex flex-col overflow-hidden rounded-2xl border bg-card shadow-sm transition-all", abierta===i && "ring-1 ring-primary/20")}>
+        <div key={i} className={cn("flex flex-col overflow-hidden rounded-2xl border bg-card transition-all", abierta===i && "ring-1 ring-primary/20")}>
           <button type="button" className="flex min-h-14 w-full items-center justify-between gap-2 px-4 text-left" onClick={() => setAbierta(abierta === i ? null : i)}>
             <div className="flex flex-col">
               <span className="text-sm font-semibold">{s.nombre}</span>
@@ -478,7 +479,7 @@ function TabFenologia({ dbKey, ficha, zonaId, zona }: { dbKey: string; ficha: Fi
             <div className="grid grid-cols-[110px_repeat(12,1fr)] gap-1 text-[11px] font-medium">
               <div className="text-muted-foreground">Mes</div>
               {MESES_ABBR.map((m) => (
-                <div key={m} className="text-center font-mono text-muted-foreground">{m}</div>
+                <div key={m} className="text-center text-muted-foreground">{m}</div>
               ))}
               {filas.length === 0 ? (
                 <p className="col-span-13 py-4 text-sm text-muted-foreground">
@@ -557,8 +558,8 @@ function TabConsejos({ dbKey }: { dbKey: string }) {
   return (
     <div className="grid gap-3 sm:grid-cols-2">
       {consejos.map((c, i) => (
-        <div key={i} className="flex gap-3 rounded-2xl border bg-card p-4 shadow-sm">
-          <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-xl bg-amber-500/10 text-amber-700"><Lightbulb className="size-4" /></span>
+        <div key={i} className="flex gap-3 rounded-2xl border bg-card p-4">
+          <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-xl bg-ink text-ink-foreground"><Lightbulb className="size-4" /></span>
           <p className="text-sm leading-relaxed">{c}</p>
         </div>
       ))}
@@ -583,7 +584,10 @@ export function FichaEspecieView({
   locked = false,
   comunas,
   zonas,
+  enPagina = false,
 }: {
+  /** En la página pública el nombre es el h1; dentro del sheet del huerto, h2. */
+  enPagina?: boolean;
   especie: Especie;
   ficha: FichaEspecie;
   locked?: boolean;
@@ -613,6 +617,11 @@ export function FichaEspecieView({
   const zonasPorId = useMemo(() => indicePorZona(zonas), [zonas]);
   const zona = zonasPorId.get(zonaId) ?? null;
   const ref = useTrackedView<HTMLDivElement>({ name: "VIEW_FICHA", especieId: especie.slug });
+  const TituloFicha = enPagina ? "h1" : "h2";
+  const numero = numeroDe(especie.slug);
+  const foto = tipoFoto(especie.imagen);
+  const mesActual = useMemo(() => new Date().getMonth(), []);
+  const tira = useMemo(() => tiraDeEspecie(especie.dbKey, zona ? getMacrozona(zonaId) : undefined), [especie.dbKey, zona, zonaId]);
 
   return (
     <div ref={ref} className="flex min-w-0 flex-col gap-5">
@@ -620,44 +629,62 @@ export function FichaEspecieView({
           de flex/grid vienen con min-width auto, así que el ancho mínimo del
           carrusel de pestañas se propagaba hacia arriba y el dialog terminaba
           con scroll horizontal en vez de dejar que el carrusel scrollee. */}
-      {/* Hero bento */}
-      <div className="grid gap-4 lg:grid-cols-12">
-        <div className="relative h-64 w-full overflow-hidden rounded-2xl bg-muted lg:col-span-8 lg:h-72">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={especie.imagen} alt={especie.nombre} width={800} height={400} className="h-full w-full object-cover" onError={(e) => { (e.currentTarget as HTMLImageElement).src = "/og.png"; }} />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
-          <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-4">
-            <div className="text-white">
-              <h2 className="font-heading text-2xl font-semibold drop-shadow">{especie.nombre}</h2>
-              <p className="font-mono text-xs italic opacity-90">{ficha.nc}</p>
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                {/* Sobre la foto: en claro van blancos con tinta negra; en
-                    oscuro el blanco se invierte a negro translúcido. Con
-                    `text-foreground` no funcionaba, porque ese token es casi
-                    blanco en dark y quedaba texto blanco sobre blanco. */}
-                <Badge className="rounded-full bg-white/90 text-black hover:bg-white dark:bg-black/55 dark:text-white dark:hover:bg-black/65">{especie.grupo}</Badge>
-                <Badge variant="secondary" className="rounded-full bg-white/20 text-white border-white/20">{especie.dificultad}</Badge>
-              </div>
-            </div>
-            <Badge variant="secondary" className="hidden shrink-0 rounded-full bg-white text-black sm:inline-flex dark:bg-black/55 dark:text-white">Ficha completa</Badge>
-          </div>
+      {/* El sobre: foto de estudio al frente, calendario al reverso. */}
+      <div className="grid gap-6 lg:grid-cols-12 lg:gap-10">
+        <div className="relative aspect-[5/4] w-full overflow-hidden rounded-[1.75rem] bg-stage lg:col-span-6 lg:aspect-square">
+          {foto === "ninguna" ? (
+            <span className="absolute inset-0 flex items-center justify-center text-foreground/15" aria-hidden>
+              <Leaf className="size-1/4" strokeWidth={1.25} />
+            </span>
+          ) : (
+            /* eslint-disable-next-line @next/next/no-img-element */
+            <img
+              src={especie.imagen}
+              alt={especie.nombre}
+              width={800}
+              height={800}
+              className={cn(
+                "h-full w-full",
+                foto === "recorte" ? "object-contain p-[12%] mix-blend-multiply dark:mix-blend-normal" : "object-cover",
+              )}
+              onError={(e) => { (e.currentTarget as HTMLImageElement).src = "/og.png"; }}
+            />
+          )}
+          <span className={cn("display absolute top-5 left-5 text-4xl tabular-nums", foto === "campo" && "rounded-full bg-background px-3 pt-1.5 pb-0.5")}>{String(numero).padStart(2, "0")}</span>
+          {!locked ? (
+            <span className="absolute top-5 right-5 rounded-full bg-background px-3 py-1.5 text-[12px] font-semibold">Ficha completa</span>
+          ) : null}
         </div>
-        <Card className="flex flex-col rounded-2xl lg:col-span-4">
-          <CardHeader className="pb-3">
-            <div className="flex items-center gap-2"><Citrus className="size-5 text-primary" /><CardTitle className="text-base">{especie.nombre}</CardTitle></div>
-            <CardDescription className="text-xs">{ficha.nc} · {especie.grupo} · {especie.dificultad}</CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-1 flex-col gap-3">
-            <p className="text-sm leading-relaxed text-muted-foreground">{especie.descripcion}</p>
-            <Separator />
-            <div className="grid grid-cols-2 gap-2 text-xs">
-              <div className="rounded-xl bg-muted px-3 py-2"><span className="text-muted-foreground">Grupo</span><div className="font-medium">{especie.grupo}</div></div>
-              <div className="rounded-xl bg-muted px-3 py-2"><span className="text-muted-foreground">Suelo</span><div className="font-medium line-clamp-1">{ficha.desc["Suelo"] ?? "—"}</div></div>
-              <div className="rounded-xl bg-muted px-3 py-2"><span className="text-muted-foreground">Riego</span><div className="font-medium line-clamp-1">{ficha.desc["Requerimiento hídrico"] ?? "—"}</div></div>
-              <div className="rounded-xl bg-muted px-3 py-2"><span className="text-muted-foreground">Sol</span><div className="font-medium line-clamp-1">{ficha.desc["Exposición solar"] ?? "—"}</div></div>
-            </div>
-          </CardContent>
-        </Card>
+        <div className="flex min-w-0 flex-col gap-5 lg:col-span-6 lg:py-2">
+          <div>
+            <TituloFicha className="display text-[3.25rem] sm:text-7xl lg:text-[5rem]">{especie.nombre}</TituloFicha>
+            <p className="mt-2 text-[15px] text-muted-foreground">
+              <i>{ficha.nc}</i> · {especie.grupo} · {especie.dificultad}
+            </p>
+          </div>
+          {especie.descripcion ? (
+            <p className="max-w-[56ch] text-[17px] leading-relaxed text-foreground/80">{especie.descripcion}</p>
+          ) : null}
+          <div className="rounded-3xl border border-border p-4 sm:p-5">
+            <p className="mb-3 text-[13px] font-semibold">
+              Su año{zona ? ` en ${zona.nombre}` : " en la zona central"}
+            </p>
+            <TiraMeses meses={tira.meses} mesActual={mesActual} />
+          </div>
+          <dl className="grid grid-cols-2 gap-x-6 border-t border-border text-[14px]">
+            {[
+              ["Suelo", ficha.desc["Suelo"]],
+              ["Agua", ficha.desc["Requerimiento hídrico"]],
+              ["Sol", ficha.desc["Exposición solar"]],
+              ["Produce en", ficha.desc["Tiempo hasta producción"]],
+            ].map(([k, v]) => (
+              <div key={k} className="border-b border-border py-3">
+                <dt className="text-muted-foreground">{k}</dt>
+                <dd className="mt-0.5 font-medium leading-snug">{v ?? "—"}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
       </div>
 
       {(() => {
@@ -666,7 +693,7 @@ export function FichaEspecieView({
             {/* 9 pestañas no caben en 390 px: carrusel táctil con scroll
                 oculto y degradados de borde que avisan que hay más. */}
             <div className="relative min-w-0">
-              <TabsList className="scrollbar-none w-full justify-start overflow-x-auto rounded-xl bg-muted p-1">
+              <TabsList className="scrollbar-none w-full justify-start overflow-x-auto">
                 {TABS.map((t) => (
                   <TabsTrigger key={t.id} value={t.id} className="shrink-0 gap-1.5 whitespace-nowrap">
                     <t.icon className="size-4" /> {t.l}

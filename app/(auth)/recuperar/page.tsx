@@ -33,13 +33,12 @@ export default function RecuperarPage() {
   }
 
   return (
-    <Card className="overflow-hidden rounded-[1.25rem] border-foreground/10 shadow-lg">
-      <div className="h-1 w-full bg-primary" aria-hidden />
+    <Card className="gap-6 overflow-visible rounded-none bg-transparent py-0 shadow-none ring-0 [--card-spacing:0px]">
       <CardHeader className="gap-3 pb-4">
         <span className="inline-flex size-10 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
           <KeyRound className="size-5" aria-hidden />
         </span>
-        <CardTitle className="text-xl leading-none">Recuperar contraseña</CardTitle>
+        <CardTitle className="display text-[2.6rem] sm:text-5xl">Recuperar contraseña</CardTitle>
         <CardDescription className="text-[13px] leading-relaxed">
           Te enviamos un enlace para crear una clave nueva. Los enlaces valen por un tiempo limitado.
         </CardDescription>

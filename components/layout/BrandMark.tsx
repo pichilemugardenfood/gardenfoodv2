@@ -13,7 +13,7 @@ export function BrandMark({ className }: { className?: string }) {
       width={64}
       height={64}
       className={cn(
-        "size-8 shrink-0 rounded-lg border border-foreground/15 bg-card object-contain p-0.5",
+        "size-8 shrink-0 rounded-full bg-stage object-contain p-0.5",
         className,
       )}
     />
