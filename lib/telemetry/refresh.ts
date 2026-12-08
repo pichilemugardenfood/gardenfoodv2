@@ -1,5 +1,5 @@
 import { createAdminClient } from "@/lib/supabase/admin";
-import { computeAudienceProfile, type AudienceSignals } from "@/lib/telemetry/audiences";
+import { computeAudienceProfile, hasValidCommerceFields, type AudienceSignals } from "@/lib/telemetry/audiences";
 
 const LOOKBACK_DAYS = 30;
 const BATCH_SIZE = 500;
@@ -11,7 +11,7 @@ interface EventRow {
   especie_id: string | null;
   dwell_time_ms: number | null;
   scroll_depth_percent: number | null;
-  payload: Record<string, unknown> | null;
+  payload: unknown;
   region: string | null;
   comuna: string | null;
   client_timestamp: string;
@@ -132,9 +132,10 @@ function buildSignals(
 
     if (event.event_category === "COMMERCE_INTENT") {
       const payload = event.payload ?? {};
-      commerceIntents.push(payload);
-      const marca = String(payload.marca ?? "");
-      if (marca) fertilizanteSearches.push(marca);
+      if (hasValidCommerceFields(payload)) {
+        commerceIntents.push(payload);
+        if (payload.marca) fertilizanteSearches.push(payload.marca);
+      }
     }
 
     if (event.especie_id) {
