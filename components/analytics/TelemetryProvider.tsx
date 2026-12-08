@@ -1,20 +1,18 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { usePathname } from "next/navigation";
-import type { GeoContext } from "@/types";
 import { trackEvent, setTrackedGeo } from "@/lib/telemetry/tracker";
 import { getGeoContext } from "@/lib/telemetry/geo";
-import { telemetriaPermitida } from "@/lib/consent/token";
+import { onLocalConsentChange, telemetriaPermitida } from "@/lib/consent/token";
 import { createClient } from "@/lib/supabase/client";
 
 export function TelemetryProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const geoRef = useRef<GeoContext | null>(null);
 
   useEffect(() => {
-    let active = true;
-    async function loadGeo() {
+    let generation = 0;
+    async function loadDeclaredLocation() {
       const supabase = createClient();
       let declared: { comuna?: string | null; region?: string | null; zona_agroclimatica?: string | null } | null = null;
       try {
@@ -26,15 +24,22 @@ export function TelemetryProvider({ children }: { children: React.ReactNode }) {
       } catch {
         declared = null;
       }
-      const context = await getGeoContext(declared);
-      if (active) {
-        geoRef.current = context;
-        setTrackedGeo(context);
-      }
+      return declared;
     }
+
+    const declaredLocation = loadDeclaredLocation();
+    async function loadGeo() {
+      const request = ++generation;
+      const declared = await declaredLocation;
+      if (request !== generation) return;
+      const context = await getGeoContext(declared);
+      if (request === generation) setTrackedGeo(context);
+    }
+    const unsubscribe = onLocalConsentChange(() => void loadGeo());
     void loadGeo();
     return () => {
-      active = false;
+      generation++;
+      unsubscribe();
     };
   }, []);
 
@@ -44,7 +49,6 @@ export function TelemetryProvider({ children }: { children: React.ReactNode }) {
       category: "PRODUCT_USAGE",
       name: "PAGE_VIEW",
       payload: { path: pathname },
-      geo: geoRef.current,
     });
   }, [pathname]);
 

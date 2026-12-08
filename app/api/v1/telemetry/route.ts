@@ -2,12 +2,35 @@ import { NextResponse } from "next/server";
 import { telemetryBatchSchema } from "@/lib/telemetry/schemas";
 import { resolveIpGeo } from "@/lib/telemetry/ipgeo";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import {
   extraerCookieDeviceId,
   resolverDeviceIdServidor,
 } from "@/lib/telemetry/resolucion";
 
 export const dynamic = "force-dynamic";
+
+async function devicesWithPreciseGeo(
+  deviceIds: string[],
+  userId: string | null,
+): Promise<Set<string>> {
+  if (deviceIds.length === 0) return new Set();
+
+  try {
+    // Anonymous consent rows are only visible to the service role.
+    const query = createAdminClient()
+      .from("gf_user_consents")
+      .select("device_id")
+      .in("device_id", deviceIds)
+      .eq("consent_precise_geo", true)
+      .gt("expires_at", new Date().toISOString());
+    const { data, error } = await (userId ? query.eq("user_id", userId) : query.is("user_id", null));
+    if (!error) return new Set(data?.map((row) => row.device_id));
+  } catch {
+    // A failed lookup must not authorize GPS or block ordinary telemetry.
+  }
+  return new Set();
+}
 
 export async function POST(request: Request) {
   let body: unknown;
@@ -54,27 +77,40 @@ export async function POST(request: Request) {
       ? await resolveIpGeo(ipAddress)
       : null;
 
-  const rows = parsed.data.events.map((event) => ({
-    user_id: user?.id ?? null,
-    session_id: event.sessionId,
-    device_id: event.deviceId ?? resolucion.deviceId,
-    event_category: event.category,
-    event_name: event.name,
-    comuna: event.geo?.comuna ?? ipGeo?.comuna ?? null,
-    region: event.geo?.region ?? ipGeo?.region ?? null,
-    zona_agroclimatica: event.geo?.zonaAgroclimatica ?? null,
-    gps_lat: event.geo?.gpsLat ?? null,
-    gps_lng: event.geo?.gpsLng ?? null,
-    gps_accuracy_meters: event.geo?.gpsAccuracyMeters ?? null,
-    especie_id: event.especieId ?? null,
-    dwell_time_ms: event.dwellTimeMs ?? null,
-    scroll_depth_percent: event.scrollDepthPercent ?? null,
-    ad_unit_id: event.adUnitId ?? null,
-    ad_partner_id: event.adPartnerId ?? null,
-    payload: event.payload ?? {},
-    device_metadata: event.deviceMetadata ?? {},
-    client_timestamp: event.clientTimestamp,
-  }));
+  const gpsDeviceIds = new Set<string>();
+  for (const { deviceId, geo } of parsed.data.events) {
+    const id = deviceId ?? cookieDid;
+    if (id && (geo?.gpsLat != null || geo?.gpsLng != null || geo?.gpsAccuracyMeters != null)) {
+      gpsDeviceIds.add(id);
+    }
+  }
+  const gpsAllowed = await devicesWithPreciseGeo([...gpsDeviceIds], user?.id ?? null);
+
+  const rows = parsed.data.events.map((event) => {
+    const id = event.deviceId ?? resolucion.deviceId;
+    const gps = gpsAllowed.has(id) ? event.geo : null;
+    return {
+      user_id: user?.id ?? null,
+      session_id: event.sessionId,
+      device_id: id,
+      event_category: event.category,
+      event_name: event.name,
+      comuna: event.geo?.comuna ?? ipGeo?.comuna ?? null,
+      region: event.geo?.region ?? ipGeo?.region ?? null,
+      zona_agroclimatica: event.geo?.zonaAgroclimatica ?? null,
+      gps_lat: gps?.gpsLat ?? null,
+      gps_lng: gps?.gpsLng ?? null,
+      gps_accuracy_meters: gps?.gpsAccuracyMeters ?? null,
+      especie_id: event.especieId ?? null,
+      dwell_time_ms: event.dwellTimeMs ?? null,
+      scroll_depth_percent: event.scrollDepthPercent ?? null,
+      ad_unit_id: event.adUnitId ?? null,
+      ad_partner_id: event.adPartnerId ?? null,
+      payload: event.payload ?? {},
+      device_metadata: event.deviceMetadata ?? {},
+      client_timestamp: event.clientTimestamp,
+    };
+  });
 
   const { error } = await supabase.from("gf_analytics_events").insert(rows);
 
