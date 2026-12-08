@@ -1,7 +1,7 @@
 import type { DeviceMetadata, GeoContext, TelemetryEvent } from "@/types";
 import { getDeviceMetadata, resolverDeviceIdLocal } from "@/lib/telemetry/device";
-import { telemetriaPermitida } from "@/lib/consent/token";
-import { withGeo } from "@/lib/telemetry/geo";
+import { getConsentPurpose, onLocalConsentChange, telemetriaPermitida } from "@/lib/consent/token";
+import { withGeo, withoutPreciseGeo } from "@/lib/telemetry/geo";
 
 const ENDPOINT = "/api/v1/telemetry";
 const FLUSH_INTERVAL_MS = 10_000;
@@ -41,8 +41,15 @@ function getSessionId(): string {
 }
 
 export function setTrackedGeo(geo: GeoContext | null): void {
-  currentGeo = geo;
+  currentGeo = getConsentPurpose("preciseGeo") === true ? geo : withoutPreciseGeo(geo);
 }
+
+function clearTrackedGps(): void {
+  currentGeo = withoutPreciseGeo(currentGeo);
+  buffer = buffer.map((event) => ({ ...event, geo: withoutPreciseGeo(event.geo) }));
+}
+
+onLocalConsentChange(clearTrackedGps);
 
 export type TrackEventInput = Omit<
   TelemetryEvent,
@@ -57,6 +64,9 @@ export function trackEvent(input: TrackEventInput): void {
   // servidor lo resuelve (cookie first-party → nuevo). Evita ids desechables
   // contaminando las audiencias por dispositivo.
   const { deviceId } = resolverDeviceIdLocal();
+  const preciseGeoAllowed = getConsentPurpose("preciseGeo") === true;
+  if (!preciseGeoAllowed) currentGeo = withoutPreciseGeo(currentGeo);
+  const geo = input.geo ?? currentGeo;
   const event: TelemetryEvent = withGeo(
     {
       sessionId: getSessionId(),
@@ -72,7 +82,7 @@ export function trackEvent(input: TrackEventInput): void {
       deviceMetadata,
       clientTimestamp: new Date().toISOString(),
     },
-    input.geo ?? currentGeo,
+    preciseGeoAllowed ? geo : withoutPreciseGeo(geo),
   );
   buffer.push(event);
   ensureTimer();
@@ -96,6 +106,7 @@ function ensureTimer(): void {
 }
 
 export function flush(): void {
+  if (getConsentPurpose("preciseGeo") !== true) clearTrackedGps();
   if (buffer.length === 0) return;
   const batch = buffer;
   buffer = [];

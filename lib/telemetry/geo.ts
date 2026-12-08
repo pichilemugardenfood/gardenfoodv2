@@ -1,8 +1,30 @@
 import type { GeoContext, TelemetryEvent } from "@/types";
-import { getConsentPurpose } from "@/lib/consent/token";
+import { getLocalConsent, isConsentValid, onLocalConsentChange } from "@/lib/consent/token";
 
 const GPS_CACHE_KEY = "gf_gps_cache";
 const GPS_MAX_AGE_MS = 5 * 60 * 1000;
+
+let consentGeneration = 0;
+
+function preciseGeoGrant(): string | null {
+  const consent = getLocalConsent();
+  return consent?.preciseGeo === true && isConsentValid(consent)
+    ? JSON.stringify([consent.userId, consent.deviceId, consent.grantedAt, consent.expiresAt])
+    : null;
+}
+
+function clearCachedPosition(): void {
+  try {
+    window.sessionStorage.removeItem(GPS_CACHE_KEY);
+  } catch {
+    // storage unavailable
+  }
+}
+
+onLocalConsentChange(() => {
+  consentGeneration++;
+  clearCachedPosition();
+});
 
 interface CachedPosition {
   lat: number;
@@ -29,12 +51,16 @@ export async function getGeoContext(
     gpsAccuracyMeters: null,
   };
 
-  if (!getConsentPurpose("preciseGeo")) {
+  const grant = preciseGeoGrant();
+  if (!grant) {
+    if (typeof window !== "undefined") clearCachedPosition();
     return context;
   }
 
-  const position = getCachedPosition() ?? (await requestPosition());
-  if (position) {
+  const generation = consentGeneration;
+  const position = getCachedPosition(grant) ?? (await requestPosition());
+  if (position && generation === consentGeneration && grant === preciseGeoGrant()) {
+    cachePosition(position, grant);
     context.gpsLat = position.lat;
     context.gpsLng = position.lng;
     context.gpsAccuracyMeters = position.accuracy;
@@ -42,23 +68,24 @@ export async function getGeoContext(
   return context;
 }
 
-function getCachedPosition(): CachedPosition | null {
+function getCachedPosition(grant: string): CachedPosition | null {
   if (typeof window === "undefined") return null;
-  const raw = window.sessionStorage.getItem(GPS_CACHE_KEY);
-  if (!raw) return null;
   try {
-    const cached = JSON.parse(raw) as CachedPosition;
-    if (Date.now() - cached.at < GPS_MAX_AGE_MS) return cached;
+    const raw = window.sessionStorage.getItem(GPS_CACHE_KEY);
+    if (!raw) return null;
+    const cached = JSON.parse(raw) as CachedPosition & { grant?: string };
+    if (cached.grant === grant && Date.now() - cached.at < GPS_MAX_AGE_MS) return cached;
+    clearCachedPosition();
   } catch {
     // corrupted cache: ignore
   }
   return null;
 }
 
-function cachePosition(position: CachedPosition): void {
+function cachePosition(position: CachedPosition, grant: string): void {
   if (typeof window === "undefined") return;
   try {
-    window.sessionStorage.setItem(GPS_CACHE_KEY, JSON.stringify(position));
+    window.sessionStorage.setItem(GPS_CACHE_KEY, JSON.stringify({ ...position, grant }));
   } catch {
     // storage unavailable: GPS still returned for this session
   }
@@ -77,11 +104,10 @@ function requestPosition(): Promise<CachedPosition | null> {
           accuracy: position.coords.accuracy,
           at: Date.now(),
         };
-        cachePosition(cached);
         resolve(cached);
       },
       () => resolve(null),
-      { enableHighAccuracy: false, timeout: 5000, maximumAge: 300000 },
+      { enableHighAccuracy: false, timeout: 5000, maximumAge: 0 },
     );
   });
 }
@@ -99,4 +125,9 @@ export function withGeo(base: TelemetryEvent, geo: GeoContext | null | undefined
       gpsAccuracyMeters: geo.gpsAccuracyMeters ?? null,
     },
   };
+}
+
+export function withoutPreciseGeo<T extends GeoContext | null | undefined>(geo: T): T {
+  if (!geo) return geo;
+  return { ...geo, gpsLat: null, gpsLng: null, gpsAccuracyMeters: null };
 }
