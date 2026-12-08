@@ -20,6 +20,7 @@ import {
 } from "@/lib/agronomy/fertilizacion";
 import { createClient } from "@/lib/supabase/server";
 import { getArboles, getCultivos, getPerfil } from "@/lib/huerto/data";
+import { asegurarBaseAgro } from "@/lib/agronomy/base-servidor";
 
 export const dynamic = "force-dynamic";
 
@@ -49,6 +50,7 @@ export default async function FichaEspecie(props: {
   params: Promise<{ especie: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  await asegurarBaseAgro();
   const { especie } = await props.params;
   const base = ESPECIES.find((e) => e.dbKey === especie);
   if (!base) notFound();

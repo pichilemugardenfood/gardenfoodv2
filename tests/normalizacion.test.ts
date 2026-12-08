@@ -35,3 +35,51 @@ describe("región y zona deducidas de la comuna", () => {
     expect(audienceMatchesTargeting({ region: ["Maule"] }, aud)).toBe(false);
   });
 });
+
+import { BASE_GENERADA } from "@/lib/agronomy/base.generado";
+import { FIRMA_GENERADA, firmaBaseAgro, firmaDe, usarBaseAgro, viabilidades } from "@/lib/agronomy/base";
+import { buscarComuna, getZonaIdDeComuna } from "@/lib/agronomy/comunas";
+import { centroideDe, comunaMasCercana } from "@/lib/agronomy/centroides";
+import { evaluarEspecieEnZona } from "@/lib/agronomy/aptitud";
+
+describe("datos vigentes de la base", () => {
+  it("la copia generada trae las 346 comunas y la matriz completa", () => {
+    expect(BASE_GENERADA.comunas).toHaveLength(346);
+    expect(Object.values(BASE_GENERADA.viabilidad).reduce((n, z) => n + Object.keys(z).length, 0)).toBe(600);
+    expect(firmaBaseAgro()).toBe(FIRMA_GENERADA);
+  });
+
+  it("si la base cambia, toda la app ve el cambio; con la misma firma no hace nada", () => {
+    const editada = structuredClone(BASE_GENERADA);
+    editada.viabilidad["Palto"][11] = ["si", "prueba"];
+    const pich = editada.comunas.findIndex((c) => c[0] === "Pichilemu");
+    editada.comunas[pich] = ["Pichilemu", "O'Higgins", 10, -34.39, -72.0];
+    try {
+      usarBaseAgro(editada);
+      expect(firmaBaseAgro()).toBe(firmaDe(editada));
+      expect(viabilidades()["Palto"][11]).toEqual({ v: "si", razon: "prueba" });
+      expect(getZonaIdDeComuna("Pichilemu")).toBe(10);
+      expect(buscarComuna("pichilemu")?.zonaId).toBe(10);
+      expect(centroideDe("Pichilemu")).toEqual({ lat: -34.39, lng: -72.0 });
+      expect(comunaMasCercana({ lat: -34.39, lng: -72.0 })).toBe("Pichilemu");
+      usarBaseAgro(structuredClone(editada));
+      expect(firmaBaseAgro()).toBe(firmaDe(editada));
+    } finally {
+      usarBaseAgro(BASE_GENERADA);
+    }
+    expect(firmaBaseAgro()).toBe(FIRMA_GENERADA);
+    expect(getZonaIdDeComuna("Pichilemu")).toBe(11);
+  });
+
+  it("la aptitud de un huerto usa la matriz vigente", () => {
+    expect(evaluarEspecieEnZona("Palto", "Pichilemu").bloqueada).toBe(true);
+    const editada = structuredClone(BASE_GENERADA);
+    editada.viabilidad["Palto"][11] = ["si", "prueba"];
+    try {
+      usarBaseAgro(editada);
+      expect(evaluarEspecieEnZona("Palto", "Pichilemu").bloqueada).toBe(false);
+    } finally {
+      usarBaseAgro(BASE_GENERADA);
+    }
+  });
+});

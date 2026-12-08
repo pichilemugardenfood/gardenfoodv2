@@ -2,9 +2,11 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { BrandMark } from "@/components/layout/BrandMark";
-import { COMUNAS } from "@/lib/agronomy/comunas";
+import { comunasCatalogo } from "@/lib/agronomy/base";
+import { asegurarBaseAgro } from "@/lib/agronomy/base-servidor";
 
-export default function AuthLayout({ children }: { children: React.ReactNode }) {
+export default async function AuthLayout({ children }: { children: React.ReactNode }) {
+  await asegurarBaseAgro();
   return (
     <div className="flex min-h-screen flex-col bg-background lg:h-screen lg:overflow-hidden">
       <div className="flex min-h-0 flex-1 flex-col lg:grid lg:grid-cols-[1fr_1fr]">
@@ -29,7 +31,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           <div className="relative z-10">
             <p className="display max-w-[11ch] text-6xl xl:text-7xl">Tu huerto, con rigor chileno.</p>
             <p className="mt-4 max-w-[44ch] text-[15px] leading-relaxed text-foreground/70">
-              {COMUNAS.length} comunas en 20 zonas agroclimáticas. Poda, riego y fertilización a la medida de la tuya.
+              {comunasCatalogo().length} comunas en 20 zonas agroclimáticas. Poda, riego y fertilización a la medida de la tuya.
             </p>
           </div>
         </div>

@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   ESPECIES,
-  COMUNAS,
-  COMUNAS_ZONA,
-  VIABILIDAD,
+  comunasCatalogo,
+  buscarComuna,
+  viabilidades,
   FICHAS,
   getEspeciesPorZona,
   getCalendarioPorMes,
@@ -20,23 +20,23 @@ describe("agronomy data layer", () => {
   });
 
   it("tiene las 346 comunas oficiales de Chile (SUBDERE DPA)", () => {
-    expect(COMUNAS).toHaveLength(346);
-    expect(Object.keys(COMUNAS_ZONA)).toHaveLength(346);
+    expect(comunasCatalogo()).toHaveLength(346);
+    expect(new Set(comunasCatalogo().map((c) => c.comuna)).size).toBe(346);
   });
 
   it("cada comuna aporta al flujo: su zona tiene perfil climático, viabilidad y macrozona", () => {
-    for (const comuna of COMUNAS) {
+    for (const comuna of comunasCatalogo()) {
       const zona = ZONAS[comuna.zonaId];
       expect(zona, `${comuna.comuna}: zona ${comuna.zonaId} sin perfil climático`).toBeTruthy();
       expect(zona.txMax).toBeGreaterThan(0);
       expect(
-        COMUNAS_ZONA[comuna.comuna],
-        `${comuna.comuna}: falta en COMUNAS_ZONA`,
+        buscarComuna(comuna.comuna),
+        `${comuna.comuna}: no se encuentra por nombre`,
       ).toBeTruthy();
       expect(getMacrozona(comuna.zonaId), `${comuna.comuna}: sin macrozona`).toBeTruthy();
       for (const especie of ESPECIES) {
         expect(
-          VIABILIDAD[especie.dbKey]?.[comuna.zonaId],
+          viabilidades()[especie.dbKey]?.[comuna.zonaId],
           `${especie.dbKey} en ${comuna.comuna} (zona ${comuna.zonaId}): sin viabilidad`,
         ).toBeTruthy();
       }
@@ -102,7 +102,7 @@ describe("agronomy data layer", () => {
     const zonas = Object.keys(ZONAS).map(Number);
     for (const especie of ESPECIES) {
       for (const zona of zonas) {
-        expect(VIABILIDAD[especie.dbKey], `${especie.dbKey} z${zona}`).toHaveProperty(
+        expect(viabilidades()[especie.dbKey], `${especie.dbKey} z${zona}`).toHaveProperty(
           String(zona),
         );
       }

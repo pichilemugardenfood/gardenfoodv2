@@ -29,7 +29,8 @@ import { createClient } from "@/lib/supabase/client";
 import { getDeviceId } from "@/lib/telemetry/device";
 import { nextSeguro } from "@/lib/auth/next";
 import { buscarComuna } from "@/lib/agronomy";
-import { COMUNAS } from "@/lib/agronomy/comunas";
+import { comunasCatalogo } from "@/lib/agronomy/base";
+import { ordenRegion } from "@/lib/agronomy/comunas";
 
 type GrupoComuna = {
   value: string;
@@ -51,11 +52,13 @@ export default function RegistroPage() {
 
   const grupos: GrupoComuna[] = useMemo(() => {
     const map = new Map<string, string[]>();
-    for (const c of COMUNAS) {
+    for (const c of comunasCatalogo()) {
       if (!map.has(c.region)) map.set(c.region, []);
       map.get(c.region)!.push(c.comuna);
     }
-    return Array.from(map.entries()).map(([region, comunas]) => ({
+    return Array.from(map.entries())
+      .sort(([a], [b]) => ordenRegion(a) - ordenRegion(b))
+      .map(([region, comunas]) => ({
       value: region,
       label: region,
       items: comunas.sort((a, b) => a.localeCompare(b, "es-CL")),

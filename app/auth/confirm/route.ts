@@ -4,6 +4,7 @@ import type { User } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { nextSeguro } from "@/lib/auth/next";
 import { buscarComuna } from "@/lib/agronomy/comunas";
+import { asegurarBaseAgro } from "@/lib/agronomy/base-servidor";
 
 // Registros antiguos traen también region y zona_agroclimatica; ya no se
 // guardan: se deducen de la comuna.
@@ -13,6 +14,7 @@ type PerfilMetadata = {
 };
 
 async function asegurarPerfil(user: User): Promise<void> {
+  await asegurarBaseAgro();
   const meta = (user.user_metadata ?? {}) as PerfilMetadata;
   const comuna = meta.comuna ? buscarComuna(meta.comuna)?.comuna : null;
   if (!user.email || !comuna) return;

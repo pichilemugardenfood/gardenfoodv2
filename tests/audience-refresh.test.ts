@@ -2,6 +2,8 @@ import { expect, it, vi } from "vitest";
 import { refreshAudiences } from "@/lib/telemetry/refresh";
 
 const { from } = vi.hoisted(() => ({ from: vi.fn() }));
+// La base agronómica se lee de Supabase en runtime; acá basta la copia generada.
+vi.mock("@/lib/agronomy/base-servidor", () => ({ asegurarBaseAgro: async () => null }));
 vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: () => ({ from }) }));
 
 it("updates both users when stored commerce fields are malformed", async () => {

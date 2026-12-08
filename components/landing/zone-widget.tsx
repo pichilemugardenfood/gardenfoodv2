@@ -12,7 +12,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
-import { MESES, REGIONES, ZONAS, ZONAS_EXTRA } from "@/lib/landing/zonas";
+import { MESES, regiones, ZONAS, ZONAS_EXTRA } from "@/lib/landing/zonas";
 import {
   esRegionExploracionLibre,
   puedeExplorarRegion,
@@ -35,7 +35,7 @@ export function ZoneWidget({ isAuthenticated = false }: { isAuthenticated?: bool
   const [abierto, setAbierto] = useState<"region" | "comuna" | null>(null);
   const resultadoRef = useRef<HTMLDivElement>(null);
 
-  const region = regionName ? REGIONES.find((r) => r.nombre === regionName) ?? null : null;
+  const region = regionName ? regiones().find((r) => r.nombre === regionName) ?? null : null;
   const regionBloqueada = region ? !puedeExplorarRegion(region.nombre, { isAuthenticated }) : false;
   const comuna =
     region && !regionBloqueada && comunaName
@@ -84,7 +84,7 @@ export function ZoneWidget({ isAuthenticated = false }: { isAuthenticated?: bool
             </span>
           </SelectTrigger>
           <SelectContent>
-            {REGIONES.map((r) => {
+            {regiones().map((r) => {
               // Se mantiene seleccionable a propósito: elegir una bloqueada
               // muestra la tarjeta con CTA a login/registro (patrón /explorar).
               const libre = esRegionExploracionLibre(r.nombre) || isAuthenticated;

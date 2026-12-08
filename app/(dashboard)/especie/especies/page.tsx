@@ -14,12 +14,14 @@ import {
 import { IndiceEspecies } from "./IndiceEspecies";
 import { createClient } from "@/lib/supabase/server";
 import { getArboles, getCultivos, getPerfil } from "@/lib/huerto/data";
+import { asegurarBaseAgro } from "@/lib/agronomy/base-servidor";
 
 export const dynamic = "force-dynamic";
 
 /** Módulo Especies (Propuesta E): tarjetas de especie con el estado del
  *  mes por región y enlace a la ficha con el programa de fertilización. */
 export default async function EspeciesIndex() {
+  await asegurarBaseAgro();
   const supabase = await createClient();
   const { data } = await supabase.auth.getUser();
   const user = data.user;

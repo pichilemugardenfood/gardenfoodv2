@@ -4,6 +4,7 @@ import { comunaDeHuerto } from "@/lib/agronomy/aptitud";
 import { getZonaDeComuna } from "@/lib/agronomy/catalogos";
 import { getHuertos, getPerfil } from "@/lib/huerto/data";
 import { createClient } from "@/lib/supabase/server";
+import { asegurarBaseAgro } from "@/lib/agronomy/base-servidor";
 
 /**
  * Aprende › Aptas para mi zona.
@@ -18,6 +19,7 @@ export default async function RecomendadasPage({
 }: {
   searchParams: Promise<{ huerto?: string | string[] }>;
 }) {
+  await asegurarBaseAgro();
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return null;

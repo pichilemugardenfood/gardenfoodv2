@@ -17,7 +17,9 @@ import {
   ComboboxList,
 } from "@/components/ui/combobox";
 import { actualizarUbicacion } from "@/lib/auth/actions";
-import { COMUNAS, nombreOficialComuna } from "@/lib/agronomy/comunas";
+import { nombreOficialComuna } from "@/lib/agronomy/comunas";
+import { comunasCatalogo } from "@/lib/agronomy/base";
+import { ordenRegion } from "@/lib/agronomy/comunas";
 import { MapPinned } from "lucide-react";
 
 type GrupoComuna = {
@@ -34,11 +36,13 @@ export function UbicacionForm() {
 
   const grupos: GrupoComuna[] = useMemo(() => {
     const map = new Map<string, string[]>();
-    for (const c of COMUNAS) {
+    for (const c of comunasCatalogo()) {
       if (!map.has(c.region)) map.set(c.region, []);
       map.get(c.region)!.push(c.comuna);
     }
-    return Array.from(map.entries()).map(([region, comunas]) => ({
+    return Array.from(map.entries())
+      .sort(([a], [b]) => ordenRegion(a) - ordenRegion(b))
+      .map(([region, comunas]) => ({
       value: region,
       label: region,
       items: comunas.sort((a, b) => a.localeCompare(b, "es-CL")),
@@ -111,7 +115,7 @@ export function UbicacionForm() {
           </ComboboxContent>
         </Combobox>
         <FieldDescription>
-          {COMUNAS.length} comunas disponibles — de Arica a Punta Arenas. Escribe para filtrar y elige; región y zona se asignan solas.
+          {comunasCatalogo().length} comunas disponibles — de Arica a Punta Arenas. Escribe para filtrar y elige; región y zona se asignan solas.
         </FieldDescription>
       </Field>
       <Button type="submit" className="min-h-11 w-full rounded-full" disabled={pending || !comuna}>

@@ -1,3 +1,5 @@
+import { claveRegion } from "@/lib/agronomy/comunas";
+
 // Plan definitions for the subscription business model (modelo 1).
 // Prices in CLP. Yearly = 10× monthly (≈2 months free) — paid as single yearly charge via
 // Mercado Pago preapproval with frequency:12, frequency_type:"months" (hosted init_point).
@@ -102,7 +104,8 @@ export const REGIONES_EXPLORACION_LIBRE = ["Metropolitana", "O'Higgins", "Ñuble
 
 export function esRegionExploracionLibre(region: string | null | undefined): boolean {
   if (!region) return false;
-  return (REGIONES_EXPLORACION_LIBRE as readonly string[]).includes(region);
+  const clave = claveRegion(region);
+  return REGIONES_EXPLORACION_LIBRE.some((r) => claveRegion(r) === clave);
 }
 
 export function puedeExplorarRegion(

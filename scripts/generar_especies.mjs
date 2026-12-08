@@ -43,7 +43,7 @@ await db.connect();
 const { rows } = await db.query(`
   select d.especie_id, d.especie, d.nombre_cientifico, d.grupo,
          b.dificultad, b.tipo_suelo, b.ph, b.observaciones, b.categoria,
-         b.zonas_recomendadas, b.horas_frio, b.requerimiento_hidrico,
+         b.horas_frio, b.requerimiento_hidrico,
          b.exposicion_solar, b.epoca_plantacion, b.epoca_cosecha,
          b.distancia_plantacion, b.plagas_principales,
          b.enfermedades_principales, b.nivel_mantenimiento,
@@ -83,7 +83,7 @@ const lit = (v) =>
 
 const claves = [
   "especie_id", "especie", "nombre_cientifico", "grupo", "dificultad",
-  "tipo_suelo", "ph", "observaciones", "categoria", "zonas_recomendadas",
+  "tipo_suelo", "ph", "observaciones", "categoria",
   "horas_frio", "requerimiento_hidrico", "exposicion_solar",
   "epoca_plantacion", "epoca_cosecha", "distancia_plantacion",
   "plagas_principales", "enfermedades_principales", "nivel_mantenimiento",
