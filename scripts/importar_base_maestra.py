@@ -365,6 +365,11 @@ def escribir_reporte(datos):
 # SQL
 # --------------------------------------------------------------------------
 
+def sql_ident(nombre):
+    """Identificador Postgres, separado del escape de valores SQL."""
+    return '"' + nombre.replace('"', '""') + '"'
+
+
 def sql_lit(v):
     """Literal SQL. standard_conforming_strings esta on, asi que la barra
     invertida es literal y solo hay que duplicar la comilla simple."""
@@ -406,7 +411,7 @@ def gen_create(datos):
             t = tipos.get(c, "text")
             chk = CHECKS.get(tabla, {}).get(c)
             extra = f" check ({chk})" if chk else ""
-            lineas.append(f"    {c} {t}{extra}")
+            lineas.append(f"    {sql_ident(c)} {t}{extra}")
         # La PK va como constraint de tabla, no en la columna: una PK
         # compuesta con `primary key` en cada columna es un error en Postgres
         # ("multiple primary keys are not allowed").
@@ -466,7 +471,7 @@ def gen_inserts(datos):
         with open(ruta, newline="", encoding="utf-8") as fh:
             lineas = [l for l in fh if not l.startswith("#")]
         filas = list(csv.DictReader(lineas))
-        cols_sql = ", ".join(columnas)
+        cols_sql = ", ".join(sql_ident(c) for c in columnas)
         out.append(f"-- {tabla}: {len(filas)} filas.")
         out.append(f"insert into public.{tabla} ({cols_sql}) values")
         vals = []
