@@ -30,26 +30,21 @@ export function numeroDe(slug: string): number {
  * Cómo se monta cada foto en el escenario gris:
  * - "recorte": fruta aislada sobre blanco o transparente → centrada con aire.
  * - "campo": foto con fondo (árbol, mata) → a sangre completa, object-cover.
- * - "ninguna": la foto actual no muestra la fruta (lúcuma es un postre, mora
- *   un tallo sin fruto) → escenario vacío hasta tener la foto correcta.
+ * - "ninguna": la foto no muestra la fruta → escenario vacío con una hoja.
  * Clasificado midiendo las esquinas de cada webp de /public/frutas.
  */
-const FOTO_CAMPO = new Set([
-  "avellano-europeo",
-  "chirimoya",
-  "frambuesa",
-  "frutilla",
-  "nispero-japones",
-  "palto",
-  "papayo-chileno",
-]);
-const SIN_FOTO = new Set(["lucuma", "mora"]);
+const FOTO_CAMPO = new Set(["chirimoya", "lucuma", "nectarino", "papayo-chileno"]);
+// Vacío desde que se reemplazaron las fotos (2026-12-08). Se conserva para
+// cuando una foto nueva no muestre la fruta.
+const SIN_FOTO = new Set<string>();
 
 export type TipoFoto = "recorte" | "campo" | "ninguna";
 
 export function tipoFoto(imagen: string | null | undefined): TipoFoto {
   if (!imagen) return "ninguna";
-  const base = imagen.split("/").pop()?.replace(/\.\w+$/, "") ?? "";
+  // "chirimoya-v2.webp" → "chirimoya": el sufijo de versión fuerza a la
+  // caché de imágenes a pedir la foto nueva y no cambia el tipo.
+  const base = imagen.split("/").pop()?.replace(/\.\w+$/, "").replace(/-v\d+$/, "") ?? "";
   if (SIN_FOTO.has(base)) return "ninguna";
   return FOTO_CAMPO.has(base) ? "campo" : "recorte";
 }

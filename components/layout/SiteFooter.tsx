@@ -25,6 +25,7 @@ const COLUMNAS = [
       { href: "/legal/terminos", label: "Términos" },
       { href: "/legal/privacidad", label: "Privacidad" },
       { href: "/legal/cookies", label: "Cookies" },
+      { href: "/legal/creditos", label: "Créditos de fotos" },
     ],
   },
 ] as const;

@@ -107,7 +107,7 @@ export default async function Home() {
                     src={durazno.imagen}
                     alt={`${durazno.nombre}, fruta entera con hoja`}
                     fill
-                    priority
+                    loading="eager"
                     sizes="(min-width: 1024px) 40vw, 92vw"
                     className="object-contain p-[10%] mix-blend-multiply dark:mix-blend-normal transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03] motion-reduce:transition-none"
                   />

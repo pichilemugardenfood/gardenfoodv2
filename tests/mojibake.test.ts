@@ -13,6 +13,13 @@ describe("repararTexto", () => {
     expect(repararTexto("Ã‘uble")).toBe("Ñuble");
   });
 
+  it("repara puntuación y subíndices de tres bytes", () => {
+    expect(repararTexto("0-25 % Ã¢â‚¬â€ muy seco")).toBe("0-25 % — muy seco");
+    expect(repararTexto("PÃ¢â€šâ€šOÃ¢â€šâ€¦")).toBe("P₂O₅");
+    expect(repararTexto("BC Ã¢â‚¬Âº ZONAS")).toBe("BC › ZONAS");
+    expect(repararTexto("ZONAS AGROMETEOROLÃƒâ€œGICAS")).toBe("ZONAS AGROMETEOROLÓGICAS");
+  });
+
   it("deja intacto el texto sano", () => {
     for (const s of ["Chillán-Ñuble", "Ñuñoa", "Árbol", "Melipilla - Costa RM", "", "—", "ÃÂ literal sin daño"]) {
       expect(repararTexto(s)).toBe(s);

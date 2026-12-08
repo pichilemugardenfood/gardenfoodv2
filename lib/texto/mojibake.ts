@@ -18,9 +18,9 @@ const CP1252_ALTO: Record<number, number> = {
   0x017e: 0x9e, 0x0178: 0x9f,
 };
 
-// Señal de daño: Ã o Â seguidas de un carácter que solo aparece al
+// Señal de daño: Ã, Â o â (inicio de —, “, ”, …, ₂) seguidas de un carácter que solo aparece al
 // decodificar mal un byte de continuación UTF-8.
-const SOSPECHA = /[ÃÂ][\u0080-¿ŒœŠšŸŽžƒˆ˜–-›€™]/;
+const SOSPECHA = /[ÃÂâ][\u0080-¿ŒœŠšŸŽžƒˆ˜–-›€™]/;
 
 const decoder = new TextDecoder("utf-8", { fatal: true });
 
