@@ -19,7 +19,7 @@ describe("evaluarEspecieEnZona", () => {
   });
 
   it("permite con aviso una especie en «riesgo»", () => {
-    const a = evaluarEspecieEnZona("Duraznero", "Antofagasta");
+    const a = evaluarEspecieEnZona("Damasco", "Arica");
     expect(a.estado).toBe("riesgo");
     expect(a.bloqueada).toBe(false);
     expect(a.razon).toBeTruthy();
@@ -119,5 +119,36 @@ describe("comuna fijada del huerto (bordes entre comunas)", () => {
     expect(v[0]).toBe("Pichilemu");
     expect(v).not.toContain("Arica");
     expect(v).not.toContain("Quillota");
+  });
+});
+
+describe("coherencia con el Excel y el clima de la DMC", () => {
+  it("nombres oficiales de comuna, con los antiguos como alias", async () => {
+    const { getZonaIdDeComuna, buscarComuna } = await import("@/lib/agronomy/comunas");
+    expect(getZonaIdDeComuna("Llaillay")).toBe(6);
+    expect(getZonaIdDeComuna("Llay-Llay")).toBe(6);
+    expect(getZonaIdDeComuna("Til Til")).toBe(getZonaIdDeComuna("Tiltil"));
+    expect(buscarComuna("Puerto Natales")?.comuna).toBe("Natales");
+  });
+
+  it("zona de comuna según el Excel: costa del Maule en la costa, Lolol en el valle", async () => {
+    const { getZonaIdDeComuna } = await import("@/lib/agronomy/comunas");
+    expect(getZonaIdDeComuna("Constitución")).toBe(11);
+    expect(getZonaIdDeComuna("Pelluhue")).toBe(11);
+    expect(getZonaIdDeComuna("Lolol")).toBe(10);
+    expect(getZonaIdDeComuna("Renca")).toBe(7);
+  });
+
+  it("cítricos en riesgo donde la helada supera lo que aguanta la planta", () => {
+    expect(evaluarEspecieEnZona("Naranjo", "Renca").estado).toBe("riesgo");
+    expect(evaluarEspecieEnZona("Naranjo", "Quillota").estado).toBe("si");
+    expect(evaluarEspecieEnZona("Limonero", "Pichilemu").estado).toBe("si");
+  });
+
+  it("el texto de zonas recomendadas sale de la matriz", async () => {
+    const { textoZonasRecomendadas } = await import("@/lib/agronomy/aptitud");
+    const t = textoZonasRecomendadas("Palto")!;
+    expect(t).toMatch(/^3-5,9 SÍ/);
+    expect(t).toMatch(/11,.* NO/);
   });
 });

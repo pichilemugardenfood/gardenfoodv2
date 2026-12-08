@@ -100,7 +100,7 @@ export const FICHAS: Record<string, FichaEspecie> = {
       "Polinización": "Mayormente autofértil",
       "Variedades recomendadas": "Elegant Lady, O'Henry, Andross (conserva)",
       "Tamaño adulto": "4 – 6 metros",
-      "Zonas recomendadas": "4-19 SÍ (1 NO; 2,3,20 RIESGO)",
+      "Zonas recomendadas": "4-18 SÍ (2-3,19-20 RIESGO; 1 NO)",
       "Observaciones": "Produce en madera de un año: poda anual obligatoria. Cobre preventivo jul-ago contra cloca."
     },
     riego: [
@@ -507,7 +507,7 @@ export const FICHAS: Record<string, FichaEspecie> = {
       "Polinización": "Muchas variedades necesitan polinizador (plantar 2 variedades compatibles)",
       "Variedades recomendadas": "Santa Rosa, Black Amber, Angeleno (japonesas); Italian, Stanley (europeas)",
       "Tamaño adulto": "5 – 7 metros",
-      "Zonas recomendadas": "4-19 SÍ (1 NO; 2,3,20 RIESGO)",
+      "Zonas recomendadas": "4-18 SÍ (2-3,19-20 RIESGO; 1 NO)",
       "Observaciones": "Desinfectar herramientas de poda: el Plateado entra por heridas."
     },
     riego: [
@@ -913,7 +913,7 @@ export const FICHAS: Record<string, FichaEspecie> = {
       "Polinización": "Mayoría alógama: necesita polinizador compatible (Lapins y Sweetheart son autofértiles)",
       "Variedades recomendadas": "Bing, Lapins, Sweetheart, Santina",
       "Tamaño adulto": "6 – 10 metros (injertar en portainjerto enano para limitar)",
-      "Zonas recomendadas": "8-20 SÍ (1-3 NO; 4-7 RIESGO)",
+      "Zonas recomendadas": "8-20 SÍ (4-7 RIESGO; 1-3 NO)",
       "Observaciones": "Requiere variedad polinizante compatible salvo autofértiles (ej. Lapins, Stella)."
     },
     riego: [
@@ -1296,7 +1296,7 @@ export const FICHAS: Record<string, FichaEspecie> = {
       "Polinización": "Mayormente autofértil, pero polinizador mejora producción",
       "Variedades recomendadas": "Moorpark, Tilton, Goldrich, Katy (poco frío)",
       "Tamaño adulto": "4 – 6 metros",
-      "Zonas recomendadas": "2,4-19 SÍ (1,3 RIESGO; 20 RIESGO)",
+      "Zonas recomendadas": "2,4-18 SÍ (1,3,19-20 RIESGO)",
       "Observaciones": "Elegir sitio protegido de heladas de primavera; es de los primeros frutales en florecer."
     },
     riego: [
@@ -1686,7 +1686,7 @@ export const FICHAS: Record<string, FichaEspecie> = {
       "Polinización": "Autofértil en su mayoría",
       "Variedades recomendadas": "Fantasia, Red Gold, Flavortop, Arctic Star",
       "Tamaño adulto": "4 – 5 metros",
-      "Zonas recomendadas": "4-19 SÍ (1 NO; 2,3,20 RIESGO)",
+      "Zonas recomendadas": "4-18 SÍ (2-3,19-20 RIESGO; 1 NO)",
       "Observaciones": "Piel lisa, más sensible a daño de arañita roja que duraznero."
     },
     riego: [
@@ -2084,7 +2084,7 @@ export const FICHAS: Record<string, FichaEspecie> = {
       "Polinización": "La mayoría necesita polinizador (plantar 2 variedades compatibles)",
       "Variedades recomendadas": "Fuji, Gala, Granny Smith, Braeburn, Pink Lady",
       "Tamaño adulto": "3 – 6 metros (según portainjerto M9 a M111)",
-      "Zonas recomendadas": "5-20 SÍ (1,3 NO; 2,4 RIESGO)",
+      "Zonas recomendadas": "5-20 SÍ (2,4 RIESGO; 1,3 NO)",
       "Observaciones": "Usar portainjerto enanizante (M9/MM106) para espacios de patio pequeño."
     },
     riego: [
@@ -2475,7 +2475,7 @@ export const FICHAS: Record<string, FichaEspecie> = {
       "Polinización": "Necesita polinizador compatible (Williams con Packham's, etc.)",
       "Variedades recomendadas": "Williams, Packham's Triumph, Abate Fetel, Beurré d'Anjou",
       "Tamaño adulto": "6 – 8 metros (puede controlarse con poda)",
-      "Zonas recomendadas": "5-19 SÍ (1,3 NO; 2,4 RIESGO; 20 RIESGO)",
+      "Zonas recomendadas": "5-18 SÍ (2,4,19-20 RIESGO; 1,3 NO)",
       "Observaciones": "Fuego bacteriano: desinfectar tijeras entre cortes en focos activos."
     },
     riego: [
@@ -2849,7 +2849,7 @@ export const FICHAS: Record<string, FichaEspecie> = {
       "Polinización": "Autofértil",
       "Variedades recomendadas": "Champion, Vranja, Portugal, Pineapple",
       "Tamaño adulto": "4 – 5 metros",
-      "Zonas recomendadas": "1-19 SÍ (20 RIESGO)",
+      "Zonas recomendadas": "2-18 SÍ (1,19-20 RIESGO)",
       "Observaciones": "Muy bajo requerimiento de frío: apto casi en todo Chile continental."
     },
     riego: [
@@ -3168,7 +3168,7 @@ export const FICHAS: Record<string, FichaEspecie> = {
       "Polinización": "Autofértil; florece múltiples veces al año",
       "Variedades recomendadas": "Eureka (más común), Lisbon, Fino, Primofiori",
       "Tamaño adulto": "3 – 5 metros",
-      "Zonas recomendadas": "1-6,8,10,12,13,17 SÍ (resto NO por frío)",
+      "Zonas recomendadas": "1-3,5,11 SÍ (4,7,9,12,17 RIESGO; 6,8,10,13-16,18-20 NO)",
       "Observaciones": "No apto en zonas con heladas fuertes (interior VI-IX región); sí en costa y RM protegida."
     },
     riego: [
@@ -3511,7 +3511,7 @@ export const FICHAS: Record<string, FichaEspecie> = {
       "Polinización": "Autofértil",
       "Variedades recomendadas": "Washington Navel (mesa), Valencia Late (jugo), Navelina",
       "Tamaño adulto": "4 – 6 metros",
-      "Zonas recomendadas": "1-6,8,10,12,13,17 SÍ (resto NO)",
+      "Zonas recomendadas": "1,3,5,11 SÍ (2,4,7,9,12,17 RIESGO; 6,8,10,13-16,18-20 NO)",
       "Observaciones": "El fruto puede permanecer semanas en el árbol sin dañarse tras madurar."
     },
     riego: [
@@ -3844,7 +3844,7 @@ export const FICHAS: Record<string, FichaEspecie> = {
       "Polinización": "Autofértil; Clementina necesita polinizador para tener pepas",
       "Variedades recomendadas": "Clementina, Satsuma (más tolerante al frío), Murcott, W. Murcott",
       "Tamaño adulto": "3 – 5 metros",
-      "Zonas recomendadas": "1-6,8,10,12,13,17 SÍ (resto NO)",
+      "Zonas recomendadas": "1,3,5,11 SÍ (2,4,7,9,12,17 RIESGO; 6,8,10,13-16,18-20 NO)",
       "Observaciones": "El cítrico más resistente al frío del grupo; buena opción de borde en zona central."
     },
     riego: [
@@ -4169,7 +4169,7 @@ export const FICHAS: Record<string, FichaEspecie> = {
       "Polinización": "Autofértil",
       "Variedades recomendadas": "Ruby Red (rosado), Marsh Seedless (blanco), Star Ruby",
       "Tamaño adulto": "5 – 8 metros (árbol grande)",
-      "Zonas recomendadas": "1-6,8,10,12,13,17 SÍ (resto NO)",
+      "Zonas recomendadas": "1,3,5,11 SÍ (2,4,7,9,12,17 RIESGO; 6,8,10,13-16,18-20 NO)",
       "Observaciones": "Necesita acumulación de frío invernal moderado para desarrollar dulzor."
     },
     riego: [
@@ -4478,7 +4478,7 @@ export const FICHAS: Record<string, FichaEspecie> = {
       "Polinización": "Monoico (flores masculinas y femeninas en el mismo árbol); polinización cruzada mejora producción",
       "Variedades recomendadas": "Chandler, Franquette, Hartley, Howard",
       "Tamaño adulto": "10 – 25 metros (puede controlarse con poda)",
-      "Zonas recomendadas": "6-19 SÍ (1-3 NO; 4,5,20 RIESGO)",
+      "Zonas recomendadas": "6-18 SÍ (4-5,19-20 RIESGO; 1-3 NO)",
       "Observaciones": "Efecto alelopático (juglona): inhibe cultivos cercanos, sembrar lejos de hortalizas."
     },
     riego: [
@@ -4837,7 +4837,7 @@ export const FICHAS: Record<string, FichaEspecie> = {
       "Polinización": "La mayoría necesita polinizador. Lauranne y Guara son autofértiles.",
       "Variedades recomendadas": "Nonpareil, Carmel, Marcona, Lauranne (autofértil)",
       "Tamaño adulto": "5 – 8 metros",
-      "Zonas recomendadas": "2-19 SÍ (1 RIESGO; 20 RIESGO)",
+      "Zonas recomendadas": "2-18 SÍ (1,20 RIESGO; 19 NO)",
       "Observaciones": "Floración de julio-agosto: el frutal con mayor riesgo de helada de todo el catálogo."
     },
     riego: [
@@ -5187,7 +5187,7 @@ export const FICHAS: Record<string, FichaEspecie> = {
       "Polinización": "La mayoría son partenocárpicas (no necesitan polinización)",
       "Variedades recomendadas": "Negra de Calabria, Adriática, Brown Turkey, Kadota",
       "Tamaño adulto": "4 – 8 metros",
-      "Zonas recomendadas": "1-19 SÍ (20 RIESGO)",
+      "Zonas recomendadas": "2-18 SÍ (1,19-20 RIESGO)",
       "Observaciones": "Doble cosecha en zona central (brevas + higos); ideal para principiantes."
     },
     riego: [
@@ -5505,7 +5505,7 @@ export const FICHAS: Record<string, FichaEspecie> = {
       "Polinización": "Mayormente autofértil; polinizador mejora producción",
       "Variedades recomendadas": "Wonderful, Mollar, Acco, Herskovitz",
       "Tamaño adulto": "3 – 6 metros",
-      "Zonas recomendadas": "2-19 SÍ (1 RIESGO; 20 RIESGO)",
+      "Zonas recomendadas": "2-18 SÍ (1,20 RIESGO; 19 NO)",
       "Observaciones": "Riego regular en maduración evita el rajado del fruto."
     },
     riego: [
@@ -5831,7 +5831,7 @@ export const FICHAS: Record<string, FichaEspecie> = {
       "Polinización": "Mayormente autofértil; polinizador aumenta producción",
       "Variedades recomendadas": "Rojo Brillante, Triumph (Hachiya), Fuyu (no astringente)",
       "Tamaño adulto": "5 – 8 metros",
-      "Zonas recomendadas": "2-20 SÍ (1 RIESGO)",
+      "Zonas recomendadas": "2-18 SÍ (1,19-20 RIESGO)",
       "Observaciones": "Muy resistente al frío invernal; buena opción para zona sur."
     },
     riego: [
@@ -6134,7 +6134,7 @@ export const FICHAS: Record<string, FichaEspecie> = {
       "Polinización": "Autofértil",
       "Variedades recomendadas": "Uva de mesa: Thompson Seedless, Red Globe, Crimson. Vino: Cabernet Sauvignon, Carmenère, Chardonnay.",
       "Tamaño adulto": "Controlada por la poda (puede cubrir grandes superficies si se deja crecer)",
-      "Zonas recomendadas": "2-19 SÍ (1 RIESGO; 20 RIESGO)",
+      "Zonas recomendadas": "2-18 SÍ (1,20 RIESGO; 19 NO)",
       "Observaciones": "Excelente para cubrir pérgolas de patio: sombra en verano + fruta."
     },
     riego: [
@@ -6493,7 +6493,7 @@ export const FICHAS: Record<string, FichaEspecie> = {
       "Polinización": "Autofértil pero mejora notablemente con 2 variedades compatibles",
       "Variedades recomendadas": "O'Neal, Sharpblue (bajo frío); Brigitta, Duke, Bluecrop (alto frío)",
       "Tamaño adulto": "1 – 2 metros",
-      "Zonas recomendadas": "4-20 SÍ (1 NO; 2,3,6,7 RIESGO)",
+      "Zonas recomendadas": "4-5,8-20 SÍ (2-3,6-7 RIESGO; 1 NO)",
       "Observaciones": "Acidificar suelo con azufre o sustrato de turba; nunca regar con agua muy alcalina."
     },
     riego: [
@@ -7218,7 +7218,7 @@ export const FICHAS: Record<string, FichaEspecie> = {
       "Horas de frío necesarias": "Bajo, 200-300 h (variedad-dependiente) bajo 7°C",
       "Temperatura mínima": "-5°C planta (con mulch protector) / 0°C flor",
       "Temperatura máxima": "30°C (sombra parcial si supera)",
-      "Zonas recomendadas": "3-19 SÍ (1,2,20 RIESGO)",
+      "Zonas recomendadas": "3-19 SÍ (1-2,20 RIESGO)",
       "Observaciones": "Renovar plantas cada 2-3 años; usar mulch (paja o film) para evitar contacto fruto-suelo y pudrición."
     },
     riego: [
@@ -7548,7 +7548,7 @@ export const FICHAS: Record<string, FichaEspecie> = {
       "Horas de frío necesarias": "250-800 (var. remontante ~250h; no remontante hasta 800h) h bajo 7°C",
       "Temperatura mínima": "-15°C planta en reposo / 0°C flor (sensible a helada tardía)",
       "Temperatura máxima": "30°C (estrés sobre 30°C)",
-      "Zonas recomendadas": "5-19 SÍ (1,2 NO; 3,4,20 RIESGO)",
+      "Zonas recomendadas": "5-19 SÍ (3-4,20 RIESGO; 1-2 NO)",
       "Observaciones": "Variedades remontantes (ej. Heritage) fructifican en caña de año, permiten poda simplificada (corte total a ras en invierno)."
     },
     riego: [
@@ -7886,7 +7886,7 @@ export const FICHAS: Record<string, FichaEspecie> = {
       "Horas de frío necesarias": "~700 horas bajo 7°C",
       "Temperatura mínima": "-12°C a -15°C planta reposo / 0°C flor",
       "Temperatura máxima": "32°C (con riego adecuado)",
-      "Zonas recomendadas": "8-19 SÍ (1,2 NO; 3,4,20 RIESGO)",
+      "Zonas recomendadas": "6-19 SÍ (3-5,20 RIESGO; 1-2 NO)",
       "Observaciones": "Elegir siempre variedades sin espina para patio; es la baya de mayor rendimiento por planta del catálogo."
     },
     riego: [
@@ -8200,7 +8200,7 @@ export const FICHAS: Record<string, FichaEspecie> = {
       "Horas de frío necesarias": "600-900 (cv. Hayward hasta 950-1150 según fuentes) h bajo 7°C",
       "Temperatura mínima": "-10°C planta en reposo / -2°C brotes (MUY sensible a helada tardía de primavera)",
       "Temperatura máxima": "32°C (con riego constante)",
-      "Zonas recomendadas": "8-19 SÍ (1-4,20 NO; 5-7,18,19 RIESGO)",
+      "Zonas recomendadas": "8-17 SÍ (5-7,18-19 RIESGO; 1-4,20 NO)",
       "Observaciones": "Se necesita 1 planta macho cada 5-8 hembras (o injerto mixto) para polinización."
     },
     riego: [
@@ -8538,7 +8538,7 @@ export const FICHAS: Record<string, FichaEspecie> = {
       "Horas de frío necesarias": "≥700 horas bajo 7°C",
       "Temperatura mínima": "-8°C (sensible a helada tardía en floración muy temprana jul-ago)",
       "Temperatura máxima": "32°C (sensible a calor seco extremo)",
-      "Zonas recomendadas": "7-19 SÍ (1-4 NO; 5,20 RIESGO)",
+      "Zonas recomendadas": "6-19 SÍ (5,20 RIESGO; 1-4 NO)",
       "Observaciones": "Chile es el principal productor mundial fuera del hemisferio norte; polo productivo en Biobío-Araucanía."
     },
     riego: [
@@ -8852,7 +8852,7 @@ export const FICHAS: Record<string, FichaEspecie> = {
       "Horas de frío necesarias": "No requiere / no aplica (especie subtropical o sin receso invernal)",
       "Temperatura mínima": "-10°C planta / -2°C a -3°C flor (florece may-jul: riesgo de helada invernal)",
       "Temperatura máxima": "38°C",
-      "Zonas recomendadas": "1-14 SÍ (15,17 RIESGO; 16,18,19,20 NO)",
+      "Zonas recomendadas": "1-13 SÍ (14-15,17 RIESGO; 16,18-20 NO)",
       "Observaciones": "Florece en pleno invierno: mejor en costa y zona central sin heladas fuertes."
     },
     riego: [
@@ -9150,7 +9150,7 @@ export const FICHAS: Record<string, FichaEspecie> = {
       "Horas de frío necesarias": "No requiere / no aplica (especie subtropical o sin receso invernal)",
       "Temperatura mínima": "0°C daño / -2°C a -3°C muerte de tejido",
       "Temperatura máxima": "30°C (óptimo 15-28°C)",
-      "Zonas recomendadas": "3,5 SÍ (1,2,4,9,11 RIESGO; resto NO)",
+      "Zonas recomendadas": "3,5 SÍ (1-2,4,9 RIESGO; 6-8,10-20 NO)",
       "Observaciones": "Polo productivo chileno en La Serena-Ovalle-Quillota (Región de Coquimbo-Valparaíso)."
     },
     riego: [
@@ -9456,7 +9456,7 @@ export const FICHAS: Record<string, FichaEspecie> = {
       "Horas de frío necesarias": "No requiere / no aplica (especie subtropical o sin receso invernal)",
       "Temperatura mínima": "-2°C daño / -5°C muerte de tejido",
       "Temperatura máxima": "30°C (óptimo 18-25°C)",
-      "Zonas recomendadas": "3,4,5,11 SÍ (1,2,6-10,12 RIESGO; resto NO)",
+      "Zonas recomendadas": "3-5 SÍ (1-2,6-10,12 RIESGO; 11,13-20 NO)",
       "Observaciones": "Fruto emblemático andino; en Chile se concentra en la franja costera de Coquimbo-Valparaíso."
     },
     riego: [
@@ -9762,7 +9762,7 @@ export const FICHAS: Record<string, FichaEspecie> = {
       "Horas de frío necesarias": "No requiere / no aplica (especie subtropical o sin receso invernal)",
       "Temperatura mínima": "0°C (MUY sensible a heladas)",
       "Temperatura máxima": "30°C",
-      "Zonas recomendadas": "3,4,5 SÍ (2,9,11 RIESGO; resto NO)",
+      "Zonas recomendadas": "3 SÍ (2,4-5,9,11 RIESGO; 1,6-8,10,12-20 NO)",
       "Observaciones": "94% de la superficie nacional se concentra entre 30°-33°S (Coquimbo-Valparaíso)."
     },
     riego: [
@@ -10052,7 +10052,7 @@ export const FICHAS: Record<string, FichaEspecie> = {
       "Horas de frío necesarias": "No requiere / no aplica (especie subtropical o sin receso invernal)",
       "Temperatura mínima": "-1°C daño en flor / -4°C muerte de tejido en planta adulta (MUY sensible a heladas)",
       "Temperatura máxima": "35°C (riesgo de golpe de sol en fruto expuesto)",
-      "Zonas recomendadas": "3,4,5,9,11 SÍ (1,2,6,7,8,10,12,13,17 RIESGO; resto NO)",
+      "Zonas recomendadas": "3-5,9 SÍ (1-2,6-8,10,12-13,17 RIESGO; 11,14-16,18-20 NO)",
       "Observaciones": "Solo 0.1-0.3% de las flores cuajan fruto: una floración masiva con cuaja baja es normal. El riesgo mayor es Phytophthora cinnamomi (tristeza del palto): nunca sobre-regar ni plantar en suelo con mal drenaje."
     },
     riego: [

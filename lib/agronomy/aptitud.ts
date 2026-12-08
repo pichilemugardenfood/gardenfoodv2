@@ -105,3 +105,35 @@ export function aptitudesDeComuna(
 ): Record<string, AptitudEspecie> {
   return Object.fromEntries(dbKeys.map((k) => [k, evaluarEspecieEnZona(k, comuna)]));
 }
+
+/** [1,2,3,5,9,10] -> "1-3,5,9-10" */
+function rangos(zonas: number[]): string {
+  const out: string[] = [];
+  for (let i = 0; i < zonas.length; ) {
+    let j = i;
+    while (j + 1 < zonas.length && zonas[j + 1] === zonas[j] + 1) j++;
+    out.push(i === j ? `${zonas[i]}` : `${zonas[i]}-${zonas[j]}`);
+    i = j + 1;
+  }
+  return out.join(",");
+}
+
+/**
+ * "Zonas recomendadas" de una especie, escrito desde la matriz de viabilidad
+ * (la misma que bloquea y recomienda), con el formato del Excel:
+ * `3-5 SÍ (1,2 RIESGO; resto NO)`. Antes se mostraba un texto libre del Excel
+ * que en 51 casos contradecía la matriz (p. ej. decía que el palto es apto en
+ * la zona 11 mientras la app lo bloqueaba ahí).
+ */
+export function textoZonasRecomendadas(dbKey: string): string | null {
+  const zonas = VIABILIDAD[dbKey];
+  if (!zonas) return null;
+  const por = { si: [] as number[], riesgo: [] as number[], no: [] as number[] };
+  for (const [z, e] of Object.entries(zonas)) por[e.v].push(Number(z));
+  for (const l of Object.values(por)) l.sort((a, b) => a - b);
+  const partes: string[] = [];
+  if (por.riesgo.length) partes.push(`${rangos(por.riesgo)} RIESGO`);
+  if (por.no.length) partes.push(`${rangos(por.no)} NO`);
+  const si = por.si.length ? `${rangos(por.si)} SÍ` : "Ninguna zona SÍ";
+  return partes.length ? `${si} (${partes.join("; ")})` : si;
+}

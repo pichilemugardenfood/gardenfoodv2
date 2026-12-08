@@ -17,7 +17,7 @@ import {
   ComboboxList,
 } from "@/components/ui/combobox";
 import { actualizarUbicacion } from "@/lib/auth/actions";
-import { COMUNAS } from "@/lib/agronomy/comunas";
+import { COMUNAS, nombreOficialComuna } from "@/lib/agronomy/comunas";
 import { MapPinned } from "lucide-react";
 
 type GrupoComuna = {
@@ -54,7 +54,7 @@ export function UbicacionForm() {
       } = await supabase.auth.getUser();
       if (user) {
         const { data } = await supabase.from("perfiles").select("comuna").eq("id", user.id).maybeSingle();
-        if (active && data?.comuna) setComuna(data.comuna);
+        if (active && data?.comuna) setComuna(nombreOficialComuna(data.comuna));
       }
       if (active) setLoading(false);
     })();

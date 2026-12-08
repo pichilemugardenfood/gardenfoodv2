@@ -25,6 +25,7 @@ import { usePerfilZona, zonaDeComuna } from "@/hooks/usePerfilZona";
 import { useTrackedView } from "@/hooks/useTrackedView";
 import { cn } from "@/lib/utils";
 import { type FichaEspecie, type Especie, getFenologia, getConsejos, getMacrozona, getEspeciePorDbKey, VIABILIDAD } from "@/lib/agronomy";
+import { textoZonasRecomendadas } from "@/lib/agronomy/aptitud";
 import { construirLineaVida, esSiempreverde } from "@/lib/agronomy/lineaVida";
 import { LineaVidaArbol } from "@/components/fenologia/LineaVidaArbol";
 import { numeroDe, tipoFoto } from "@/lib/landing/catalogo";
@@ -89,6 +90,17 @@ function CurvaDemandaHidrica({ puntos, especieNombre }: { puntos: { mes: string;
       </CardContent>
     </Card>
   );
+}
+
+/**
+ * La descripción trae "Zonas recomendadas" como texto libre del Excel, que en
+ * varios casos contradecía la matriz que bloquea y recomienda. Se reemplaza por
+ * el texto escrito desde esa misma matriz.
+ */
+function descConZonas(dbKey: string | null, desc: Record<string, string>): Record<string, string> {
+  const texto = dbKey ? textoZonasRecomendadas(dbKey) : null;
+  if (!texto || !("Zonas recomendadas" in desc)) return desc;
+  return { ...desc, "Zonas recomendadas": texto };
 }
 
 function Descripcion({ desc }: { desc: Record<string, string> }) {
@@ -526,10 +538,10 @@ function TabConsejos({ dbKey }: { dbKey: string }) {
   );
 }
 
-function TabInfo({ ficha, zona }: { ficha: FichaEspecie; zona: ZonaCatalogo | null }) {
+function TabInfo({ dbKey, ficha, zona }: { dbKey: string; ficha: FichaEspecie; zona: ZonaCatalogo | null }) {
   return (
     <div className="grid gap-4 lg:grid-cols-12">
-      <Card className="rounded-2xl lg:col-span-8"><CardHeader><CardTitle className="flex items-center gap-2"><Info className="size-4" /> Botánica</CardTitle></CardHeader><CardContent><Descripcion desc={ficha.desc} /></CardContent></Card>
+      <Card className="rounded-2xl lg:col-span-8"><CardHeader><CardTitle className="flex items-center gap-2"><Info className="size-4" /> Botánica</CardTitle></CardHeader><CardContent><Descripcion desc={descConZonas(dbKey, ficha.desc)} /></CardContent></Card>
       {zona ? (
         <Card className="rounded-2xl lg:col-span-4"><CardHeader><CardTitle className="flex items-center gap-2"><MapPinned className="size-4" /> Tu zona: {zona.nombre}</CardTitle><CardDescription>{zona.region} · {zona.clima}</CardDescription></CardHeader><CardContent className="grid grid-cols-2 gap-3 text-sm"><div className="rounded-xl bg-muted px-3 py-2"><span className="text-xs text-muted-foreground">Tª máx</span><div className="font-semibold">{zona.txMax}°C</div></div><div className="rounded-xl bg-muted px-3 py-2"><span className="text-xs text-muted-foreground">Tª mín</span><div className="font-semibold">{zona.tnMin}°C</div></div><div className="rounded-xl bg-muted px-3 py-2"><span className="text-xs text-muted-foreground">Precip.</span><div className="font-semibold">{zona.pp} mm</div></div><div className="rounded-xl bg-muted px-3 py-2"><span className="text-xs text-muted-foreground">Horas frío</span><div className="font-semibold">{zona.hf}</div></div></CardContent></Card>
       ) : null}
@@ -739,7 +751,7 @@ export function FichaEspecieView({
             <TabsContent value="cosecha"><TabCosecha cos={ficha.cos} /></TabsContent>
             <TabsContent value="fenologia"><TabFenologia dbKey={especie.dbKey} ficha={ficha} zonaId={zonaId} zona={zona} /></TabsContent>
             <TabsContent value="consejos"><TabConsejos dbKey={especie.dbKey} /></TabsContent>
-            <TabsContent value="info"><TabInfo ficha={ficha} zona={zona} /></TabsContent>
+            <TabsContent value="info"><TabInfo dbKey={especie.dbKey} ficha={ficha} zona={zona} /></TabsContent>
           </Tabs>
         );
 
