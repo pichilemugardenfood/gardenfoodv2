@@ -1,6 +1,7 @@
 "use server";
 
 import { unstable_cache } from "next/cache";
+import { repararFila } from "@/lib/texto/mojibake";
 import { createClient as createAnonClient } from "@supabase/supabase-js";
 
 /**
@@ -118,7 +119,7 @@ export const getRiegoTablas = unstable_cache(
       supabase.from("gf_riego_humedad").select("*").order("nivel"),
     ]);
     return {
-      suelos: (suelos.data ?? []).map((r) => ({
+      suelos: (suelos.data ?? []).map(repararFila).map((r) => ({
         clave: r.clave as string,
         nombre: r.nombre as string,
         tecnico: r.tecnico as string,
@@ -127,7 +128,7 @@ export const getRiegoTablas = unstable_cache(
         factor: N(r.factor, 1),
         manejo: r.manejo as string,
       })),
-      zonas: (zonas.data ?? []).map((r) => ({
+      zonas: (zonas.data ?? []).map(repararFila).map((r) => ({
         clave: r.clave as string,
         nombre: r.nombre as string,
         dondeQueda: r.donde_queda as string,
@@ -136,13 +137,13 @@ export const getRiegoTablas = unstable_cache(
         desfase: N(r.desfase),
         significado: r.significado as string,
       })),
-      edades: (edades.data ?? []).map((r) => ({
+      edades: (edades.data ?? []).map(repararFila).map((r) => ({
         n: N(r.n),
         nombre: r.nombre as string,
         factorLitros: N(r.factor_litros, 1),
         factorDias: N(r.factor_dias, 1),
       })),
-      niveles: (niveles.data ?? []).map((r) => ({
+      niveles: (niveles.data ?? []).map(repararFila).map((r) => ({
         nivel: N(r.nivel),
         nombre: r.nombre as string,
         pctMin: N(r.pct_min),
@@ -153,7 +154,7 @@ export const getRiegoTablas = unstable_cache(
       })),
     };
   },
-  ["riego-tablas"],
+  ["riego-tablas-v2"],
   { revalidate: 604800, tags: ["riego-base"] },
 );
 
@@ -185,7 +186,7 @@ const getRiegoEspecie = unstable_cache(
 
     if (mensual.error || !mensual.data?.length) return null;
     return {
-      mensual: mensual.data.map((r) => ({
+      mensual: mensual.data.map(repararFila).map((r) => ({
         especie: r.especie as string,
         mes: N(r.mes),
         etapa: r.etapa as string,
@@ -195,7 +196,7 @@ const getRiegoEspecie = unstable_cache(
         litrosMax: N(r.litros_max),
         reposo: N(r.reposo),
       })),
-      etapas: (etapas.data ?? []).map((r) => ({
+      etapas: (etapas.data ?? []).map(repararFila).map((r) => ({
         especie: r.especie as string,
         codigo: r.codigo as string,
         etapaPrograma: r.etapa_programa as string,
@@ -220,6 +221,6 @@ const getRiegoEspecie = unstable_cache(
         : null,
     };
   },
-  ["riego-especie"],
+  ["riego-especie-v2"],
   { revalidate: 604800, tags: ["riego-base"] },
 );

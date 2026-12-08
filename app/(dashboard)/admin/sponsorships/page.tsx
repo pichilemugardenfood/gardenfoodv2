@@ -350,7 +350,7 @@ export default function AdminSponsorshipsPage() {
                 </p>
               </div>
               <div className="flex flex-col gap-2">
-                <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                <span className="text-[12px] font-medium text-muted-foreground">
                   Segmentos
                 </span>
                 <div className="flex flex-wrap gap-2">
@@ -381,7 +381,7 @@ export default function AdminSponsorshipsPage() {
                 </div>
               </div>
               <div className="flex flex-col gap-2">
-                <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                <span className="text-[12px] font-medium text-muted-foreground">
                   Poder adquisitivo
                 </span>
                 <div className="flex flex-wrap gap-2">

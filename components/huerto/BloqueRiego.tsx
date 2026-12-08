@@ -37,11 +37,11 @@ export function BloqueRiego({ dias }: { dias: DiaRiego[] }) {
   return (
     <div className="flex flex-col gap-2.5 rounded-xl border bg-card px-4 py-3">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <span className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+        <span className="flex items-center gap-1.5 text-[12px] font-medium text-muted-foreground">
           <Droplets className="size-3" />
           Riego estimado
         </span>
-        <span className="font-mono text-sm font-medium tabular-nums">
+        <span className="tabular-nums text-sm font-medium ">
           {fraseRiego(dias)}
         </span>
       </div>
@@ -61,7 +61,7 @@ export function BloqueRiego({ dias }: { dias: DiaRiego[] }) {
               <span className="text-muted-foreground">{diaDe(d.fecha)}</span>
               <span
                 className={cn(
-                  "font-mono tabular-nums",
+                  "tabular-nums ",
                   // El día más intenso se destaca: es el que define la carga de
                   // agua del fin de semana.
                   d.riego >= 4 ? "font-semibold text-foreground" : "text-foreground/80",

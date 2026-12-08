@@ -102,7 +102,7 @@ export function WorkbenchModular({
   }, [arboles, huertoActivoId]);
 
   return (
-    <Card className="overflow-hidden rounded-2xl shadow-sm">
+    <Card className="overflow-hidden rounded-2xl">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b px-4 py-2.5">
         <h3 className="flex items-center gap-2 text-sm font-semibold">
           <MapPin className="size-4 text-primary" /> Lienzo del huerto
@@ -191,7 +191,7 @@ export function WorkbenchModular({
                   deshabilitado={huertos.length === 0}
                   className="flex-1 sm:max-w-xs"
                 />
-                <span className="shrink-0 font-mono text-xs text-muted-foreground">
+                <span className="shrink-0 tabular-nums text-xs text-muted-foreground">
                   {arboles.length} en el mapa
                 </span>
               </div>
@@ -224,7 +224,7 @@ export function WorkbenchModular({
                     >
                       <span className="size-2.5 rounded-full" style={{ backgroundColor: item.color }} />
                       {item.nombre}
-                      <span className="font-mono text-muted-foreground">×{item.total}</span>
+                      <span className="tabular-nums text-muted-foreground">×{item.total}</span>
                     </BotonFichaEspecie>
                   ))}
                 </div>

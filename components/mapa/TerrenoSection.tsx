@@ -104,30 +104,36 @@ function CardHuertoActivo({
                   >
                     <ChevronLeft className="size-4" />
                   </Button>
-                  {/* Puntos de salto directo: posición + acceso al N°7 sin
-                      ciclar (usuarios con 8+ huertos). Activo destacado. */}
-                  <span className="flex max-w-32 flex-wrap items-center justify-center gap-1" role="group" aria-label="Ir a un huerto">
-                    {huertos.map((h, i) => (
-                      <button
-                        key={h.id}
-                        type="button"
-                        onClick={() => onCambiarHuerto(h.id)}
-                        aria-label={`Ir a ${h.nombre} (huerto ${i + 1} de ${total})`}
-                        aria-current={i === indice ? "true" : undefined}
-                        title={`${h.nombre} (${i + 1} de ${total})`}
-                        className="flex p-1.5"
-                      >
-                        <span
-                          aria-hidden
-                          className={
-                            i === indice
-                              ? "size-2 rounded-full bg-primary"
-                              : "size-2 rounded-full bg-muted-foreground/30 transition-colors hover:bg-muted-foreground/60"
-                          }
-                        />
-                      </button>
-                    ))}
-                  </span>
+                  {/* Con pocos huertos, puntos de salto directo; con muchos, un
+                      contador: 18 puntos se apilaban en una columna en móvil. */}
+                  {total <= 6 ? (
+                    <span className="flex items-center justify-center" role="group" aria-label="Ir a un huerto">
+                      {huertos.map((h, i) => (
+                        <button
+                          key={h.id}
+                          type="button"
+                          onClick={() => onCambiarHuerto(h.id)}
+                          aria-label={`Ir a ${h.nombre} (huerto ${i + 1} de ${total})`}
+                          aria-current={i === indice ? "true" : undefined}
+                          title={`${h.nombre} (${i + 1} de ${total})`}
+                          className="flex p-1.5"
+                        >
+                          <span
+                            aria-hidden
+                            className={
+                              i === indice
+                                ? "size-2 rounded-full bg-primary"
+                                : "size-2 rounded-full bg-muted-foreground/30 transition-colors hover:bg-muted-foreground/60"
+                            }
+                          />
+                        </button>
+                      ))}
+                    </span>
+                  ) : (
+                    <span className="min-w-12 text-center text-[13px] text-muted-foreground tabular-nums" aria-hidden>
+                      {indice + 1} / {total}
+                    </span>
+                  )}
                   <span className="sr-only" aria-live="polite">
                     Huerto {indice + 1} de {total}
                   </span>
@@ -560,7 +566,7 @@ export function TerrenoSection({
           <span className="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium">
             <MousePointerClick className="size-4 text-primary" /> <span className="hidden sm:inline">Toca tu terreno para plantar</span><span className="sm:hidden">Toca el terreno</span>
           </span>
-          <span className="shrink-0 font-mono text-xs text-muted-foreground">
+          <span className="shrink-0 tabular-nums text-xs text-muted-foreground">
             {arboles.length} en el mapa
           </span>
           <Button

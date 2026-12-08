@@ -1,4 +1,5 @@
 import type { Arbol, Cultivo, HuertoResumen, Tarea, TipoTarea, EstadoTarea } from "@/types";
+import { repararTexto } from "@/lib/texto/mojibake";
 import { createClient } from "@/lib/supabase/server";
 import { parseTerrenoFeature, terrenoCentro } from "@/lib/huerto/terreno";
 
@@ -28,7 +29,7 @@ interface ArbolRow {
 export function mapArbol(row: ArbolRow): Arbol {
   return {
     id: row.id,
-    especie: row.especie,
+    especie: repararTexto(row.especie),
     cantidad: row.cantidad,
     fechaPlantacion: row.fecha_plantacion,
     observaciones: row.observaciones,
@@ -57,7 +58,7 @@ interface TareaRow {
 export function mapCultivo(row: CultivoRow): Cultivo {
   return {
     id: row.id,
-    especie: row.especie,
+    especie: repararTexto(row.especie),
     cantidad: row.cantidad,
     createdAt: row.created_at,
   };
@@ -67,7 +68,7 @@ export function mapTarea(row: TareaRow): Tarea {
   return {
     id: row.id,
     fecha: row.fecha,
-    especie: row.especie,
+    especie: repararTexto(row.especie),
     tipo: row.tipo,
     texto: row.texto,
     origenId: row.origen_id,

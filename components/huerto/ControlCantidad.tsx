@@ -65,7 +65,7 @@ export function ControlCantidad({
       ) : (
         <button
           type="button"
-          className="min-h-9 min-w-12 rounded-md border px-1 font-mono text-sm hover:bg-muted"
+          className="min-h-9 min-w-12 rounded-md border px-1 tabular-nums text-sm hover:bg-muted"
           aria-label={`Editar cantidad de plantas de ${etiqueta}`}
           onClick={() => {
             setBorrador(String(valor));

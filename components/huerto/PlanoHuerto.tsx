@@ -584,7 +584,7 @@ export function PlanoHuerto({
             >
               <ZoomOut className="size-4" />
             </Button>
-            <span className="min-w-11 text-center font-mono text-[11px] text-muted-foreground">
+            <span className="min-w-11 text-center tabular-nums text-[11px] text-muted-foreground">
               {Math.round(zoom2d * 100)}%
             </span>
             <Button
@@ -733,7 +733,7 @@ export function PlanoHuerto({
             >
               <span className="size-2.5 rounded-full" style={{ backgroundColor: item.color }} />
               {nombreDeEspecie(item.especie)}
-              <span className="font-mono text-muted-foreground">×{item.total}</span>
+              <span className="tabular-nums text-muted-foreground">×{item.total}</span>
             </BotonFichaEspecie>
           ))}
         </div>

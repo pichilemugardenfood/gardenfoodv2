@@ -87,7 +87,7 @@ function Descripcion({ desc }: { desc: Record<string, string> }) {
     <dl className="grid gap-3 sm:grid-cols-2">
       {Object.entries(desc).map(([k, v]) => (
         <div key={k} className="rounded-xl border bg-card px-3 py-2.5">
-          <dt className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{k}</dt>
+          <dt className="text-[12px] font-semibold text-muted-foreground">{k}</dt>
           <dd className="mt-1 text-sm leading-relaxed text-foreground">{v}</dd>
         </div>
       ))}
@@ -315,7 +315,7 @@ function TabRiego({ dbKey, especieNombre, sueloId, zonaRiegoId }: { dbKey: strin
         const baseFreq = f.diasMin === f.diasMax ? `Cada ${f.diasMin} días` : `Cada ${f.diasMin}–${f.diasMax} días`;
         const freqAjustada = `Cada ${f.cadaDias} días`;
         return (
-          <Card key={f.mes} className={cn("flex flex-col rounded-2xl transition-shadow hover:shadow-sm", active && "border-primary/40 ring-1 ring-primary/10")}>
+          <Card key={f.mes} className={cn("flex flex-col rounded-2xl transition-colors hover:border-foreground/40", active && "border-primary/40 ring-1 ring-primary/10")}>
             <CardHeader className="pb-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <Badge variant={active ? "default" : "secondary"} className="rounded-full text-[11px]">{f.etapa}</Badge>
@@ -375,7 +375,7 @@ function TabSanidad({ san }: { san: FichaEspecie["san"] }) {
             <div className="flex flex-col gap-3 border-t bg-muted/20 px-4 py-3 text-sm">
               <p><strong>Síntoma:</strong> {s.sintoma}</p>
               <p><strong>Época:</strong> {s.epoca}</p>
-              <p className="rounded-xl bg-emerald-500/10 px-3 py-2"><strong className="text-emerald-700">Orgánico:</strong> {s.org}</p>
+              <p className="rounded-xl bg-primary/8 px-3 py-2"><strong className="text-primary">Orgánico:</strong> {s.org}</p>
               <p><strong>Químico:</strong> {s.quim}</p>
               <p className="text-xs leading-relaxed text-muted-foreground"><strong>Fisiología:</strong> {s.fisiologia}</p>
             </div>
@@ -543,7 +543,7 @@ function TabFenologia({ dbKey, ficha, zonaId, zona }: { dbKey: string; ficha: Fi
         { k: "Cosecha", v: `${entrada.cos_ini} – ${entrada.cos_fin}` },
       ].map(item => (
         <Card key={item.k} className="rounded-2xl text-center">
-          <CardHeader className="pb-2"><CardDescription className="uppercase tracking-wide">{item.k}</CardDescription><CardTitle className="text-lg">{item.v}</CardTitle></CardHeader>
+          <CardHeader className="pb-2"><CardDescription className="">{item.k}</CardDescription><CardTitle className="text-lg">{item.v}</CardTitle></CardHeader>
         </Card>
       ))}
       <Card className="rounded-2xl sm:col-span-2 lg:col-span-4"><CardContent className="pt-6"><p className="rounded-xl bg-muted px-3 py-2 text-xs leading-relaxed text-muted-foreground">{entrada.notas}</p></CardContent></Card>
