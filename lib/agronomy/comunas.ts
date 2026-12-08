@@ -242,7 +242,7 @@ export const COMUNAS: ComunaEntry[] = [
   { comuna: "Hualqui", zonaId: 16, region: "Biobío" },
   { comuna: "Laja", zonaId: 16, region: "Biobío" },
   { comuna: "Lebu", zonaId: 17, region: "Biobío" },
-  { comuna: "Los Angeles", zonaId: 16, region: "Biobío" },
+  { comuna: "Los Ángeles", zonaId: 16, region: "Biobío" },
   { comuna: "Los Álamos", zonaId: 17, region: "Biobío" },
   { comuna: "Lota", zonaId: 17, region: "Biobío" },
   { comuna: "Mulchén", zonaId: 16, region: "Biobío" },
@@ -372,6 +372,7 @@ const ALIAS_COMUNA: Record<string, string> = {
   "til til": "Tiltil",
   "til-til": "Tiltil",
   "puerto natales": "Natales",
+  "los angeles": "Los Ángeles",
 };
 
 /** Nombre oficial de una comuna escrita con un nombre antiguo; si no, la misma. */

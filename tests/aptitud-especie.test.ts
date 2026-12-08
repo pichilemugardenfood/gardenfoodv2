@@ -152,3 +152,19 @@ describe("coherencia con el Excel y el clima de la DMC", () => {
     expect(t).toMatch(/11,.* NO/);
   });
 });
+
+describe("llaves del catálogo (fase 1 de normalización)", () => {
+  it("solo acepta especies del catálogo, con su clave exacta", async () => {
+    const { especieDelCatalogo } = await import("@/lib/agronomy/especieValida");
+    expect(especieDelCatalogo.safeParse("Palto").success).toBe(true);
+    expect(especieDelCatalogo.safeParse("Níspero Japonés").success).toBe(true);
+    expect(especieDelCatalogo.safeParse("palto").success).toBe(false);
+    expect(especieDelCatalogo.safeParse("Tomate").success).toBe(false);
+  });
+
+  it("Los Ángeles con su nombre oficial, y el antiguo como alias", async () => {
+    const { getZonaIdDeComuna, buscarComuna } = await import("@/lib/agronomy/comunas");
+    expect(getZonaIdDeComuna("Los Ángeles")).toBe(16);
+    expect(buscarComuna("Los Angeles")?.comuna).toBe("Los Ángeles");
+  });
+});
