@@ -4,7 +4,7 @@ import {
   mercadoPagoProvider,
   getAuthorizedPayment,
 } from "@/lib/payments/mercadopago";
-import { mapPreapprovalStatus } from "@/lib/payments/preapproval";
+import { verifyPreapproval } from "@/lib/payments/preapproval";
 import { verifyMercadoPagoSignature } from "@/lib/payments/signature";
 import type { PaymentStatus } from "@/lib/payments/types";
 import type { PatrocinioUpdate, PerfilUpdate } from "@/lib/supabase/tipos";
@@ -160,68 +160,45 @@ async function handleSubscription(
   subscriptionId: string,
   admin: ReturnType<typeof createAdminClient>,
 ): Promise<NextResponse> {
-  let raw: Record<string, unknown>;
+  let result;
   try {
-    const result = await mercadoPagoProvider.getSubscriptionStatus(subscriptionId);
-    raw = (result.raw ?? {}) as Record<string, unknown>;
+    result = await mercadoPagoProvider.getSubscriptionStatus(subscriptionId);
   } catch (err) {
     console.error("[payments/webhook] getSubscriptionStatus failed", err);
     return NextResponse.json({ ok: true });
   }
 
-  const mpStatus = String(raw.status ?? "pending");
-  const reference = raw.external_reference
-    ? String(raw.external_reference)
-    : undefined;
-  if (!reference) {
-    // Preapproval without our external_reference; nothing to link.
+  const reference = (result.raw as { external_reference?: unknown } | null)?.external_reference;
+  if (typeof reference !== "string" || !reference) {
     return NextResponse.json({ ok: true });
   }
 
-  // The external_reference is our gf_subscriptions draft id: update that exact
-  // row (not the user's latest draft, which another checkout could have created).
-  const { data: subRow } = await admin
+  const { data: draft } = await admin
     .from("gf_subscriptions")
-    .select("id, user_id, plan, interval")
+    .select("id, user_id, plan, interval, checkout_amount_clp, provider_subscription_id")
     .eq("id", reference)
+    .eq("provider_subscription_id", subscriptionId)
     .maybeSingle();
-  if (!subRow) return NextResponse.json({ ok: true });
+  if (!draft) return NextResponse.json({ ok: true });
 
-  return applySubscription(
-    admin,
-    subRow.id,
-    subRow.user_id,
-    subRow.plan ?? "huertero",
-    mpStatus,
-    subscriptionId,
-    raw.next_payment_date as string | undefined,
-  );
-}
-
-// Mercado Pago sends `pending` while in free trial before first charge;
-// the shared mapping keeps it `trialing` without granting the paid plan.
-async function applySubscription(
-  admin: ReturnType<typeof createAdminClient>,
-  draftId: string,
-  userId: string,
-  tier: string,
-  mpStatus: string,
-  subscriptionId: string,
-  periodEnd?: string,
-): Promise<NextResponse> {
-  const { sub } = mapPreapprovalStatus(mpStatus);
+  const verified = verifyPreapproval(draft, result);
+  if (!verified) {
+    console.error("[payments/webhook] purchase verification failed", draft.id);
+    return NextResponse.json({ ok: true });
+  }
+  const { sub, grantsAccess, plan } = verified;
 
   const { error: subError } = await admin
     .from("gf_subscriptions")
     .update({
       status: sub,
-      current_period_end: periodEnd ?? null,
+      current_period_end: result.periodEnd ?? null,
       paid_via: "mercadopago",
-      provider_subscription_id: subscriptionId,
     })
-    .eq("id", draftId);
+    .eq("id", draft.id);
   if (subError) {
     console.error("[payments/webhook] subscription update failed", subError);
+    return NextResponse.json({ ok: true });
   }
 
   const profileUpdate: PerfilUpdate = {
@@ -229,13 +206,13 @@ async function applySubscription(
     subscription_id: subscriptionId,
     payment_provider: "mercadopago",
   };
-  if (sub === "active") profileUpdate.plan = tier;
+  if (grantsAccess) profileUpdate.plan = plan;
   else if (sub === "canceled") profileUpdate.plan = "gratuito";
 
   const { error: profileError } = await admin
     .from("perfiles")
     .update(profileUpdate)
-    .eq("id", userId);
+    .eq("id", draft.user_id);
   if (profileError) {
     console.error("[payments/webhook] profile update failed", profileError);
   }
