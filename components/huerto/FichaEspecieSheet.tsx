@@ -7,8 +7,9 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { FichaEspecieView } from "@/components/especies/FichaEspecieView";
 import { getEspeciePorDbKey, getFicha, urlFichaEspecie } from "@/lib/agronomy";
 import {
-  numeroDeCelda,
-  rangoLegible,
+  COLUMNAS_CLIMA_ZONA,
+  COLUMNAS_ZONA,
+  zonaDesdeClima,
   type ComunaCatalogo,
   type ZonaCatalogo,
 } from "@/lib/agronomy/catalogo";
@@ -51,31 +52,14 @@ function useCatalogosAlAbrir(): { comunas: ComunaCatalogo[] | null; zonas: ZonaC
           })),
         );
       });
-    void supabase
-      .from("dim_zonas_agro")
-      .select(
-        "zona_agro_id, zona_agro, region, tipo_clima, t_max_enero, t_min_julio, t_min_absoluta, precipitacion_anual_mm, horas_frio, heladas_dias_ano, riesgo_sequia, estacion_agromet",
-      )
-      .order("zona_agro_id")
-      .then(({ data }) => {
-        if (!active || !data) return;
-        setZonas(
-          data.map((r) => ({
-            id: Number(r.zona_agro_id),
-            nombre: repararTexto(r.zona_agro as string) ?? "",
-            region: repararTexto(r.region as string) ?? "",
-            clima: repararTexto(r.tipo_clima as string) ?? "",
-            txMax: numeroDeCelda(r.t_max_enero),
-            tnMin: numeroDeCelda(r.t_min_julio),
-            pp: numeroDeCelda(r.precipitacion_anual_mm),
-            hf: rangoLegible(r.horas_frio),
-            heladas: rangoLegible(r.heladas_dias_ano),
-            sequia: (r.riesgo_sequia as string) ?? "",
-            tMinAbsoluta: numeroDeCelda(r.t_min_absoluta),
-            estacion: (r.estacion_agromet as string) ?? "",
-          })),
-        );
-      });
+    void Promise.all([
+      supabase.from("dim_zonas_agro").select(COLUMNAS_ZONA).order("zona_agro_id"),
+      supabase.from("fact_clima_zona").select(COLUMNAS_CLIMA_ZONA),
+    ]).then(([z, c]) => {
+      if (!active || !z.data) return;
+      const porZona = new Map((c.data ?? []).map((r) => [Number(r.zona_agro_id), r]));
+      setZonas(z.data.map((r) => zonaDesdeClima(r, porZona.get(Number(r.zona_agro_id)), repararTexto)));
+    });
     return () => {
       active = false;
     };

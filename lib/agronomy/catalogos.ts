@@ -18,7 +18,9 @@ import { createClient } from "@supabase/supabase-js";
 import { getZonaIdDeComuna } from "./comunas";
 import {
   numeroDeCelda,
-  rangoLegible,
+  COLUMNAS_CLIMA_ZONA,
+  COLUMNAS_ZONA,
+  zonaDesdeClima,
   ZONA_NEUTRA_ID,
   type ComunaCatalogo,
   type SueloCatalogo,
@@ -55,28 +57,14 @@ function createPublicClient() {
 export const getZonas = unstable_cache(
   async (): Promise<ZonaCatalogo[]> => {
     const supabase = createPublicClient();
-    const { data } = await supabase
-      .from("dim_zonas_agro")
-      .select(
-        "zona_agro_id, zona_agro, region, tipo_clima, t_max_enero, t_min_julio, t_min_absoluta, precipitacion_anual_mm, horas_frio, heladas_dias_ano, riesgo_sequia, estacion_agromet",
-      )
-      .order("zona_agro_id");
-    return (data ?? []).map((r) => ({
-      id: Number(r.zona_agro_id),
-      nombre: repararTexto(r.zona_agro as string) ?? "",
-      region: repararTexto(r.region as string) ?? "",
-      clima: repararTexto(r.tipo_clima as string) ?? "",
-      txMax: numeroDeCelda(r.t_max_enero),
-      tnMin: numeroDeCelda(r.t_min_julio),
-      pp: numeroDeCelda(r.precipitacion_anual_mm),
-      hf: rangoLegible(r.horas_frio),
-      heladas: rangoLegible(r.heladas_dias_ano),
-      sequia: (r.riesgo_sequia as string) ?? "",
-      tMinAbsoluta: numeroDeCelda(r.t_min_absoluta),
-      estacion: (r.estacion_agromet as string) ?? "",
-    }));
+    const [zonas, clima] = await Promise.all([
+      supabase.from("dim_zonas_agro").select(COLUMNAS_ZONA).order("zona_agro_id"),
+      supabase.from("fact_clima_zona").select(COLUMNAS_CLIMA_ZONA),
+    ]);
+    const porZona = new Map((clima.data ?? []).map((c) => [Number(c.zona_agro_id), c]));
+    return (zonas.data ?? []).map((z) => zonaDesdeClima(z, porZona.get(Number(z.zona_agro_id)), repararTexto));
   },
-  ["catalogo-zonas-v2"],
+  ["catalogo-zonas-v3"],
   { revalidate: 604800, tags: ["riego-base"] },
 );
 

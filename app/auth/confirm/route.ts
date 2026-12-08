@@ -3,17 +3,19 @@ import type { User } from "@supabase/supabase-js";
 
 import { createClient } from "@/lib/supabase/server";
 import { nextSeguro } from "@/lib/auth/next";
+import { buscarComuna } from "@/lib/agronomy/comunas";
 
+// Registros antiguos traen también region y zona_agroclimatica; ya no se
+// guardan: se deducen de la comuna.
 type PerfilMetadata = {
   nombre?: string;
-  region?: string;
   comuna?: string;
-  zona_agroclimatica?: string;
 };
 
 async function asegurarPerfil(user: User): Promise<void> {
   const meta = (user.user_metadata ?? {}) as PerfilMetadata;
-  if (!user.email || !meta.region || !meta.comuna || !meta.zona_agroclimatica) return;
+  const comuna = meta.comuna ? buscarComuna(meta.comuna)?.comuna : null;
+  if (!user.email || !comuna) return;
 
   const supabase = await createClient();
   const { data: existente } = await supabase
@@ -27,9 +29,7 @@ async function asegurarPerfil(user: User): Promise<void> {
     id: user.id,
     email: user.email,
     nombre: meta.nombre ?? "",
-    region: meta.region,
-    comuna: meta.comuna,
-    zona_agroclimatica: meta.zona_agroclimatica,
+    comuna,
   });
   if (error) console.error("[auth/confirm] perfiles insert:", error.message);
 }

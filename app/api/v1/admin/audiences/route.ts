@@ -25,14 +25,15 @@ export async function GET(request: Request) {
 
   let query = supabase
     .from("gf_user_audiences")
-    .select("*, perfiles(region, comuna)")
+    // La región sale de la comuna (dim_comunas); el perfil ya no la copia.
+    .select("*, perfiles(comuna, dim_comunas(region))")
     .order("total_ad_impressions", { ascending: false });
 
   if (segment) query = query.contains("commercial_segments", [segment]);
   if (tier) query = query.eq("purchasing_power_tier", tier);
   if (phenology) query = query.eq("last_active_phenology_stage", phenology);
   if (crop) query = query.eq("primary_interest_crop", crop);
-  if (region) query = query.eq("perfiles.region", region);
+  if (region) query = query.eq("perfiles.dim_comunas.region", region);
   if (comuna) query = query.eq("perfiles.comuna", comuna);
 
   const from = (page - 1) * pageSize;
@@ -45,6 +46,12 @@ export async function GET(request: Request) {
   return NextResponse.json({
     page,
     pageSize,
-    audiences: data ?? [],
+    // Misma forma de antes: perfiles.{region, comuna}.
+    audiences: (data ?? []).map(({ perfiles, ...a }) => ({
+      ...a,
+      perfiles: perfiles
+        ? { comuna: perfiles.comuna, region: perfiles.dim_comunas?.region ?? null }
+        : null,
+    })),
   });
 }

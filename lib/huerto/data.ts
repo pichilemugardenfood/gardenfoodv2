@@ -1,4 +1,5 @@
 import type { Arbol, Cultivo, HuertoResumen, Tarea, TipoTarea, EstadoTarea } from "@/types";
+import { ubicacionDeComuna } from "@/lib/agronomy/comunas";
 import { repararTexto } from "@/lib/texto/mojibake";
 import { createClient } from "@/lib/supabase/server";
 import { parseTerrenoFeature, terrenoCentro } from "@/lib/huerto/terreno";
@@ -189,14 +190,15 @@ export async function getPerfil(userId: string): Promise<{
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("perfiles")
-    .select("comuna, zona_agroclimatica, plan, huerto_modo, asistente_completado_at, tipo_suelo")
+    .select("comuna, plan, huerto_modo, asistente_completado_at, tipo_suelo")
     .eq("id", userId)
     .maybeSingle();
 
   if (error || !data) return null;
   return {
     comuna: data.comuna ?? null,
-    zonaAgroclimatica: data.zona_agroclimatica ?? null,
+    // Se deduce de la comuna; el perfil ya no guarda una copia.
+    zonaAgroclimatica: ubicacionDeComuna(data.comuna)?.zonaId.toString() ?? null,
     plan: data.plan ?? "gratuito",
     huertoModo: (data.huerto_modo as string | null) ?? null,
     asistenteCompletadoAt: data.asistente_completado_at ?? null,

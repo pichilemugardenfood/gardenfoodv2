@@ -1,6 +1,6 @@
 /**
  * Motor de riego puro: base 100 % Base de Datos Técnica GARDENFOOD
- * (Postgres gf_riego_*, seed literal del Excel, migración 0032) × factores
+ * (tablas maestras del Excel: fact_riego_mes, fact_riego_etapa, dim_*) × factores
  * del mismo Excel (suelo, edad, copa, zona, humedad).
  *
  * Fórmula del Excel/HTML de referencia:
