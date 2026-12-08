@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "GardenFood — tu huerto frutal, por comuna",
-    short_name: "GardenFood",
+    name: "AgroFrutal — tu huerto frutal, por comuna",
+    short_name: "AgroFrutal",
     description:
       "Cuándo podar, regar y qué fertilizante necesita tu tierra: consejos agronómicos por comuna para Chile.",
     lang: "es",

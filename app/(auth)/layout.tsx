@@ -12,7 +12,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <div className="relative hidden min-h-0 flex-col overflow-hidden bg-stage p-10 lg:flex xl:p-14">
           <Link href="/" className="relative z-10 inline-flex items-center gap-2 self-start">
             <BrandMark className="bg-background" />
-            <span className="font-heading text-[17px] font-bold tracking-[-0.03em]">GardenFood</span>
+            <span className="font-heading text-[17px] font-bold tracking-[-0.03em]">AgroFrutal</span>
           </Link>
 
           <div className="relative flex min-h-0 flex-1 items-center justify-center">
@@ -39,7 +39,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           <div className="relative flex h-20 items-center overflow-hidden bg-stage px-4 lg:hidden">
             <Link href="/" className="inline-flex items-center gap-2">
               <BrandMark />
-              <span className="font-heading text-[17px] font-bold tracking-[-0.03em]">GardenFood</span>
+              <span className="font-heading text-[17px] font-bold tracking-[-0.03em]">AgroFrutal</span>
             </Link>
             <Image src="/frutas/duraznero.webp" alt="" width={120} height={120} loading="eager" className="pointer-events-none absolute -right-3 -bottom-6 size-[104px] mix-blend-multiply dark:mix-blend-normal" />
           </div>

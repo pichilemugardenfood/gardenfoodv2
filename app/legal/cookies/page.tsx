@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Política de Cookies y Almacenamiento — GardenFood",
+  title: "Política de Cookies y Almacenamiento",
   robots: { index: false, follow: false },
 };
 
