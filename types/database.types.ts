@@ -110,11 +110,6 @@ export type Database = {
         "criterio_asignacion": string | null
         "zona_agro_id": number | null
         "origen_zona_agro": string | null
-        "zona_agro_propuesta_id": number | null
-        "tipo_clima": string | null
-        "heladas": string | null
-        "riesgo_sequia": string | null
-        "restricciones_huerto": string | null
         "nota_cut": string | null
         }
         Insert: {
@@ -129,11 +124,6 @@ export type Database = {
         "criterio_asignacion"?: string | null
         "zona_agro_id"?: number | null
         "origen_zona_agro"?: string | null
-        "zona_agro_propuesta_id"?: number | null
-        "tipo_clima"?: string | null
-        "heladas"?: string | null
-        "riesgo_sequia"?: string | null
-        "restricciones_huerto"?: string | null
         "nota_cut"?: string | null
         }
         Update: {
@@ -148,11 +138,6 @@ export type Database = {
         "criterio_asignacion"?: string | null
         "zona_agro_id"?: number | null
         "origen_zona_agro"?: string | null
-        "zona_agro_propuesta_id"?: number | null
-        "tipo_clima"?: string | null
-        "heladas"?: string | null
-        "riesgo_sequia"?: string | null
-        "restricciones_huerto"?: string | null
         "nota_cut"?: string | null
         }
         Relationships: [
@@ -503,13 +488,6 @@ export type Database = {
         "zona_agro": string | null
         "region": string | null
         "tipo_clima": string | null
-        "t_max_enero": string | null
-        "t_min_julio": string | null
-        "t_min_absoluta": string | null
-        "precipitacion_anual_mm": number | null
-        "horas_frio": string | null
-        "heladas_dias_ano": string | null
-        "riesgo_sequia": string | null
         "estacion_agromet": string | null
         }
         Insert: {
@@ -517,13 +495,6 @@ export type Database = {
         "zona_agro"?: string | null
         "region"?: string | null
         "tipo_clima"?: string | null
-        "t_max_enero"?: string | null
-        "t_min_julio"?: string | null
-        "t_min_absoluta"?: string | null
-        "precipitacion_anual_mm"?: number | null
-        "horas_frio"?: string | null
-        "heladas_dias_ano"?: string | null
-        "riesgo_sequia"?: string | null
         "estacion_agromet"?: string | null
         }
         Update: {
@@ -531,13 +502,6 @@ export type Database = {
         "zona_agro"?: string | null
         "region"?: string | null
         "tipo_clima"?: string | null
-        "t_max_enero"?: string | null
-        "t_min_julio"?: string | null
-        "t_min_absoluta"?: string | null
-        "precipitacion_anual_mm"?: number | null
-        "horas_frio"?: string | null
-        "heladas_dias_ano"?: string | null
-        "riesgo_sequia"?: string | null
         "estacion_agromet"?: string | null
         }
         Relationships: []
@@ -1239,7 +1203,6 @@ export type Database = {
       fact_nutrientes_anual: {
         Row: {
         "especie_id": string
-        "especie_alias": string | null
         "categoria": string | null
         "n_kg_t": number | null
         "p2o5_kg_t": number | null
@@ -1260,7 +1223,6 @@ export type Database = {
         }
         Insert: {
         "especie_id": string
-        "especie_alias"?: string | null
         "categoria"?: string | null
         "n_kg_t"?: number | null
         "p2o5_kg_t"?: number | null
@@ -1281,7 +1243,6 @@ export type Database = {
         }
         Update: {
         "especie_id"?: string | null
-        "especie_alias"?: string | null
         "categoria"?: string | null
         "n_kg_t"?: number | null
         "p2o5_kg_t"?: number | null
@@ -1462,7 +1423,6 @@ export type Database = {
         Row: {
         "clave": string
         "especie_id": string | null
-        "especie_alias": string | null
         "mes": string | null
         "mes_n": number | null
         "etapa": string | null
@@ -1479,7 +1439,6 @@ export type Database = {
         Insert: {
         "clave": string
         "especie_id"?: string | null
-        "especie_alias"?: string | null
         "mes"?: string | null
         "mes_n"?: number | null
         "etapa"?: string | null
@@ -1496,7 +1455,6 @@ export type Database = {
         Update: {
         "clave"?: string | null
         "especie_id"?: string | null
-        "especie_alias"?: string | null
         "mes"?: string | null
         "mes_n"?: number | null
         "etapa"?: string | null
@@ -1662,7 +1620,6 @@ export type Database = {
         "clave": string
         "especie_id": string | null
         "zona_agro_id": number | null
-        "zona_agro": string | null
         "viabilidad": string | null
         "razon": string | null
         }
@@ -1670,7 +1627,6 @@ export type Database = {
         "clave": string
         "especie_id"?: string | null
         "zona_agro_id"?: number | null
-        "zona_agro"?: string | null
         "viabilidad"?: string | null
         "razon"?: string | null
         }
@@ -1678,7 +1634,6 @@ export type Database = {
         "clave"?: string | null
         "especie_id"?: string | null
         "zona_agro_id"?: number | null
-        "zona_agro"?: string | null
         "viabilidad"?: string | null
         "razon"?: string | null
         }
@@ -2306,9 +2261,7 @@ export type Database = {
         "id": string
         "email": string
         "nombre": string | null
-        "region": string
         "comuna": string
-        "zona_agroclimatica": string
         "superficie_m2": number | null
         "tipo_huerto": string | null
         "plan": string | null
@@ -2328,9 +2281,7 @@ export type Database = {
         "id": string
         "email": string
         "nombre"?: string | null
-        "region": string
         "comuna": string
-        "zona_agroclimatica": string
         "superficie_m2"?: number | null
         "tipo_huerto"?: string | null
         "plan"?: string | null
@@ -2350,9 +2301,7 @@ export type Database = {
         "id"?: string | null
         "email"?: string | null
         "nombre"?: string | null
-        "region"?: string | null
         "comuna"?: string | null
-        "zona_agroclimatica"?: string | null
         "superficie_m2"?: number | null
         "tipo_huerto"?: string | null
         "plan"?: string | null
@@ -2368,103 +2317,18 @@ export type Database = {
         "suelo_origen"?: string | null
         "suelo_at"?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "perfiles_comuna_fkey"
+            columns: ["comuna"]
+            isOneToOne: false
+            referencedRelation: "dim_comunas"
+            referencedColumns: ["comuna"]
+          },
+        ]
       }
     }
     Views: {
-      gf_riego_edad: {
-        Row: {
-        "n": number | null
-        "nombre": string | null
-        "factor_litros": number | null
-        "factor_dias": number | null
-        }
-        Relationships: []
-      }
-      gf_riego_especies: {
-        Row: {
-        "especie": string | null
-        "excel_nombre": string | null
-        "nombre_cientifico": string | null
-        "grupo": string | null
-        "mantencion_l": number | null
-        "suelo": string | null
-        "ph": string | null
-        "copa_ref_m": number | null
-        }
-        Relationships: []
-      }
-      gf_riego_etapas: {
-        Row: {
-        "especie": string | null
-        "codigo": string | null
-        "etapa_programa": string | null
-        "meses_originales": string | null
-        "coincide_exacta": boolean | null
-        "dias_min": number | null
-        "dias_max": number | null
-        "litros_min": number | null
-        "litros_max": number | null
-        }
-        Relationships: []
-      }
-      gf_riego_humedad: {
-        Row: {
-        "nivel": number | null
-        "nombre": string | null
-        "pct_min": number | null
-        "pct_max": number | null
-        "factor_riego": number | null
-        "factor_control": number | null
-        "significado": string | null
-        }
-        Relationships: []
-      }
-      gf_riego_mensual: {
-        Row: {
-        "especie": string | null
-        "mes": number | null
-        "etapa": string | null
-        "dias_min": number | null
-        "dias_max": number | null
-        "litros_min": number | null
-        "litros_max": number | null
-        "reposo": number | null
-        }
-        Relationships: []
-      }
-      gf_riego_suelos: {
-        Row: {
-        "clave": string | null
-        "nombre": string | null
-        "tecnico": string | null
-        "agua_min_mm": number | null
-        "agua_max_mm": number | null
-        "factor": number | null
-        "manejo": string | null
-        }
-        Relationships: []
-      }
-      gf_riego_zonas: {
-        Row: {
-        "clave": string | null
-        "nombre": string | null
-        "donde_queda": string | null
-        "eto_verano": string | null
-        "factor_clima": number | null
-        "desfase": number | null
-        "significado": string | null
-        }
-        Relationships: []
-      }
-      vw_riego_suelos_consistencia: {
-        Row: {
-        "clave": string | null
-        "nombre": string | null
-        "tecnico": string | null
-        }
-        Relationships: []
-      }
     }
     Functions: {
       admin_insights_metrics: {

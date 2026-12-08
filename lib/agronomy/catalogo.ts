@@ -126,6 +126,43 @@ export function rangoLegible(valor: unknown): string {
 }
 
 /** Índice por id de zona, para no recorrer 20 filas en cada consulta. */
+/** Columnas que se piden para armar una zona: identidad en dim_zonas_agro, clima en fact_clima_zona. */
+export const COLUMNAS_ZONA = "zona_agro_id, zona_agro, region, tipo_clima, estacion_agromet";
+export const COLUMNAS_CLIMA_ZONA =
+  "zona_agro_id, t_max_enero_c, t_min_julio_c, t_min_absoluta_c, precipitacion_anual_mm, horas_frio_min, horas_frio_max, heladas_dias_min, heladas_dias_max, riesgo_sequia";
+
+type Celda = string | number | null | undefined;
+
+/**
+ * Arma una zona desde su fila de dim_zonas_agro y su fila de fact_clima_zona.
+ *
+ * El clima vive solo como números en fact_clima_zona. Antes dim_zonas_agro
+ * guardaba además el mismo clima como texto («27°C», «15-35 días»); los
+ * textos se arman acá y dan exactamente lo mismo en las 20 zonas.
+ */
+export function zonaDesdeClima(
+  z: { zona_agro_id: Celda; zona_agro: Celda; region: Celda; tipo_clima: Celda; estacion_agromet: Celda },
+  c: Partial<Record<string, Celda>> | undefined,
+  reparar: (t: string) => string | null = (t) => t,
+): ZonaCatalogo {
+  const n = (v: Celda) => numeroDeCelda(v);
+  const hMax = n(c?.heladas_dias_max);
+  return {
+    id: Number(z.zona_agro_id),
+    nombre: reparar(String(z.zona_agro ?? "")) ?? "",
+    region: reparar(String(z.region ?? "")) ?? "",
+    clima: reparar(String(z.tipo_clima ?? "")) ?? "",
+    txMax: n(c?.t_max_enero_c),
+    tnMin: n(c?.t_min_julio_c),
+    pp: n(c?.precipitacion_anual_mm),
+    hf: c ? rangoLegible(`${c.horas_frio_min}-${c.horas_frio_max}`) : "",
+    heladas: !c ? "" : hMax === 0 ? "Sin heladas" : rangoLegible(`${c.heladas_dias_min}-${c.heladas_dias_max} días`),
+    sequia: String(c?.riesgo_sequia ?? ""),
+    tMinAbsoluta: n(c?.t_min_absoluta_c),
+    estacion: String(z.estacion_agromet ?? ""),
+  };
+}
+
 export function indicePorZona(zonas: ZonaCatalogo[]): Map<number, ZonaCatalogo> {
   return new Map(zonas.map((z) => [z.id, z]));
 }

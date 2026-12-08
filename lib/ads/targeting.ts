@@ -1,7 +1,8 @@
 // Targeting layer for sponsorships (modelo 3).
 // Filters are evaluated against the user's computed audience (gf_user_audiences)
-// and profile (perfiles.region / perfiles.comuna). Empty/absent targeting means
+// and profile (perfiles.comuna; its region comes from dim_comunas). Empty/absent targeting means
 // generic inventory (no personalization).
+import { claveRegion } from "@/lib/agronomy/comunas";
 
 import type { SponsorshipTargeting } from "@/types";
 
@@ -50,7 +51,15 @@ export function audienceMatchesTargeting(
     return false;
   if (!includes(audience.primaryInterestCrop, targeting.primaryInterestCrop ?? []))
     return false;
-  if (!includes(audience.region, targeting.region ?? [])) return false;
+  // La región se compara por clave: el perfil la toma de dim_comunas
+  // («Metropolitana de Santiago») y el admin puede escribir «Metropolitana».
+  if (
+    !includes(
+      audience.region == null ? audience.region : claveRegion(audience.region),
+      (targeting.region ?? []).map(claveRegion),
+    )
+  )
+    return false;
   if (!includes(audience.comuna, targeting.comuna ?? [])) return false;
   return true;
 }

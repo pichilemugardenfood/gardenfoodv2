@@ -89,7 +89,8 @@ export async function getActiveSponsorships(
       .maybeSingle(),
     supabase
       .from("perfiles")
-      .select("region, comuna")
+      // La región sale de la comuna; el perfil ya no la copia.
+      .select("comuna, dim_comunas(region)")
       .eq("id", userId)
       .maybeSingle(),
   ]);
@@ -98,7 +99,7 @@ export async function getActiveSponsorships(
     commercialSegments: audience?.commercial_segments ?? null,
     purchasingPowerTier: audience?.purchasing_power_tier ?? null,
     primaryInterestCrop: audience?.primary_interest_crop ?? null,
-    region: profile?.region ?? null,
+    region: profile?.dim_comunas?.region ?? null,
     comuna: profile?.comuna ?? null,
   };
 

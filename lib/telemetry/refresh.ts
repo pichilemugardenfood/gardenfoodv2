@@ -1,4 +1,5 @@
 import { createAdminClient } from "@/lib/supabase/admin";
+import { ubicacionDeComuna } from "@/lib/agronomy/comunas";
 import { computeAudienceProfile, hasValidCommerceFields, type AudienceSignals } from "@/lib/telemetry/audiences";
 
 const LOOKBACK_DAYS = 30;
@@ -29,14 +30,14 @@ export async function refreshAudiences(): Promise<{ processed: number; errors: s
 
   const { data: profiles } = await supabase
     .from("perfiles")
-    .select("id, superficie_m2, zona_agroclimatica")
+    .select("id, superficie_m2, comuna")
     .order("created_at", { ascending: true });
 
   const profileMap = new Map<string, { superficieM2?: number; phenologyStage?: string }>();
   for (const profile of profiles ?? []) {
     profileMap.set(profile.id, {
       superficieM2: profile.superficie_m2 ?? undefined,
-      phenologyStage: profile.zona_agroclimatica ?? undefined,
+      phenologyStage: ubicacionDeComuna(profile.comuna)?.zonaId.toString(),
     });
   }
 

@@ -18,11 +18,8 @@ export async function actualizarUbicacion(comuna: string) {
 
   const { error } = await supabase
     .from("perfiles")
-    .update({
-      region: match.region,
-      comuna: match.comuna,
-      zona_agroclimatica: String(match.zonaId),
-    })
+    // Región y zona no se guardan: se deducen de la comuna (ubicacionDeComuna).
+    .update({ comuna: match.comuna })
     .eq("id", user.id);
 
   if (error) return { error: "No se pudo actualizar tu ubicación." };

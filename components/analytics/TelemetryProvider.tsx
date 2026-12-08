@@ -6,6 +6,7 @@ import { trackEvent, setTrackedGeo } from "@/lib/telemetry/tracker";
 import { getGeoContext } from "@/lib/telemetry/geo";
 import { onLocalConsentChange, telemetriaPermitida } from "@/lib/consent/token";
 import { createClient } from "@/lib/supabase/client";
+import { ubicacionDeComuna } from "@/lib/agronomy/comunas";
 
 export function TelemetryProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -16,11 +17,12 @@ export function TelemetryProvider({ children }: { children: React.ReactNode }) {
       const supabase = createClient();
       let declared: { comuna?: string | null; region?: string | null; zona_agroclimatica?: string | null } | null = null;
       try {
-        const { data: profile } = await supabase
-          .from("perfiles")
-          .select("comuna, region, zona_agroclimatica")
-          .maybeSingle();
-        declared = profile ?? null;
+        const { data: profile } = await supabase.from("perfiles").select("comuna").maybeSingle();
+        // Región y zona se deducen de la comuna; el perfil ya no las copia.
+        const u = ubicacionDeComuna(profile?.comuna);
+        declared = profile
+          ? { comuna: u?.comuna ?? profile.comuna, region: u?.region ?? null, zona_agroclimatica: u ? String(u.zonaId) : null }
+          : null;
       } catch {
         declared = null;
       }

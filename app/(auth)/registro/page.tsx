@@ -90,9 +90,7 @@ export default function RegistroPage() {
         options: {
           data: {
             nombre,
-            region: match.region,
             comuna: match.comuna,
-            zona_agroclimatica: String(match.zonaId),
           },
           emailRedirectTo: `${window.location.origin}/auth/confirm?next=${encodeURIComponent(nextActual())}`,
         },
@@ -112,9 +110,7 @@ export default function RegistroPage() {
           id: data.user.id,
           email,
           nombre,
-          region: match.region,
           comuna: match.comuna,
-          zona_agroclimatica: String(match.zonaId),
         });
       }
       setShowConsent(true);

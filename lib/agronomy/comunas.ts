@@ -412,3 +412,33 @@ export function getZonaIdDeComuna(comuna?: string | null): number | null {
   const entry = COMUNAS_ZONA[comuna] ?? COMUNAS_ZONA[nombreOficialComuna(comuna)];
   return entry ? entry[0] : null;
 }
+
+/**
+ * Región y zona de una comuna, deducidas del catálogo. Reemplaza las copias
+ * que guardaba `perfiles` (region, zona_agroclimatica), que se desalineaban:
+ * había perfiles con zona "central" o "costera" en vez del número de zona.
+ */
+export function ubicacionDeComuna(
+  comuna: string | null | undefined,
+): { comuna: string; region: string; zonaId: number } | null {
+  if (!comuna) return null;
+  const c = buscarComuna(comuna);
+  return c ? { comuna: c.comuna, region: c.region, zonaId: c.zonaId } : null;
+}
+
+/**
+ * Clave para comparar regiones escritas de distinta forma: el catálogo del
+ * código dice «Metropolitana» y «Araucanía»; la base, «Metropolitana de
+ * Santiago» y «La Araucanía». Ambas dan la misma clave.
+ */
+export function claveRegion(region: string | null | undefined): string {
+  return (region ?? "")
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/^region\s+(de\s+|del\s+)?/, "")
+    .replace(/^la\s+/, "")
+    .replace(/\s+de\s+santiago$/, "")
+    .replace(/^libertador\s+.*o'?higgins$/, "o'higgins")
+    .trim();
+}

@@ -44,7 +44,7 @@ export default async function AdminUsuariosPage({
   const offset = (page - 1) * limit;
 
   const admin = createAdminClient();
-  let q = admin.from("perfiles").select("id, email, nombre, region, comuna, plan, subscription_status, created_at", { count: "exact" }).order("created_at", { ascending: false }).range(offset, offset + limit - 1);
+  let q = admin.from("perfiles").select("id, email, nombre, comuna, plan, subscription_status, created_at, dim_comunas(region)", { count: "exact" }).order("created_at", { ascending: false }).range(offset, offset + limit - 1);
   if (params.plan) q = q.eq("plan", params.plan);
   if (params.comuna) q = q.ilike("comuna", `%${params.comuna}%`);
   if (params.email) q = q.ilike("email", `%${params.email}%`);
@@ -108,7 +108,7 @@ export default async function AdminUsuariosPage({
                   <Badge variant={u.plan === "admin" ? "default" : "secondary"}>{u.plan}</Badge>
                 </div>
                 <div className="text-xs text-muted-foreground">
-                  {u.nombre ?? "—"} · {u.region ?? "—"} · {u.comuna ?? "—"} · zona {zona?.nombre ?? "—"} · {u.subscription_status ?? "—"} · {u.created_at ? new Date(u.created_at).toLocaleDateString("es-CL") : "—"}
+                  {u.nombre ?? "—"} · {u.dim_comunas?.region ?? "—"} · {u.comuna ?? "—"} · zona {zona?.nombre ?? "—"} · {u.subscription_status ?? "—"} · {u.created_at ? new Date(u.created_at).toLocaleDateString("es-CL") : "—"}
                 </div>
                 <UserDetail userId={u.id} email={u.email} />
               </div>

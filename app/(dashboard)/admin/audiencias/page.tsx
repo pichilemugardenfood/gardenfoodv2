@@ -34,7 +34,7 @@ interface AudienceRow {
   primary_interest_crop: string | null;
   total_ad_impressions: number;
   total_ad_clicks: number;
-  perfiles: { region: string; comuna: string } | null;
+  perfiles: { comuna: string | null; dim_comunas: { region: string | null } | null } | null;
 }
 
 const SEGMENT_OPTIONS = [
@@ -71,7 +71,8 @@ export default async function AdminAudienciasPage({
 
   let query = supabase
     .from("gf_user_audiences")
-    .select("*, perfiles(region, comuna)")
+    // La región sale de la comuna (dim_comunas); el perfil ya no la copia.
+    .select("*, perfiles(comuna, dim_comunas(region))")
     .order("total_ad_impressions", { ascending: false })
     .limit(200);
 
@@ -79,7 +80,7 @@ export default async function AdminAudienciasPage({
   if (params.tier) query = query.eq("purchasing_power_tier", params.tier);
   if (params.phenology) query = query.eq("last_active_phenology_stage", params.phenology);
   if (params.crop) query = query.eq("primary_interest_crop", params.crop);
-  if (params.region) query = query.eq("perfiles.region", params.region);
+  if (params.region) query = query.eq("perfiles.dim_comunas.region", params.region);
   if (params.comuna) query = query.eq("perfiles.comuna", params.comuna);
 
   const { data, error } = await query;
@@ -181,7 +182,7 @@ export default async function AdminAudienciasPage({
                     ) : null}
                   </div>
                   <p className="mt-2 text-xs text-muted-foreground">
-                    {audience.perfiles?.region ?? "Región desconocida"} ·{" "}
+                    {audience.perfiles?.dim_comunas?.region ?? "Región desconocida"} ·{" "}
                     {audience.perfiles?.comuna ?? "Comuna desconocida"} ·{" "}
                     {audience.total_ad_impressions} impresiones ·{" "}
                     {audience.total_ad_clicks} clics
