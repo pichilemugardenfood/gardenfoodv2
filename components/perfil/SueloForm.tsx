@@ -10,6 +10,7 @@ import { actualizarSuelo } from "@/lib/auth/actions";
 import { PASOS_CINTA, type SueloId } from "@/lib/riego/datos";
 import type { SueloCatalogo } from "@/lib/agronomy/catalogo";
 import { IlustracionCinta, IlustracionPaso } from "./IlustracionesSuelo";
+import { repararTexto } from "@/lib/texto/mojibake";
 import { cn } from "@/lib/utils";
 
 const SUELO_COLOR: Record<SueloId, string> = {
@@ -48,7 +49,7 @@ function TarjetaSuelo({
       disabled={disabled}
       onClick={onSelect}
       className={cn(
-        "overflow-hidden rounded-2xl border text-left transition-all hover:border-primary hover:shadow-sm",
+        "overflow-hidden rounded-2xl border text-left transition-all hover:border-primary hover:border-foreground/40",
         selected && "border-primary bg-primary/5 ring-2 ring-primary/30",
       )}
     >
@@ -126,13 +127,13 @@ export function SueloForm() {
           setSuelos(
             data.map((r) => ({
               id: r.suelo_id as string,
-              nombre: r.suelo as string,
-              tecnico: (r.nombres_usda as string) || "",
+              nombre: repararTexto(r.suelo as string),
+              tecnico: repararTexto(r.nombres_usda as string) || "",
               factor: Number(r.factor_suelo ?? 1),
               aguaMinMm: Number(r.agua_min_mm_m ?? 0),
               aguaMaxMm: Number(r.agua_max_mm_m ?? 0),
-              sensacion: (r.como_se_siente as string) || "",
-              manejo: (r.como_manejarlo as string) || "",
+              sensacion: repararTexto(r.como_se_siente as string) || "",
+              manejo: repararTexto(r.como_manejarlo as string) || "",
             })),
           );
         }),
@@ -205,7 +206,7 @@ export function SueloForm() {
       <Button
         type="button"
         variant="outline"
-        className="min-h-11 w-full rounded-full"
+        className="h-auto min-h-11 w-full py-2.5 whitespace-normal text-balance"
         onClick={() => {
           setPaso(0);
           setQuizAbierto(true);
@@ -225,7 +226,7 @@ export function SueloForm() {
           {paso < PASOS_CINTA.length ? (
             <div className="mt-2 flex flex-col gap-3">
               <div className="flex items-center justify-between gap-3">
-                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                <p className="text-[12px] font-semibold text-muted-foreground">
                   Paso {paso + 1} de {PASOS_CINTA.length}
                 </p>
                 <div className="flex gap-1" aria-hidden>

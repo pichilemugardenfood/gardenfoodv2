@@ -1,0 +1,166 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-07T00:00:00Z",
+  "title": "Design System: GardenFood",
+  "extensions": {
+    "colorMeta": {
+      "primary": { "role": "primary", "displayName": "GardenFood Green", "canonical": "#0a7d3e", "tonalRamp": ["#04301a", "#064a27", "#086434", "#0a7d3e", "#2f9a5c", "#66b98a", "#a4d8b8", "#dcf1e4"] },
+      "ink": { "role": "neutral", "displayName": "Ink", "canonical": "#111111", "tonalRamp": ["#111111", "#2a2a2c", "#3f3f42", "#6b6b6d", "#929295", "#cacacb", "#e5e5e5", "#f5f5f5"] },
+      "background": { "role": "neutral", "displayName": "Paper", "canonical": "#ffffff", "tonalRamp": ["#111111", "#2a2a2c", "#6b6b6d", "#cacacb", "#e5e5e5", "#ededed", "#f5f5f5", "#ffffff"] },
+      "stage": { "role": "neutral", "displayName": "Photo Stage", "canonical": "#f5f5f5", "tonalRamp": ["#1d1d1f", "#3f3f42", "#6b6b6d", "#a1a1a6", "#cacacb", "#e5e5e5", "#ededed", "#f5f5f5"] },
+      "accent": { "role": "neutral", "displayName": "Pressed Grey", "canonical": "#ededed" },
+      "muted-foreground": { "role": "neutral", "displayName": "Quiet Ink", "canonical": "#6b6b6d" },
+      "border": { "role": "neutral", "displayName": "Hairline", "canonical": "#e5e5e5" },
+      "input": { "role": "neutral", "displayName": "Field Stroke", "canonical": "#cacacb" },
+      "destructive": { "role": "neutral", "displayName": "Alarm Red", "canonical": "#d30005" },
+      "cosecha": { "role": "tertiary", "displayName": "Cosecha Clay (data only)", "canonical": "oklch(0.58 0.12 45)", "tonalRamp": ["oklch(0.25 0.06 45)", "oklch(0.35 0.09 45)", "oklch(0.48 0.11 45)", "oklch(0.58 0.12 45)", "oklch(0.68 0.10 45)", "oklch(0.78 0.08 45)", "oklch(0.87 0.05 45)", "oklch(0.95 0.02 45)"] },
+      "momento-0": { "role": "tertiary", "displayName": "Momento Ochre (data only)", "canonical": "oklch(0.55 0.12 78)" },
+      "momento-2": { "role": "tertiary", "displayName": "Momento Rust (data only)", "canonical": "oklch(0.5 0.12 40)" },
+      "dark-background": { "role": "neutral", "displayName": "Night Paper", "canonical": "#0b0b0c" },
+      "dark-card": { "role": "neutral", "displayName": "Night Card", "canonical": "#161617" },
+      "dark-stage": { "role": "neutral", "displayName": "Night Stage", "canonical": "#1d1d1f" },
+      "dark-foreground": { "role": "neutral", "displayName": "Night Ink", "canonical": "#f5f5f7" },
+      "dark-primary": { "role": "primary", "displayName": "Night Green", "canonical": "#3ccf74" }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Public page H1s. Archivo at font-stretch 68%, 800, uppercase, line-height 0.88, via the display utility." },
+      "display-section": { "displayName": "Display section", "purpose": "Section H2s, proof bands, decision verbs, the result month and catalogue numbers." },
+      "headline": { "displayName": "Headline", "purpose": "App titles and the hero packet species name (font-heading, normal width)." },
+      "title": { "displayName": "Title", "purpose": "Packet names, result comuna, footer column heads." },
+      "lead": { "displayName": "Lead", "purpose": "Paragraph under a display heading, 17px to 19px, capped at 44-52ch." },
+      "body": { "displayName": "Body", "purpose": "Task rows, panels, auth copy." },
+      "label": { "displayName": "Label", "purpose": "Search segment labels and ticket chips, sentence case." },
+      "mono": { "displayName": "Mono", "purpose": "Code only." }
+    },
+    "shadows": [
+      { "name": "search-pill", "value": "0 0 0 1px rgb(0 0 0 / 0.02), 0 2px 6px rgb(0 0 0 / 0.04), 0 4px 8px rgb(0 0 0 / 0.08)", "purpose": "The only shadow in the system: the segmented Región · Comuna search pill. None in dark mode." }
+    ],
+    "motion": [
+      { "name": "ease-out-expo", "value": "cubic-bezier(0.22, 1, 0.36, 1)", "purpose": "Press, card and photo-zoom transitions." },
+      { "name": "press", "value": "transform scale(0.97) over 150-160ms", "purpose": "Buttons sink on press. Removed under prefers-reduced-motion." },
+      { "name": "card-press", "value": "transform scale(0.985) over 200ms, border to 35% ink on hover", "purpose": "Clickable cards." },
+      { "name": "photo-zoom", "value": "scale(1.03-1.04) over 500-700ms", "purpose": "Packet photo on hover." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Green pill. The one primary action per view.",
+      "html": "<button class=\"ds-btn-primary\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/></svg>Ver mi semana</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 24px; border-radius: 9999px; border: 1px solid transparent; background: var(--primary, #0a7d3e); color: var(--primary-foreground, #fff); font: 500 15px/1 var(--font-archivo, Archivo), sans-serif; cursor: pointer; transition: transform 150ms ease-out, background-color 150ms ease-out; } .ds-btn-primary:hover { background: color-mix(in oklch, var(--primary, #0a7d3e), black 14%); } .ds-btn-primary:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring, #0a7d3e) 50%, transparent); } .ds-btn-primary:active { transform: scale(0.97); }"
+    },
+    {
+      "name": "Ink Button",
+      "kind": "button",
+      "refersTo": "button-ink",
+      "description": "Black pill for the secondary action.",
+      "html": "<button class=\"ds-btn-ink\">Crear mi huerto gratis<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/></svg></button>",
+      "css": ".ds-btn-ink { display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 24px; border-radius: 9999px; border: 1px solid transparent; background: var(--ink, #111); color: var(--ink-foreground, #fff); font: 500 15px/1 var(--font-archivo, Archivo), sans-serif; cursor: pointer; transition: transform 150ms ease-out, background-color 150ms ease-out; } .ds-btn-ink:hover { background: color-mix(in oklch, var(--ink, #111), var(--background, #fff) 18%); } .ds-btn-ink:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring, #0a7d3e) 50%, transparent); } .ds-btn-ink:active { transform: scale(0.97); }"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Paper pill with a field stroke for the tertiary action.",
+      "html": "<button class=\"ds-btn-outline\">Ver las 30</button>",
+      "css": ".ds-btn-outline { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 16px; border-radius: 9999px; border: 1px solid var(--input, #cacacb); background: var(--background, #fff); color: var(--foreground, #111); font: 500 14px/1 var(--font-archivo, Archivo), sans-serif; cursor: pointer; transition: transform 150ms ease-out, border-color 150ms ease-out; } .ds-btn-outline:hover { border-color: var(--foreground, #111); } .ds-btn-outline:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring, #0a7d3e) 50%, transparent); } .ds-btn-outline:active { transform: scale(0.97); }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "44px field with a hairline stroke; ink border and soft green ring on focus.",
+      "html": "<input class=\"ds-input\" type=\"email\" placeholder=\"tu@correo.cl\" />",
+      "css": ".ds-input { height: 44px; width: 280px; padding: 4px 14px; border-radius: 16.8px; border: 1px solid var(--input, #cacacb); background: var(--background, #fff); color: var(--foreground, #111); font: 400 16px/1.4 var(--font-archivo, Archivo), sans-serif; caret-color: var(--primary, #0a7d3e); outline: none; transition: border-color 150ms, box-shadow 150ms; } .ds-input::placeholder { color: var(--muted-foreground, #6b6b6d); } .ds-input:focus-visible { border-color: var(--foreground, #111); box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring, #0a7d3e) 25%, transparent); }"
+    },
+    {
+      "name": "Search Pill",
+      "kind": "custom",
+      "refersTo": "search-pill",
+      "description": "Airbnb-style segmented Región · Comuna search with the green action. The only shadowed element.",
+      "html": "<div class=\"ds-search\"><button class=\"ds-search-seg\"><span class=\"ds-search-label\">Región</span><span class=\"ds-search-value\">¿Dónde está tu huerto?</span></button><span class=\"ds-search-div\"></span><button class=\"ds-search-seg\"><span class=\"ds-search-label\">Comuna</span><span class=\"ds-search-value\">Primero la región</span></button><button class=\"ds-search-go\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/></svg>Ver mi semana</button></div>",
+      "css": ".ds-search { display: inline-grid; grid-template-columns: 1fr auto 1fr auto; align-items: center; padding: 6px; border-radius: 9999px; border: 1px solid var(--border, #e5e5e5); background: var(--background, #fff); box-shadow: 0 0 0 1px rgb(0 0 0 / 0.02), 0 2px 6px rgb(0 0 0 / 0.04), 0 4px 8px rgb(0 0 0 / 0.08); font-family: var(--font-archivo, Archivo), sans-serif; } .ds-search-seg { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 16px 10px 20px; border: 0; border-radius: 9999px; background: transparent; text-align: left; cursor: pointer; transition: background-color 150ms; } .ds-search-seg:hover { background: var(--muted, #f5f5f5); } .ds-search-seg:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring, #0a7d3e) 40%, transparent); } .ds-search-label { font-size: 12px; font-weight: 600; color: var(--foreground, #111); } .ds-search-value { font-size: 15px; color: var(--muted-foreground, #6b6b6d); } .ds-search-div { width: 1px; height: 32px; background: var(--border, #e5e5e5); } .ds-search-go { display: inline-flex; align-items: center; gap: 8px; height: 48px; margin-left: 4px; padding: 0 20px; border: 0; border-radius: 9999px; background: var(--primary, #0a7d3e); color: var(--primary-foreground, #fff); font: 500 15px/1 inherit; cursor: pointer; transition: transform 150ms, background-color 150ms; } .ds-search-go:hover { background: color-mix(in oklch, var(--primary, #0a7d3e), black 14%); } .ds-search-go:active { transform: scale(0.97); }"
+    },
+    {
+      "name": "Seed Packet",
+      "kind": "card",
+      "refersTo": "sobre-stage",
+      "description": "Species unit: photo on the grey stage, display catalogue number, name, meta and a mini 12-month strip with the current month in green.",
+      "html": "<a class=\"ds-sobre\" href=\"#\"><span class=\"ds-sobre-stage\"><span class=\"ds-sobre-num\">01</span><svg class=\"ds-sobre-leaf\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.25\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z\"/><path d=\"M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12\"/></svg></span><span class=\"ds-sobre-name\">Duraznero</span><span class=\"ds-sobre-meta\">Carozo · Fácil · Cosecha Dic–Mar</span><span class=\"ds-sobre-strip\"><i class=\"c\"></i><i class=\"c\"></i><i class=\"c\"></i><i></i><i></i><i class=\"now\"></i><i></i><i></i><i></i><i></i><i></i><i class=\"c\"></i></span></a>",
+      "css": ".ds-sobre { display: flex; flex-direction: column; gap: 4px; width: 220px; color: var(--foreground, #111); text-decoration: none; font-family: var(--font-archivo, Archivo), sans-serif; } .ds-sobre-stage { position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 4 / 5; margin-bottom: 8px; border-radius: 21.6px; background: var(--stage, #f5f5f5); overflow: hidden; } .ds-sobre:focus-visible { outline: none; } .ds-sobre:focus-visible .ds-sobre-stage { box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring, #0a7d3e) 50%, transparent); } .ds-sobre-leaf { width: 25%; color: color-mix(in oklch, var(--foreground, #111) 15%, transparent); transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1); } .ds-sobre:hover .ds-sobre-leaf { transform: scale(1.04); } .ds-sobre-num { position: absolute; top: 12px; left: 12px; font-size: 1.35rem; font-weight: 800; font-stretch: 68%; text-transform: uppercase; line-height: 0.88; letter-spacing: -0.012em; font-variant-numeric: tabular-nums; color: color-mix(in oklch, var(--foreground, #111) 85%, transparent); } .ds-sobre-name { font-size: 16px; font-weight: 600; letter-spacing: -0.015em; } .ds-sobre-meta { font-size: 13px; color: var(--muted-foreground, #6b6b6d); } .ds-sobre-strip { display: grid; grid-template-columns: repeat(12, 1fr); align-items: center; gap: 3px; margin-top: 6px; } .ds-sobre-strip i { height: 4px; border-radius: 9999px; background: var(--muted, #f5f5f5); } .ds-sobre-strip i.c { background: color-mix(in oklch, var(--ink, #111) 70%, transparent); } .ds-sobre-strip i.now { height: 8px; background: var(--primary, #0a7d3e); }"
+    },
+    {
+      "name": "12-Month Strip",
+      "kind": "custom",
+      "refersTo": "sobre-stage",
+      "description": "TiraMeses: a fixed 12-column calendar with month initials. The current month is a green disc; poda in ink, flor in ink at 35%, cosecha in green; past marks at 45%.",
+      "html": "<table class=\"ds-tira\"><thead><tr><th></th><th>E</th><th>F</th><th>M</th><th>A</th><th>M</th><th class=\"now\"><span>J</span></th><th>J</th><th>A</th><th>S</th><th>O</th><th>N</th><th>D</th></tr></thead><tbody><tr><th>Poda</th><td></td><td></td><td></td><td></td><td class=\"p past\"></td><td class=\"p\"></td><td class=\"p\"></td><td></td><td></td><td></td><td></td><td></td></tr><tr><th>Cosecha</th><td class=\"k past\"></td><td class=\"k past\"></td><td class=\"k past\"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class=\"k\"></td></tr></tbody></table>",
+      "css": ".ds-tira { width: 360px; table-layout: fixed; border-collapse: collapse; font: 11px/1.2 var(--font-archivo, Archivo), sans-serif; } .ds-tira thead th { padding-bottom: 6px; text-align: center; font-weight: 600; color: var(--muted-foreground, #6b6b6d); } .ds-tira thead th:first-child { width: 64px; } .ds-tira thead th.now span { display: inline-flex; width: 20px; height: 20px; align-items: center; justify-content: center; border-radius: 9999px; background: var(--primary, #0a7d3e); color: var(--primary-foreground, #fff); } .ds-tira tbody th { padding-right: 8px; text-align: left; font-weight: 500; color: var(--muted-foreground, #6b6b6d); } .ds-tira td { padding: 3px 1px; } .ds-tira td::before { content: ''; display: block; height: 8px; border-radius: 9999px; background: var(--muted, #f5f5f5); } .ds-tira td.p::before { background: var(--ink, #111); } .ds-tira td.k::before { background: var(--primary, #0a7d3e); } .ds-tira td.past::before { opacity: 0.45; }"
+    },
+    {
+      "name": "Top Bar",
+      "kind": "nav",
+      "refersTo": "button-ink",
+      "description": "Sticky translucent bar: brand mark on a stage disc, 14px pill links, small ink CTA.",
+      "html": "<header class=\"ds-nav\"><a class=\"ds-nav-brand\" href=\"#\"><span class=\"ds-nav-mark\"></span>GardenFood</a><nav class=\"ds-nav-links\"><a href=\"#\">Especies</a><a href=\"#\">Calculadoras</a><a href=\"#\">Planes</a><a href=\"#\">Entrar</a><a class=\"ds-nav-cta\" href=\"#\">Crear cuenta</a></nav></header>",
+      "css": ".ds-nav { display: flex; align-items: center; justify-content: space-between; height: 64px; padding: 0 24px; border-bottom: 1px solid color-mix(in oklch, var(--border, #e5e5e5) 70%, transparent); background: color-mix(in oklch, var(--background, #fff) 85%, transparent); backdrop-filter: blur(24px) saturate(1.5); font-family: var(--font-archivo, Archivo), sans-serif; } .ds-nav-brand { display: inline-flex; align-items: center; gap: 8px; color: var(--foreground, #111); font-size: 17px; font-weight: 700; letter-spacing: -0.03em; text-decoration: none; } .ds-nav-mark { width: 32px; height: 32px; border-radius: 9999px; background: var(--stage, #f5f5f5); } .ds-nav-links { display: flex; align-items: center; gap: 4px; } .ds-nav-links a { display: inline-flex; align-items: center; height: 40px; padding: 0 14px; border-radius: 9999px; color: color-mix(in oklch, var(--foreground, #111) 80%, transparent); font-size: 14px; font-weight: 500; text-decoration: none; transition: color 150ms; } .ds-nav-links a:hover { color: var(--foreground, #111); } .ds-nav-links a:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring, #0a7d3e) 50%, transparent); } .ds-nav-links a.ds-nav-cta { height: 36px; padding: 0 16px; background: var(--ink, #111); color: var(--ink-foreground, #fff); }"
+    },
+    {
+      "name": "Zone Ticket",
+      "kind": "chip",
+      "description": "Stroked 24px pill naming a zone or status on a packet.",
+      "html": "<span class=\"ds-ticket\">Zona central</span>",
+      "css": ".ds-ticket { display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 9999px; border: 1px solid var(--input, #cacacb); color: var(--foreground, #111); font: 600 12px/1 var(--font-archivo, Archivo), sans-serif; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "El Sobre de Semillas",
+    "overview": "Every species is a seed packet. The front is a studio photo of the fruit on a flat grey stage (`stage`), with its catalogue number 01–30 set in condensed display type in the corner. The back is a 12-month strip computed for the visitor's comuna, with the current month in green. The interface is ink on white. Colour comes from the fruit photos, not from the chrome. Green appears only for the one action that matters and for the month that is happening now.\n\nThe voice borrows from sport and hardware retail: Nike's huge condensed uppercase type and black or green pills, Apple's neutral body text, negative tracking on headings and restraint with depth, Uber's ink buttons, and Airbnb's segmented search pill. Density is generous on public pages (64–96px section rhythm, full-bleed ink bands) and compact inside the packet itself. Hierarchy comes from scale, photography and space, never from elevation or decoration.",
+    "keyCharacteristics": [
+      "Ink #111 on white, with a #f5f5f5 photo stage and a single brand green.",
+      "Condensed Archivo display (68% width, 800, uppercase, 0.88 leading) for big public moments only.",
+      "The 12-month strip is the repeated structural band, always 12 equal columns.",
+      "A fixed 01–30 catalogue number per species, identical across the site.",
+      "Flat surfaces, 1px hairlines, pill-shaped controls.",
+      "Full-bleed ink bands carry single proof statements."
+    ],
+    "rules": [
+      { "name": "The One Green Rule", "body": "Green is the single interface accent. It marks the one primary action in a view and the current month. Everything else is ink, grey or photo.", "section": "colors" },
+      { "name": "The Photo Colours the Page Rule", "body": "The interface adds no decorative colour: no tinted sections, no coloured icon tiles, no gradients. Warmth comes from the fruit photography on the grey stage.", "section": "colors" },
+      { "name": "The Shout Only in Public Rule", "body": "The `display` voice is for big moments on public pages: H1s, section heads, proof statements and catalogue numbers. App titles use normal-width `font-heading`.", "section": "typography" },
+      { "name": "The No Kicker Rule", "body": "No eyebrow or kicker label sits above a heading. The display heading opens the section by itself. Labels are sentence case, not tracked uppercase.", "section": "typography" },
+      { "name": "The Measure Rule", "body": "Paragraphs stay at or below about 62–75ch (observed caps 34–62ch). `p`, `li` and `dd` use `text-wrap: pretty`. `h1`–`h3` use `text-wrap: balance`.", "section": "typography" },
+      { "name": "The One Soft Shadow Rule", "body": "Exactly one element carries a shadow: the search pill. Cards, packets and panels are flat. Hard offset shadows are never used.", "section": "elevation" },
+      { "name": "The Press, Don't Lift Rule", "body": "Buttons scale to 0.97 on press. Clickable cards scale to 0.985 and darken their border to 35% ink. Packet photos zoom by 1.03–1.04 on hover over 500–700ms with `cubic-bezier(0.22, 1, 0.36, 1)`. Under `prefers-reduced-motion`, all of these are removed.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do use green for exactly one primary action per view and for the current month. Make secondary actions ink pills and tertiary actions outline pills.",
+      "Do set every fruit photo on `stage` and mount it by its catalogue class (recorte, campo, ninguna).",
+      "Do use the species' fixed catalogue number (01–30, zero-padded, tabular) wherever the species appears.",
+      "Do set public H1s and section heads in the `display` voice: Archivo at 68% width, 800, uppercase, line-height 0.88.",
+      "Do keep touch targets at 44px or more (fields, select triggers, tabs on mobile, `lg` buttons, bottom-nav cells).",
+      "Do keep paragraphs at about 62–75ch or less, with `text-wrap: pretty` on `p`, `li` and `dd`.",
+      "Do separate content with 1px hairlines, stage bands or full-bleed ink bands.",
+      "Do put functional icons in 36px ink circles.",
+      "Do check both themes. Every role has a `.dark` token."
+    ],
+    "donts": [
+      "Don't put eyebrows or kickers above headings.",
+      "Don't use gradient text, gradient fills or tinted decorative sections.",
+      "Don't put icons in coloured tiles.",
+      "Don't add hard offset shadows, and don't add shadows to cards. The search pill is the only shadowed element.",
+      "Don't use the `display` voice for app titles or body copy, and never set it at normal width.",
+      "Don't use `cosecha` or the momento colours for CTAs or interface state.",
+      "Don't change the 12-month strip's column count or measure.",
+      "Don't use Geist Mono outside code."
+    ]
+  }
+}

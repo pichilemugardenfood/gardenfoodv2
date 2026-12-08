@@ -21,11 +21,11 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex items-center gap-2">
-        <span className="inline-flex size-8 items-center justify-center rounded-xl bg-primary/10 text-primary">
+      <div className="flex items-center gap-2.5">
+        <span className="inline-flex size-9 items-center justify-center rounded-full bg-ink text-ink-foreground">
           <ShieldCheck className="size-4" aria-hidden />
         </span>
-        <h1 className="font-heading text-lg font-semibold tracking-tight">Panel admin</h1>
+        <h1 className="font-heading text-xl font-bold tracking-tight">Panel admin</h1>
       </div>
       <AdminTabs />
       {children}

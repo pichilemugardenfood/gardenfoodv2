@@ -1,7 +1,6 @@
 import Link from "next/link";
-import { Calculator, Compass, LogIn, ShieldCheck, User } from "lucide-react";
+import { ShieldCheck, User } from "lucide-react";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { BrandMark } from "@/components/layout/BrandMark";
 import { SignOutButton } from "@/components/layout/SignOutButton";
@@ -15,32 +14,46 @@ const LINKS_USUARIO = [
   { href: "/explorar", label: "Biblioteca" },
 ] as const;
 
+const LINKS_VISITA = [
+  { href: "/explorar", label: "Especies" },
+  { href: "/calculadoras", label: "Calculadoras" },
+  { href: "/pricing", label: "Planes" },
+] as const;
+
 function GuestNav() {
   return (
-    <nav className="flex items-center gap-1 sm:gap-1.5">
-      <Button variant="ghost" size="sm" className="hidden h-8 rounded-lg sm:inline-flex" render={<Link href="/explorar" />}>
-        <Compass data-icon="inline-start" />
-        Explorar
-      </Button>
-      <Button variant="ghost" size="sm" className="hidden h-8 rounded-lg sm:inline-flex" render={<Link href="/calculadoras" />}>
-        <Calculator data-icon="inline-start" />
-        Calculadoras
-      </Button>
-      {/* mobile compact */}
-      <Link href="/explorar" className="inline-flex size-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground sm:hidden" aria-label="Explorar">
-        <Compass className="size-4" />
+    <nav aria-label="Principal" className="flex items-center gap-1">
+      <ul className="hidden items-center md:flex">
+        {LINKS_VISITA.map(({ href, label }) => (
+          <li key={href}>
+            <Link
+              href={href}
+              className="inline-flex h-10 items-center rounded-full px-3.5 text-[14px] font-medium text-foreground/80 transition-colors hover:text-foreground"
+            >
+              {label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+      {/* En móvil solo Especies + Entrar: la marca, dos textos y la píldora
+          caben en 360 px sin desbordar. Calculadoras y Planes viven en el pie. */}
+      <Link
+        href="/explorar"
+        className="inline-flex h-10 items-center rounded-full px-3 text-[14px] font-medium text-foreground/80 hover:text-foreground md:hidden"
+      >
+        Especies
       </Link>
-      <Link href="/calculadoras" className="inline-flex size-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground sm:hidden" aria-label="Calculadoras">
-        <Calculator className="size-4" />
+      <Link
+        href="/login"
+        className="hidden h-10 items-center rounded-full px-3.5 text-[14px] font-medium text-foreground/80 transition-colors hover:text-foreground sm:inline-flex"
+      >
+        Entrar
       </Link>
-      {/* En móvil el texto estorba: la marca + 4 acciones no caben en 390 px
-          y la barra entera empujaba el documento 3 px hacia los lados. */}
-      <Button variant="ghost" size="sm" className="h-8 rounded-lg" render={<Link href="/login" />} aria-label="Entrar">
-        <LogIn data-icon="inline-start" />
-        <span className="hidden sm:inline">Entrar</span>
+      <Button variant="ink" size="sm" className="h-9 px-4 sm:hidden" render={<Link href="/login" />}>
+        Entrar
       </Button>
-      <Button size="sm" className="h-8 rounded-lg px-3" render={<Link href="/registro" />}>
-        Registrarme
+      <Button variant="ink" size="sm" className="hidden h-9 px-4 sm:inline-flex" render={<Link href="/registro" />}>
+        Crear cuenta
       </Button>
     </nav>
   );
@@ -48,26 +61,28 @@ function GuestNav() {
 
 function UserNav({ esAdmin }: { esAdmin?: boolean }) {
   return (
-    <nav className="flex items-center gap-1 sm:gap-3">
-      {/* Los 5 links + Admin + Perfil + salir necesitan ~760 px con la marca.
-          Con md: (768) no cabían: a 768 y 820 el nav se salía del viewport,
-          Perfil y "salir" quedaban cortados y la página scrolleaba en
-          horizontal. Por eso la nav de links arranca en lg (1024), que es
-          justo donde el cálculo alcanza. */}
-      <div className="hidden items-center gap-1 text-sm lg:flex">
+    <nav aria-label="Principal" className="flex items-center gap-1 sm:gap-2">
+      {/* Los 5 links + Admin + Perfil + salir necesitan ~760 px con la marca:
+          arrancan en lg (1024). Debajo, la barra inferior hace de navegación. */}
+      <ul className="hidden items-center lg:flex">
         {LINKS_USUARIO.map(({ href, label }) => (
-          <Button key={href} variant="ghost" size="sm" className="h-8 rounded-lg" render={<Link href={href} />}>
-            {label}
-          </Button>
+          <li key={href}>
+            <Link
+              href={href}
+              className="inline-flex h-10 items-center rounded-full px-3 text-[14px] font-medium text-foreground/80 transition-colors hover:text-foreground"
+            >
+              {label}
+            </Link>
+          </li>
         ))}
-      </div>
+      </ul>
       {esAdmin ? (
-        <Button variant="ghost" size="sm" className="h-8 rounded-lg text-primary" render={<Link href="/admin" />}>
+        <Button variant="ghost" size="sm" className="text-primary" render={<Link href="/admin" />}>
           <ShieldCheck data-icon="inline-start" />
           Admin
         </Button>
       ) : null}
-      <Button variant="ghost" size="sm" className="h-8 rounded-lg" render={<Link href="/perfil" />}>
+      <Button variant="ghost" size="sm" render={<Link href="/perfil" />} aria-label="Perfil">
         <User data-icon="inline-start" />
         <span className="hidden lg:inline">Perfil</span>
       </Button>
@@ -83,14 +98,11 @@ export async function TopBar({ esAdmin }: { esAdmin?: boolean }) {
   } = await supabase.auth.getUser();
 
   return (
-    <header className="sticky top-0 z-20 border-b bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-2 px-4 sm:gap-4 sm:px-8">
-        <Link href="/" className="inline-flex items-center gap-2.5">
+    <header className="sticky top-0 z-30 border-b border-border/70 bg-background/85 backdrop-blur-xl backdrop-saturate-150">
+      <div className="mx-auto flex h-14 w-full max-w-7xl items-center justify-between gap-2 px-4 sm:h-16 sm:gap-4 sm:px-6 lg:px-10">
+        <Link href="/" className="inline-flex items-center gap-2 rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50" aria-label="GardenFood, inicio">
           <BrandMark />
-          <span className="font-heading text-[15px] font-semibold tracking-tight">GardenFood</span>
-          <Badge variant="secondary" className="hidden rounded-full px-1.5 py-0 text-[10px] sm:inline-flex">
-            CHILE
-          </Badge>
+          <span className="font-heading text-[17px] font-bold tracking-[-0.03em]">GardenFood</span>
         </Link>
         {user ? <UserNav esAdmin={esAdmin} /> : <GuestNav />}
       </div>

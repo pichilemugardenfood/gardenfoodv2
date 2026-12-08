@@ -39,7 +39,7 @@ export function BottomNav({ esAdmin }: { esAdmin?: boolean }) {
       /* Sube a lg (1024) y no md (768): entre 768 y 1024 la nav de links de
          arriba ya no se muestra, así que la inferior tiene que seguir
          presente o ese rango se queda sin navegación. */
-      className="fixed inset-x-0 bottom-0 z-20 border-t bg-background/90 backdrop-blur lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 border-t border-border/70 bg-background/90 backdrop-blur-xl backdrop-saturate-150 lg:hidden"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
       <div
@@ -57,17 +57,18 @@ export function BottomNav({ esAdmin }: { esAdmin?: boolean }) {
             <Link
               key={href}
               href={href}
+              aria-current={activo ? "page" : undefined}
               className={cn(
-                "relative flex h-14 flex-col items-center justify-center gap-1 text-[11px] font-medium",
+                "relative flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium tracking-tight transition-colors",
                 activo
                   ? "text-foreground"
                   : "text-muted-foreground hover:text-foreground",
               )}
             >
               {activo ? (
-                <span className="absolute top-1.5 size-1 rounded-full bg-cosecha" aria-hidden />
+                <span className="absolute top-0 h-0.5 w-8 rounded-full bg-primary" aria-hidden />
               ) : null}
-              <Icon className="size-5" aria-hidden />
+              <Icon className={cn("size-[22px]", activo && "text-primary")} strokeWidth={activo ? 2.25 : 1.75} aria-hidden />
               <span>{label}</span>
             </Link>
           );

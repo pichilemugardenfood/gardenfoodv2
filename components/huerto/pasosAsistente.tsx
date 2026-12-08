@@ -72,7 +72,7 @@ export function pasosAsistente({
                       className="flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-card px-4 py-2.5 text-sm"
                     >
                       <span className="font-medium">{h.nombre}</span>
-                      <span className="font-mono text-xs text-muted-foreground">
+                      <span className="tabular-nums text-xs text-muted-foreground">
                         {h.centro ? formatCoordenadas(h.centro) : "—"} · {formatAreaM2(h.superficieM2)}
                       </span>
                     </li>

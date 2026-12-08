@@ -12,6 +12,7 @@
  * en la app, es la caché, no un error: `revalidate: 604800`.
  */
 import "server-only";
+import { repararTexto } from "@/lib/texto/mojibake";
 import { unstable_cache } from "next/cache";
 import { createClient } from "@supabase/supabase-js";
 import { getZonaIdDeComuna } from "./comunas";
@@ -62,9 +63,9 @@ export const getZonas = unstable_cache(
       .order("zona_agro_id");
     return (data ?? []).map((r) => ({
       id: Number(r.zona_agro_id),
-      nombre: (r.zona_agro as string) ?? "",
-      region: (r.region as string) ?? "",
-      clima: (r.tipo_clima as string) ?? "",
+      nombre: repararTexto(r.zona_agro as string) ?? "",
+      region: repararTexto(r.region as string) ?? "",
+      clima: repararTexto(r.tipo_clima as string) ?? "",
       txMax: numeroDeCelda(r.t_max_enero),
       tnMin: numeroDeCelda(r.t_min_julio),
       pp: numeroDeCelda(r.precipitacion_anual_mm),
@@ -75,7 +76,7 @@ export const getZonas = unstable_cache(
       estacion: (r.estacion_agromet as string) ?? "",
     }));
   },
-  ["catalogo-zonas"],
+  ["catalogo-zonas-v2"],
   { revalidate: 604800, tags: ["riego-base"] },
 );
 
@@ -128,15 +129,15 @@ export const getComunas = unstable_cache(
       .select("comuna_id, comuna, region, zona_agro_id, zona_riego_id, macrozona_id")
       .order("comuna_id");
     return (data ?? []).map((r) => ({
-      comuna: r.comuna as string,
+      comuna: repararTexto(r.comuna as string),
       zonaId: r.zona_agro_id == null ? null : Number(r.zona_agro_id),
-      region: r.region as string,
+      region: repararTexto(r.region as string),
       zonaRiegoId: (r.zona_riego_id as string) || "C1",
       macrozonaId: (r.macrozona_id as string) || "",
       zonaAgroId: String(r.zona_agro_id ?? ""),
     }));
   },
-  ["catalogo-comunas"],
+  ["catalogo-comunas-v2"],
   { revalidate: 604800, tags: ["riego-base"] },
 );
 
@@ -158,15 +159,15 @@ export const getSuelos = unstable_cache(
       .order("factor_suelo");
     return (data ?? []).map((r) => ({
       id: r.suelo_id as string,
-      nombre: r.suelo as string,
-      tecnico: (r.nombres_usda as string) || "",
+      nombre: repararTexto(r.suelo as string),
+      tecnico: repararTexto(r.nombres_usda as string) || "",
       factor: numeroDeCelda(r.factor_suelo, 1),
       aguaMinMm: numeroDeCelda(r.agua_min_mm_m),
       aguaMaxMm: numeroDeCelda(r.agua_max_mm_m),
-      sensacion: (r.como_se_siente as string) || "",
-      manejo: (r.como_manejarlo as string) || "",
+      sensacion: repararTexto(r.como_se_siente as string) || "",
+      manejo: repararTexto(r.como_manejarlo as string) || "",
     }));
   },
-  ["catalogo-suelos"],
+  ["catalogo-suelos-v2"],
   { revalidate: 604800, tags: ["riego-base"] },
 );
