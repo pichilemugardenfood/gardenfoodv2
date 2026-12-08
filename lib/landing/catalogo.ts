@@ -33,7 +33,17 @@ export function numeroDe(slug: string): number {
  * - "ninguna": la foto no muestra la fruta → escenario vacío con una hoja.
  * Clasificado midiendo las esquinas de cada webp de /public/frutas.
  */
-const FOTO_CAMPO = new Set(["chirimoya", "lucuma", "nectarino", "papayo-chileno"]);
+const FOTO_CAMPO = new Set([
+  "caqui",
+  "chirimoya",
+  "granado",
+  "higuera",
+  "lucuma",
+  "nectarino",
+  "olivo",
+  "papayo-chileno",
+  "peral",
+]);
 // Vacío desde que se reemplazaron las fotos (2026-12-08). Se conserva para
 // cuando una foto nueva no muestre la fruta.
 const SIN_FOTO = new Set<string>();
