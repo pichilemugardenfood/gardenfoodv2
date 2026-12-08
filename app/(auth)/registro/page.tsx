@@ -126,10 +126,7 @@ export default function RegistroPage() {
   }
 
   function handleConsentDone() {
-    const next = new URLSearchParams(window.location.search).get("next");
-    const destino =
-      next && next.startsWith("/") && !next.startsWith("//") ? next : "/huerto";
-    router.push(destino);
+    router.push(nextActual());
     router.refresh();
   }
 

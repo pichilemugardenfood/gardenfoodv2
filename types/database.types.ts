@@ -2119,6 +2119,7 @@ export type Database = {
         "updated_at": string | null
         "terminos_aceptados_at": string | null
         "terminos_aceptados_version": string | null
+        "checkout_amount_clp": number | null
         }
         Insert: {
         "id"?: string | null
@@ -2137,6 +2138,7 @@ export type Database = {
         "updated_at"?: string | null
         "terminos_aceptados_at"?: string | null
         "terminos_aceptados_version"?: string | null
+        "checkout_amount_clp"?: number | null
         }
         Update: {
         "id"?: string
@@ -2155,6 +2157,7 @@ export type Database = {
         "updated_at"?: string | null
         "terminos_aceptados_at"?: string | null
         "terminos_aceptados_version"?: string | null
+        "checkout_amount_clp"?: number | null
         }
         Relationships: []
       }

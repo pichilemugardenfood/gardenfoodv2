@@ -40,18 +40,28 @@ const FERTILIZER_HINTS = [
   "humus",
 ];
 
-function isFertilizerIntent(intent: Record<string, unknown>): boolean {
-  const tipo = String(intent.tipo ?? "");
-  const marca = String(intent.marca ?? "");
-  const texto = `${tipo} ${marca}`.toLowerCase();
-  return FERTILIZER_HINTS.some((hint) => texto.includes(hint));
+type CommerceIntent = Record<string, unknown> & {
+  tipo?: string | null;
+  marca?: string | null;
+};
+
+// Other payload fields are free-form. Only these two are read as text.
+export function hasValidCommerceFields(payload: unknown): payload is CommerceIntent {
+  if (typeof payload !== "object" || payload === null || Array.isArray(payload)) {
+    return false;
+  }
+  const { tipo, marca } = payload as Record<string, unknown>;
+  return (tipo == null || typeof tipo === "string") &&
+    (marca == null || typeof marca === "string");
 }
 
-function isOrganicFertilizerIntent(intent: Record<string, unknown>): boolean {
-  const tipo = String(intent.tipo ?? "");
-  const marca = String(intent.marca ?? "");
-  const texto = `${tipo} ${marca}`.toLowerCase();
-  return FERTILIZER_HINTS.some((hint) => texto.includes(hint)) && /bio|organico|organi/.test(texto);
+function fertilizerText(intent: CommerceIntent): string {
+  return `${intent.tipo ?? ""} ${intent.marca ?? ""}`.toLowerCase();
+}
+
+function isFertilizerIntent(intent: CommerceIntent): boolean {
+  const texto = fertilizerText(intent);
+  return FERTILIZER_HINTS.some((hint) => texto.includes(hint));
 }
 
 export function computeAudienceProfile(
@@ -60,10 +70,10 @@ export function computeAudienceProfile(
   const segments = new Set<string>();
   const views = Object.entries(signals.cropViews);
   const totalDwellMs = views.reduce((sum, [, crop]) => sum + crop.totalDwellMs, 0);
-  const organicIntents = signals.commerceIntents.filter(isOrganicFertilizerIntent);
-  const anyFertilizerIntents = signals.commerceIntents.filter(isFertilizerIntent);
+  const commerceIntents = signals.commerceIntents.filter(hasValidCommerceFields);
+  const anyFertilizerIntents = commerceIntents.filter(isFertilizerIntent);
 
-  if (organicIntents.length > 0) {
+  if (anyFertilizerIntents.some((intent) => /bio|organico|organi/.test(fertilizerText(intent)))) {
     segments.add(SEGMENTS.compradorFertilizantesBio);
   }
   if (anyFertilizerIntents.length > 0 || signals.fertilizanteSearches.length > 0) {
@@ -89,10 +99,10 @@ export function computeAudienceProfile(
   } else if (
     (signals.superficieM2 ?? 0) >= 5000 ||
     totalDwellMs > 10 * 60 * 1000 ||
-    signals.commerceIntents.length >= 3
+    commerceIntents.length >= 3
   ) {
     tier = "high";
-  } else if (signals.commerceIntents.length > 0) {
+  } else if (commerceIntents.length > 0) {
     tier = "medium";
   }
 
