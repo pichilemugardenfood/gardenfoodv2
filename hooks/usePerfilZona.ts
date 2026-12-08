@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { resolverZonaDeComuna } from "@/lib/agronomy";
 import { indicePorComuna, normalizar, type ComunaCatalogo } from "@/lib/agronomy/catalogo";
 import { comunaDeHuerto } from "@/lib/agronomy/aptitud";
+import { nombreOficialComuna } from "@/lib/agronomy/comunas";
 import { parseTerrenoFeature, terrenoCentro } from "@/lib/huerto/terreno";
 import type { SueloId, ZonaRiegoId } from "@/lib/riego/datos";
 import { createClient } from "@/lib/supabase/client";
@@ -24,7 +25,7 @@ export function zonaDeComuna(
   comuna: string | null,
   indice: Map<string, ComunaCatalogo>,
 ): { zonaId: number; zonaRiegoId: ZonaRiegoId; esDefault: boolean; comuna: string | null } {
-  const deCatalogo = comuna ? indice.get(normalizar(comuna)) : undefined;
+  const deCatalogo = comuna ? indice.get(normalizar(nombreOficialComuna(comuna))) : undefined;
   return {
     ...resolverZonaDeComuna(comuna),
     zonaRiegoId: (deCatalogo?.zonaRiegoId as ZonaRiegoId) ?? "C1",
