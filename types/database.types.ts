@@ -2329,6 +2329,7 @@ export type Database = {
       }
     }
     Views: {
+      [_ in never]: never
     }
     Functions: {
       admin_insights_metrics: {

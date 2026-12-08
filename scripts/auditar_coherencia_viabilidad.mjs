@@ -15,20 +15,32 @@
  *     la temperatura que daña a la especie, y horas de frío contra lo que pide.
  *  4. Zona de cada comuna: copia de respaldo vs. `dim_comunas`.
  *
- * Uso: node scripts/auditar_coherencia_viabilidad.mjs [--json salida.json]
- * Lee NEXT_PUBLIC_SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY de .env.local.
+ * Uso: npx tsx scripts/auditar_coherencia_viabilidad.mjs [--json salida.json]
+ * Lee NEXT_PUBLIC_SUPABASE_URL y NEXT_PUBLIC_SUPABASE_ANON_KEY del entorno o de
+ * .env.local (las tablas tienen lectura pública).
+ *
+ * Termina con error (código 1) solo ante incoherencias seguras: copia de
+ * respaldo distinta de la base, especie sin fila en la base o comuna con otra
+ * zona. Los cruces con el clima son heurísticos (la planta en reposo aguanta
+ * más frío que la flor), así que se informan sin hacer fallar el CI.
  */
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
 
+const archivo = existsSync(".env.local") ? readFileSync(".env.local", "utf8") : "";
 const env = Object.fromEntries(
-  readFileSync(".env.local", "utf8")
+  archivo
     .split(/\r?\n/)
     .map((l) => /^([A-Z0-9_]+)\s*=\s*"?([^"]*)"?\s*$/.exec(l))
     .filter(Boolean)
     .map((m) => [m[1], m[2]]),
 );
-const sb = createClient(env.NEXT_PUBLIC_SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, {
+const leer = (k) => (process.env[k] ?? env[k] ?? "").trim().replace(/^["']|["']$/g, "");
+if (!leer("NEXT_PUBLIC_SUPABASE_URL") || !leer("NEXT_PUBLIC_SUPABASE_ANON_KEY")) {
+  console.error("Faltan NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_ANON_KEY");
+  process.exit(2);
+}
+const sb = createClient(leer("NEXT_PUBLIC_SUPABASE_URL"), leer("NEXT_PUBLIC_SUPABASE_ANON_KEY"), {
   auth: { persistSession: false },
 });
 
@@ -131,3 +143,11 @@ console.log("Resumen:", porTipo);
 for (const h of hallazgos) console.log(JSON.stringify(h));
 const i = process.argv.indexOf("--json");
 if (i > 0) writeFileSync(process.argv[i + 1], JSON.stringify({ porTipo, hallazgos }, null, 2));
+
+const GRAVES = new Set(["codigo_vs_base", "sin_especie_en_base", "comuna_sin_base", "comuna_zona_distinta"]);
+const graves = hallazgos.filter((h) => GRAVES.has(h.tipo));
+if (graves.length) {
+  console.error(`${graves.length} incoherencias entre la copia de respaldo y la base. Regenera con: npx tsx scripts/generar_base_agro.mts`);
+  process.exit(1);
+}
+console.log("Sin incoherencias graves. Los cruces con el clima son avisos para revisar a mano.");

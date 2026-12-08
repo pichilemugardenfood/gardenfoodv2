@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  # Todos los días: si alguien edita la base, avisa que la copia de respaldo
+  # (lib/agronomy/base.generado.ts) quedó atrás.
+  schedule:
+    - cron: "0 11 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  calidad:
+    name: Tipos, lint y tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec next typegen
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm test
+
+  datos:
+    name: Copia de respaldo y coherencia con la base
+    runs-on: ubuntu-latest
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Sin acceso a la base (PR desde otro repo)
+        if: env.NEXT_PUBLIC_SUPABASE_URL == ''
+        run: echo "::warning::Faltan los secretos de Supabase; se omite la comprobación de datos."
+      - name: La copia de respaldo coincide con la base
+        if: env.NEXT_PUBLIC_SUPABASE_URL != ''
+        run: pnpm datos:comprobar
+      - name: Auditoría de coherencia (viabilidad, clima y comunas)
+        if: env.NEXT_PUBLIC_SUPABASE_URL != ''
+        run: pnpm datos:auditar
