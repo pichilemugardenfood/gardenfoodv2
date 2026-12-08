@@ -102,7 +102,7 @@ export async function TopBar({ esAdmin }: { esAdmin?: boolean }) {
       <div className="mx-auto flex h-14 w-full max-w-7xl items-center justify-between gap-2 px-4 sm:h-16 sm:gap-4 sm:px-6 lg:px-10">
         <Link href="/" className="inline-flex items-center gap-2 rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50" aria-label="GardenFood, inicio">
           <BrandMark />
-          <span className="font-heading text-[17px] font-bold tracking-[-0.03em]">GardenFood</span>
+          <span className="font-heading text-[17px] font-bold tracking-[-0.03em]">AgroFrutal</span>
         </Link>
         {user ? <UserNav esAdmin={esAdmin} /> : <GuestNav />}
       </div>

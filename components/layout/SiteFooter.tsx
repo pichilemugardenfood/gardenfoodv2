@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 
 const COLUMNAS = [
   {
-    titulo: "GardenFood",
+    titulo: "AgroFrutal",
     links: [
       { href: "/explorar", label: "Especies" },
       { href: "/calculadoras", label: "Calculadoras" },
@@ -38,7 +38,7 @@ export function SiteFooter({ className }: { className?: string }) {
           <div className="flex flex-col gap-3">
             <Link href="/" className="inline-flex items-center gap-2 self-start">
               <BrandMark className="bg-background" />
-              <span className="font-heading text-[17px] font-bold tracking-[-0.03em]">GardenFood</span>
+              <span className="font-heading text-[17px] font-bold tracking-[-0.03em]">AgroFrutal</span>
             </Link>
             <p className="max-w-[34ch] text-[14px] leading-relaxed text-muted-foreground">
               Huertos frutales informados, comuna por comuna, de Arica a Punta Arenas.
@@ -60,7 +60,7 @@ export function SiteFooter({ className }: { className?: string }) {
           ))}
         </div>
         <p className="mt-10 border-t border-border pt-6 text-[12px] text-muted-foreground">
-          © {new Date().getFullYear()} GardenFood · Chile
+          © {new Date().getFullYear()} AgroFrutal by GardenFood · Chile
         </p>
       </div>
     </footer>

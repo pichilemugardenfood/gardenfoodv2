@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { CREDITOS_FOTOS } from "@/lib/landing/creditos-fotos";
 
 export const metadata: Metadata = {
-  title: "Créditos de fotos — GardenFood",
+  title: "Créditos de fotos",
 };
 
 export default function CreditosPage() {
@@ -13,7 +13,7 @@ export default function CreditosPage() {
       <p className="mb-6 max-w-[62ch] text-sm leading-relaxed text-muted-foreground">
         Estas fotos de especies vienen de Wikimedia Commons. Las adaptamos (fondo, recorte y
         formato) y cada una mantiene su licencia original. Las fotos que no aparecen aquí son
-        propias de GardenFood.
+        propias de AgroFrutal.
       </p>
 
       <ul className="divide-y divide-border border-y border-border">
