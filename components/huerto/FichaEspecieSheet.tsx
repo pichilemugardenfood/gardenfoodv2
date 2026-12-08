@@ -83,7 +83,7 @@ function useCatalogosAlAbrir(): { comunas: ComunaCatalogo[] | null; zonas: ZonaC
   return { comunas, zonas };
 }
 
-function ContenidoFicha({ dbKey }: { dbKey: string }) {
+function ContenidoFicha({ dbKey, huertoId }: { dbKey: string; huertoId: string | null }) {
   const especie = getEspeciePorDbKey(dbKey);
   const ficha = getFicha(dbKey);
   const { comunas, zonas } = useCatalogosAlAbrir();
@@ -96,9 +96,9 @@ function ContenidoFicha({ dbKey }: { dbKey: string }) {
   // En /huerto el usuario está autenticado: contenido completo, sin lock.
   return (
     <div className="flex min-w-0 flex-col gap-3">
-      <FichaEspecieView especie={especie} ficha={ficha} locked={false} comunas={comunas} zonas={zonas} />
+      <FichaEspecieView especie={especie} ficha={ficha} locked={false} comunas={comunas} zonas={zonas} huertoId={huertoId} />
       <Link
-        href={urlFichaEspecie(dbKey)}
+        href={huertoId ? `${urlFichaEspecie(dbKey)}?huerto=${encodeURIComponent(huertoId)}` : urlFichaEspecie(dbKey)}
         className="text-center text-xs font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
       >
         Abrir página completa de la ficha →
@@ -112,6 +112,7 @@ function ContenidoFicha({ dbKey }: { dbKey: string }) {
 export function BotonFichaEspecie({
   dbKey,
   nombre,
+  huertoId = null,
   variante = "boton",
   texto,
   className = "",
@@ -119,6 +120,8 @@ export function BotonFichaEspecie({
 }: {
   dbKey: string;
   nombre: string;
+  /** Huerto desde el que se abre: la ficha se evalúa en su zona, no en la del perfil. */
+  huertoId?: string | null;
   variante?: "boton" | "chip";
   texto?: string;
   className?: string;
@@ -146,7 +149,7 @@ export function BotonFichaEspecie({
             <DialogTitle>Ficha de {nombre}</DialogTitle>
             <DialogDescription>Cuidados de la especie. Cierra para volver a tu huerto sin perder el mapa.</DialogDescription>
           </DialogHeader>
-          {abierto ? <ContenidoFicha dbKey={dbKey} /> : null}
+          {abierto ? <ContenidoFicha dbKey={dbKey} huertoId={huertoId} /> : null}
         </DialogContent>
       </Dialog>
     </>

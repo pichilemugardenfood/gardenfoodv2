@@ -77,6 +77,51 @@ export function puntoDeConsulta(
   return null;
 }
 
+/**
+ * Comuna cuyo centroide está más cerca del punto.
+ *
+ * Es como se sabe en qué zona está un huerto: el usuario puede tener huertos
+ * en varias comunas (Pichilemu y Quillota, por ejemplo) y la zona de cada uno
+ * sale de dónde está dibujado, no de la comuna del perfil. Con 346 puntos una
+ * búsqueda lineal basta. Cerca del límite entre dos comunas puede elegir la
+ * vecina; las dos suelen compartir zona agroclimática.
+ */
+export function comunaMasCercana(punto: Punto | null | undefined): string | null {
+  if (!punto || !Number.isFinite(punto.lat) || !Number.isFinite(punto.lng)) return null;
+  const cosLat = Math.cos((punto.lat * Math.PI) / 180);
+  let mejor: string | null = null;
+  let mejorD = Infinity;
+  for (const [comuna, c] of Object.entries(POR_COMUNA)) {
+    const dLat = c.lat - punto.lat;
+    const dLng = (c.lng - punto.lng) * cosLat;
+    const d = dLat * dLat + dLng * dLng;
+    if (d < mejorD) {
+      mejorD = d;
+      mejor = comuna;
+    }
+  }
+  return mejor;
+}
+
+/**
+ * Las `n` comunas con centroide más cercano al punto, la más cercana primero.
+ * Sirve para ofrecer la corrección cuando el huerto queda en un borde: la
+ * comuna correcta casi siempre está entre las vecinas.
+ */
+export function comunasCercanas(punto: Punto | null | undefined, n = 6): string[] {
+  if (!punto || !Number.isFinite(punto.lat) || !Number.isFinite(punto.lng)) return [];
+  const cosLat = Math.cos((punto.lat * Math.PI) / 180);
+  return Object.entries(POR_COMUNA)
+    .map(([comuna, c]) => {
+      const dLat = c.lat - punto.lat;
+      const dLng = (c.lng - punto.lng) * cosLat;
+      return { comuna, d: dLat * dLat + dLng * dLng };
+    })
+    .sort((a, b) => a.d - b.d)
+    .slice(0, n)
+    .map((x) => x.comuna);
+}
+
 /** Comunas del catálogo que no tienen coordenada en el seed, para diagnosticar. */
 export function comunasSinCentroide(): string[] {
   return COMUNAS.filter((c) => !POR_COMUNA[c.comuna]).map((c) => c.comuna);

@@ -1952,6 +1952,7 @@ export type Database = {
         "nombre": string
         "terreno_geojson": Json | null
         "superficie_m2": number
+        "comuna": string | null
         "created_at": string
         "updated_at": string
         }
@@ -1961,6 +1962,7 @@ export type Database = {
         "nombre"?: string | null
         "terreno_geojson"?: Json | null
         "superficie_m2"?: number | null
+        "comuna"?: string | null
         "created_at"?: string | null
         "updated_at"?: string | null
         }
@@ -1970,6 +1972,7 @@ export type Database = {
         "nombre"?: string
         "terreno_geojson"?: Json | null
         "superficie_m2"?: number
+        "comuna"?: string | null
         "created_at"?: string
         "updated_at"?: string
         }

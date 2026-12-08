@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Box, LayoutGrid, MapPin, MousePointerClick, X } from "lucide-react";
 import { BotonFichaEspecie } from "@/components/huerto/FichaEspecieSheet";
+import { ComunaHuerto } from "@/components/huerto/ComunaHuerto";
 
 const CLAVE_HUERTO_ACTIVO = "gf-huerto-activo";
 
@@ -12,6 +13,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PlanoHuerto } from "@/components/huerto/PlanoHuerto";
 import { SelectorEspecie } from "@/components/huerto/SelectorEspecie";
 import { TerrenoSection } from "@/components/mapa/TerrenoSection";
+import { AvisoArbolesNoAptos, AvisoRiesgoEspecie } from "@/components/huerto/AptitudEspecie";
+import { useAptitudZona } from "@/hooks/useAptitudZona";
 import { ESPECIES, getEspeciePorDbKey } from "@/lib/agronomy";
 import { colorDeEspecie } from "@/lib/huerto/plano";
 import type { Arbol, HuertoResumen } from "@/types";
@@ -49,7 +52,7 @@ export function WorkbenchModular({
   // grande quedaba inerte. Ahora elegir especie se ve al instante, y apagar el
   // modo NO borra la elección, para poder plantar diez árboles seguidos sin
   // re-elegir.
-  const [especie, setEspecie] = useState<string | null>(null);
+  const [especieElegida, setEspecie] = useState<string | null>(null);
   const [plantando, setPlantando] = useState(false);
   const agregando = plantando;
   // Estado inicial = primer huerto (igual en server y cliente para hidratar).
@@ -59,6 +62,15 @@ export function WorkbenchModular({
   const huertoActivoId = huertos.some((h) => h.id === huertoId)
     ? huertoId
     : (huertos[0]?.id ?? null);
+  // Aptitud por zona DEL HUERTO ACTIVO: cada huerto toma la zona de donde está
+  // dibujado, no la comuna del perfil (alguien puede tener huertos en varias
+  // zonas). Una especie «no apta» ahí no se puede elegir ni plantar (el
+  // servidor también la rechaza). Si cambia el huerto y la elección deja de
+  // ser apta, se descarta.
+  const centroActivo = huertos.find((h) => h.id === huertoActivoId)?.centro ?? null;
+  const { aptitud, comuna } = useAptitudZona(centroActivo);
+  const especie = especieElegida && !aptitud(especieElegida).bloqueada ? especieElegida : null;
+  const primeraApta = ESPECIES.find((e) => !aptitud(e.dbKey).bloqueada)?.dbKey ?? null;
   useEffect(() => {
     try {
       if (huertoActivoId) sessionStorage.setItem(CLAVE_HUERTO_ACTIVO, huertoActivoId);
@@ -107,6 +119,9 @@ export function WorkbenchModular({
         <h3 className="flex items-center gap-2 text-sm font-semibold">
           <MapPin className="size-4 text-primary" /> Lienzo del huerto
         </h3>
+        {huertoActivoId && centroActivo ? (
+          <ComunaHuerto huertoId={huertoActivoId} centro={centroActivo} />
+        ) : null}
         {asistente ? (
           <div className="ml-auto [&_button]:h-7 [&_button]:px-2 [&_button]:text-xs [&_button]:text-muted-foreground">
             {asistente}
@@ -148,10 +163,10 @@ export function WorkbenchModular({
                   // el botón nunca sea un no-op: el usuario igual ve en el
                   // selector qué se va a plantar.
                   onClick={() => {
-                    if (!especie) setEspecie(ESPECIES[0]?.dbKey ?? null);
+                    if (!especie) setEspecie(primeraApta);
                     setPlantando(true);
                   }}
-                  disabled={huertos.length === 0 || ESPECIES.length === 0}
+                  disabled={huertos.length === 0 || primeraApta === null}
                   title={
                     huertos.length === 0
                       ? "Dibuja un huerto en el mapa para poder agregar árboles"
@@ -190,6 +205,7 @@ export function WorkbenchModular({
                   onChange={setEspecie}
                   deshabilitado={huertos.length === 0}
                   className="flex-1 sm:max-w-xs"
+                  aptitud={aptitud}
                 />
                 <span className="shrink-0 tabular-nums text-xs text-muted-foreground">
                   {arboles.length} en el mapa
@@ -200,6 +216,18 @@ export function WorkbenchModular({
               </span>
             </div>
           ) : null}
+          {agregando ? (
+            <AvisoRiesgoEspecie dbKey={especie} aptitud={especie ? aptitud(especie) : null} />
+          ) : null}
+          {/* Aviso común a Terreno, Posicionar y 3D: vive fuera de las tabs
+              para que se vea en las tres vistas del mismo huerto. */}
+          <AvisoArbolesNoAptos
+            especies={arboles
+              .filter((a) => !huertoActivoId || a.huertoId === huertoActivoId)
+              .map((a) => a.especie)}
+            aptitud={aptitud}
+            comuna={comuna}
+          />
           {/* keepMounted: el mapa satelital no se destruye al cambiar de tab,
               así los tiles y la instancia Leaflet se conservan en memoria. */}
           <TabsContent value="satelite" keepMounted className="mt-0">
@@ -220,6 +248,7 @@ export function WorkbenchModular({
                       key={item.especie}
                       dbKey={item.especie}
                       nombre={item.nombre}
+                      huertoId={huertoActivoId}
                       variante="chip"
                     >
                       <span className="size-2.5 rounded-full" style={{ backgroundColor: item.color }} />

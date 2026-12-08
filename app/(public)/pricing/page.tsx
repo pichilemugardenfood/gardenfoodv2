@@ -6,8 +6,8 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Check, Minus } from "lucide-react";
-import { PLANS, type BillingInterval } from "@/lib/payments/plans";
+import { Check, Clock, Minus } from "lucide-react";
+import { PAGOS_HABILITADOS, PLANS, type BillingInterval } from "@/lib/payments/plans";
 
 function formatCLP(n: number): string {
   return `$${n.toLocaleString("es-CL")}`;
@@ -78,7 +78,21 @@ export default function PricingPage() {
         </div>
       </div>
 
-      {/* Aviso Ley del Consumidor: retracto, débito automático, cancelación */}
+      {!PAGOS_HABILITADOS ? (
+        <div role="status" className="flex flex-col gap-1.5 rounded-3xl border border-primary/30 bg-primary/5 p-5 sm:p-7">
+          <p className="flex items-center gap-2 text-sm font-semibold text-primary">
+            <Clock className="size-4" aria-hidden /> Muy pronto
+          </p>
+          <p className="max-w-[62ch] text-[15px] leading-relaxed">
+            Estamos terminando de habilitar los pagos. Los planes Huertero, Cosecha y Full se podrán contratar muy
+            pronto; mientras tanto, crea tu cuenta gratis y usa todo lo del plan Gratis.
+          </p>
+        </div>
+      ) : null}
+
+      {/* Aviso Ley del Consumidor: retracto, débito automático, cancelación.
+          Solo cuando se puede contratar: sin pagos no hay nada que aceptar. */}
+      {PAGOS_HABILITADOS ? (
       <div id="terminos" className="scroll-mt-24 rounded-3xl bg-stage p-5 sm:p-7">
         <h2 className="mb-2 text-sm font-semibold">Condiciones de la contratación electrónica</h2>
         <p className="max-w-[62ch] text-sm leading-relaxed text-muted-foreground">
@@ -106,6 +120,7 @@ export default function PricingPage() {
           </span>
         </label>
       </div>
+      ) : null}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Card className="flex flex-col rounded-3xl py-6 ring-border [--card-spacing:--spacing(6)]">
@@ -167,7 +182,11 @@ export default function PricingPage() {
               <CardHeader>
                 <div className="flex items-center justify-between">
                   <CardTitle>{plan.name}</CardTitle>
-                  {plan.tier === "full" && <Badge>Equipo</Badge>}
+                  {!PAGOS_HABILITADOS ? (
+                    <Badge variant="secondary">Muy pronto</Badge>
+                  ) : plan.tier === "full" ? (
+                    <Badge>Equipo</Badge>
+                  ) : null}
                 </div>
                 <CardDescription>{plan.tagline}</CardDescription>
                 <div className="mt-3">
@@ -186,6 +205,12 @@ export default function PricingPage() {
                 </ul>
               </CardContent>
               <CardFooter className="flex-col gap-3 border-0 bg-transparent pt-2">
+                {!PAGOS_HABILITADOS ? (
+                  <Button className="w-full" variant="secondary" disabled>
+                    Muy pronto
+                  </Button>
+                ) : (
+                <>
                 <Button
                   className="w-full"
                   disabled={submitting || !terminosAceptados}
@@ -206,6 +231,8 @@ export default function PricingPage() {
                 ) : null}
                 {error && active && (
                   <p className="text-sm text-destructive">{error}</p>
+                )}
+                </>
                 )}
               </CardFooter>
             </Card>

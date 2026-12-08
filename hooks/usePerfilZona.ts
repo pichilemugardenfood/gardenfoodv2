@@ -4,8 +4,33 @@ import { useEffect, useMemo, useState } from "react";
 
 import { resolverZonaDeComuna } from "@/lib/agronomy";
 import { indicePorComuna, normalizar, type ComunaCatalogo } from "@/lib/agronomy/catalogo";
+import { comunaDeHuerto } from "@/lib/agronomy/aptitud";
+import { nombreOficialComuna } from "@/lib/agronomy/comunas";
+import { parseTerrenoFeature, terrenoCentro } from "@/lib/huerto/terreno";
 import type { SueloId, ZonaRiegoId } from "@/lib/riego/datos";
 import { createClient } from "@/lib/supabase/client";
+
+/** Un huerto del usuario con la comuna donde está dibujado. */
+export interface HuertoUbicado {
+  id: string;
+  nombre: string;
+  comuna: string;
+}
+
+/**
+ * Zona agroclimática y de riego de una comuna cualquiera (la del perfil o la
+ * de un huerto), con el mismo criterio para las dos.
+ */
+export function zonaDeComuna(
+  comuna: string | null,
+  indice: Map<string, ComunaCatalogo>,
+): { zonaId: number; zonaRiegoId: ZonaRiegoId; esDefault: boolean; comuna: string | null } {
+  const deCatalogo = comuna ? indice.get(normalizar(nombreOficialComuna(comuna))) : undefined;
+  return {
+    ...resolverZonaDeComuna(comuna),
+    zonaRiegoId: (deCatalogo?.zonaRiegoId as ZonaRiegoId) ?? "C1",
+  };
+}
 
 /**
  * Comuna y suelo del perfil, resueltos UNA vez para toda la ficha de especie.
@@ -43,6 +68,13 @@ export interface PerfilZona {
    * como si fueran de esa persona.
    */
   esDefault: boolean;
+  /** Hay usuario con sesión: solo entonces se puede guardar el suelo. */
+  conSesion: boolean;
+  /**
+   * Huertos del usuario con su comuna. Quien tiene huertos en zonas distintas
+   * necesita ver la ficha evaluada en cada una, no solo en la del perfil.
+   */
+  huertos: HuertoUbicado[];
 }
 
 const SUELO_VALIDOS: readonly string[] = ["G", "MG", "M", "F"];
@@ -61,6 +93,8 @@ const INICIAL: PerfilZona = {
   comuna: null,
   cargando: true,
   esDefault: true,
+  conSesion: false,
+  huertos: [],
 };
 
 /**
@@ -83,19 +117,30 @@ export function usePerfilZona(comunas: ComunaCatalogo[]): PerfilZona {
         if (active) setEstado({ ...INICIAL, cargando: false });
         return;
       }
-      const { data: fila } = await supabase
-        .from("perfiles")
-        .select("comuna, tipo_suelo")
-        .eq("id", data.user.id)
-        .maybeSingle();
+      const [{ data: fila }, { data: filasHuertos }] = await Promise.all([
+        supabase.from("perfiles").select("comuna, tipo_suelo").eq("id", data.user.id).maybeSingle(),
+        supabase
+          .from("gf_huertos")
+          .select("id, nombre, terreno_geojson, comuna")
+          .eq("user_id", data.user.id)
+          .order("created_at", { ascending: true }),
+      ]);
       if (!active) return;
       const comuna = (fila?.comuna as string | null) ?? null;
-      const deCatalogo = comuna ? indice.get(normalizar(comuna)) : undefined;
+      const huertos: HuertoUbicado[] = [];
+      for (const h of (filasHuertos ?? []) as Array<Record<string, unknown>>) {
+        const feature = parseTerrenoFeature(h.terreno_geojson);
+        const comunaHuerto = feature
+          ? comunaDeHuerto({ ...terrenoCentro(feature.geometry.coordinates), comuna: (h.comuna as string | null) ?? null })
+          : null;
+        if (comunaHuerto) huertos.push({ id: h.id as string, nombre: (h.nombre as string) ?? "Mi huerto", comuna: comunaHuerto });
+      }
       setEstado({
-        ...resolverZonaDeComuna(comuna),
-        zonaRiegoId: (deCatalogo?.zonaRiegoId as ZonaRiegoId) ?? "C1",
+        ...zonaDeComuna(comuna, indice),
         sueloId: sueloDesdeValor(fila?.tipo_suelo as string | null),
         cargando: false,
+        conSesion: true,
+        huertos,
       });
     };
 

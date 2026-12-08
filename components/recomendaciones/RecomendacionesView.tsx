@@ -13,15 +13,20 @@ function ViabBadge({ v }: { v: string }) {
   return <Badge variant="secondary">No recomendado</Badge>;
 }
 
-function Section({ title, items }: { title: string; items: EspeciePorZona[] }) {
+/**
+ * Una especie no apta en la zona elegida no enlaza a su ficha de cuidados:
+ * ver riego, poda y nutrición de un palto en Pichilemu invita a plantarlo. Se
+ * muestra la razón y, para verla, hay que elegir otra zona.
+ */
+function Section({ title, items, sinFicha = false, zonaNombre, sufijoFicha = "" }: { title: string; items: EspeciePorZona[]; sinFicha?: boolean; zonaNombre?: string; sufijoFicha?: string }) {
   return (
     <div className="flex flex-col gap-2">
       <h3 className="text-sm font-semibold">{title} — {items.length}</h3>
       {items.length === 0 ? <p className="text-xs text-muted-foreground">—</p> : (
         <ul className="grid gap-2 sm:grid-cols-2">
           {items.map((e) => (
-            <li key={e.slug} className="row-click overflow-hidden rounded-lg border bg-card">
-              <Link href={`/especies/${e.slug}`} className="flex gap-3 p-3">
+            <li key={e.slug} className={sinFicha ? "overflow-hidden rounded-lg border border-dashed bg-muted/30" : "row-click overflow-hidden rounded-lg border bg-card"}>
+              <FilaEspecie href={sinFicha ? null : `/especies/${e.slug}${sufijoFicha}`}>
                 <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded bg-muted">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={e.imagen} alt={e.nombre} width={48} height={48} className="h-12 w-12 object-cover" />
@@ -33,8 +38,13 @@ function Section({ title, items }: { title: string; items: EspeciePorZona[] }) {
                   </div>
                   <span className="text-xs text-muted-foreground line-clamp-2">{e.descripcion}</span>
                   {e.viabRazon ? <span className="text-[11px] text-muted-foreground italic">{e.viabRazon}</span> : null}
+                  {sinFicha ? (
+                    <span className="text-[11px] font-medium text-muted-foreground">
+                      No apta en {zonaNombre ?? "esta zona"}: no se puede plantar aquí. Elige otra zona para ver su ficha.
+                    </span>
+                  ) : null}
                 </div>
-              </Link>
+              </FilaEspecie>
             </li>
           ))}
         </ul>
@@ -43,6 +53,17 @@ function Section({ title, items }: { title: string; items: EspeciePorZona[] }) {
   );
 }
 
+function FilaEspecie({ href, children }: { href: string | null; children: React.ReactNode }) {
+  if (!href) return <div className="flex gap-3 p-3 opacity-80">{children}</div>;
+  return (
+    <Link href={href} className="flex gap-3 p-3">
+      {children}
+    </Link>
+  );
+}
+
+export type UbicacionRecomendacion = { id: string; etiqueta: string; comuna: string; href: string };
+
 type Props = {
   si: EspeciePorZona[];
   riesgo: EspeciePorZona[];
@@ -50,9 +71,13 @@ type Props = {
   zonaNombre: string;
   comuna: string | null;
   isFallback?: boolean;
+  /** Comuna del perfil y cada huerto, cada uno con su zona. */
+  ubicaciones?: UbicacionRecomendacion[];
+  ubicacionActiva?: string | null;
 };
 
-export function RecomendacionesView({ si, riesgo, no, zonaNombre, comuna, isFallback }: Props) {
+export function RecomendacionesView({ si, riesgo, no, zonaNombre, comuna, isFallback, ubicaciones = [], ubicacionActiva }: Props) {
+  const sufijo = ubicacionActiva && ubicacionActiva !== "perfil" ? `?huerto=${encodeURIComponent(ubicacionActiva)}` : "";
   if (!comuna) {
     return (
       <Card>
@@ -76,6 +101,30 @@ export function RecomendacionesView({ si, riesgo, no, zonaNombre, comuna, isFall
 
   return (
     <div className="flex flex-col gap-6">
+      {ubicaciones.length > 1 ? (
+        <nav aria-label="Zona a consultar" className="flex flex-col gap-2">
+          <span className="text-xs font-medium text-muted-foreground">
+            Tienes huertos en más de un lugar. Cada uno tiene su zona:
+          </span>
+          <ul className="flex flex-wrap gap-2">
+            {ubicaciones.map((u) => (
+              <li key={u.id}>
+                <Link
+                  href={u.href}
+                  aria-current={u.id === ubicacionActiva ? "page" : undefined}
+                  className={
+                    u.id === ubicacionActiva
+                      ? "inline-flex min-h-10 items-center rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground"
+                      : "inline-flex min-h-10 items-center rounded-full border bg-card px-4 text-sm font-medium hover:border-foreground/40"
+                  }
+                >
+                  {u.etiqueta}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ) : null}
       <Card className="overflow-hidden rounded-2xl">
         <CardHeader>
           <CardTitle>Recomendadas para {zonaNombre}</CardTitle>
@@ -98,9 +147,10 @@ export function RecomendacionesView({ si, riesgo, no, zonaNombre, comuna, isFall
           </ChartContainer>
         </CardContent>
       </Card>
-      <Section title="Recomendadas" items={si} />
-      <Section title="Con riesgo" items={riesgo} />
-      <Section title="No recomendadas" items={no} />
+      {/* La ficha se abre evaluada en el mismo huerto que se está mirando. */}
+      <Section title="Recomendadas" items={si} sufijoFicha={sufijo} />
+      <Section title="Con riesgo" items={riesgo} sufijoFicha={sufijo} />
+      <Section title="No aptas en esta zona" items={no} sinFicha zonaNombre={zonaNombre} />
     </div>
   );
 }

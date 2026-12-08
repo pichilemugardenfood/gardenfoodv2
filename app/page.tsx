@@ -14,44 +14,7 @@ import { TiraMeses } from "@/components/marca/TiraMeses";
 import { SobreEspecie } from "@/components/marca/SobreEspecie";
 import { CATALOGO, numeroDe } from "@/lib/landing/catalogo";
 import { ESPECIES, esMuestraGratuis } from "@/lib/agronomy";
-import { COMUNAS } from "@/lib/agronomy/comunas";
-import { tiraDeEspecie, MESES_CORTOS } from "@/lib/landing/tira";
-import { cn } from "@/lib/utils";
-
-/** Ventanas de referencia para la zona central (el detalle por comuna vive
- *  en cada ficha y en el huerto del usuario). */
-const DECISIONES = [
-  {
-    verbo: "Podar",
-    meses: [5, 6, 7],
-    texto: "La semana exacta para cada especie, no la estación. Poda invernal en reposo y poda en verde cuando corresponde.",
-  },
-  {
-    verbo: "Regar",
-    meses: [10, 11, 0, 1, 2],
-    texto: "Litros y frecuencia según tu suelo, tu lluvia y el pronóstico: ni una gota de más en la costa, ni una menos en el norte seco.",
-  },
-  {
-    verbo: "Fertilizar",
-    meses: [7, 8, 9, 10],
-    texto: "Qué producto, cuánto y cuándo. Calculado para tu suelo y tu clima, con alternativas granuladas o solubles.",
-  },
-];
-
-function TiraVentana({ meses, mesActual }: { meses: number[]; mesActual: number }) {
-  return (
-    <div className="grid grid-cols-12 gap-1" aria-label={`Meses: ${meses.map((m) => MESES_CORTOS[m]).join(", ")}`} role="img">
-      {MESES_CORTOS.map((m, i) => (
-        <div key={m} className="flex flex-col items-center gap-1.5">
-          <span className={cn("h-2 w-full rounded-full", meses.includes(i) ? "bg-ink" : "bg-muted")} />
-          <span className={cn("text-[10px] font-medium tabular-nums", i === mesActual ? "font-bold text-primary" : "text-muted-foreground")}>
-            {m.charAt(0)}
-          </span>
-        </div>
-      ))}
-    </div>
-  );
-}
+import { tiraDeEspecie } from "@/lib/landing/tira";
 
 export default async function Home() {
   const supabase = await createClient();
@@ -148,33 +111,6 @@ export default async function Home() {
                 </dl>
               </div>
             </article>
-          </section>
-
-          {/* ── Prueba: una sola frase, en negro ── */}
-          <section className="bg-ink text-ink-foreground" aria-label="Cobertura">
-            <div className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-10 lg:py-24">
-              <p className="display max-w-[14ch] text-[3rem] sm:text-7xl lg:text-[5.5rem]">De Arica a Punta Arenas.</p>
-              <p className="mt-6 max-w-[52ch] text-[19px] leading-relaxed text-ink-foreground/70 sm:text-[21px]">
-                <span className="font-semibold text-ink-foreground">{COMUNAS.length} comunas</span> oficiales,{" "}
-                <span className="font-semibold text-ink-foreground">20 zonas agroclimáticas</span> y{" "}
-                <span className="font-semibold text-ink-foreground">{ESPECIES.length} especies</span> con ficha técnica. No es consejo genérico: es poda en la semana 31 para tu ciruelo en La Serena.
-              </p>
-            </div>
-          </section>
-
-          {/* ── Tres decisiones, como hiladas de la misma medida ── */}
-          <section className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-10">
-            <h2 className="display max-w-[16ch] text-[2.75rem] sm:text-6xl lg:text-7xl">Tres decisiones, en su semana exacta</h2>
-            <ul className="mt-10 border-t border-ink sm:mt-14">
-              {DECISIONES.map((d) => (
-                <li key={d.verbo} className="grid gap-5 border-b border-border py-8 sm:py-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)_minmax(0,1fr)] lg:items-center lg:gap-10">
-                  <h3 className="display text-[3.5rem] sm:text-7xl lg:text-[5rem]">{d.verbo}</h3>
-                  <p className="max-w-[44ch] text-[17px] leading-relaxed text-foreground/75">{d.texto}</p>
-                  <TiraVentana meses={d.meses} mesActual={mesActual} />
-                </li>
-              ))}
-            </ul>
-            <p className="mt-4 text-[13px] text-muted-foreground">Ventanas de referencia para la zona central. Tu huerto recibe las de tu comuna.</p>
           </section>
 
           {/* ── Catálogo: la alineación de sobres ── */}

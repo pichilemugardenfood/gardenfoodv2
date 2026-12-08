@@ -1,5 +1,6 @@
 import { TelemetryProvider } from "@/components/analytics/TelemetryProvider";
 import { BottomNav } from "@/components/layout/BottomNav";
+import { SeccionTabs } from "@/components/layout/SeccionTabs";
 import { TopBar } from "@/components/layout/top-bar";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { createClient } from "@/lib/supabase/server";
@@ -25,6 +26,9 @@ export default async function PublicLayout({
             user && "pb-24 lg:pb-12",
           )}
         >
+          {/* Con sesión, Biblioteca y la ficha pública son parte de «Aprende»:
+              se muestran sus sub-pestañas igual que en el dashboard. */}
+          {user ? <SeccionTabs className="-mt-2 mb-8 sm:-mt-4" /> : null}
           {children}
         </main>
         <SiteFooter className={user ? "pb-20 lg:pb-0" : undefined} />

@@ -14,24 +14,24 @@ export const COMUNAS: ComunaEntry[] = [
   { comuna: "General Lagos", zonaId: 1, region: "Arica y Parinacota" },
   { comuna: "Putre", zonaId: 1, region: "Arica y Parinacota" },
   { comuna: "Alto Hospicio", zonaId: 1, region: "Tarapacá" },
-  { comuna: "Camiña", zonaId: 1, region: "Tarapacá" },
+  { comuna: "Camiña", zonaId: 2, region: "Tarapacá" },
   { comuna: "Colchane", zonaId: 1, region: "Tarapacá" },
-  { comuna: "Huara", zonaId: 1, region: "Tarapacá" },
+  { comuna: "Huara", zonaId: 2, region: "Tarapacá" },
   { comuna: "Iquique", zonaId: 1, region: "Tarapacá" },
-  { comuna: "Pica", zonaId: 1, region: "Tarapacá" },
-  { comuna: "Pozo Almonte", zonaId: 1, region: "Tarapacá" },
-  { comuna: "Antofagasta", zonaId: 2, region: "Antofagasta" },
+  { comuna: "Pica", zonaId: 2, region: "Tarapacá" },
+  { comuna: "Pozo Almonte", zonaId: 2, region: "Tarapacá" },
+  { comuna: "Antofagasta", zonaId: 1, region: "Antofagasta" },
   { comuna: "Calama", zonaId: 2, region: "Antofagasta" },
   { comuna: "María Elena", zonaId: 2, region: "Antofagasta" },
-  { comuna: "Mejillones", zonaId: 2, region: "Antofagasta" },
+  { comuna: "Mejillones", zonaId: 1, region: "Antofagasta" },
   { comuna: "Ollagüe", zonaId: 2, region: "Antofagasta" },
   { comuna: "San Pedro de Atacama", zonaId: 2, region: "Antofagasta" },
   { comuna: "Sierra Gorda", zonaId: 2, region: "Antofagasta" },
-  { comuna: "Taltal", zonaId: 2, region: "Antofagasta" },
-  { comuna: "Tocopilla", zonaId: 2, region: "Antofagasta" },
+  { comuna: "Taltal", zonaId: 1, region: "Antofagasta" },
+  { comuna: "Tocopilla", zonaId: 1, region: "Antofagasta" },
   { comuna: "Alto del Carmen", zonaId: 2, region: "Atacama" },
-  { comuna: "Caldera", zonaId: 2, region: "Atacama" },
-  { comuna: "Chañaral", zonaId: 2, region: "Atacama" },
+  { comuna: "Caldera", zonaId: 3, region: "Atacama" },
+  { comuna: "Chañaral", zonaId: 3, region: "Atacama" },
   { comuna: "Copiapó", zonaId: 2, region: "Atacama" },
   { comuna: "Diego de Almagro", zonaId: 2, region: "Atacama" },
   { comuna: "Freirina", zonaId: 2, region: "Atacama" },
@@ -39,7 +39,7 @@ export const COMUNAS: ComunaEntry[] = [
   { comuna: "Tierra Amarilla", zonaId: 2, region: "Atacama" },
   { comuna: "Vallenar", zonaId: 2, region: "Atacama" },
   { comuna: "Andacollo", zonaId: 4, region: "Coquimbo" },
-  { comuna: "Canela", zonaId: 4, region: "Coquimbo" },
+  { comuna: "Canela", zonaId: 3, region: "Coquimbo" },
   { comuna: "Combarbalá", zonaId: 4, region: "Coquimbo" },
   { comuna: "Coquimbo", zonaId: 3, region: "Coquimbo" },
   { comuna: "Illapel", zonaId: 4, region: "Coquimbo" },
@@ -69,7 +69,7 @@ export const COMUNAS: ComunaEntry[] = [
   { comuna: "La Cruz", zonaId: 5, region: "Valparaíso" },
   { comuna: "La Ligua", zonaId: 5, region: "Valparaíso" },
   { comuna: "Limache", zonaId: 5, region: "Valparaíso" },
-  { comuna: "Llay-Llay", zonaId: 6, region: "Valparaíso" },
+  { comuna: "Llaillay", zonaId: 6, region: "Valparaíso" },
   { comuna: "Los Andes", zonaId: 6, region: "Valparaíso" },
   { comuna: "Nogales", zonaId: 5, region: "Valparaíso" },
   { comuna: "Olmué", zonaId: 5, region: "Valparaíso" },
@@ -91,19 +91,19 @@ export const COMUNAS: ComunaEntry[] = [
   { comuna: "Villa Alemana", zonaId: 5, region: "Valparaíso" },
   { comuna: "Viña del Mar", zonaId: 5, region: "Valparaíso" },
   { comuna: "Zapallar", zonaId: 5, region: "Valparaíso" },
-  { comuna: "Alhué", zonaId: 9, region: "Metropolitana" },
+  { comuna: "Alhué", zonaId: 12, region: "Metropolitana" },
   { comuna: "Buin", zonaId: 8, region: "Metropolitana" },
   { comuna: "Calera de Tango", zonaId: 8, region: "Metropolitana" },
   { comuna: "Cerrillos", zonaId: 8, region: "Metropolitana" },
-  { comuna: "Cerro Navia", zonaId: 8, region: "Metropolitana" },
+  { comuna: "Cerro Navia", zonaId: 7, region: "Metropolitana" },
   { comuna: "Colina", zonaId: 7, region: "Metropolitana" },
-  { comuna: "Conchalí", zonaId: 8, region: "Metropolitana" },
+  { comuna: "Conchalí", zonaId: 7, region: "Metropolitana" },
   { comuna: "Curacaví", zonaId: 9, region: "Metropolitana" },
   { comuna: "El Bosque", zonaId: 8, region: "Metropolitana" },
   { comuna: "El Monte", zonaId: 8, region: "Metropolitana" },
   { comuna: "Estación Central", zonaId: 8, region: "Metropolitana" },
-  { comuna: "Huechuraba", zonaId: 8, region: "Metropolitana" },
-  { comuna: "Independencia", zonaId: 8, region: "Metropolitana" },
+  { comuna: "Huechuraba", zonaId: 7, region: "Metropolitana" },
+  { comuna: "Independencia", zonaId: 7, region: "Metropolitana" },
   { comuna: "Isla de Maipo", zonaId: 8, region: "Metropolitana" },
   { comuna: "La Cisterna", zonaId: 8, region: "Metropolitana" },
   { comuna: "La Florida", zonaId: 8, region: "Metropolitana" },
@@ -114,7 +114,7 @@ export const COMUNAS: ComunaEntry[] = [
   { comuna: "Las Condes", zonaId: 8, region: "Metropolitana" },
   { comuna: "Lo Barnechea", zonaId: 8, region: "Metropolitana" },
   { comuna: "Lo Espejo", zonaId: 8, region: "Metropolitana" },
-  { comuna: "Lo Prado", zonaId: 8, region: "Metropolitana" },
+  { comuna: "Lo Prado", zonaId: 7, region: "Metropolitana" },
   { comuna: "Macul", zonaId: 8, region: "Metropolitana" },
   { comuna: "Maipú", zonaId: 8, region: "Metropolitana" },
   { comuna: "María Pinto", zonaId: 9, region: "Metropolitana" },
@@ -128,10 +128,10 @@ export const COMUNAS: ComunaEntry[] = [
   { comuna: "Providencia", zonaId: 8, region: "Metropolitana" },
   { comuna: "Pudahuel", zonaId: 7, region: "Metropolitana" },
   { comuna: "Puente Alto", zonaId: 8, region: "Metropolitana" },
-  { comuna: "Quilicura", zonaId: 8, region: "Metropolitana" },
-  { comuna: "Quinta Normal", zonaId: 8, region: "Metropolitana" },
-  { comuna: "Recoleta", zonaId: 8, region: "Metropolitana" },
-  { comuna: "Renca", zonaId: 8, region: "Metropolitana" },
+  { comuna: "Quilicura", zonaId: 7, region: "Metropolitana" },
+  { comuna: "Quinta Normal", zonaId: 7, region: "Metropolitana" },
+  { comuna: "Recoleta", zonaId: 7, region: "Metropolitana" },
+  { comuna: "Renca", zonaId: 7, region: "Metropolitana" },
   { comuna: "San Bernardo", zonaId: 8, region: "Metropolitana" },
   { comuna: "San Joaquín", zonaId: 8, region: "Metropolitana" },
   { comuna: "San José de Maipo", zonaId: 8, region: "Metropolitana" },
@@ -140,7 +140,7 @@ export const COMUNAS: ComunaEntry[] = [
   { comuna: "San Ramón", zonaId: 8, region: "Metropolitana" },
   { comuna: "Santiago", zonaId: 8, region: "Metropolitana" },
   { comuna: "Talagante", zonaId: 8, region: "Metropolitana" },
-  { comuna: "Til Til", zonaId: 7, region: "Metropolitana" },
+  { comuna: "Tiltil", zonaId: 7, region: "Metropolitana" },
   { comuna: "Vitacura", zonaId: 8, region: "Metropolitana" },
   { comuna: "Ñuñoa", zonaId: 8, region: "Metropolitana" },
   { comuna: "Chimbarongo", zonaId: 10, region: "O'Higgins" },
@@ -148,12 +148,12 @@ export const COMUNAS: ComunaEntry[] = [
   { comuna: "Codegua", zonaId: 10, region: "O'Higgins" },
   { comuna: "Coinco", zonaId: 10, region: "O'Higgins" },
   { comuna: "Coltauco", zonaId: 12, region: "O'Higgins" },
-  { comuna: "Doñihue", zonaId: 12, region: "O'Higgins" },
+  { comuna: "Doñihue", zonaId: 10, region: "O'Higgins" },
   { comuna: "Graneros", zonaId: 10, region: "O'Higgins" },
   { comuna: "La Estrella", zonaId: 11, region: "O'Higgins" },
   { comuna: "Las Cabras", zonaId: 12, region: "O'Higgins" },
   { comuna: "Litueche", zonaId: 11, region: "O'Higgins" },
-  { comuna: "Lolol", zonaId: 11, region: "O'Higgins" },
+  { comuna: "Lolol", zonaId: 10, region: "O'Higgins" },
   { comuna: "Machalí", zonaId: 10, region: "O'Higgins" },
   { comuna: "Malloa", zonaId: 10, region: "O'Higgins" },
   { comuna: "Marchigüe", zonaId: 11, region: "O'Higgins" },
@@ -165,7 +165,7 @@ export const COMUNAS: ComunaEntry[] = [
   { comuna: "Paredones", zonaId: 11, region: "O'Higgins" },
   { comuna: "Peralillo", zonaId: 10, region: "O'Higgins" },
   { comuna: "Peumo", zonaId: 12, region: "O'Higgins" },
-  { comuna: "Pichidegua", zonaId: 10, region: "O'Higgins" },
+  { comuna: "Pichidegua", zonaId: 12, region: "O'Higgins" },
   { comuna: "Pichilemu", zonaId: 11, region: "O'Higgins" },
   { comuna: "Placilla", zonaId: 10, region: "O'Higgins" },
   { comuna: "Pumanque", zonaId: 11, region: "O'Higgins" },
@@ -174,24 +174,24 @@ export const COMUNAS: ComunaEntry[] = [
   { comuna: "Rengo", zonaId: 10, region: "O'Higgins" },
   { comuna: "Requínoa", zonaId: 10, region: "O'Higgins" },
   { comuna: "San Fernando", zonaId: 10, region: "O'Higgins" },
-  { comuna: "San Vicente", zonaId: 10, region: "O'Higgins" },
+  { comuna: "San Vicente", zonaId: 12, region: "O'Higgins" },
   { comuna: "Santa Cruz", zonaId: 10, region: "O'Higgins" },
   { comuna: "Cauquenes", zonaId: 14, region: "Maule" },
-  { comuna: "Chanco", zonaId: 14, region: "Maule" },
+  { comuna: "Chanco", zonaId: 11, region: "Maule" },
   { comuna: "Colbún", zonaId: 14, region: "Maule" },
-  { comuna: "Constitución", zonaId: 14, region: "Maule" },
-  { comuna: "Curepto", zonaId: 14, region: "Maule" },
+  { comuna: "Constitución", zonaId: 11, region: "Maule" },
+  { comuna: "Curepto", zonaId: 11, region: "Maule" },
   { comuna: "Curicó", zonaId: 13, region: "Maule" },
-  { comuna: "Empedrado", zonaId: 14, region: "Maule" },
+  { comuna: "Empedrado", zonaId: 11, region: "Maule" },
   { comuna: "Hualañé", zonaId: 13, region: "Maule" },
-  { comuna: "Licantén", zonaId: 13, region: "Maule" },
+  { comuna: "Licantén", zonaId: 11, region: "Maule" },
   { comuna: "Linares", zonaId: 14, region: "Maule" },
   { comuna: "Longaví", zonaId: 14, region: "Maule" },
   { comuna: "Maule", zonaId: 14, region: "Maule" },
   { comuna: "Molina", zonaId: 13, region: "Maule" },
   { comuna: "Parral", zonaId: 14, region: "Maule" },
   { comuna: "Pelarco", zonaId: 14, region: "Maule" },
-  { comuna: "Pelluhue", zonaId: 14, region: "Maule" },
+  { comuna: "Pelluhue", zonaId: 11, region: "Maule" },
   { comuna: "Pencahue", zonaId: 14, region: "Maule" },
   { comuna: "Rauco", zonaId: 13, region: "Maule" },
   { comuna: "Retiro", zonaId: 14, region: "Maule" },
@@ -203,7 +203,7 @@ export const COMUNAS: ComunaEntry[] = [
   { comuna: "San Rafael", zonaId: 14, region: "Maule" },
   { comuna: "Talca", zonaId: 14, region: "Maule" },
   { comuna: "Teno", zonaId: 13, region: "Maule" },
-  { comuna: "Vichuquén", zonaId: 13, region: "Maule" },
+  { comuna: "Vichuquén", zonaId: 11, region: "Maule" },
   { comuna: "Villa Alegre", zonaId: 14, region: "Maule" },
   { comuna: "Yerbas Buenas", zonaId: 14, region: "Maule" },
   { comuna: "Bulnes", zonaId: 15, region: "Ñuble" },
@@ -239,7 +239,7 @@ export const COMUNAS: ComunaEntry[] = [
   { comuna: "Curanilahue", zonaId: 17, region: "Biobío" },
   { comuna: "Florida", zonaId: 16, region: "Biobío" },
   { comuna: "Hualpén", zonaId: 17, region: "Biobío" },
-  { comuna: "Hualqui", zonaId: 17, region: "Biobío" },
+  { comuna: "Hualqui", zonaId: 16, region: "Biobío" },
   { comuna: "Laja", zonaId: 16, region: "Biobío" },
   { comuna: "Lebu", zonaId: 17, region: "Biobío" },
   { comuna: "Los Angeles", zonaId: 16, region: "Biobío" },
@@ -349,7 +349,7 @@ export const COMUNAS: ComunaEntry[] = [
   { comuna: "Laguna Blanca", zonaId: 20, region: "Magallanes" },
   { comuna: "Porvenir", zonaId: 20, region: "Magallanes" },
   { comuna: "Primavera", zonaId: 20, region: "Magallanes" },
-  { comuna: "Puerto Natales", zonaId: 20, region: "Magallanes" },
+  { comuna: "Natales", zonaId: 20, region: "Magallanes" },
   { comuna: "Punta Arenas", zonaId: 20, region: "Magallanes" },
   { comuna: "Río Verde", zonaId: 20, region: "Magallanes" },
   { comuna: "San Gregorio", zonaId: 20, region: "Magallanes" },
@@ -361,12 +361,30 @@ function normalizar(texto: string): string {
   return texto.trim().toLowerCase();
 }
 
+/**
+ * Nombres antiguos → nombre oficial (INE/SUBDERE, el mismo de `dim_comunas`).
+ * El catálogo usaba "Llay-Llay", "Til Til" y "Puerto Natales"; los perfiles o
+ * huertos guardados con esos nombres siguen resolviendo su zona.
+ */
+const ALIAS_COMUNA: Record<string, string> = {
+  "llay-llay": "Llaillay",
+  "llay llay": "Llaillay",
+  "til til": "Tiltil",
+  "til-til": "Tiltil",
+  "puerto natales": "Natales",
+};
+
+/** Nombre oficial de una comuna escrita con un nombre antiguo; si no, la misma. */
+export function nombreOficialComuna(comuna: string): string {
+  return ALIAS_COMUNA[normalizar(comuna)] ?? comuna.trim();
+}
+
 const COMUNAS_POR_NOMBRE = new Map<string, ComunaEntry>(
   COMUNAS.map((c) => [normalizar(c.comuna), c]),
 );
 
 export function buscarComuna(comuna: string): ComunaEntry | null {
-  return COMUNAS_POR_NOMBRE.get(normalizar(comuna)) ?? null;
+  return COMUNAS_POR_NOMBRE.get(normalizar(nombreOficialComuna(comuna))) ?? null;
 }
 
 /**
@@ -390,6 +408,6 @@ export const COMUNAS_ZONA: Record<string, [number, string]> = Object.fromEntries
  */
 export function getZonaIdDeComuna(comuna?: string | null): number | null {
   if (!comuna) return null;
-  const entry = COMUNAS_ZONA[comuna];
+  const entry = COMUNAS_ZONA[comuna] ?? COMUNAS_ZONA[nombreOficialComuna(comuna)];
   return entry ? entry[0] : null;
 }

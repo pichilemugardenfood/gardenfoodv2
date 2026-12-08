@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { ChevronDown, Trash2 } from "lucide-react";
 import { BotonFichaEspecie } from "@/components/huerto/FichaEspecieSheet";
+import { AvisoRiesgoEspecie, EtiquetaEspecieAptitud } from "@/components/huerto/AptitudEspecie";
+import { useAptitudZona } from "@/hooks/useAptitudZona";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -23,7 +25,7 @@ import {
 } from "@/components/ui/dialog";
 import { actualizarArbol, eliminarArbol } from "@/lib/huerto/actions";
 import { mesEnChile } from "@/lib/climate/alertas";
-import { getEspeciePorDbKey } from "@/lib/agronomy";
+import { getEspeciePorDbKey, urlFichaEspecie } from "@/lib/agronomy";
 import { calcularRiego } from "@/lib/riego/calc";
 import type { ZonaRiegoId } from "@/lib/riego/datos";
 import { obtenerRiegoBase } from "@/lib/riego/client-cache";
@@ -54,15 +56,21 @@ export function EditarArbolDialog({
   onCerrar,
   onActualizado,
   onEliminado,
+  centroHuerto,
 }: {
   arbol: Arbol;
   especies: OpcionEspecie[];
+  /** Centro del huerto del árbol: su zona decide a qué especies se puede cambiar. */
+  centroHuerto?: { lat: number; lng: number } | null;
   onCerrar: () => void;
   onActualizado?: (arbol: Arbol) => void;
   onEliminado?: () => void;
 }) {
   const router = useRouter();
   const [especie, setEspecie] = useState(arbol.especie);
+  // Cambiar a una especie no apta para la comuna no se permite (el servidor
+  // también lo rechaza); la especie actual del árbol sí, aunque ya no sea apta.
+  const { aptitud } = useAptitudZona(centroHuerto);
   const [fecha, setFecha] = useState(arbol.fechaPlantacion ?? "");
   const [observaciones, setObservaciones] = useState(arbol.observaciones ?? "");
   const [edadN, setEdadN] = useState<string>(arbol.edadN ? String(arbol.edadN) : "");
@@ -240,7 +248,7 @@ export function EditarArbolDialog({
       </DialogDescription>
       <div className="mt-2 flex flex-col gap-3">
         {/* Puente E3 primero: ficha en sheet sobre la misma página */}
-        <BotonFichaEspecie dbKey={arbol.especie} nombre={nombreArbol(arbol.especie)} />
+        <BotonFichaEspecie dbKey={arbol.especie} nombre={nombreArbol(arbol.especie)} huertoId={arbol.huertoId ?? null} />
         <button
           type="button"
           onClick={() => setDetallesAbiertos((v) => !v)}
@@ -268,13 +276,23 @@ export function EditarArbolDialog({
                   </SelectValue>
                 </SelectTrigger>
                 <SelectContent className="max-h-72">
-                  {especies.map((e) => (
-                    <SelectItem key={e.dbKey} value={e.dbKey}>
-                      {e.nombre}
-                    </SelectItem>
-                  ))}
+                  {especies.map((e) => {
+                    const a = aptitud(e.dbKey);
+                    return (
+                      <SelectItem
+                        key={e.dbKey}
+                        value={e.dbKey}
+                        disabled={a.bloqueada && e.dbKey !== arbol.especie}
+                      >
+                        <EtiquetaEspecieAptitud nombre={e.nombre} aptitud={a} />
+                      </SelectItem>
+                    );
+                  })}
                 </SelectContent>
               </Select>
+              {especie !== arbol.especie ? (
+                <AvisoRiesgoEspecie dbKey={especie} aptitud={aptitud(especie)} />
+              ) : null}
             </div>
             <div className="flex flex-col gap-2">
               <Label htmlFor="plano-fecha">Fecha de plantación</Label>
@@ -402,10 +420,10 @@ export function EditarArbolDialog({
             </div>
             {!sueloPerfil ? (
               <Link
-                href="/perfil"
+                href={urlFichaEspecie(especie)}
                 className="rounded-xl border border-dashed border-amber-500/50 bg-amber-500/10 px-3 py-2 text-xs font-medium leading-relaxed text-amber-900 hover:bg-amber-500/20 dark:text-amber-100"
               >
-                Suelo no definido — cálculo con franco (referencia de la guía). Define tu suelo en tu perfil y los litros se recalculan solos.
+                Suelo no definido — cálculo con franco (referencia de la guía). Defínelo en la ficha de la especie (Riego › Tipo de suelo) y los litros se recalculan solos.
               </Link>
             ) : null}
             {riegoPreview ? (
