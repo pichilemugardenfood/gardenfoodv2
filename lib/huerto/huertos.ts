@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { especieDelCatalogo } from "@/lib/agronomy/especieValida";
 import { createClient } from "@/lib/supabase/server";
 import { getPlanDe } from "@/lib/huerto/actions";
 import {
@@ -402,7 +403,7 @@ const MARCAR_ARBOL = z.object({
   huertoId: z.string().uuid(),
   lat: z.number().min(-90).max(90),
   lng: z.number().min(-180).max(180),
-  especie: z.string().trim().min(1).max(80),
+  especie: especieDelCatalogo,
 });
 
 export type ArbolEnMapaResult =

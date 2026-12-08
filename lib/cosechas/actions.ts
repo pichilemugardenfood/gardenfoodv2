@@ -2,10 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { especieDelCatalogo } from "@/lib/agronomy/especieValida";
 import { createClient } from "@/lib/supabase/server";
 
 const AGREGAR_REGISTRO = z.object({
-  especie: z.string().min(1).max(80),
+  especie: especieDelCatalogo,
   produccionKg: z.number().min(0).nullable().optional(),
   nota: z.string().max(500).nullable().optional(),
 });
