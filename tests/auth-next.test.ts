@@ -31,6 +31,23 @@ describe("nextSeguro", () => {
     expect(nextSeguro(undefined, "/calendario")).toBe("/calendario");
   });
 
+  it.each([
+    ["tabulación", "%09"],
+    ["salto de línea", "%0A"],
+    ["retorno de carro", "%0D"],
+  ])("rechaza %s en un destino decodificado", (_nombre, control) => {
+    const next = new URLSearchParams(`next=%2F${control}%2Fexample.invalid`).get("next");
+    expect(nextSeguro(next)).toBe("/huerto");
+  });
+
+  it("rechaza rutas que quedan con doble barra inicial al normalizarse", () => {
+    expect(nextSeguro("/.//ruta")).toBe("/huerto");
+  });
+
+  it("normaliza una ruta interna conservando query y fragmento", () => {
+    expect(nextSeguro("/huerto/../calendario?semana=3#tareas")).toBe("/calendario?semana=3#tareas");
+  });
+
   it("respeta el fallback personalizado", () => {
     expect(nextSeguro("https://malicioso.cl", "/recuperar")).toBe("/recuperar");
   });
