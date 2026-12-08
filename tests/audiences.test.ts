@@ -16,6 +16,23 @@ describe("computeAudienceProfile", () => {
     expect(result.commercialSegments).toContain("busca_fertilizante_organico");
   });
 
+  it("excludes malformed commerce fields from both segments and tier counts", () => {
+    const result = computeAudienceProfile({
+      userId: "u1",
+      cropViews: {},
+      commerceIntents: [
+        { tipo: ["fertilizante_organico"] },
+        { marca: { name: "compost" } },
+        { tipo: 42, marca: "biofertilizante" },
+        { marca: null, dosis_kg: 12 },
+      ],
+      fertilizanteSearches: [],
+    });
+
+    expect(result.commercialSegments).toEqual([]);
+    expect(result.purchasingPowerTier).toBe("medium");
+  });
+
   it("tags citrus interest from species sheet views", () => {
     const result = computeAudienceProfile({
       userId: "u2",
