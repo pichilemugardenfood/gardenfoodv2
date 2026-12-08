@@ -18,7 +18,6 @@ import {
   expandirUnidades,
   puntoEnPoligono,
   posDesdeLatLng,
-  type FilaArbol,
   type PosicionPlano,
 } from "@/lib/huerto/plano";
 
@@ -256,15 +255,15 @@ export async function sincronizarPlanoHuerto(
       ),
   );
 
-  const unidades = expandirUnidades(aReemplazar as FilaArbol[]);
-  if (unidades.length === 0 && posicionadas.length === 0) {
+  if (aReemplazar.length === 0 && posicionadas.length === 0) {
     return {
       ok: false,
       error: "No hay árboles para ubicar. Agrégalos tocando el mapa primero.",
     };
   }
   const cupo = PLANO_MAX_ARBOLES - posicionadas.length;
-  if (unidades.length > cupo) {
+  const unidades = expandirUnidades(aReemplazar, cupo);
+  if (unidades === null) {
     return {
       ok: false,
       error: `El plano admite hasta ${PLANO_MAX_ARBOLES} árboles y ya hay ${posicionadas.length} en el mapa. Reduce tu inventario o divide en más huertos.`,

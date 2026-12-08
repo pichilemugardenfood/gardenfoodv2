@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   colorDeEspecie,
   crearVistaPlano,
@@ -195,16 +195,35 @@ describe("expandirUnidades", () => {
       { especie: "limonero", cantidad: 3, fecha_plantacion: "2024-08-01", observaciones: "patio" },
       { especie: "naranjo", cantidad: 2, fecha_plantacion: null, observaciones: null },
     ];
-    const unidades = expandirUnidades(filas);
+    const unidades = expandirUnidades(filas, 5);
     expect(unidades).toHaveLength(5);
+    if (!unidades) throw new Error("Las unidades caben en el plano");
     expect(unidades.every((u) => u.especie === "limonero" || u.especie === "naranjo")).toBe(true);
     expect(unidades.filter((u) => u.especie === "limonero")).toHaveLength(3);
     expect(unidades[0].fecha_plantacion).toBe("2024-08-01");
   });
 
   it("cantidad inválida produce una unidad", () => {
-    const unidades = expandirUnidades([{ especie: "olivo", cantidad: 0 }]);
-    expect(unidades).toHaveLength(1);
-    expect(unidades[0].especie).toBe("olivo");
+    expect(expandirUnidades([{ especie: "olivo", cantidad: 0 }], 1)).toEqual([
+      { especie: "olivo", fecha_plantacion: null, observaciones: null },
+    ]);
+  });
+
+  it("rechaza el total acumulado cuando supera el cupo restante", () => {
+    const leerEspecie = vi.fn(() => "limonero");
+    expect(expandirUnidades([
+      { get especie() { return leerEspecie(); }, cantidad: 3 },
+      { especie: "naranjo", cantidad: 2 },
+    ], 4)).toBeNull();
+    expect(leerEspecie).not.toHaveBeenCalled();
+  });
+
+  it("rechaza una fila que supera el cupo", () => {
+    expect(expandirUnidades([{ especie: "olivo", cantidad: 1000 }], 200)).toBeNull();
+  });
+
+  it("distingue un plano lleno de uno que ya excedió el límite", () => {
+    expect(expandirUnidades([], 0)).toEqual([]);
+    expect(expandirUnidades([], -1)).toBeNull();
   });
 });
