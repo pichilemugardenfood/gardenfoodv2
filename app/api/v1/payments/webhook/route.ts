@@ -121,12 +121,15 @@ async function handlePayment(
   if (error || !sponsorship) return NextResponse.json({ ok: true });
   if (sponsorship.payment_status === "paid") return NextResponse.json({ ok: true });
 
-  const update: PatrocinioUpdate = { payment_status: status };
-  if (status === "paid") {
+  // El enum de la base (sponsorship_payment_status) no tiene "refunded": un
+  // reembolso deja el patrocinio como fallido e inactivo.
+  const estado = status === "refunded" ? "failed" : status;
+  const update: PatrocinioUpdate = { payment_status: estado };
+  if (estado === "paid") {
     update.provider_payment_id = paymentId;
     update.paid_at = new Date().toISOString();
     update.active = true;
-  } else if (status === "failed") {
+  } else if (estado === "failed") {
     update.active = false;
   }
 

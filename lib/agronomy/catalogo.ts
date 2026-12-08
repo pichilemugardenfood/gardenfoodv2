@@ -5,6 +5,7 @@
  * necesita el cliente de Supabase, o sea que es server-only. Este no lo es, y
  * lo necesitan los componentes cliente que reciben el catálogo por props.
  */
+import { nombreCortoRegion } from "./comunas";
 
 export interface ComunaCatalogo {
   comuna: string;
@@ -150,7 +151,8 @@ export function zonaDesdeClima(
   return {
     id: Number(z.zona_agro_id),
     nombre: reparar(String(z.zona_agro ?? "")) ?? "",
-    region: reparar(String(z.region ?? "")) ?? "",
+    // Nombre corto: «Metropolitana», no «Metropolitana de Santiago» (dim_regiones).
+    region: nombreCortoRegion(reparar(String(z.region ?? "")) ?? ""),
     clima: reparar(String(z.tipo_clima ?? "")) ?? "",
     txMax: n(c?.t_max_enero_c),
     tnMin: n(c?.t_min_julio_c),

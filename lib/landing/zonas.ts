@@ -1,5 +1,4 @@
-import { comunasCatalogo, type ComunaEntry } from "@/lib/agronomy/base";
-import { claveRegion } from "@/lib/agronomy/comunas";
+import { comunasCatalogo, regionesCatalogo, type ComunaEntry } from "@/lib/agronomy/base";
 
 export type Tarea = {
   accion: "Podar" | "Regar" | "Fertilizar";
@@ -54,37 +53,17 @@ export function zonaLandingDe(zonaId: number, region: string): string {
   }
 }
 
-const ORDEN_REGIONES = [
-  "Arica y Parinacota",
-  "Tarapacá",
-  "Antofagasta",
-  "Atacama",
-  "Coquimbo",
-  "Valparaíso",
-  "Metropolitana",
-  "O'Higgins",
-  "Maule",
-  "Ñuble",
-  "Biobío",
-  "Araucanía",
-  "Los Ríos",
-  "Los Lagos",
-  "Aysén",
-  "Magallanes",
-];
-
-// Selector del landing derivado de las comunas de la base (dim_comunas). La
-// región se empareja por clave: la base dice «Metropolitana de Santiago» y el
-// landing muestra «Metropolitana».
+// Selector del landing: regiones de norte a sur (dim_regiones) con sus comunas
+// (dim_comunas). Se muestra el nombre corto («Metropolitana»).
 let cache: { lista: ComunaEntry[]; regiones: Region[] } | null = null;
 
 export function regiones(): Region[] {
   const lista = comunasCatalogo();
   if (cache?.lista === lista) return cache.regiones;
-  const out = ORDEN_REGIONES.map((nombre) => ({
+  const out = regionesCatalogo().map(({ region, corto: nombre }) => ({
     nombre,
     comunas: lista
-      .filter((c) => claveRegion(c.region) === claveRegion(nombre))
+      .filter((c) => c.region === region)
       .sort((a, b) => a.comuna.localeCompare(b.comuna, "es"))
       .map((c) => ({ nombre: c.comuna, zona: zonaLandingDe(c.zonaId, nombre) })),
   }));

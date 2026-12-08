@@ -10,14 +10,29 @@
  * forma que se vea la normalizacion: las dimensiones a la izquierda, los hechos
  * a la derecha, y las lineas cruzando.
  */
-import pg from "pg";
-import { readFileSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
-const m = /DATABASE_URL\s*=\s*"?([^"\r\n]+)"?/.exec(readFileSync(".env.local", "utf8"));
-const db = new pg.Client({ connectionString: m[1].trim(), ssl: { rejectUnauthorized: false } });
-await db.connect();
+// Consulta de solo lectura con la CLI de Supabase (proyecto enlazado con
+// `supabase link`): no necesita la contraseña de la base.
+const tmp = mkdtempSync(join(tmpdir(), "esquema-"));
+const db = {
+  query(sql) {
+    const archivo = join(tmp, "q.sql");
+    writeFileSync(archivo, sql);
+    const out = execFileSync("supabase", ["db", "query", "--remote", "--read-only", "-f", archivo], {
+      encoding: "utf8",
+      maxBuffer: 64 * 1024 * 1024,
+      shell: process.platform === "win32",
+    });
+    return { rows: JSON.parse(out.slice(out.indexOf("{"))).rows };
+  },
+};
+process.on("exit", () => rmSync(tmp, { recursive: true, force: true }));
 
-const { rows: tablas } = await db.query(`
+const { rows: tablas } = db.query(`
   select c.relname::text as tabla,
          obj_description(c.oid) as comentario,
          (xpath('/row/c/text()',
@@ -28,14 +43,13 @@ const { rows: tablas } = await db.query(`
    where n.nspname = 'public' and c.relkind = 'r'
    order by c.relname`);
 
-const { rows: columnas } = await db.query(`
+const { rows: columnas } = db.query(`
   select table_name, column_name, data_type, is_nullable, ordinal_position
     from information_schema.columns
    where table_schema = 'public'
-     and table_name = any($1)
-   order by table_name, ordinal_position`, [tablas.map((t) => t.tabla)]);
+   order by table_name, ordinal_position`);
 
-const { rows: pks } = await db.query(`
+const { rows: pks } = db.query(`
   select t.relname::text as tabla, a.attname as columna
     from pg_constraint c
     join pg_class t on t.oid = c.conrelid
@@ -44,7 +58,7 @@ const { rows: pks } = await db.query(`
     join pg_attribute a on a.attrelid = c.conrelid and a.attnum = k.attnum
    where c.contype = 'p' and n.nspname = 'public'`);
 
-const { rows: fks } = await db.query(`
+const { rows: fks } = db.query(`
   select c.conrelid::regclass::text as tabla,
          c.confrelid::regclass::text as destino,
          (select string_agg(a.attname, ',' order by k.ord)
@@ -55,7 +69,6 @@ const { rows: fks } = await db.query(`
     join pg_namespace n on n.oid = t.relnamespace
    where c.contype = 'f' and n.nspname = 'public'`);
 
-await db.end();
 
 const pkDe = new Map();
 for (const p of pks) {

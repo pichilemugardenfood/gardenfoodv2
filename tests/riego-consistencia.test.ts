@@ -128,8 +128,6 @@ function baseDeEspecie(especieAlias: string): RiegoBasePayload {
           nombreCientifico: ficha.nombre_cientifico as string,
           grupo: ficha.grupo as string,
           mantencionL: N(ficha.mantencion_l),
-          suelo: ficha.suelo as string,
-          ph: ficha.ph as string,
           copaRefM: N(ficha.copa_ref_m, 2),
         }
       : null,

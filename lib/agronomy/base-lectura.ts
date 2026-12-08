@@ -13,14 +13,15 @@ const VEREDICTO: Record<string, Viabilidad> = { "SÍ": "si", SI: "si", RIESGO: "
  * respaldo que una matriz a medias.
  */
 export async function leerBaseAgro(supabase: SupabaseClient): Promise<DatosBase> {
-  const [esp, viab, com] = await Promise.all([
+  const [esp, viab, com, reg] = await Promise.all([
     supabase.from("dim_especies").select("especie_id, alias_riego"),
     supabase.from("fact_viabilidad_zona").select("especie_id, zona_agro_id, viabilidad, razon").range(0, 9999),
     supabase.from("dim_comunas").select("comuna, region, zona_agro_id, lat, lng").range(0, 9999),
+    supabase.from("dim_regiones").select("region, nombre_corto").order("orden"),
   ]);
-  const error = esp.error ?? viab.error ?? com.error;
+  const error = esp.error ?? viab.error ?? com.error ?? reg.error;
   if (error) throw new Error(`base agro: ${error.message}`);
-  if (!esp.data?.length || !viab.data?.length || !com.data?.length) throw new Error("base agro: lectura vacía");
+  if (!esp.data?.length || !viab.data?.length || !com.data?.length || !reg.data?.length) throw new Error("base agro: lectura vacía");
 
   const clave = new Map(esp.data.map((e) => [e.especie_id as string, e.alias_riego as string]));
   const filas = viab.data
@@ -41,5 +42,7 @@ export async function leerBaseAgro(supabase: SupabaseClient): Promise<DatosBase>
     })
     .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
 
-  return { viabilidad, comunas };
+  const regiones = reg.data.map((r): [string, string] => [String(r.region), String(r.nombre_corto)]);
+
+  return { viabilidad, comunas, regiones };
 }

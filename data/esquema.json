@@ -1,5 +1,5 @@
 {
-  "generado": "2026-10-12T20:37:41.047Z",
+  "generado": "2026-12-08T23:40:46.803Z",
   "tablas": [
     {
       "tabla": "cat_fert_casero",
@@ -70,92 +70,6 @@
       ]
     },
     {
-      "tabla": "cat_fert_tecnico",
-      "familia": "cat",
-      "filas": 29,
-      "descripcion": null,
-      "columnas": [
-        {
-          "nombre": "producto_id",
-          "tipo": "text",
-          "pk": true,
-          "fk": null
-        },
-        {
-          "nombre": "tipo",
-          "tipo": "text",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "fertilizante",
-          "tipo": "text",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "n_pct",
-          "tipo": "numeric",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "p2o5_pct",
-          "tipo": "numeric",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "k2o_pct",
-          "tipo": "smallint",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "cao_pct",
-          "tipo": "numeric",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "mgo_pct",
-          "tipo": "numeric",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "s_pct",
-          "tipo": "numeric",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "reaccion_ph",
-          "tipo": "text",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "apto_organico",
-          "tipo": "text",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "solubilidad_g_l",
-          "tipo": "text",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "para_que_y_cuidados",
-          "tipo": "text",
-          "pk": false,
-          "fk": null
-        }
-      ]
-    },
-    {
       "tabla": "dim_comunas",
       "familia": "dim",
       "filas": 346,
@@ -183,7 +97,7 @@
           "nombre": "region",
           "tipo": "text",
           "pk": false,
-          "fk": null
+          "fk": "dim_regiones"
         },
         {
           "nombre": "zona_riego_id",
@@ -228,38 +142,20 @@
           "fk": null
         },
         {
-          "nombre": "zona_agro_propuesta_id",
-          "tipo": "integer",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "tipo_clima",
-          "tipo": "text",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "heladas",
-          "tipo": "text",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "riesgo_sequia",
-          "tipo": "text",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "restricciones_huerto",
-          "tipo": "text",
-          "pk": false,
-          "fk": null
-        },
-        {
           "nombre": "nota_cut",
           "tipo": "text",
+          "pk": false,
+          "fk": null
+        },
+        {
+          "nombre": "lat",
+          "tipo": "double precision",
+          "pk": false,
+          "fk": null
+        },
+        {
+          "nombre": "lng",
+          "tipo": "double precision",
           "pk": false,
           "fk": null
         }
@@ -396,24 +292,6 @@
           "fk": null
         },
         {
-          "nombre": "alias_bd20",
-          "tipo": "text",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "tiene_ficha_bd20",
-          "tipo": "boolean",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "origen_programa_riego",
-          "tipo": "text",
-          "pk": false,
-          "fk": null
-        },
-        {
           "nombre": "riego_mantencion_l",
           "tipo": "smallint",
           "pk": false,
@@ -426,80 +304,8 @@
           "fk": null
         },
         {
-          "nombre": "suelo_preferido",
-          "tipo": "text",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "ph_ideal",
-          "tipo": "text",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "ph_min",
-          "tipo": "numeric",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "ph_max",
-          "tipo": "numeric",
-          "pk": false,
-          "fk": null
-        },
-        {
           "nombre": "rendimiento_ref_kg_pl",
           "tipo": "numeric",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "marco_plantacion",
-          "tipo": "text",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "densidad_pl_ha",
-          "tipo": "integer",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "patron_parcializacion",
-          "tipo": "text",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "confianza_nutricion",
-          "tipo": "text",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "fuente_nutricion",
-          "tipo": "text",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "nota_critica_nutricion",
-          "tipo": "text",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "foliar_epoca",
-          "tipo": "text",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "foliar_tejido",
-          "tipo": "text",
           "pk": false,
           "fk": null
         }
@@ -694,62 +500,26 @@
       ]
     },
     {
-      "tabla": "dim_parcializacion",
+      "tabla": "dim_regiones",
       "familia": "dim",
-      "filas": 20,
-      "descripcion": null,
+      "filas": 16,
+      "descripcion": "Regiones de Chile, de norte a sur. region es el nombre oficial; nombre_corto el que se muestra en selectores.",
       "columnas": [
         {
-          "nombre": "clave",
+          "nombre": "region",
           "tipo": "text",
           "pk": true,
           "fk": null
         },
         {
-          "nombre": "patron",
+          "nombre": "nombre_corto",
           "tipo": "text",
           "pk": false,
           "fk": null
         },
         {
-          "nombre": "nutriente",
-          "tipo": "text",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "brotacion_a_cuaja",
-          "tipo": "numeric",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "cuaja_a_cosecha",
-          "tipo": "numeric",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "postcosecha",
-          "tipo": "numeric",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "rango_inia",
-          "tipo": "text",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "dentro_rango",
-          "tipo": "text",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "que_significa",
-          "tipo": "text",
+          "nombre": "orden",
+          "tipo": "smallint",
           "pk": false,
           "fk": null
         }
@@ -833,52 +603,10 @@
           "nombre": "region",
           "tipo": "text",
           "pk": false,
-          "fk": null
+          "fk": "dim_regiones"
         },
         {
           "nombre": "tipo_clima",
-          "tipo": "text",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "t_max_enero",
-          "tipo": "text",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "t_min_julio",
-          "tipo": "text",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "t_min_absoluta",
-          "tipo": "text",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "precipitacion_anual_mm",
-          "tipo": "smallint",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "horas_frio",
-          "tipo": "text",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "heladas_dias_ano",
-          "tipo": "text",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "riesgo_sequia",
           "tipo": "text",
           "pk": false,
           "fk": null
@@ -978,12 +706,6 @@
           "fk": null
         },
         {
-          "nombre": "zonas_recomendadas",
-          "tipo": "text",
-          "pk": false,
-          "fk": null
-        },
-        {
           "nombre": "horas_frio",
           "tipo": "text",
           "pk": false,
@@ -1038,12 +760,6 @@
           "fk": null
         },
         {
-          "nombre": "epoca_cosecha",
-          "tipo": "text",
-          "pk": false,
-          "fk": null
-        },
-        {
           "nombre": "distancia_plantacion",
           "tipo": "text",
           "pk": false,
@@ -1069,12 +785,6 @@
         },
         {
           "nombre": "tiempo_hasta_produccion",
-          "tipo": "text",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "rendimiento_esperado",
           "tipo": "text",
           "pk": false,
           "fk": null
@@ -1138,6 +848,12 @@
           "tipo": "text",
           "pk": false,
           "fk": null
+        },
+        {
+          "nombre": "grupo_plantacion",
+          "tipo": "text",
+          "pk": false,
+          "fk": null
         }
       ]
     },
@@ -1155,12 +871,6 @@
         },
         {
           "nombre": "clima_ideal",
-          "tipo": "text",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "distancia",
           "tipo": "text",
           "pk": false,
           "fk": null
@@ -1184,12 +894,6 @@
           "fk": null
         },
         {
-          "nombre": "horas_frio",
-          "tipo": "text",
-          "pk": false,
-          "fk": null
-        },
-        {
           "nombre": "polinizacion",
           "tipo": "text",
           "pk": false,
@@ -1197,36 +901,6 @@
         },
         {
           "nombre": "tamano_adulto",
-          "tipo": "text",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "cosecha_cuando",
-          "tipo": "text",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "cosecha_como_saber",
-          "tipo": "text",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "cosecha_tecnica",
-          "tipo": "text",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "postcosecha",
-          "tipo": "text",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "rendimiento_esperado",
           "tipo": "text",
           "pk": false,
           "fk": null
@@ -1364,7 +1038,7 @@
     {
       "tabla": "fact_consejos",
       "familia": "fact",
-      "filas": 211,
+      "filas": 213,
       "descripcion": null,
       "columnas": [
         {
@@ -1388,6 +1062,12 @@
         {
           "nombre": "fuente",
           "tipo": "text",
+          "pk": false,
+          "fk": null
+        },
+        {
+          "nombre": "en_ficha",
+          "tipo": "boolean",
           "pk": false,
           "fk": null
         }
@@ -1416,12 +1096,6 @@
           "tipo": "text",
           "pk": false,
           "fk": "dim_macrozonas"
-        },
-        {
-          "nombre": "macrozona",
-          "tipo": "text",
-          "pk": false,
-          "fk": null
         },
         {
           "nombre": "viable",
@@ -1503,80 +1177,6 @@
         },
         {
           "nombre": "caida_hojas",
-          "tipo": "text",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "nota_fenologia_bc",
-          "tipo": "text",
-          "pk": false,
-          "fk": null
-        }
-      ]
-    },
-    {
-      "tabla": "fact_fert_organica",
-      "familia": "fact",
-      "filas": 181,
-      "descripcion": null,
-      "columnas": [
-        {
-          "nombre": "especie_id",
-          "tipo": "text",
-          "pk": true,
-          "fk": "dim_especies"
-        },
-        {
-          "nombre": "n",
-          "tipo": "smallint",
-          "pk": true,
-          "fk": null
-        },
-        {
-          "nombre": "mes",
-          "tipo": "text",
-          "pk": true,
-          "fk": null
-        },
-        {
-          "nombre": "que_pasa",
-          "tipo": "text",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "fertilizante",
-          "tipo": "text",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "dosis_por_arbol",
-          "tipo": "text",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "donde_aplicar",
-          "tipo": "text",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "por_que",
-          "tipo": "text",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "tipo",
-          "tipo": "text",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "fuente",
           "tipo": "text",
           "pk": false,
           "fk": null
@@ -1878,248 +1478,6 @@
       ]
     },
     {
-      "tabla": "fact_labores_mes",
-      "familia": "fact",
-      "filas": 360,
-      "descripcion": null,
-      "columnas": [
-        {
-          "nombre": "clave",
-          "tipo": "text",
-          "pk": true,
-          "fk": null
-        },
-        {
-          "nombre": "especie_id",
-          "tipo": "text",
-          "pk": false,
-          "fk": "dim_especies"
-        },
-        {
-          "nombre": "mes",
-          "tipo": "text",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "mes_n",
-          "tipo": "smallint",
-          "pk": false,
-          "fk": "dim_meses"
-        },
-        {
-          "nombre": "labores",
-          "tipo": "text",
-          "pk": false,
-          "fk": null
-        }
-      ]
-    },
-    {
-      "tabla": "fact_manejo_estacion",
-      "familia": "fact",
-      "filas": 120,
-      "descripcion": null,
-      "columnas": [
-        {
-          "nombre": "especie_id",
-          "tipo": "text",
-          "pk": true,
-          "fk": "dim_especies"
-        },
-        {
-          "nombre": "estacion",
-          "tipo": "text",
-          "pk": true,
-          "fk": null
-        },
-        {
-          "nombre": "labores",
-          "tipo": "text",
-          "pk": false,
-          "fk": null
-        }
-      ]
-    },
-    {
-      "tabla": "fact_nutrientes_anual",
-      "familia": "fact",
-      "filas": 30,
-      "descripcion": null,
-      "columnas": [
-        {
-          "nombre": "especie_id",
-          "tipo": "text",
-          "pk": true,
-          "fk": "dim_especies"
-        },
-        {
-          "nombre": "especie_alias",
-          "tipo": "text",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "categoria",
-          "tipo": "text",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "n_kg_t",
-          "tipo": "numeric",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "p2o5_kg_t",
-          "tipo": "numeric",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "k2o_kg_t",
-          "tipo": "numeric",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "cao_kg_t",
-          "tipo": "numeric",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "mgo_kg_t",
-          "tipo": "numeric",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "patron_parcializacion",
-          "tipo": "text",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "confianza",
-          "tipo": "text",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "rendimiento_ref_kg_pl",
-          "tipo": "numeric",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "marco_plantacion",
-          "tipo": "text",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "densidad_pl_ha",
-          "tipo": "integer",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "fuente",
-          "tipo": "text",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "n_g_pl_adulta",
-          "tipo": "numeric",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "p2o5_g_pl_adulta",
-          "tipo": "numeric",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "k2o_g_pl_adulta",
-          "tipo": "numeric",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "cao_g_pl_adulta",
-          "tipo": "numeric",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "mgo_g_pl_adulta",
-          "tipo": "numeric",
-          "pk": false,
-          "fk": null
-        }
-      ]
-    },
-    {
-      "tabla": "fact_plagas",
-      "familia": "fact",
-      "filas": 110,
-      "descripcion": null,
-      "columnas": [
-        {
-          "nombre": "especie_id",
-          "tipo": "text",
-          "pk": true,
-          "fk": "dim_especies"
-        },
-        {
-          "nombre": "plaga_enfermedad",
-          "tipo": "text",
-          "pk": true,
-          "fk": null
-        },
-        {
-          "nombre": "tipo",
-          "tipo": "text",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "sintomas",
-          "tipo": "text",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "epoca_riesgo",
-          "tipo": "text",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "control_organico",
-          "tipo": "text",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "control_quimico",
-          "tipo": "text",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "causa_y_prevencion",
-          "tipo": "text",
-          "pk": false,
-          "fk": null
-        }
-      ]
-    },
-    {
       "tabla": "fact_poda",
       "familia": "fact",
       "filas": 104,
@@ -2176,6 +1534,12 @@
         {
           "nombre": "fuente",
           "tipo": "text",
+          "pk": false,
+          "fk": null
+        },
+        {
+          "nombre": "en_ficha",
+          "tipo": "boolean",
           "pk": false,
           "fk": null
         }
@@ -2284,18 +1648,6 @@
           "tipo": "text",
           "pk": false,
           "fk": "dim_especies"
-        },
-        {
-          "nombre": "especie_alias",
-          "tipo": "text",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "mes",
-          "tipo": "text",
-          "pk": false,
-          "fk": null
         },
         {
           "nombre": "mes_n",
@@ -2424,48 +1776,10 @@
           "tipo": "text",
           "pk": false,
           "fk": null
-        }
-      ]
-    },
-    {
-      "tabla": "fact_sugerencias",
-      "familia": "fact",
-      "filas": 335,
-      "descripcion": null,
-      "columnas": [
-        {
-          "nombre": "especie_id",
-          "tipo": "text",
-          "pk": true,
-          "fk": "dim_especies"
         },
         {
-          "nombre": "tipo",
-          "tipo": "text",
-          "pk": true,
-          "fk": null
-        },
-        {
-          "nombre": "nombre",
-          "tipo": "text",
-          "pk": true,
-          "fk": null
-        },
-        {
-          "nombre": "etapa_o_nivel",
-          "tipo": "text",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "categoria_o_plan",
-          "tipo": "text",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "por_que",
-          "tipo": "text",
+          "nombre": "en_ficha",
+          "tipo": "boolean",
           "pk": false,
           "fk": null
         }
@@ -2474,7 +1788,7 @@
     {
       "tabla": "fact_tareas_mes",
       "familia": "fact",
-      "filas": 240,
+      "filas": 360,
       "descripcion": null,
       "columnas": [
         {
@@ -2488,12 +1802,6 @@
           "tipo": "text",
           "pk": false,
           "fk": "dim_especies"
-        },
-        {
-          "nombre": "mes",
-          "tipo": "text",
-          "pk": false,
-          "fk": null
         },
         {
           "nombre": "mes_n",
@@ -2558,12 +1866,6 @@
           "fk": "dim_zonas_agro"
         },
         {
-          "nombre": "zona_agro",
-          "tipo": "text",
-          "pk": false,
-          "fk": null
-        },
-        {
           "nombre": "viabilidad",
           "tipo": "text",
           "pk": false,
@@ -2580,7 +1882,7 @@
     {
       "tabla": "gf_analytics_events",
       "familia": "gf",
-      "filas": 1698,
+      "filas": 2216,
       "descripcion": null,
       "columnas": [
         {
@@ -2739,7 +2041,7 @@
           "nombre": "especie",
           "tipo": "text",
           "pk": false,
-          "fk": null
+          "fk": "dim_especies"
         },
         {
           "nombre": "territorio_huerto_id",
@@ -2776,7 +2078,7 @@
     {
       "tabla": "gf_arboles",
       "familia": "gf",
-      "filas": 150,
+      "filas": 153,
       "descripcion": null,
       "columnas": [
         {
@@ -2795,7 +2097,7 @@
           "nombre": "especie",
           "tipo": "text",
           "pk": false,
-          "fk": null
+          "fk": "dim_especies"
         },
         {
           "nombre": "cantidad",
@@ -2937,7 +2239,7 @@
           "nombre": "especie",
           "tipo": "text",
           "pk": false,
-          "fk": null
+          "fk": "dim_especies"
         },
         {
           "nombre": "cantidad",
@@ -3006,6 +2308,12 @@
           "tipo": "timestamp with time zone",
           "pk": false,
           "fk": null
+        },
+        {
+          "nombre": "comuna",
+          "tipo": "text",
+          "pk": false,
+          "fk": "dim_comunas"
         }
       ]
     },
@@ -3037,7 +2345,7 @@
           "nombre": "especie",
           "tipo": "text",
           "pk": false,
-          "fk": null
+          "fk": "dim_especies"
         },
         {
           "nombre": "nota",
@@ -3332,6 +2640,12 @@
           "tipo": "text",
           "pk": false,
           "fk": null
+        },
+        {
+          "nombre": "checkout_amount_clp",
+          "tipo": "integer",
+          "pk": false,
+          "fk": null
         }
       ]
     },
@@ -3363,7 +2677,7 @@
           "nombre": "especie",
           "tipo": "text",
           "pk": false,
-          "fk": null
+          "fk": "dim_especies"
         },
         {
           "nombre": "tipo",
@@ -3468,7 +2782,7 @@
     {
       "tabla": "gf_user_consents",
       "familia": "gf",
-      "filas": 40,
+      "filas": 50,
       "descripcion": null,
       "columnas": [
         {
@@ -3588,32 +2902,14 @@
           "fk": null
         },
         {
-          "nombre": "region",
-          "tipo": "text",
-          "pk": false,
-          "fk": null
-        },
-        {
           "nombre": "comuna",
           "tipo": "text",
           "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "zona_agroclimatica",
-          "tipo": "text",
-          "pk": false,
-          "fk": null
+          "fk": "dim_comunas"
         },
         {
           "nombre": "superficie_m2",
           "tipo": "numeric",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "tipo_huerto",
-          "tipo": "text",
           "pk": false,
           "fk": null
         },
@@ -3650,12 +2946,6 @@
         {
           "nombre": "updated_at",
           "tipo": "timestamp with time zone",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "terreno_geojson",
-          "tipo": "jsonb",
           "pk": false,
           "fk": null
         },

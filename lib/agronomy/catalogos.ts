@@ -36,7 +36,7 @@ import { asegurarBaseAgro } from "@/lib/agronomy/base-servidor";
 function createPublicClient() {
   // Tipado contra el esquema real: si una columna se renombra en la base,
   // el `.select("...")` de abajo deja de compilar en vez de devolver `null`
-  // en runtime. El archivo lo genera `scripts/generar_database_types.mjs`.
+  // en runtime. El archivo lo genera `pnpm datos:tipos` (supabase gen types).
   return createClient<Database>(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,

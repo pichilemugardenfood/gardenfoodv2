@@ -25,7 +25,9 @@ const leerBase = unstable_cache(
     const datos = await leerBaseAgro(cliente());
     return { datos, firma: firmaDe(datos) };
   },
-  ["base-agro-v1"],
+  // La versión va en la llave: si cambia la forma de DatosBase, se sube, y la
+  // caché de datos (que sobrevive entre deploys) no entrega el formato viejo.
+  ["base-agro-v2"],
   { revalidate: 3600, tags: ["base-agro"] },
 );
 

@@ -60,7 +60,7 @@ function baseDe(alias: string): RiegoBasePayload {
       ? {
           especie: f.especie as string, excelNombre: f.excel_nombre as string,
           nombreCientifico: f.nombre_cientifico as string, grupo: f.grupo as string,
-          mantencionL: N(f.mantencion_l), suelo: f.suelo as string, ph: f.ph as string,
+          mantencionL: N(f.mantencion_l),
           copaRefM: N(f.copa_ref_m, 2),
         }
       : null,

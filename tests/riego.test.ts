@@ -45,7 +45,7 @@ function payloadBase(): RiegoBasePayload {
       { nivel: 4, nombre: "75-100 % — muy húmedo", pctMin: 75, pctMax: 100, factorRiego: 0, factorControl: 0.6, significado: "" },
       { nivel: 5, nombre: "100 % — capacidad de campo", pctMin: 100, pctMax: 100, factorRiego: 0, factorControl: 0.75, significado: "" },
     ],
-    especie: { especie: "Duraznero", excelNombre: "Duraznero", nombreCientifico: "Prunus persica", grupo: "Carozo", mantencionL: 11, suelo: "Suelto", ph: "6.0 a 7.0", copaRefM: 2.0 },
+    especie: { especie: "Duraznero", excelNombre: "Duraznero", nombreCientifico: "Prunus persica", grupo: "Carozo", mantencionL: 11, copaRefM: 2.0 },
   };
 }
 

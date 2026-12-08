@@ -18,7 +18,6 @@ const tablas = [
   "dim_comunas",
   "fact_fenologia",
   "fact_fert_programa",
-  "fact_labores_mes",
   "fact_riego_etapa",
   "fact_riego_mes",
   "fact_tareas_mes",
