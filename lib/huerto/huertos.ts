@@ -232,7 +232,7 @@ export async function sincronizarPlanoHuerto(
 
   const { data: filas, error: errorSeleccion } = await supabase
     .from("gf_arboles")
-    .select("id, especie, cantidad, fecha_plantacion, observaciones, huerto_id, pos_x, pos_y")
+    .select("id, especie, cantidad, fecha_plantacion, observaciones, huerto_id, pos_x, pos_y, updated_at")
     .eq("user_id", user.id)
     .or(`huerto_id.is.null,huerto_id.eq.${uuid.data}`);
   if (errorSeleccion) {
@@ -256,21 +256,22 @@ export async function sincronizarPlanoHuerto(
       ),
   );
 
-  const unidades = expandirUnidades(aReemplazar as FilaArbol[]);
-  if (unidades.length === 0 && posicionadas.length === 0) {
+  const totalPendientes = aReemplazar.reduce((total, fila) => total + fila.cantidad, 0);
+  if (totalPendientes === 0 && posicionadas.length === 0) {
     return {
       ok: false,
       error: "No hay árboles para ubicar. Agrégalos tocando el mapa primero.",
     };
   }
   const cupo = PLANO_MAX_ARBOLES - posicionadas.length;
-  if (unidades.length > cupo) {
+  if (totalPendientes > cupo) {
     return {
       ok: false,
       error: `El plano admite hasta ${PLANO_MAX_ARBOLES} árboles y ya hay ${posicionadas.length} en el mapa. Reduce tu inventario o divide en más huertos.`,
     };
   }
 
+  const unidades = expandirUnidades(aReemplazar as FilaArbol[]);
   const ocupadas: PosicionPlano[] = posicionadas.map((fila) => ({
     x: Number(fila.pos_x),
     y: Number(fila.pos_y),
@@ -279,36 +280,27 @@ export async function sincronizarPlanoHuerto(
     ocupadas,
   });
   const aInsertar = unidades.map((unidad, i) => ({
-    user_id: user.id,
     especie: unidad.especie,
-    cantidad: 1,
     fecha_plantacion: unidad.fecha_plantacion,
     observaciones: unidad.observaciones,
-    huerto_id: uuid.data,
     pos_x: posiciones[i]?.x ?? 0.5,
     pos_y: posiciones[i]?.y ?? 0.5,
   }));
 
   if (aInsertar.length > 0) {
-    const { error: errorInsercion } = await supabase.from("gf_arboles").insert(aInsertar);
-    if (errorInsercion) {
-      return { ok: false, error: "No se pudo completar la matriz. Tu inventario sigue intacto." };
+    const { error } = await supabase.rpc("reemplazar_arboles_del_plano", {
+      p_huerto_id: uuid.data,
+      p_anteriores: aReemplazar.map(({ id, updated_at }) => ({ id, updated_at })),
+      p_nuevos: aInsertar,
+    });
+    if (error?.code === "GF001") {
+      return {
+        ok: false,
+        error: `El plan gratuito admite ${FREE_LIMITS.arboles} árbol individual. Pásate a Huertero para sincronizar más árboles.`,
+      };
     }
-
-    const idsAnteriores = aReemplazar.map((fila) => fila.id);
-    if (idsAnteriores.length > 0) {
-      const { error: errorLimpieza } = await supabase
-        .from("gf_arboles")
-        .delete()
-        .in("id", idsAnteriores)
-        .eq("user_id", user.id);
-      if (errorLimpieza) {
-        return {
-          ok: false,
-          error:
-            "La matriz se completó, pero quedó inventario duplicado sin asignar. Vuelve a sincronizar para limpiarlo.",
-        };
-      }
+    if (error) {
+      return { ok: false, error: "No se pudo completar la matriz. Tu inventario sigue intacto." };
     }
   }
 
