@@ -25,6 +25,7 @@ import {
   posDesdeLatLng,
   type PosicionPlano,
 } from "@/lib/huerto/plano";
+import { asegurarBaseAgro } from "@/lib/agronomy/base-servidor";
 
 const NOMBRE_MAX = 60;
 
@@ -136,6 +137,7 @@ export async function actualizarHuerto(
   id: string,
   input: { nombre?: string; feature?: unknown },
 ): Promise<ActualizarHuertoResult> {
+  await asegurarBaseAgro();
   const supabase = await createClient();
   const {
     data: { user },
@@ -214,6 +216,7 @@ export type FijarComunaHuertoResult =
  * son aptas en la comuna nueva, para avisarlas.
  */
 export async function fijarComunaHuerto(id: string, comuna: string | null): Promise<FijarComunaHuertoResult> {
+  await asegurarBaseAgro();
   const uuid = z.string().uuid().safeParse(id);
   if (!uuid.success) return { ok: false, error: "Huerto inválido." };
   const supabase = await createClient();

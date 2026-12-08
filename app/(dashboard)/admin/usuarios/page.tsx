@@ -10,6 +10,7 @@ import { getZonaIdDeComuna } from "@/lib/agronomy";
 import { ZONA_NEUTRA_ID, indicePorZona } from "@/lib/agronomy/catalogo";
 import { getZonas } from "@/lib/agronomy/catalogos";
 import { UserDetail } from "@/components/admin/UserDetailDrawer";
+import { asegurarBaseAgro } from "@/lib/agronomy/base-servidor";
 
 export const dynamic = "force-dynamic";
 
@@ -25,6 +26,7 @@ export default async function AdminUsuariosPage({
 }: {
   searchParams: Promise<SearchParams>;
 }) {
+  await asegurarBaseAgro();
   const supabase = await createClient();
   const ok = await isAdmin(supabase);
   if (!ok) {

@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { ESPECIES } from "@/lib/agronomy/especies";
-import { VIABILIDAD } from "@/lib/agronomy/viabilidad";
+import { viabilidades } from "@/lib/agronomy/viabilidad";
 
 const VIEWBOX = "0 0 520.0 136.8";
 const PATHS: string[] = [
@@ -37,7 +37,7 @@ function facilesDe(banda: Banda) {
   return ESPECIES.filter(
     (e) =>
       e.dificultad === "Fácil" &&
-      banda.zonas.some((z) => VIABILIDAD[e.dbKey]?.[z]?.v === "si"),
+      banda.zonas.some((z) => viabilidades()[e.dbKey]?.[z]?.v === "si"),
   );
 }
 

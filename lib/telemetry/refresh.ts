@@ -1,6 +1,7 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { ubicacionDeComuna } from "@/lib/agronomy/comunas";
 import { computeAudienceProfile, hasValidCommerceFields, type AudienceSignals } from "@/lib/telemetry/audiences";
+import { asegurarBaseAgro } from "@/lib/agronomy/base-servidor";
 
 const LOOKBACK_DAYS = 30;
 const BATCH_SIZE = 500;
@@ -24,6 +25,7 @@ interface ConsentRow {
 }
 
 export async function refreshAudiences(): Promise<{ processed: number; errors: string[] }> {
+  await asegurarBaseAgro();
   const supabase = createAdminClient();
   const errors: string[] = [];
   const since = new Date(Date.now() - LOOKBACK_DAYS * 24 * 60 * 60 * 1000).toISOString();

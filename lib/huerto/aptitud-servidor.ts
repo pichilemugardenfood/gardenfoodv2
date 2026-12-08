@@ -7,6 +7,7 @@ import {
   type PuntoGeo,
 } from "@/lib/agronomy/aptitud";
 import { parseTerrenoFeature, terrenoCentro } from "@/lib/huerto/terreno";
+import { asegurarBaseAgro } from "@/lib/agronomy/base-servidor";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
@@ -48,6 +49,7 @@ export async function rechazoPorZona(
   especie: string,
   donde: { punto?: PuntoGeo | null; huertoId?: string | null } = {},
 ): Promise<string | null> {
+  await asegurarBaseAgro();
   let punto = donde.punto ?? null;
   if (!punto && donde.huertoId) punto = await centroDeHuerto(supabase, userId, donde.huertoId);
 

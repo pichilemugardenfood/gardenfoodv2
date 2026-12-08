@@ -31,6 +31,7 @@ export type { ComunaCatalogo, SueloCatalogo, ZonaCatalogo } from "./catalogo";
 export { ZONA_NEUTRA_ID };
 
 import type { Database } from "@/types/database.types";
+import { asegurarBaseAgro } from "@/lib/agronomy/base-servidor";
 
 function createPublicClient() {
   // Tipado contra el esquema real: si una columna se renombra en la base,
@@ -78,10 +79,11 @@ export const getZonas = unstable_cache(
  *
  * Se queda en la zona neutra cuando la comuna no está en el catálogo, que es
  * lo que hacía el `?? 7` de antes. Para distinguir el caso hay que usar
- * `resolverZonaDeComuna`, que sigue siendo síncrona porque solo mira el mapa
- * comuna→zona, que todavía no viene de la base.
+ * `resolverZonaDeComuna`, que es síncrona: mira el catálogo de comunas que
+ * deja vigente `asegurarBaseAgro()` (leído de dim_comunas).
  */
 export async function getZonaDeComuna(comuna?: string | null): Promise<ZonaCatalogo | null> {
+  await asegurarBaseAgro();
   const zonas = await getZonas();
   const zonaId = getZonaIdDeComuna(comuna);
   return zonas.find((z) => z.id === zonaId) ?? zonas.find((z) => z.id === ZONA_NEUTRA_ID) ?? null;

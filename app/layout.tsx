@@ -4,6 +4,9 @@ import { Archivo, Geist_Mono } from "next/font/google";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
 import { ConsentBanner } from "@/components/cmp/ConsentBanner";
 import { ThemeProvider } from "@/components/theme-provider";
+import { BaseAgro } from "@/components/BaseAgro";
+import { asegurarBaseAgro } from "@/lib/agronomy/base-servidor";
+import { FIRMA_GENERADA } from "@/lib/agronomy/base";
 import "./globals.css";
 
 const geistMono = Geist_Mono({
@@ -101,6 +104,10 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   // CSP: el nonce viene del middleware (proxy.ts). Leer headers() fuerza render
   // dinámico — trade-off documentado en el design del change add-lpdp-compliance.
   const nonce = (await headers()).get("x-nonce") ?? undefined;
+  // Viabilidad y comunas desde la base. Al navegador solo viajan si difieren
+  // de la copia generada que ya trae el bundle.
+  const base = await asegurarBaseAgro();
+  const baseDistinta = base && base.firma !== FIRMA_GENERADA ? base : null;
   return (
     // suppressHydrationWarning: next-themes inyecta un script que fija la
     // clase `dark` en <html> ANTES de hidratar, así que el servidor y el
@@ -128,7 +135,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           // de claro en cada carga.
           nonce={nonce}
         >
-          {children}
+          <BaseAgro datos={baseDistinta?.datos ?? null} firma={baseDistinta?.firma ?? null}>
+            {children}
+          </BaseAgro>
         </ThemeProvider>
         <ConsentBanner />
         <ServiceWorkerRegister />

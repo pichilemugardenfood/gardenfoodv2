@@ -1,4 +1,4 @@
-import { getEspeciePorDbKey, resolverZonaDeComuna, VIABILIDAD, type Viabilidad } from "./index";
+import { getEspeciePorDbKey, resolverZonaDeComuna, viabilidades, type Viabilidad } from "./index";
 import { comunaMasCercana } from "./centroides";
 
 /**
@@ -32,7 +32,7 @@ export function evaluarEspecieEnZona(
   if (esDefault) {
     return { estado: null, razon: null, zonaId, esDefault, bloqueada: false };
   }
-  const entrada = VIABILIDAD[dbKey]?.[zonaId];
+  const entrada = viabilidades()[dbKey]?.[zonaId];
   if (!entrada) {
     return { estado: null, razon: null, zonaId, esDefault, bloqueada: false };
   }
@@ -126,7 +126,7 @@ function rangos(zonas: number[]): string {
  * la zona 11 mientras la app lo bloqueaba ahí).
  */
 export function textoZonasRecomendadas(dbKey: string): string | null {
-  const zonas = VIABILIDAD[dbKey];
+  const zonas = viabilidades()[dbKey];
   if (!zonas) return null;
   const por = { si: [] as number[], riesgo: [] as number[], no: [] as number[] };
   for (const [z, e] of Object.entries(zonas)) por[e.v].push(Number(z));

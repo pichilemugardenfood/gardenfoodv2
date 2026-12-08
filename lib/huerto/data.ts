@@ -3,6 +3,7 @@ import { ubicacionDeComuna } from "@/lib/agronomy/comunas";
 import { repararTexto } from "@/lib/texto/mojibake";
 import { createClient } from "@/lib/supabase/server";
 import { parseTerrenoFeature, terrenoCentro } from "@/lib/huerto/terreno";
+import { asegurarBaseAgro } from "@/lib/agronomy/base-servidor";
 
 interface CultivoRow {
   id: string;
@@ -187,6 +188,7 @@ export async function getPerfil(userId: string): Promise<{
   asistenteCompletadoAt: string | null;
   tipoSuelo: string | null;
 } | null> {
+  await asegurarBaseAgro();
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("perfiles")

@@ -11,6 +11,7 @@ import {
   type HoraClima,
   type Pronostico,
 } from "./alertas";
+import { asegurarBaseAgro } from "@/lib/agronomy/base-servidor";
 
 /**
  * Pronóstico real, de Open-Meteo.
@@ -236,6 +237,7 @@ export async function pronosticoDeComuna(
   comuna?: string | null,
   zonaId?: number | null,
 ): Promise<ClimaDeComuna | null> {
+  await asegurarBaseAgro();
   const objetivo = puntoDeConsulta(comuna, zonaId);
   if (!objetivo) return null;
   const pronostico = await fetchPronostico(objetivo.punto.lat, objetivo.punto.lng);
@@ -261,6 +263,7 @@ export async function climaDePerfil(
   /** Umbral de helada de la zona, para la línea de referencia del gráfico. */
   umbralHelada: number;
 } | null> {
+  await asegurarBaseAgro();
   const { zonaId, esDefault } = resolverZonaDeComuna(comuna);
   const zona = await getZonaDeComuna(comuna);
   if (!zona) return null;

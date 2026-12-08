@@ -3,8 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { buscarComuna } from "@/lib/agronomy";
 import { createClient } from "@/lib/supabase/server";
+import { asegurarBaseAgro } from "@/lib/agronomy/base-servidor";
 
 export async function actualizarUbicacion(comuna: string) {
+  await asegurarBaseAgro();
   const match = buscarComuna(comuna);
   if (!match) {
     return { error: "No encontramos tu comuna en el catálogo. Revisa la escritura." };

@@ -1,12 +1,12 @@
-import centroides from "../../supabase/comunas_centroides.json";
-import { COMUNAS } from "./comunas";
+import { comunasCatalogo } from "./base";
+import { buscarComuna } from "./comunas";
 
 /**
  * Coordenadas de cada comuna, para consultar el pronóstico.
  *
- * Vienen de un seed generado una vez por `scripts/comunas_centroides.mjs`
- * contra Nominatim y versionado en Git, igual que el seed del XLSX de
- * fertilización. No hay llamada a un tercero en runtime: la política de uso de
+ * Viven en `dim_comunas.lat/lng` (migración 0058). Se calcularon una vez con
+ * `scripts/comunas_centroides.mjs` contra Nominatim. No hay llamada a un
+ * tercero en runtime: la política de uso de
  * Nominatim no permite el tráfico de producción, y 346 requests en la primera
  * carga de cada usuario no sería una consulta sino un abuso.
  *
@@ -18,11 +18,10 @@ import { COMUNAS } from "./comunas";
 
 type Punto = { lat: number; lng: number };
 
-const POR_COMUNA = centroides as unknown as Record<string, Punto>;
-
 export function centroideDe(comuna?: string | null): Punto | null {
   if (!comuna) return null;
-  return POR_COMUNA[comuna] ?? null;
+  const c = buscarComuna(comuna);
+  return c ? { lat: c.lat, lng: c.lng } : null;
 }
 
 /**
@@ -91,13 +90,13 @@ export function comunaMasCercana(punto: Punto | null | undefined): string | null
   const cosLat = Math.cos((punto.lat * Math.PI) / 180);
   let mejor: string | null = null;
   let mejorD = Infinity;
-  for (const [comuna, c] of Object.entries(POR_COMUNA)) {
+  for (const c of comunasCatalogo()) {
     const dLat = c.lat - punto.lat;
     const dLng = (c.lng - punto.lng) * cosLat;
     const d = dLat * dLat + dLng * dLng;
     if (d < mejorD) {
       mejorD = d;
-      mejor = comuna;
+      mejor = c.comuna;
     }
   }
   return mejor;
@@ -111,18 +110,13 @@ export function comunaMasCercana(punto: Punto | null | undefined): string | null
 export function comunasCercanas(punto: Punto | null | undefined, n = 6): string[] {
   if (!punto || !Number.isFinite(punto.lat) || !Number.isFinite(punto.lng)) return [];
   const cosLat = Math.cos((punto.lat * Math.PI) / 180);
-  return Object.entries(POR_COMUNA)
-    .map(([comuna, c]) => {
+  return comunasCatalogo()
+    .map((c) => {
       const dLat = c.lat - punto.lat;
       const dLng = (c.lng - punto.lng) * cosLat;
-      return { comuna, d: dLat * dLat + dLng * dLng };
+      return { comuna: c.comuna, d: dLat * dLat + dLng * dLng };
     })
     .sort((a, b) => a.d - b.d)
     .slice(0, n)
     .map((x) => x.comuna);
-}
-
-/** Comunas del catálogo que no tienen coordenada en el seed, para diagnosticar. */
-export function comunasSinCentroide(): string[] {
-  return COMUNAS.filter((c) => !POR_COMUNA[c.comuna]).map((c) => c.comuna);
 }

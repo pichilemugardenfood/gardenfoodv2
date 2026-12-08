@@ -8,6 +8,7 @@ import { construirLineaVida, esSiempreverde } from "@/lib/agronomy/lineaVida";
 import { getArboles, getCultivos, getPerfil } from "@/lib/huerto/data";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
+import { asegurarBaseAgro } from "@/lib/agronomy/base-servidor";
 
 export const metadata = { title: "Fenología y quiz" };
 
@@ -21,6 +22,7 @@ export default async function FenologiaPage({
 }: {
   searchParams: Promise<{ especie?: string }>;
 }) {
+  await asegurarBaseAgro();
   const supabase = await createClient();
   const {
     data: { user },

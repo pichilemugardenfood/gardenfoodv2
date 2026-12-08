@@ -1,10 +1,10 @@
-import { COMUNAS, buscarComuna, getZonaIdDeComuna, COMUNAS_ZONA, type ComunaEntry } from "./comunas";
+import { buscarComuna, getZonaIdDeComuna, type ComunaEntry } from "./comunas";
 import { CONSEJOS } from "./consejos";
 import { GRUPO_DISTANCIA } from "./distancias";
 import { ESPECIES, type Especie } from "./especies";
 import { FENOLOGIA, MACROZONA_MAP, type FenologiaEntrada } from "./fenologia";
 import { FICHAS, type CalMes, type FichaEspecie } from "./fichas";
-import { VIABILIDAD, type Viabilidad } from "./viabilidad";
+import { viabilidades, type Viabilidad } from "./viabilidad";
 import { ZONA_NEUTRA_ID } from "./catalogo";
 import type { Mes } from "@/lib/fechas";
 
@@ -16,7 +16,8 @@ export type {
   FichaEspecie,
   Viabilidad,
 };
-export { COMUNAS, COMUNAS_ZONA, CONSEJOS, ESPECIES, FENOLOGIA, FICHAS, GRUPO_DISTANCIA, MACROZONA_MAP, VIABILIDAD, buscarComuna, getZonaIdDeComuna };
+export { CONSEJOS, ESPECIES, FENOLOGIA, FICHAS, GRUPO_DISTANCIA, MACROZONA_MAP, buscarComuna, getZonaIdDeComuna, viabilidades };
+export { comunasCatalogo } from "./base";
 
 export { MESES } from "@/lib/fechas";
 export type { Mes } from "@/lib/fechas";
@@ -95,7 +96,7 @@ export function getEspeciesPorZona(zonaId: number): {
   const riesgo: EspeciePorZona[] = [];
   const no: EspeciePorZona[] = [];
   for (const especie of ESPECIES) {
-    const viab = VIABILIDAD[especie.dbKey]?.[zonaId];
+    const viab = viabilidades()[especie.dbKey]?.[zonaId];
     if (!viab) continue;
     const item: EspeciePorZona = {
       ...especie,
@@ -110,7 +111,7 @@ export function getEspeciesPorZona(zonaId: number): {
 }
 
 export function getViabilidad(dbKey: string, zonaId: number): Viabilidad | null {
-  const v = VIABILIDAD[dbKey]?.[zonaId];
+  const v = viabilidades()[dbKey]?.[zonaId];
   return v ? v.v : null;
 }
 
