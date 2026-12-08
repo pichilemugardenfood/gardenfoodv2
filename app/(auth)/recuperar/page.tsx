@@ -50,7 +50,7 @@ export default function RecuperarPage() {
               <Mail className="size-4" aria-hidden />
               <AlertTitle>Revisa tu correo</AlertTitle>
               <AlertDescription>
-                Si <strong>{email}</strong> tiene una cuenta en GardenFood, recibirás el enlace de
+                Si <strong>{email}</strong> tiene una cuenta en AgroFrutal, recibirás el enlace de
                 restablecimiento en unos minutos. Revisa también spam o promociones.
               </AlertDescription>
             </Alert>

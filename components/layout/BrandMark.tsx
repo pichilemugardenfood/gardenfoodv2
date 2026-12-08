@@ -9,7 +9,7 @@ export function BrandMark({ className }: { className?: string }) {
   return (
     <Image
       src="/logo-mark.png"
-      alt="GardenFood"
+      alt="AgroFrutal"
       width={64}
       height={64}
       className={cn(

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { TERMINOS_VERSION } from "@/lib/legal/terminos";
 
 export const metadata: Metadata = {
-  title: "Términos y Condiciones — GardenFood",
+  title: "Términos y Condiciones",
   robots: { index: false, follow: false },
 };
 
@@ -41,7 +41,7 @@ export default function TerminosPage() {
 
       <H2>1. El servicio</H2>
       <P>
-        GardenFood es una plataforma de agronomía doméstica para Chile: calendario y fichas de
+        AgroFrutal, de la marca GardenFood, es una plataforma de agronomía doméstica para Chile: calendario y fichas de
         manejo (poda, riego, fertilización, sanidad) por especie y comuna, planificador de huerto
         y calculadoras. El responsable es Hugo Montenegro (GardenFood), emprendedor individual,
         RUT [completar al formalizar], contacto pichilemugardenfood@gmail.com.
@@ -108,7 +108,7 @@ export default function TerminosPage() {
       </P>
 
       <P>
-        Versión {TERMINOS_VERSION} · GardenFood · pichilemugardenfood@gmail.com
+        Versión {TERMINOS_VERSION} · AgroFrutal by GardenFood · pichilemugardenfood@gmail.com
       </P>
     </article>
   );

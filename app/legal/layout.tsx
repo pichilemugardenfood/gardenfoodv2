@@ -9,7 +9,7 @@ export default function LegalLayout({ children }: { children: React.ReactNode })
         <div className="mx-auto flex h-12 w-full max-w-3xl items-center gap-2 px-4">
           <Link href="/" className="inline-flex items-center gap-2 text-sm font-medium">
             <BrandMark className="size-7" />
-            GardenFood
+            AgroFrutal
           </Link>
         </div>
       </header>
