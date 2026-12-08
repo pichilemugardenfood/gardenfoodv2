@@ -2488,6 +2488,10 @@ export type Database = {
         Args: { "p_meses": number; "p_lote": number }
         Returns: number
       }
+      reemplazar_arboles_del_plano: {
+        Args: { p_huerto_id: string; p_anteriores: Json; p_nuevos: Json }
+        Returns: undefined
+      }
       set_updated_at: {
         Args: Record<string, never>
         Returns: unknown
