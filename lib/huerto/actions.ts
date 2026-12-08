@@ -35,6 +35,11 @@ const AGREGAR_CULTIVO = z.object({
   cantidad: z.number().int().min(1).max(1000).default(1),
 });
 
+const LIMITE_CULTIVOS = {
+  error: `Llegaste al límite de ${FREE_LIMITS.cultivos} cultivos del plan gratuito. Pásate a Huertero para cultivar sin límites.`,
+  limite: true as const,
+};
+
 export async function agregarCultivo(input: z.input<typeof AGREGAR_CULTIVO>) {
   const parsed = AGREGAR_CULTIVO.parse(input);
   const supabase = await createClient();
@@ -50,10 +55,7 @@ export async function agregarCultivo(input: z.input<typeof AGREGAR_CULTIVO>) {
       .select("id", { count: "exact", head: true })
       .eq("user_id", user.id);
     if (!puedeAgregarCultivo(count ?? 0, plan)) {
-      return {
-        error: `Llegaste al límite de ${FREE_LIMITS.cultivos} cultivos del plan gratuito. Pásate a Huertero para cultivar sin límites.`,
-        limite: true as const,
-      };
+      return LIMITE_CULTIVOS;
     }
   }
 
@@ -62,6 +64,8 @@ export async function agregarCultivo(input: z.input<typeof AGREGAR_CULTIVO>) {
     .insert({ user_id: user.id, especie: parsed.especie, cantidad: parsed.cantidad });
 
   if (error) {
+    // SQLSTATE from enforce_crop_plan_limit, e.g. when concurrent writes fill the quota.
+    if (error.code === "GF001") return LIMITE_CULTIVOS;
     if (error.code === "23505") {
       return { error: "Ya tienes esa especie en tu huerto." };
     }
