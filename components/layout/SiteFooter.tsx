@@ -8,7 +8,6 @@ const COLUMNAS = [
     titulo: "AgroFrutal",
     links: [
       { href: "/explorar", label: "Especies" },
-      { href: "/calculadoras", label: "Calculadoras" },
       { href: "/pricing", label: "Planes" },
     ],
   },

@@ -1,35 +1,20 @@
-import Link from "next/link";
-import { Lock } from "lucide-react";
 import {
   AgregarRegistro,
   Estadisticas,
   Historial,
-  Logros,
   ProduccionChart,
   DistribucionEspecieChart,
-  LogrosChart,
 } from "@/components/cosechas/CosechasView";
-import { Button } from "@/components/ui/button";
+import { UpsellCard } from "@/components/cosechas/UpsellCard";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { calcularLogros } from "@/lib/cosechas/logros";
 import { ESPECIES } from "@/lib/agronomy";
 import { getRegistros } from "@/lib/cosechas/data";
-import { isPaidTier } from "@/lib/payments/plans";
 import { createClient } from "@/lib/supabase/server";
 
-function UpsellCard({ titulo, descripcion }: { titulo: string; descripcion: string }) {
-  return (
-    <Card className="flex h-full flex-col items-center justify-center gap-3 rounded-2xl border-dashed px-6 py-8 text-center">
-      <span className="inline-flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
-        <Lock className="size-5" aria-hidden />
-      </span>
-      <CardTitle className="text-base leading-tight">{titulo}</CardTitle>
-      <CardDescription className="max-w-xs text-xs leading-relaxed">{descripcion}</CardDescription>
-      <Button render={<Link href="/pricing" />}>Ver planes</Button>
-    </Card>
-  );
-}
-
+/**
+ * Mi huerto › Bitácora de cosechas. Los logros se movieron a su propia
+ * sub-pestaña (`/cosechas/logros`).
+ */
 export default async function CosechasPage() {
   const supabase = await createClient();
   const {
@@ -44,19 +29,37 @@ export default async function CosechasPage() {
 
   const plan = perfil.data?.plan ?? "gratuito";
   const esAdmin = plan === "admin";
-  const puedeLogros = isPaidTier(plan) || esAdmin;
   const puedeAnalitica = plan === "cosecha" || plan === "full" || esAdmin;
-  const logros = puedeLogros ? calcularLogros(registros) : [];
   const especies = ESPECIES.map((e) => e.dbKey);
 
   return (
     <div className="flex flex-col gap-5">
       <div>
-        <h1 className="font-heading text-2xl font-semibold">Cosechas</h1>
-        <p className="text-sm text-muted-foreground">Bitácora de tu producción y logros — ahora visual.</p>
+        <h1 className="font-heading text-2xl font-semibold">Bitácora de cosechas</h1>
+        <p className="text-sm text-muted-foreground">Registro de tu producción por temporada y por especie.</p>
       </div>
 
       <Estadisticas registros={registros} />
+
+      <div className="grid gap-4 lg:grid-cols-12">
+        <Card className="lg:col-span-5">
+          <CardHeader>
+            <CardTitle>Registrar cosecha</CardTitle>
+            <CardDescription>Anota qué produjo tu huerto esta temporada.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <AgregarRegistro especies={especies} />
+          </CardContent>
+        </Card>
+        <Card className="lg:col-span-7">
+          <CardHeader>
+            <CardTitle>Historial</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <Historial registros={registros} />
+          </CardContent>
+        </Card>
+      </div>
 
       {puedeAnalitica ? (
         <div className="grid gap-4 lg:grid-cols-12">
@@ -73,47 +76,6 @@ export default async function CosechasPage() {
           descripcion="Kg por especie, comparativas de temporadas y exportación de registros. Disponible en los planes Cosecha y Full."
         />
       )}
-
-      <div className="grid gap-4 lg:grid-cols-12">
-        <Card className="lg:col-span-7">
-          <CardHeader>
-            <CardTitle>Registrar cosecha</CardTitle>
-            <CardDescription>Anota qué produjo tu huerto esta temporada.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <AgregarRegistro especies={especies} />
-          </CardContent>
-        </Card>
-        <div className="flex flex-col gap-4 lg:col-span-5">
-          {puedeLogros ? (
-            <>
-              <LogrosChart logros={logros} />
-              <Card>
-                <CardHeader>
-                  <CardTitle>Logros</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <Logros logros={logros} />
-                </CardContent>
-              </Card>
-            </>
-          ) : (
-            <UpsellCard
-              titulo="Logros de cosecha"
-              descripcion="Desbloquea medallas por temporadas, especies y volumen cosechado con el plan Huertero."
-            />
-          )}
-        </div>
-      </div>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Historial</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <Historial registros={registros} />
-        </CardContent>
-      </Card>
     </div>
   );
 }

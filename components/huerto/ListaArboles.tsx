@@ -65,6 +65,7 @@ export function ListaArboles({ arboles }: { arboles: Arbol[] }) {
               <BotonFichaEspecie
                 dbKey={a.especie}
                 nombre={nombre}
+                huertoId={a.huertoId ?? null}
                 variante="chip"
                 texto="Ver ficha de la especie"
                 className="text-[11px] font-medium text-muted-foreground hover:text-foreground"

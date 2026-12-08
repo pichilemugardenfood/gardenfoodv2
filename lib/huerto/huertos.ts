@@ -7,9 +7,13 @@ import { getPlanDe } from "@/lib/huerto/actions";
 import {
   parseTerrenoFeature,
   terrenoAreaM2,
+  terrenoCentro,
   type PuntoMapa,
   type TerrenoFeature,
 } from "@/lib/huerto/terreno";
+import { rechazoPorZona } from "@/lib/huerto/aptitud-servidor";
+import { evaluarEspecieEnZona } from "@/lib/agronomy/aptitud";
+import { comunasCercanas } from "@/lib/agronomy/centroides";
 import { FREE_LIMITS, puedeAgregarArbol, puedeAgregarHuerto } from "@/lib/payments/plans";
 import type { HuertoUpdate } from "@/lib/supabase/tipos";
 import {
@@ -157,6 +161,18 @@ export async function actualizarHuerto(
     }
     patch.terreno_geojson = feature;
     patch.superficie_m2 = Math.round(terrenoAreaM2(feature.geometry.coordinates));
+    // Si el huerto se redibujó lejos, la comuna fijada deja de ser vecina y se
+    // descarta: vuelve a usarse la del centroide más cercano.
+    const { data: actual } = await supabase
+      .from("gf_huertos")
+      .select("comuna")
+      .eq("id", id)
+      .eq("user_id", user.id)
+      .maybeSingle();
+    const fijada = (actual?.comuna as string | null) ?? null;
+    if (fijada && !comunasCercanas(terrenoCentro(feature.geometry.coordinates), COMUNAS_VECINAS).includes(fijada)) {
+      patch.comuna = null;
+    }
   }
 
   if (Object.keys(patch).length === 0) return { ok: true };
@@ -179,6 +195,67 @@ export async function actualizarHuerto(
     nombre: patch.nombre as string | undefined,
     superficieM2: patch.superficie_m2 as number | undefined,
   };
+}
+
+/** Cuántas comunas vecinas se ofrecen para corregir la del huerto. */
+const COMUNAS_VECINAS = 6;
+
+export type FijarComunaHuertoResult =
+  | { ok: true; comuna: string | null; especiesNoAptas: string[] }
+  | { ok: false; error: string };
+
+/**
+ * Fija la comuna de un huerto (o la vuelve a automática con `null`).
+ *
+ * Solo se acepta una de las comunas vecinas a su polígono: corregir un borde
+ * sí, pero no declarar el huerto de Pichilemu en Arica para plantar lo que en
+ * Pichilemu no se da. Devuelve las especies ya plantadas en el huerto que no
+ * son aptas en la comuna nueva, para avisarlas.
+ */
+export async function fijarComunaHuerto(id: string, comuna: string | null): Promise<FijarComunaHuertoResult> {
+  const uuid = z.string().uuid().safeParse(id);
+  if (!uuid.success) return { ok: false, error: "Huerto inválido." };
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { ok: false, error: "No autenticado." };
+
+  const { data: huerto } = await supabase
+    .from("gf_huertos")
+    .select("terreno_geojson")
+    .eq("id", uuid.data)
+    .eq("user_id", user.id)
+    .maybeSingle();
+  const feature = parseTerrenoFeature(huerto?.terreno_geojson);
+  if (!feature) return { ok: false, error: "Ese huerto no tiene un polígono válido en el mapa." };
+
+  const vecinas = comunasCercanas(terrenoCentro(feature.geometry.coordinates), COMUNAS_VECINAS);
+  const valor = comuna?.trim() ? comuna.trim() : null;
+  if (valor && !vecinas.includes(valor)) {
+    return { ok: false, error: "Elige una de las comunas cercanas al huerto dibujado." };
+  }
+
+  const { error } = await supabase
+    .from("gf_huertos")
+    .update({ comuna: valor })
+    .eq("id", uuid.data)
+    .eq("user_id", user.id);
+  if (error) return { ok: false, error: "No se pudo guardar la comuna del huerto." };
+
+  const { data: arboles } = await supabase
+    .from("gf_arboles")
+    .select("especie")
+    .eq("user_id", user.id)
+    .eq("huerto_id", uuid.data);
+  const comunaEfectiva = valor ?? vecinas[0] ?? null;
+  const especiesNoAptas = [...new Set((arboles ?? []).map((a) => a.especie as string))].filter(
+    (e) => evaluarEspecieEnZona(e, comunaEfectiva).bloqueada,
+  );
+
+  revalidatePath("/huerto");
+  revalidatePath("/recomendadas");
+  return { ok: true, comuna: valor, especiesNoAptas };
 }
 
 export async function eliminarHuerto(id: string): Promise<EliminarHuertoResult> {
@@ -220,7 +297,7 @@ export async function sincronizarPlanoHuerto(
 
   const { data: huertoData } = await supabase
     .from("gf_huertos")
-    .select("terreno_geojson")
+    .select("terreno_geojson, comuna")
     .eq("id", uuid.data)
     .eq("user_id", user.id)
     .maybeSingle();
@@ -255,8 +332,17 @@ export async function sincronizarPlanoHuerto(
       ),
   );
 
-  const totalPendientes = aReemplazar.reduce((total, fila) => total + fila.cantidad, 0);
-  if (totalPendientes === 0 && posicionadas.length === 0) {
+  // Ubicar árboles sueltos dentro de este huerto es plantarlos en su zona: si
+  // alguno no es apto ahí, no se ubica ninguno y se dice cuál.
+  const centroHuerto = {
+    ...terrenoCentro(feature.geometry.coordinates),
+    comuna: (huertoData?.comuna as string | null) ?? null,
+  };
+  for (const especie of new Set(aReemplazar.map((f) => f.especie as string))) {
+    const noApta = await rechazoPorZona(supabase, user.id, especie, { punto: centroHuerto });
+    if (noApta) return { ok: false, error: noApta };
+  }
+
   if (aReemplazar.length === 0 && posicionadas.length === 0) {
     return {
       ok: false,
@@ -264,7 +350,6 @@ export async function sincronizarPlanoHuerto(
     };
   }
   const cupo = PLANO_MAX_ARBOLES - posicionadas.length;
-  if (totalPendientes > cupo) {
   const unidades = expandirUnidades(aReemplazar, cupo);
   if (unidades === null) {
     return {
@@ -273,7 +358,6 @@ export async function sincronizarPlanoHuerto(
     };
   }
 
-  const unidades = expandirUnidades(aReemplazar as FilaArbol[]);
   const ocupadas: PosicionPlano[] = posicionadas.map((fila) => ({
     x: Number(fila.pos_x),
     y: Number(fila.pos_y),
@@ -349,7 +433,7 @@ export async function agregarArbolEnMapa(
 
   const { data: huertoData } = await supabase
     .from("gf_huertos")
-    .select("terreno_geojson")
+    .select("terreno_geojson, comuna")
     .eq("id", huertoId)
     .eq("user_id", user.id)
     .maybeSingle();
@@ -362,6 +446,13 @@ export async function agregarArbolEnMapa(
   if (!puntoEnPoligono(punto, feature.geometry.coordinates[0] ?? [])) {
     return { ok: false, error: "Agrega dentro de un huerto delimitado." };
   }
+
+  // La zona es la del lugar donde se planta, no la del perfil: la comuna que
+  // el usuario fijó para el huerto, o si no fijó ninguna, la del punto tocado.
+  const noApta = await rechazoPorZona(supabase, user.id, especie, {
+    punto: { ...punto, comuna: (huertoData?.comuna as string | null) ?? null },
+  });
+  if (noApta) return { ok: false, error: noApta };
 
   const plan = await getPlanDe(supabase, user.id);
   const { count } = await supabase

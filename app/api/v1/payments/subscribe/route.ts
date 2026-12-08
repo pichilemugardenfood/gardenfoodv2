@@ -9,6 +9,7 @@ import {
   type BillingInterval,
   getPlan,
   planAmount,
+  PAGOS_HABILITADOS,
 } from "@/lib/payments/plans";
 import { TERMINOS_VERSION } from "@/lib/legal/terminos";
 
@@ -33,6 +34,12 @@ function parse(input: {
 }
 
 export async function POST(request: Request) {
+  if (!PAGOS_HABILITADOS) {
+    return NextResponse.json(
+      { error: "Los planes de pago estarán disponibles muy pronto." },
+      { status: 503 },
+    );
+  }
   const supabase = await createClient();
   const {
     data: { user },

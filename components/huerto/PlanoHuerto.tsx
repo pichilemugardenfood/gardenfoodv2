@@ -17,6 +17,8 @@ import {
 } from "@/components/ui/select";
 import { Dialog } from "@/components/ui/dialog";
 import { EditarArbolDialog } from "@/components/huerto/EditarArbolDialog";
+import { AvisoArbolesNoAptos, EtiquetaEspecieAptitud } from "@/components/huerto/AptitudEspecie";
+import { useAptitudZona } from "@/hooks/useAptitudZona";
 import { IconoArbol } from "@/components/huerto/IconoArbol";
 import { sincronizarPlanoHuerto, agregarArbolEnMapa } from "@/lib/huerto/huertos";
 import { moverArbol } from "@/lib/huerto/actions";
@@ -95,6 +97,10 @@ export function PlanoHuerto({
   // Igual que en `TerrenoSection`: la especie y el modo de plantar son dos
   // estados separados, porque elegir especie no debe encender el modo.
   const [agregandoInterno, setAgregandoInterno] = useState<string | null>(null);
+  // Especies no aptas en la zona DE ESTE HUERTO (sale de dónde está dibujado):
+  // deshabilitadas en el selector y rechazadas por el servidor. Ver
+  // `lib/agronomy/aptitud.ts`.
+  const { aptitud, comuna } = useAptitudZona(huertos.find((h) => h.id === huertoId)?.centro ?? null);
   const controlado = onPlantarChange !== undefined;
   // Cuando está controlado, se planta si el modo está activo Y hay especie.
   const agregando = controlado
@@ -477,7 +483,7 @@ export function PlanoHuerto({
                 size="sm"
                 variant="outline"
                 className="rounded-full"
-                onClick={() => setAgregando(especies[0]?.dbKey ?? null)}
+                onClick={() => setAgregando(especies.find((e) => !aptitud(e.dbKey).bloqueada)?.dbKey ?? null)}
                 disabled={!huerto?.feature || especies.length === 0}
                 title="Elige especie y toca el mapa para agregar"
               >
@@ -504,6 +510,11 @@ export function PlanoHuerto({
         </div>
       </div>
 
+      {/* En el lienzo el aviso lo pone WorkbenchModular (una vez para las
+          tres vistas); suelto (asistente) lo pone el plano. */}
+      {!controlado ? (
+        <AvisoArbolesNoAptos especies={arbolesPlano.map((a) => a.especie)} aptitud={aptitud} comuna={comuna} />
+      ) : null}
       {agregando ? (
         <div className="flex flex-wrap items-center gap-2 rounded-xl border bg-primary/5 px-3 py-2">
           <span className="flex items-center gap-1.5 text-xs font-medium">
@@ -515,8 +526,8 @@ export function PlanoHuerto({
             </SelectTrigger>
             <SelectContent className="max-h-72">
               {especies.map((e) => (
-                <SelectItem key={e.dbKey} value={e.dbKey}>
-                  {e.nombre}
+                <SelectItem key={e.dbKey} value={e.dbKey} disabled={aptitud(e.dbKey).bloqueada}>
+                  <EtiquetaEspecieAptitud nombre={e.nombre} aptitud={aptitud(e.dbKey)} />
                 </SelectItem>
               ))}
             </SelectContent>
@@ -725,6 +736,7 @@ export function PlanoHuerto({
               key={item.especie}
               dbKey={item.especie}
               nombre={nombreDeEspecie(item.especie)}
+              huertoId={huertoId}
               variante="chip"
             >
               <span className="size-2.5 rounded-full" style={{ backgroundColor: item.color }} />
@@ -741,6 +753,7 @@ export function PlanoHuerto({
             key={editando.id}
             arbol={editando}
             especies={especies}
+            centroHuerto={huertos.find((h) => h.id === editando.huertoId)?.centro ?? null}
             onCerrar={() => setEditando(null)}
           />
         ) : null}
