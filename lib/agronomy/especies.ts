@@ -8,11 +8,10 @@
  * Vivía entero en este archivo, autogenerado por el legacy. Ahora se compone de
  * dos partes:
  *
- *   `especies.generado.ts`  lo produce `scripts/generar_especies.mjs` desde
+ *   `especies.generado.ts`  lo produce `pnpm datos:generar` desde
  *                           `dim_especies`, `especies_bc` y
- *                           `especies_ficha_bd20`. Es el 90% del contenido:
- *                           nombre, grupo, dificultad, suelo, pH, clima,
- *                           observaciones,Compatibilidad,como se siembra.
+ *                           `especies_ficha_bd20`: id, nombre, grupo,
+ *                           dificultad, categoría y clima.
  *
  *   `especies.editorial.ts`  `imagen` y `descripcion`. No estan en ninguna de
  *                           las 47 hojas del Excel, asi que no hay de donde
@@ -33,9 +32,8 @@
  * es un selector de especie vacío en producción, no un error de tipos.
  *
  * Generar deja los 14 consumidores intactos y la base igual de autoritativa:
- * se regenera cuando cambia el Excel. El riesgo de que el archivo quede viejo
- * lo vigila `scripts/verificar_especies_generadas.mjs`, que compara el archivo
- * contra la base y falla si no coinciden.
+ * se regenera cuando cambia la base, y el CI (`pnpm datos:comprobar`) falla si
+ * el archivo quedó distinto de la base.
  */
 import { ESPECIES_GENERADAS } from "./especies.generado";
 import { EDITORIAL } from "./especies.editorial";
@@ -59,8 +57,18 @@ export interface Especie {
 
 const txt = (v: string | null | undefined) => (v == null ? "" : String(v).trim());
 
+/**
+ * Slugs de URL distintos del especie_id de la base. Están en enlaces y en el
+ * sitemap (/especies/<slug>), así que se respetan; el resto usa el id tal cual.
+ */
+const SLUG_DE_ID: Record<string, string> = {
+  avellano: "avellano-europeo",
+  nispero: "nispero-japones",
+  papayo_chileno: "papayo-chileno",
+};
+
 export const ESPECIES: Especie[] = ESPECIES_GENERADAS.map((e) => {
-  const slug = txt(e.especie_id);
+  const slug = SLUG_DE_ID[e.especie_id] ?? txt(e.especie_id);
   const ed = EDITORIAL[slug];
   return {
     // El id no existe en la base: `especie_id` es texto. Se conserva la
@@ -83,11 +91,3 @@ export const ESPECIES: Especie[] = ESPECIES_GENERADAS.map((e) => {
     grupo: txt(ed?.grupo ?? e.grupo ?? e.categoria),
   };
 }).sort((a, b) => a.id - b.id);
-
-/** Los 30 datos de ficha completa que hoy solo estan en la base. */
-export function getEspecieCompleta(slug: string) {
-  const generada = ESPECIES_GENERADAS.find((e) => e.especie_id === slug);
-  if (!generada) return null;
-  const publica = ESPECIES.find((e) => e.slug === slug);
-  return { ...publica, ...generada };
-}

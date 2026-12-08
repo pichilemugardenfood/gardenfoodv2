@@ -1,10 +1,10 @@
-import { FENOLOGIA } from "@/lib/agronomy/fenologia";
-import { FICHAS } from "@/lib/agronomy/fichas";
+import { fenologiaDe } from "@/lib/agronomy/fenologia";
+import { fichaDe } from "@/lib/agronomy/fichas";
 
 /**
  * Tira de 12 meses del "sobre de semillas": en qué meses toca podar, cuándo
  * florece y cuándo se cosecha una especie. Sale de las mismas fuentes que la
- * ficha (FICHAS.poda y FENOLOGIA por macrozona), no de datos inventados.
+ * ficha (su poda y su fenología por macrozona, desde la base), no de datos inventados.
  */
 
 export const MESES_CORTOS = [
@@ -58,7 +58,7 @@ export type TiraEspecie = {
 };
 
 export function tiraDeEspecie(dbKey: string, macrozona = "Santiago-RM"): TiraEspecie {
-  const ficha = FICHAS[dbKey];
+  const ficha = fichaDe(dbKey);
   const podas = ficha?.poda ?? [];
   const anuales = podas.filter((p) => PODA_ANUAL.test(p.tipo));
   const fuentePoda = (anuales.length > 0 ? anuales : podas.filter((p) => !/raleo/i.test(p.tipo)))
@@ -66,7 +66,7 @@ export function tiraDeEspecie(dbKey: string, macrozona = "Santiago-RM"): TiraEsp
     .join(" ");
   const poda = mesesDeTexto(fuentePoda);
 
-  const porZona = FENOLOGIA[dbKey] ?? {};
+  const porZona = fenologiaDe(dbKey);
   const fen = porZona[macrozona] ?? Object.values(porZona).find(Boolean) ?? null;
   const flor = mesesDeTexto(fen?.floracion);
   const cosecha = fen ? mesesDeTexto(`${fen.cos_ini}-${fen.cos_fin}`) : new Set<number>();

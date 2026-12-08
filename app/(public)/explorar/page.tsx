@@ -8,8 +8,10 @@ import { getActiveSponsorships } from "@/lib/ads/sponsorships";
 import { ESPECIES, esMuestraGratuis } from "@/lib/agronomy";
 import { CATALOGO, GRUPO_ORDEN } from "@/lib/landing/catalogo";
 import { createClient } from "@/lib/supabase/server";
+import { asegurarBaseAgro } from "@/lib/agronomy/base-servidor";
 
 export default async function ExplorarPage() {
+  await asegurarBaseAgro();
   const [sponsorships, user] = await Promise.all([
     getActiveSponsorships("explorar"),
     (async () => {

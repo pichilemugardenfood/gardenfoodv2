@@ -1,6 +1,6 @@
 // Generado por scripts/generar_base_agro.mts desde la base. No editar a mano:
 // se cambia la base y se vuelve a generar. Es solo el respaldo para cuando la
-// base no responde; la app lee la base en runtime (ver base.ts).
+// base no responde; la app lee la base en runtime.
 import type { DatosBase } from "./base-tipos";
 
 export const BASE_GENERADA: DatosBase = {

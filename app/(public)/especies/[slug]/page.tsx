@@ -3,12 +3,14 @@ import { FichaEspecieView } from "@/components/especies/FichaEspecieView";
 import { esMuestraGratuis, getEspeciePorSlug, getFicha } from "@/lib/agronomy";
 import { getComunas, getZonas } from "@/lib/agronomy/catalogos";
 import { createClient } from "@/lib/supabase/server";
+import { asegurarBaseAgro } from "@/lib/agronomy/base-servidor";
 
 export default async function EspeciePage({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
+  await asegurarBaseAgro();
   const { slug } = await params;
   const especie = getEspeciePorSlug(slug);
   if (!especie) notFound();
