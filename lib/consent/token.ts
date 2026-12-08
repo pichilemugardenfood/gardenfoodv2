@@ -9,6 +9,7 @@ const VERSIONES_ACEPTADAS = new Set([1, CONSENT_VERSION]);
 
 export const LOCAL_CONSENT_KEY = "gf_consent";
 export const CONSENT_COOKIE_NAME = "gf_consent";
+const CONSENT_CHANGE_EVENT = "gf:consent-change";
 
 export interface LocalConsent {
   version: number;
@@ -128,16 +129,31 @@ export function getConsentPurpose(purpose: ConsentPurpose): boolean {
   }
 }
 
+export function onLocalConsentChange(listener: () => void): () => void {
+  if (typeof window === "undefined") return () => {};
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === LOCAL_CONSENT_KEY || event.key === null) listener();
+  };
+  window.addEventListener(CONSENT_CHANGE_EVENT, listener);
+  window.addEventListener("storage", onStorage);
+  return () => {
+    window.removeEventListener(CONSENT_CHANGE_EVENT, listener);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+
 export function setLocalConsent(consent: LocalConsent): void {
   if (typeof window === "undefined") return;
   writeLocal(LOCAL_CONSENT_KEY, JSON.stringify(consent));
   writeCookie(CONSENT_COOKIE_NAME, consent.expiresAt, CONSENT_TTL_MS);
+  window.dispatchEvent(new Event(CONSENT_CHANGE_EVENT));
 }
 
 export function clearLocalConsent(): void {
   if (typeof window === "undefined") return;
   removeLocal(LOCAL_CONSENT_KEY);
   writeCookie(CONSENT_COOKIE_NAME, "", 0);
+  window.dispatchEvent(new Event(CONSENT_CHANGE_EVENT));
 }
 
 export function buildLocalConsent(input: {
