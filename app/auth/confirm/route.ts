@@ -1,40 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server";
-import type { User } from "@supabase/supabase-js";
 
 import { createClient } from "@/lib/supabase/server";
 import { nextSeguro } from "@/lib/auth/next";
-import { buscarComuna } from "@/lib/agronomy/comunas";
-import { asegurarBaseAgro } from "@/lib/agronomy/base-servidor";
 
-// Registros antiguos traen también region y zona_agroclimatica; ya no se
-// guardan: se deducen de la comuna.
-type PerfilMetadata = {
-  nombre?: string;
-  comuna?: string;
-};
-
-async function asegurarPerfil(user: User): Promise<void> {
-  await asegurarBaseAgro();
-  const meta = (user.user_metadata ?? {}) as PerfilMetadata;
-  const comuna = meta.comuna ? buscarComuna(meta.comuna)?.comuna : null;
-  if (!user.email || !comuna) return;
-
-  const supabase = await createClient();
-  const { data: existente } = await supabase
-    .from("perfiles")
-    .select("id")
-    .eq("id", user.id)
-    .maybeSingle();
-  if (existente) return;
-
-  const { error } = await supabase.from("perfiles").insert({
-    id: user.id,
-    email: user.email,
-    nombre: meta.nombre ?? "",
-    comuna,
-  });
-  if (error) console.error("[auth/confirm] perfiles insert:", error.message);
-}
+// El perfil no se crea aquí: lo crea la base al registrarse la cuenta (trigger
+// crear_perfil_al_registrarse, migración 0063). Este canje (PKCE) solo funciona
+// en el navegador donde la persona se registró; si el perfil dependiera de él,
+// abrir el enlace en otro dispositivo dejaba la cuenta sin perfil.
 
 async function continuar(request: NextRequest, destino: string): Promise<NextResponse | null> {
   try {
@@ -43,7 +15,6 @@ async function continuar(request: NextRequest, destino: string): Promise<NextRes
       data: { user },
     } = await supabase.auth.getUser();
     if (!user) return null;
-    await asegurarPerfil(user);
     return NextResponse.redirect(new URL(destino, request.url));
   } catch {
     return null;

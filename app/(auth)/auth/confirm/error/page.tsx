@@ -20,22 +20,22 @@ export default async function ConfirmErrorPage({
           <AlertTriangle className="size-5" aria-hidden />
         </span>
         <CardTitle className="text-xl leading-none">
-          {esReset ? "El enlace de recuperación no sirve" : "El enlace de confirmación no sirve"}
+          {esReset ? "El enlace de recuperación no sirve" : "Inicia sesión para entrar"}
         </CardTitle>
         <CardDescription className="text-[13px] leading-relaxed">
           {esReset
             ? "El enlace de restablecimiento expiró o ya fue usado. Los enlaces valen por un tiempo limitado y una sola vez."
-            : "El enlace de confirmación expiró o ya fue usado. Si ya creaste tu cuenta, solo inicia sesión."}
+            : "Si abriste el enlace en otro navegador o en el celular, tu correo igual quedó confirmado: solo falta iniciar sesión con tu correo y contraseña. Si el enlace era muy antiguo, puedes pedir otro registrándote de nuevo."}
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
-        <Button className="h-11 w-full rounded-full text-[15px]" render={<Link href={esReset ? "/recuperar" : "/registro"} />}>
+        <Button className="h-11 w-full rounded-full text-[15px]" render={<Link href={esReset ? "/recuperar" : "/login"} />}>
           <Sprout data-icon="inline-start" />
-          {esReset ? "Pedir un enlace nuevo" : "Volver a registrarme"}
+          {esReset ? "Pedir un enlace nuevo" : "Iniciar sesión"}
         </Button>
         {esReset ? null : (
-          <Button variant="outline" className="h-11 w-full rounded-full" render={<Link href="/login" />}>
-            Iniciar sesión
+          <Button variant="outline" className="h-11 w-full rounded-full" render={<Link href="/registro" />}>
+            Volver a registrarme
           </Button>
         )}
         <Button variant="ghost" className="h-auto min-h-11 w-full justify-center px-2 text-sm font-normal text-muted-foreground underline-offset-4 hover:underline" render={<Link href="/recuperar" />}>

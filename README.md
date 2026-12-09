@@ -381,6 +381,8 @@ erDiagram
 
 Todo cuelga de `auth.users`, y al borrar el usuario se borra en cascada. Las especies se referencian por `dim_especies.alias_riego` y las comunas por `dim_comunas.comuna`, siempre con llave foránea.
 
+**El perfil lo crea la base, no la app.** El trigger `crear_perfil_al_registrarse` (migración 0063) crea la fila de `perfiles` en el mismo momento en que se crea la cuenta en `auth.users`, con el nombre y la comuna del formulario de registro. Ninguna pantalla debe insertar perfiles por su cuenta: antes se creaban al confirmar el correo, y quien abría el enlace en otro dispositivo quedaba sin perfil. La única excepción es `actualizarUbicacion`, que crea el perfil si la cuenta no tiene uno (por ejemplo, si se registró sin una comuna válida).
+
 ```mermaid
 erDiagram
     auth_users ||--|| perfiles : "id"

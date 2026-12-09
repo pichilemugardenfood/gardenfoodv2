@@ -50,7 +50,9 @@ export default async function HuertoPage() {
     getActiveSponsorships("huerto", user.id),
   ]);
 
-  const zona = await getZonaDeComuna(perfil?.comuna);
+  // Sin comuna no hay zona: getZonaDeComuna caería en la zona neutra (Santiago
+  // norte) y la pantalla mostraría una ubicación que la persona nunca eligió.
+  const zona = perfil?.comuna ? await getZonaDeComuna(perfil.comuna) : null;
   // Pronóstico real por la comuna del perfil, con el perfil de zona como
   // respaldo. `climaDePerfil` ya resuelve la cadena entera, así que esta
   // pantalla no necesita saber de respaldos.
