@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -60,6 +61,17 @@ export default function PerfilPage() {
               recomendaciones de cultivo.
             </p>
             <UbicacionForm />
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-4 border-t pt-4">
+            <div>
+              <p className="text-sm font-medium">Guía de bienvenida</p>
+              <p className="text-xs text-muted-foreground">
+                El recorrido corto que explica dónde está cada cosa en la app.
+              </p>
+            </div>
+            <Button variant="outline" className="min-h-11" render={<Link href="/huerto?bienvenida=1" />}>
+              Ver la guía
+            </Button>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-4 border-t pt-4">
             <div>

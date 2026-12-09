@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Wand2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -13,6 +13,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { AsistenteHuerto, type PasoAsistente } from "@/components/huerto/AsistenteHuerto";
+import { EVENTO_ABRIR_ASISTENTE } from "@/components/huerto/Bienvenida";
 
 interface AsistenteFlotanteProps {
   pasos: PasoAsistente[];
@@ -32,6 +33,13 @@ interface AsistenteFlotanteProps {
  */
 export function AsistenteFlotante({ pasos, pasoInicial, marcarCompletado, onCompletar, skipCompletado = false }: AsistenteFlotanteProps) {
   const [abierto, setAbierto] = useState(false);
+
+  // «Dibujar mi terreno» en la bienvenida abre este mismo modal.
+  useEffect(() => {
+    const abrir = () => setAbierto(true);
+    window.addEventListener(EVENTO_ABRIR_ASISTENTE, abrir);
+    return () => window.removeEventListener(EVENTO_ABRIR_ASISTENTE, abrir);
+  }, []);
 
   const alCompletar = skipCompletado
     ? async () => ({ ok: true })

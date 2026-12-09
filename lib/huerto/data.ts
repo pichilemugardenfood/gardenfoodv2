@@ -186,13 +186,14 @@ export async function getPerfil(userId: string): Promise<{
   plan: string;
   huertoModo: string | null;
   asistenteCompletadoAt: string | null;
+  bienvenidaOcultaAt: string | null;
   tipoSuelo: string | null;
 } | null> {
   await asegurarBaseAgro();
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("perfiles")
-    .select("comuna, plan, huerto_modo, asistente_completado_at, tipo_suelo")
+    .select("comuna, plan, huerto_modo, asistente_completado_at, bienvenida_oculta_at, tipo_suelo")
     .eq("id", userId)
     .maybeSingle();
 
@@ -204,6 +205,7 @@ export async function getPerfil(userId: string): Promise<{
     plan: data.plan ?? "gratuito",
     huertoModo: (data.huerto_modo as string | null) ?? null,
     asistenteCompletadoAt: data.asistente_completado_at ?? null,
+    bienvenidaOcultaAt: data.bienvenida_oculta_at ?? null,
     tipoSuelo: (data.tipo_suelo as string | null) ?? null,
   };
 }

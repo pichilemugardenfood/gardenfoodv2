@@ -10,6 +10,7 @@ import { UpsellCard } from "@/components/cosechas/UpsellCard";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ESPECIES } from "@/lib/agronomy";
 import { getRegistros } from "@/lib/cosechas/data";
+import { isPaidTier } from "@/lib/payments/plans";
 import { createClient } from "@/lib/supabase/server";
 
 /**
@@ -31,13 +32,14 @@ export default async function CosechasPage() {
   const plan = perfil.data?.plan ?? "gratuito";
   const esAdmin = plan === "admin";
   const puedeAnalitica = plan === "cosecha" || plan === "full" || esAdmin;
+  const puedeLogros = isPaidTier(plan) || esAdmin;
   const especies = ESPECIES.map((e) => e.dbKey);
 
   return (
     <div className="flex flex-col gap-5">
       <PageHeader titulo="Bitácora de cosechas" descripcion="Registro de tu producción por temporada y por especie." />
 
-      <Estadisticas registros={registros} />
+      <Estadisticas registros={registros} conLogros={puedeLogros} />
 
       <div className="grid gap-4 lg:grid-cols-12">
         <Card className="lg:col-span-5">

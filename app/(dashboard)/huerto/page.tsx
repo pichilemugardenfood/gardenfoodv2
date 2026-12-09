@@ -20,6 +20,7 @@ import { getZonaDeComuna } from "@/lib/agronomy/catalogos";
 import { createClient } from "@/lib/supabase/server";
 import { hoyLocal } from "@/lib/climate/alertas";
 import { climaDePerfil } from "@/lib/climate/open-meteo";
+import { Bienvenida } from "@/components/huerto/Bienvenida";
 
 /**
  * Fecha de hoy para consultar las tareas del día.
@@ -91,6 +92,15 @@ export default async function HuertoPage() {
 
   return (
     <div className="flex flex-col gap-5">
+      {perfil ? (
+        <Bienvenida
+          nombre={nombreCorto}
+          comuna={perfil.comuna}
+          zona={zona?.nombre ?? null}
+          plan={perfil.plan}
+          ocultaInicial={!!perfil.bienvenidaOcultaAt}
+        />
+      ) : null}
       {/* Header + stats — zona se lee una sola vez arriba. Va después del lienzo
           porque el saludo no compite con el mapa: es contexto, no la acción. */}
       <div className="flex flex-col gap-4">
