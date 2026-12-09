@@ -178,12 +178,14 @@ export function RecorridoEstaciones({
     let cuadro = 0;
     let actual = meta.current;
 
+    // En pantallas chicas va la versión de 540p: pesa menos de la mitad y no se nota.
+    const liviano = window.innerWidth < 768;
     const cargar = async (v: HTMLVideoElement) => {
       const ok = await new Promise<boolean>((resolver) => {
         v.addEventListener("loadeddata", () => resolver(true), { once: true });
         v.addEventListener("error", () => resolver(false), { once: true });
         v.preload = "auto";
-        v.src = v.dataset.src ?? "";
+        v.src = (v.dataset.src ?? "").replace(/\.mp4$/, liviano ? "-m.mp4" : ".mp4");
         v.load();
       });
       if (!ok || cancelado) return false;
