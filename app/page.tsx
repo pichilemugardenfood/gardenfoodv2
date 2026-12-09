@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
 
@@ -10,12 +9,18 @@ import { BottomNav } from "@/components/layout/BottomNav";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { ZoneWidget } from "@/components/landing/zone-widget";
 import { MapaChile } from "@/components/landing/mapa-chile";
-import { TiraMeses } from "@/components/marca/TiraMeses";
+import { RecorridoEstaciones, type CapituloMes } from "@/components/landing/estaciones/RecorridoEstaciones";
 import { SobreEspecie } from "@/components/marca/SobreEspecie";
-import { CATALOGO, numeroDe } from "@/lib/landing/catalogo";
-import { ESPECIES, esMuestraGratuis } from "@/lib/agronomy";
+import { CATALOGO } from "@/lib/landing/catalogo";
+import { ESPECIES, esMuestraGratuis, getFicha } from "@/lib/agronomy";
+import { diaDelAnio, intensidadRiego, ventanasDe } from "@/lib/landing/fenologia3d";
 import { tiraDeEspecie } from "@/lib/landing/tira";
 import { asegurarBaseAgro } from "@/lib/agronomy/base-servidor";
+
+const MESES = [
+  "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
+  "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre",
+];
 
 export default async function Home() {
   await asegurarBaseAgro();
@@ -25,10 +30,29 @@ export default async function Home() {
   } = await supabase.auth.getUser();
   const isAuthenticated = !!user;
 
-  const mesActual = new Date().getMonth();
+  const hoy = new Date();
+  const mesActual = hoy.getMonth();
   const durazno = ESPECIES.find((e) => e.slug === "duraznero") ?? ESPECIES[0];
   const tiraDurazno = tiraDeEspecie(durazno.dbKey);
   const rail = CATALOGO.slice(0, 12);
+
+  // El calendario mensual del duraznero, tal como está en la base. El recorrido
+  // empieza en el mes de hoy y da la vuelta completa al año.
+  const calendario = getFicha(durazno.dbKey)?.cal ?? [];
+  const riego = MESES.map((_, i) => intensidadRiego(calendario[i]?.riego));
+  const capitulos: CapituloMes[] = MESES.map((_, k) => {
+    const mes = (mesActual + k) % 12;
+    const c = calendario[mes];
+    return {
+      mes,
+      nombre: MESES[mes],
+      etapa: c?.etapa ?? "",
+      riego: c?.riego ?? "",
+      nutricion: c?.nutr ?? "",
+      sanidad: c?.san ?? "",
+      alerta: c?.alerta ?? "",
+    };
+  });
 
   return (
     <TelemetryProvider>
@@ -36,84 +60,42 @@ export default async function Home() {
         <TopBar />
 
         <main className="flex-1">
-          {/* ── Primer viewport: la pregunta + la respuesta en vivo + el sobre ── */}
-          <section className="mx-auto grid w-full max-w-7xl gap-12 px-4 pt-8 pb-16 sm:px-6 sm:pt-14 lg:grid-cols-[minmax(0,1.12fr)_minmax(0,0.88fr)] lg:gap-14 lg:px-10 lg:pt-16 lg:pb-24">
-            <div className="flex min-w-0 flex-col gap-7">
-              <h1 className="display text-[3.4rem] sm:text-[5.25rem] lg:text-[6rem]">
-                Qué hacer esta semana en tu huerto
-              </h1>
-              <p className="max-w-[46ch] text-[17px] leading-relaxed text-foreground/75 sm:text-[19px]">
-                Poda, riego y fertilización para tus frutales, calculados para tu comuna, tu suelo y tus heladas.
-              </p>
+          {/* ── Primer viewport y recorrido: el año del duraznero, guiado por el scroll ── */}
+          <RecorridoEstaciones
+            capitulos={capitulos}
+            ventanas={ventanasDe(tiraDurazno.meses)}
+            riego={riego}
+            tira={tiraDurazno.meses}
+            diaHoy={diaDelAnio(hoy)}
+            especie={{
+              nombre: durazno.nombre,
+              slug: durazno.slug,
+              grupo: durazno.grupo,
+              foto: durazno.imagen ?? null,
+            }}
+            isAuthenticated={isAuthenticated}
+          >
+            <h1 className="display text-[3.4rem] sm:text-[5.25rem] lg:text-[6rem]">
+              Qué hacer esta semana en tu huerto
+            </h1>
+            <p className="max-w-[46ch] text-[17px] leading-relaxed text-foreground/75 sm:text-[19px]">
+              Poda, riego y fertilización para tus frutales, calculados para tu comuna, tu suelo y tus heladas.
+            </p>
 
-              <ZoneWidget isAuthenticated={isAuthenticated} />
+            <ZoneWidget isAuthenticated={isAuthenticated} />
 
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
-                <Button size="lg" variant="ink" render={<Link href={isAuthenticated ? "/huerto" : "/registro"} />}>
-                  {isAuthenticated ? "Ir a mi huerto" : "Crear mi huerto gratis"}
-                  <ArrowRight data-icon="inline-end" />
-                </Button>
-                {!isAuthenticated ? (
-                  <p className="text-[13px] text-muted-foreground">
-                    Gratis con 3 cultivos · Sin tarjeta · Desde $9.990/mes si necesitas más
-                  </p>
-                ) : null}
-              </div>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
+              <Button size="lg" variant="ink" render={<Link href={isAuthenticated ? "/huerto" : "/registro"} />}>
+                {isAuthenticated ? "Ir a mi huerto" : "Crear mi huerto gratis"}
+                <ArrowRight data-icon="inline-end" />
+              </Button>
+              {!isAuthenticated ? (
+                <p className="text-[13px] text-muted-foreground">
+                  Gratis con 3 cultivos · Sin tarjeta · Desde $9.990/mes si necesitas más
+                </p>
+              ) : null}
             </div>
-
-            {/* El sobre del duraznero: foto al frente, calendario al reverso */}
-            <article className="flex min-w-0 flex-col gap-0 lg:pt-2" aria-label="Ejemplo: sobre del duraznero">
-              <Link
-                href={`/especies/${durazno.slug}`}
-                className="group relative block aspect-[5/4] overflow-hidden rounded-t-[2rem] bg-stage outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:aspect-[4/3.4]"
-              >
-                {durazno.imagen ? (
-                  <Image
-                    src={durazno.imagen}
-                    alt={`${durazno.nombre}, fruta entera con hoja`}
-                    fill
-                    loading="eager"
-                    sizes="(min-width: 1024px) 40vw, 92vw"
-                    className="object-contain p-[10%] mix-blend-multiply dark:mix-blend-normal transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03] motion-reduce:transition-none"
-                  />
-                ) : null}
-                <span className="display absolute top-5 left-6 text-4xl tabular-nums">{String(numeroDe(durazno.slug)).padStart(2, "0")}</span>
-                <span className="absolute top-5 right-5 rounded-full bg-background px-3 py-1.5 text-[12px] font-semibold">
-                  Muestra gratis
-                </span>
-              </Link>
-              <div className="rounded-b-[2rem] border border-t-0 border-border bg-background px-5 pt-5 pb-6 sm:px-7">
-                <div className="flex items-start justify-between gap-4">
-                  <div className="min-w-0">
-                    <h2 className="font-heading text-2xl font-bold tracking-tight">{durazno.nombre}</h2>
-                    <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] text-muted-foreground">
-                      {durazno.grupo} · {durazno.dificultad}
-                      <span className="inline-flex h-6 items-center rounded-full border border-input px-2.5 text-[12px] font-semibold text-foreground">
-                        Zona central
-                      </span>
-                    </p>
-                  </div>
-                  <Link href={`/especies/${durazno.slug}`} className="inline-flex shrink-0 items-center gap-1 pt-1 text-[14px] font-semibold text-primary hover:underline">
-                    Ficha
-                    <ArrowRight className="size-4" aria-hidden />
-                  </Link>
-                </div>
-                <TiraMeses className="mt-5" meses={tiraDurazno.meses} mesActual={mesActual} />
-                <dl className="mt-4 grid grid-cols-3 gap-3 border-t border-border pt-4 text-[13px]">
-                  {[
-                    ["Poda", tiraDurazno.poda],
-                    ["Flor", tiraDurazno.flor],
-                    ["Cosecha", tiraDurazno.cosecha],
-                  ].map(([k, v]) => (
-                    <div key={k}>
-                      <dt className="text-muted-foreground">{k}</dt>
-                      <dd className="font-semibold">{v ?? "—"}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </div>
-            </article>
-          </section>
+          </RecorridoEstaciones>
 
           {/* ── Catálogo: la alineación de sobres ── */}
           <section className="border-t border-border py-16 sm:py-24" aria-labelledby="catalogo">
