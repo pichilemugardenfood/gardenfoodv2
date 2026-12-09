@@ -35,7 +35,7 @@ function useCatalogosAlAbrir(): { comunas: ComunaCatalogo[] | null; zonas: ZonaC
     const supabase = createClient();
     void supabase
       .from("dim_comunas")
-      .select("comuna, region, zona_agro_id, zona_riego_id, macrozona_id")
+      .select("comuna, region, zona_agro_id, zona_riego_id")
       .then(({ data }) => {
         if (!active || !data) return;
         setComunas(
@@ -47,7 +47,6 @@ function useCatalogosAlAbrir(): { comunas: ComunaCatalogo[] | null; zonas: ZonaC
             // Norte como si fuera su zona. Ver `catalogo.ts`.
             zonaId: r.zona_agro_id == null ? null : Number(r.zona_agro_id),
             zonaRiegoId: (r.zona_riego_id as string) || "C1",
-            macrozonaId: (r.macrozona_id as string) || "",
             zonaAgroId: String(r.zona_agro_id ?? ""),
           })),
         );

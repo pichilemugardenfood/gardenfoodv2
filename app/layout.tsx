@@ -134,7 +134,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           // de claro en cada carga.
           nonce={nonce}
         >
-          <BaseAgro datos={vigente.base?.datos ?? null} firma={vigente.base?.firma ?? null} contenido={vigente.contenido}>
+          <BaseAgro datos={vigente.base?.datos ?? null} firma={vigente.base?.firma ?? null} contenido={vigente.contenido} fertilizacion={vigente.fertilizacion}>
             {children}
           </BaseAgro>
         </ThemeProvider>

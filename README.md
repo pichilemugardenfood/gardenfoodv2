@@ -110,13 +110,13 @@ Para ver el esquema completo e interactivo, abre `/esquema` en la app. Se regene
 
 #### 1. Geografía y clima
 
-La ubicación de un usuario es **solo su comuna**. La región, la zona agroclimática, la macrozona y la zona de riego se derivan siempre de `dim_comunas`; no se guardan en los perfiles ni en los huertos.
+La ubicación de un usuario es **solo su comuna**. La región, la zona agroclimática y la zona de riego se derivan de `dim_comunas`, y la macrozona de su región (`dim_regiones`). Nada de eso se guarda en los perfiles ni en los huertos.
 
 ```mermaid
 erDiagram
     dim_regiones ||--o{ dim_comunas : "region"
     dim_regiones ||--o{ dim_zonas_agro : "region"
-    dim_macrozonas ||--o{ dim_comunas : "macrozona_id"
+    dim_macrozonas ||--o{ dim_regiones : "macrozona_id"
     dim_zonas_agro ||--o{ dim_comunas : "zona_agro_id"
     dim_zonas_riego ||--o{ dim_comunas : "zona_riego_id"
     dim_zonas_agro ||--|| fact_clima_zona : "zona_agro_id"
@@ -125,7 +125,6 @@ erDiagram
         text comuna_id PK
         text comuna UK "nombre oficial; lo referencian perfiles y huertos"
         text region FK
-        text macrozona_id FK
         int zona_agro_id FK
         text zona_riego_id FK
         float lat
@@ -135,10 +134,12 @@ erDiagram
         text region PK "nombre oficial"
         text nombre_corto "el que se muestra"
         int orden "de norte a sur"
+        text macrozona_id FK "todas sus comunas comparten macrozona"
     }
     dim_macrozonas {
         text macrozona_id PK "NOR VAL RM CSU TRA SUR"
         text macrozona
+        int orden
         numeric factor_n "factores de fertilización"
     }
     dim_zonas_agro {
@@ -252,7 +253,48 @@ erDiagram
     }
 ```
 
-#### 3. Calculadora de riego
+#### 3. Guía de fertilización
+
+Programas de abono por especie, macrozona y método (al suelo o por goteo), en tres momentos del año. La dosis es para un árbol adulto y se ajusta por edad (`dim_edad_nutricion`) y por la cosecha del usuario respecto de la típica (`dim_especies.rendimiento_ref_kg_pl`). Las cucharadas se calculan con el peso de cada fertilizante (`cat_fert_casero`).
+
+```mermaid
+erDiagram
+    dim_especies ||--o{ fact_fert_programa : "especie_id"
+    dim_macrozonas ||--o{ fact_fert_programa : "macrozona_id"
+    dim_especies ||--o{ fact_fenologia : "especie_id"
+    dim_macrozonas ||--o{ fact_fenologia : "macrozona_id"
+
+    fact_fert_programa {
+        text especie_id FK
+        text macrozona_id FK
+        text sistema "SUELO o GOTEO"
+        int periodo_n "1 a 3"
+        text meses
+        int cada_dias
+        text n_producto "y gramos por nutriente: Ca Mg K P N"
+    }
+    fact_fenologia {
+        text especie_id FK
+        text macrozona_id FK
+        text meses_despierta
+        int veces_ano_suelo
+        text nota_fertilizacion
+    }
+    cat_fert_casero {
+        text producto PK
+        int g_por_cucharada
+    }
+    dim_edad_nutricion {
+        text edad_nutricion_id PK "PLA FOR ADU"
+        numeric factor_nutricion
+    }
+    dim_especies {
+        text especie_id PK
+        numeric rendimiento_ref_kg_pl "cosecha típica"
+    }
+```
+
+#### 4. Calculadora de riego
 
 Los litros y la frecuencia salen de cruzar la especie (por mes o por etapa) con factores de catálogo: suelo, zona de riego, edad del árbol y humedad.
 
@@ -293,7 +335,7 @@ erDiagram
     }
 ```
 
-#### 4. Usuarios
+#### 5. Usuarios
 
 Todo cuelga de `auth.users`, y al borrar el usuario se borra en cascada. Las especies se referencian por `dim_especies.alias_riego` y las comunas por `dim_comunas.comuna`, siempre con llave foránea.
 
@@ -376,8 +418,8 @@ flowchart LR
     BD -- "pnpm datos:comprobar<br/>y auditoría (CI diario)" --> CI{¿Coinciden?}
 ```
 
-- **Lectura:** `lib/agronomy/base-lectura.ts` (viabilidad y comunas), `contenido-lectura.ts` (fichas, fenología y consejos) y `especies-lectura.ts` (catálogo). Las usan tanto el servidor como el generador, así que la app y la copia de respaldo no pueden divergir.
-- **Copias de respaldo:** `base.generado.ts`, `contenido.generado.ts` y `especies.generado.ts`. No se editan a mano.
+- **Lectura:** `lib/agronomy/base-lectura.ts` (viabilidad, comunas y regiones), `contenido-lectura.ts` (fichas, fenología y consejos), `fertilizacion-lectura.ts` (guía de fertilización) y `especies-lectura.ts` (catálogo). Las usan tanto el servidor como el generador, así que la app y la copia de respaldo no pueden divergir.
+- **Copias de respaldo:** `base.generado.ts`, `contenido.generado.ts`, `especies.generado.ts` y `fertilizacion.generado.ts`. No se editan a mano. Solo se cargan en las páginas que las usan: el proveedor del layout raíz guarda lo que llega del servidor en `vigente.ts`, que no las importa.
 - **CI:** el job `datos` falla si una copia no coincide con la base, o si la auditoría encuentra una especie viable en una zona donde el clima la descarta.
 
 #### Reglas para no volver a desnormalizar
@@ -403,9 +445,8 @@ Excepciones deliberadas, que no deben multiplicarse:
 
 Lo que la app lee está normalizado y el CI lo comprueba. Quedan estos pendientes:
 
-- **La guía de fertilización sale de un JSON en el código** (`supabase/fertilizacion_seed.json`, de 600 KB) y no de `fact_fert_programa`, `cat_fert_casero` ni `dim_edad_nutricion`. Los datos coinciden; falta cambiar la lectura (fase 5b).
 - **Viabilidad en dos niveles:** `fact_fenologia.viable` (macrozona) y `fact_viabilidad_zona` (zona). La auditoría vigila que sean coherentes.
-- **Zona y macrozona en el código:** `MACROZONA_MAP` y el mapeo de regiones de la guía de fertilización. La zona 12 abarca comunas de dos macrozonas, así que no se puede derivar de la zona sola.
+- **Zona → macrozona en el código:** `MACROZONA_MAP`, que usa la fenología de la ficha cuando solo se conoce la zona. La zona 12 abarca comunas de dos macrozonas, así que no se puede derivar de la zona sola.
 - **Llaves `clave` de texto concatenado** (por ejemplo `especie_id|mes_n`) en algunas tablas `fact_*`, en vez de una llave compuesta. Hoy son coherentes en todas las filas.
 
 ## Scripts

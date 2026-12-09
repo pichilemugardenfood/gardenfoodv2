@@ -14,6 +14,6 @@ export interface DatosBase {
   viabilidad: Record<string, Record<number, [Viabilidad, string]>>;
   /** [comuna, región, zona agroclimática, lat, lng], ordenadas por nombre */
   comunas: [string, string, number, number, number][];
-  /** [nombre oficial, nombre corto], de norte a sur */
-  regiones: [string, string][];
+  /** [nombre oficial, nombre corto, macrozona_id], de norte a sur */
+  regiones: [string, string, string][];
 }
