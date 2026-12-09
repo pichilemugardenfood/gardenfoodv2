@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Check, Droplets, FlaskConical, ShieldCheck } from "lucide-react";
 
@@ -14,22 +13,33 @@ import {
   semanaDe,
   type VentanasFenologia,
 } from "@/lib/landing/fenologia3d";
+import { PARADAS, anclasDe, puntoDeVideo, ritmoDe } from "@/lib/landing/recorrido-video";
 import type { MarcaMes } from "@/lib/landing/tira";
 import { cn } from "@/lib/utils";
-import type { EscenaEstaciones } from "./escena";
 
 /**
- * El primer tramo de la portada: un huerto de durazneros a pantalla completa.
+ * El primer tramo de la portada: un huerto de durazneros filmado a pantalla
+ * completa.
  *
- * La escena 3D queda fija detrás y ocupa toda la ventana. Encima pasa el
+ * La cinta queda fija detrás y ocupa toda la ventana. Encima pasa el
  * contenido: primero el titular con el buscador de comuna y después una
  * tarjeta por mes, empezando por el de hoy. El scroll es el calendario: al
- * bajar avanza el día, la cámara rodea el árbol y el huerto florece, da
- * fruto, bota la hoja y se poda en las fechas que la base tiene para él.
+ * bajar avanza el día y la cinta se mueve hasta el punto del año que le toca,
+ * según las fechas de poda, flor y cosecha que la base tiene para el árbol.
+ *
+ * Son seis clips encadenados (cada uno termina en el cuadro donde empieza el
+ * siguiente) y una foto fija por parada. La foto se ve de inmediato; los
+ * clips se bajan después, empezando por el de hoy. Con ahorro de datos o
+ * movimiento reducido quedan solo las fotos.
  *
  * Las tarjetas son HTML normal que fluye con la página: no se secuestra el
- * scroll y todo se puede leer sin el 3D.
+ * scroll y todo se puede leer sin el video.
  */
+
+const MEDIOS = "/landing/recorrido";
+const N = PARADAS.length;
+/** Diferencia más corta entre dos puntos de una cinta que da la vuelta. */
+const vuelta = (a: number, b: number) => ((((a - b) % N) + N + N / 2) % N) - N / 2;
 
 export type CapituloMes = {
   /** Mes del calendario, 0–11. */
@@ -48,8 +58,6 @@ type Props = {
   /** Los doce meses, ya ordenados desde el mes actual. */
   capitulos: CapituloMes[];
   ventanas: VentanasFenologia;
-  /** Intensidad de riego por mes del calendario (0–11). */
-  riego: number[];
   tira: MarcaMes[];
   /** Día del año de hoy (0–364). */
   diaHoy: number;
@@ -67,17 +75,20 @@ export function RecorridoEstaciones({
   children,
   capitulos,
   ventanas,
-  riego,
   tira,
   diaHoy,
   especie,
   isAuthenticated,
 }: Props) {
-  const lienzo = useRef<HTMLCanvasElement>(null);
   const escenario = useRef<HTMLDivElement>(null);
   const lista = useRef<HTMLOListElement>(null);
-  const escena = useRef<EscenaEstaciones | null>(null);
-  const [lista3d, setLista3d] = useState(false);
+  /** Punto de la cinta que pide el scroll: clip + avance, 0–6. */
+  const meta = useRef(0);
+  const [foto, setFoto] = useState(() => {
+    const p = puntoDeVideo(diaHoy, ventanas);
+    return (p.clip + (ritmoDe(p.clip, p.t) < 0.5 ? 0 : 1)) % N;
+  });
+  const [clipVisto, setClipVisto] = useState(-1);
   const [activo, setActivo] = useState(0);
   const [semana, setSemana] = useState(() => semanaDe(diaHoy));
 
@@ -92,6 +103,7 @@ export function RecorridoEstaciones({
       return medio > diaHoy ? medio : medio + DIAS_ANIO;
     });
     dias.push(diaHoy + DIAS_ANIO);
+    const anclas = anclasDe(ventanas);
 
     let cuadro = 0;
     const medir = () => {
@@ -114,7 +126,10 @@ export function RecorridoEstaciones({
       }
       const i = Math.min(dias.length - 2, Math.floor(pos));
       const dia = dias[i] + (dias[i + 1] - dias[i]) * (pos - i);
-      escena.current?.fijar(dia, pos / total, Math.max(0, pos - (total - 1)));
+      const p = puntoDeVideo(dia, ventanas, anclas);
+      const r = ritmoDe(p.clip, p.t);
+      meta.current = p.clip + r;
+      setFoto((p.clip + (r < 0.5 ? 0 : 1)) % N);
       setActivo(Math.round(pos));
       setSemana(semanaDe(dia));
     };
@@ -129,38 +144,85 @@ export function RecorridoEstaciones({
       window.removeEventListener("resize", pedir);
       if (cuadro) cancelAnimationFrame(cuadro);
     };
-  }, [capitulos, diaHoy, total, lista3d]);
+  }, [capitulos, diaHoy, total, ventanas]);
 
-  // Three.js se carga aparte, cuando el escenario está por verse.
+  // Los clips: se bajan de a uno, el más cercano primero, y se mueven al
+  // punto que pide el scroll con un poco de inercia.
   useEffect(() => {
-    const canvas = lienzo.current;
     const caja = escenario.current;
-    if (!canvas || !caja) return;
+    if (!caja) return;
+    const nav = navigator as Navigator & { connection?: { saveData?: boolean } };
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || nav.connection?.saveData) return;
+
+    const videos = Array.from(caja.querySelectorAll<HTMLVideoElement>("video[data-clip]"));
+    const listos = videos.map(() => false);
     let cancelado = false;
-    let creada: EscenaEstaciones | null = null;
+    let empezado = false;
+    let enPantalla = false;
+    let cuadro = 0;
+    let actual = meta.current;
+    let visto = -1;
+
+    const bajar = async () => {
+      while (!cancelado) {
+        const aqui = Math.floor(meta.current) % N;
+        // Primero el clip en que está el visitante, luego los que siguen.
+        const i = videos
+          .map((_, k) => k)
+          .filter((k) => !listos[k] && !videos[k].dataset.fallo)
+          .sort((a, b) => ((a - aqui + N) % N) - ((b - aqui + N) % N))[0];
+        if (i === undefined) return;
+        const v = videos[i];
+        const ok = await new Promise<boolean>((resolver) => {
+          v.addEventListener("loadeddata", () => resolver(true), { once: true });
+          v.addEventListener("error", () => resolver(false), { once: true });
+          v.preload = "auto";
+          v.src = v.dataset.src ?? "";
+          v.load();
+        });
+        if (cancelado) return;
+        if (!ok) {
+          v.dataset.fallo = "1";
+          continue;
+        }
+        // En iOS un video no acepta saltos hasta que se reprodujo una vez.
+        await v.play().catch(() => {});
+        v.pause();
+        listos[i] = true;
+      }
+    };
+
+    const pintar = () => {
+      cuadro = enPantalla ? requestAnimationFrame(pintar) : 0;
+      actual = (actual + vuelta(meta.current, actual) * 0.14 + N) % N;
+      const clip = Math.min(N - 1, Math.floor(actual));
+      const v = videos[clip];
+      if (!listos[clip] || !Number.isFinite(v.duration)) {
+        if (visto !== -1) setClipVisto((visto = -1));
+        return;
+      }
+      const t = (actual - clip) * (v.duration - 0.05);
+      if (!v.seeking && Math.abs(v.currentTime - t) > 0.02) v.currentTime = t;
+      // El vecino queda parado en el cuadro de empalme, para que el cambio no se note.
+      const sig = (clip + 1) % N;
+      if (listos[sig] && !videos[sig].seeking && videos[sig].currentTime > 0.02) videos[sig].currentTime = 0;
+      const ant = (clip + N - 1) % N;
+      const fin = videos[ant].duration - 0.05;
+      if (listos[ant] && !videos[ant].seeking && Math.abs(videos[ant].currentTime - fin) > 0.02) {
+        videos[ant].currentTime = fin;
+      }
+      if (visto !== clip && v.readyState >= 2) setClipVisto((visto = clip));
+    };
 
     const visible = new IntersectionObserver(
       ([entrada]) => {
-        creada?.activar(entrada.isIntersecting);
-        if (!entrada.isIntersecting || creada || cancelado) return;
-        void import("./escena").then(({ crearEscena }) => {
-          if (cancelado || creada) return;
-          const nav = navigator as Navigator & { deviceMemory?: number };
-          const lite =
-            window.innerWidth < 768 || (nav.hardwareConcurrency ?? 8) <= 4 || (nav.deviceMemory ?? 8) <= 4;
-          try {
-            creada = crearEscena(canvas, {
-              ventanas,
-              riego,
-              lite,
-              quieta: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-            });
-            escena.current = creada;
-            setLista3d(true);
-          } catch {
-            // Sin WebGL queda la foto de estudio: el contenido no depende del 3D.
-          }
-        });
+        enPantalla = entrada.isIntersecting;
+        if (!enPantalla) return;
+        if (!empezado) {
+          empezado = true;
+          void bajar();
+        }
+        if (!cuadro) cuadro = requestAnimationFrame(pintar);
       },
       { rootMargin: "200px" },
     );
@@ -168,10 +230,13 @@ export function RecorridoEstaciones({
     return () => {
       cancelado = true;
       visible.disconnect();
-      creada?.destruir();
-      escena.current = null;
+      if (cuadro) cancelAnimationFrame(cuadro);
+      for (const v of videos) {
+        v.removeAttribute("src");
+        v.load();
+      }
     };
-  }, [ventanas, riego]);
+  }, []);
 
   const enCierre = activo >= total;
   const capActivo = capitulos[Math.min(activo, total - 1)];
@@ -185,36 +250,44 @@ export function RecorridoEstaciones({
           ref={escenario}
           className="sticky top-14 h-[calc(100svh-3.5rem)] overflow-hidden bg-stage sm:top-16 sm:h-[calc(100svh-4rem)]"
         >
-          {especie.foto ? (
-            <div
+          {PARADAS.map((p, i) => (
+            // eslint-disable-next-line @next/next/no-img-element -- fondo decorativo a sangre; next/image no aporta con seis fotos apiladas
+            <img
+              key={p}
+              src={`${MEDIOS}/${p}.webp`}
+              alt=""
+              decoding="async"
+              loading={i === foto ? "eager" : "lazy"}
+              fetchPriority={i === foto ? "high" : "auto"}
               className={cn(
-                "absolute inset-x-0 top-0 h-[55%] transition-opacity duration-700 motion-reduce:transition-none lg:inset-y-0 lg:right-0 lg:left-auto lg:h-auto lg:w-[44%]",
-                lista3d && "opacity-0",
+                "absolute inset-0 size-full object-cover object-[62%_50%] transition-opacity duration-700 motion-reduce:transition-none lg:object-center",
+                i === foto ? "opacity-100" : "opacity-0",
               )}
-            >
-              <Image
-                src={especie.foto}
-                alt=""
-                fill
-                priority
-                sizes="(min-width: 1024px) 44vw, 100vw"
-                className="object-contain p-[18%] mix-blend-multiply dark:mix-blend-normal"
-              />
-            </div>
-          ) : null}
-          <canvas
-            ref={lienzo}
-            aria-hidden
-            className={cn(
-              "absolute inset-0 size-full transition-opacity duration-1000 motion-reduce:transition-none",
-              lista3d ? "opacity-100" : "opacity-0",
-            )}
-          />
+            />
+          ))}
+          {PARADAS.map((p, i) => (
+            <video
+              key={p}
+              data-clip
+              data-src={`${MEDIOS}/${p}.mp4`}
+              muted
+              playsInline
+              preload="none"
+              disablePictureInPicture
+              disableRemotePlayback
+              tabIndex={-1}
+              aria-hidden
+              className={cn(
+                "absolute inset-0 size-full object-cover object-[62%_50%] lg:object-center",
+                i === clipVisto ? "visible" : "invisible",
+              )}
+            />
+          ))}
 
           {/* Contador y calendario: el scroll se lee aquí */}
           <div className="absolute inset-x-4 top-4 flex items-start justify-between gap-3 sm:inset-x-6 lg:inset-x-auto lg:top-8 lg:right-10 lg:w-[22rem] lg:flex-col lg:items-end lg:gap-2">
-            <p className="flex items-baseline gap-2 rounded-full bg-background px-3.5 py-1.5 lg:rounded-none lg:bg-transparent lg:p-0">
-              <span className="display text-2xl tabular-nums lg:text-6xl">Semana {String(semana).padStart(2, "0")}</span>
+            <p className="flex items-baseline gap-2 rounded-full bg-background px-3.5 py-1.5 lg:px-5 lg:py-2">
+              <span className="display text-2xl tabular-nums lg:text-4xl">Semana {String(semana).padStart(2, "0")}</span>
               <span className="text-[13px] font-semibold text-foreground/70 lg:hidden">
                 {esHoy ? "hoy" : capActivo.nombre.toLowerCase()}
               </span>

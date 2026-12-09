@@ -13,7 +13,7 @@ import { RecorridoEstaciones, type CapituloMes } from "@/components/landing/esta
 import { SobreEspecie } from "@/components/marca/SobreEspecie";
 import { CATALOGO } from "@/lib/landing/catalogo";
 import { ESPECIES, esMuestraGratuis, getFicha } from "@/lib/agronomy";
-import { diaDelAnio, intensidadRiego, ventanasDe } from "@/lib/landing/fenologia3d";
+import { diaDelAnio, ventanasDe } from "@/lib/landing/fenologia3d";
 import { tiraDeEspecie } from "@/lib/landing/tira";
 import { asegurarBaseAgro } from "@/lib/agronomy/base-servidor";
 
@@ -39,7 +39,6 @@ export default async function Home() {
   // El calendario mensual del duraznero, tal como está en la base. El recorrido
   // empieza en el mes de hoy y da la vuelta completa al año.
   const calendario = getFicha(durazno.dbKey)?.cal ?? [];
-  const riego = MESES.map((_, i) => intensidadRiego(calendario[i]?.riego));
   const capitulos: CapituloMes[] = MESES.map((_, k) => {
     const mes = (mesActual + k) % 12;
     const c = calendario[mes];
@@ -64,7 +63,6 @@ export default async function Home() {
           <RecorridoEstaciones
             capitulos={capitulos}
             ventanas={ventanasDe(tiraDurazno.meses)}
-            riego={riego}
             tira={tiraDurazno.meses}
             diaHoy={diaDelAnio(hoy)}
             especie={{

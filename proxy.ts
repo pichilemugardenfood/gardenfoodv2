@@ -128,6 +128,6 @@ export async function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     // /propuestas excluido del proxy: wireframes estáticos sin sesión ni CSP-nonce
-    "/((?!_next/static|_next/image|favicon.ico|propuestas(?:/|$)|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|propuestas(?:/|$)|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|mp4)$).*)",
   ],
 };
