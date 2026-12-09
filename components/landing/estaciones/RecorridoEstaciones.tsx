@@ -13,7 +13,7 @@ import {
   semanaDe,
   type VentanasFenologia,
 } from "@/lib/landing/fenologia3d";
-import { PARADAS, anclasDe, puntoDeVideo, ritmoDe } from "@/lib/landing/recorrido-video";
+import { CIERRE, PARADAS, anclasDe, puntoDeVideo, ritmoDe } from "@/lib/landing/recorrido-video";
 import type { MarcaMes } from "@/lib/landing/tira";
 import { cn } from "@/lib/utils";
 
@@ -27,8 +27,9 @@ import { cn } from "@/lib/utils";
  * bajar avanza el día y la cinta se mueve hasta el punto del año que le toca,
  * según las fechas de poda, flor y cosecha que la base tiene para el árbol.
  *
- * Son seis clips encadenados (cada uno termina en el cuadro donde empieza el
- * siguiente) y una foto fija por parada. La foto se ve de inmediato; los
+ * Son diez clips encadenados (cada uno termina en el cuadro donde empieza el
+ * siguiente) y una foto fija por parada. En la última tarjeta entra el cierre:
+ * la cosecha llega a la mesa de la familia. La foto se ve de inmediato; los
  * clips se bajan después, empezando por el de hoy. Con ahorro de datos o
  * movimiento reducido quedan solo las fotos.
  *
@@ -40,6 +41,10 @@ const MEDIOS = "/landing/recorrido";
 const N = PARADAS.length;
 /** Diferencia más corta entre dos puntos de una cinta que da la vuelta. */
 const vuelta = (a: number, b: number) => ((((a - b) % N) + N + N / 2) % N) - N / 2;
+/** Tramo de la última tarjeta en que ya se ve el cierre. */
+const CIERRE_DESDE = 0.3;
+/** Último tramo de cada clip en que se funde con el siguiente, para tapar el empalme. */
+const FUNDIDO = 0.06;
 
 export type CapituloMes = {
   /** Mes del calendario, 0–11. */
@@ -82,13 +87,16 @@ export function RecorridoEstaciones({
 }: Props) {
   const escenario = useRef<HTMLDivElement>(null);
   const lista = useRef<HTMLOListElement>(null);
-  /** Punto de la cinta que pide el scroll: clip + avance, 0–6. */
+  /** Punto de la cinta que pide el scroll: clip + avance. */
   const meta = useRef(0);
+  /** Avance del cierre, 0–1. */
+  const metaCierre = useRef(0);
+  const [verCierre, setVerCierre] = useState(false);
+  const [cierreListo, setCierreListo] = useState(false);
   const [foto, setFoto] = useState(() => {
     const p = puntoDeVideo(diaHoy, ventanas);
     return (p.clip + (ritmoDe(p.clip, p.t) < 0.5 ? 0 : 1)) % N;
   });
-  const [clipVisto, setClipVisto] = useState(-1);
   const [activo, setActivo] = useState(0);
   const [semana, setSemana] = useState(() => semanaDe(diaHoy));
 
@@ -130,6 +138,9 @@ export function RecorridoEstaciones({
       const r = ritmoDe(p.clip, p.t);
       meta.current = p.clip + r;
       setFoto((p.clip + (r < 0.5 ? 0 : 1)) % N);
+      const cierre = Math.max(0, pos - (total - 1));
+      metaCierre.current = Math.max(0, (cierre - CIERRE_DESDE) / (1 - CIERRE_DESDE));
+      setVerCierre(cierre > CIERRE_DESDE);
       setActivo(Math.round(pos));
       setSemana(semanaDe(dia));
     };
@@ -155,13 +166,30 @@ export function RecorridoEstaciones({
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || nav.connection?.saveData) return;
 
     const videos = Array.from(caja.querySelectorAll<HTMLVideoElement>("video[data-clip]"));
+    const final = caja.querySelector<HTMLVideoElement>("video[data-cierre]");
+    let finalListo = false;
+    let actualCierre = 0;
     const listos = videos.map(() => false);
     let cancelado = false;
     let empezado = false;
     let enPantalla = false;
     let cuadro = 0;
     let actual = meta.current;
-    let visto = -1;
+
+    const cargar = async (v: HTMLVideoElement) => {
+      const ok = await new Promise<boolean>((resolver) => {
+        v.addEventListener("loadeddata", () => resolver(true), { once: true });
+        v.addEventListener("error", () => resolver(false), { once: true });
+        v.preload = "auto";
+        v.src = v.dataset.src ?? "";
+        v.load();
+      });
+      if (!ok || cancelado) return false;
+      // En iOS un video no acepta saltos hasta que se reprodujo una vez.
+      await v.play().catch(() => {});
+      v.pause();
+      return true;
+    };
 
     const bajar = async () => {
       while (!cancelado) {
@@ -171,47 +199,52 @@ export function RecorridoEstaciones({
           .map((_, k) => k)
           .filter((k) => !listos[k] && !videos[k].dataset.fallo)
           .sort((a, b) => ((a - aqui + N) % N) - ((b - aqui + N) % N))[0];
-        if (i === undefined) return;
-        const v = videos[i];
-        const ok = await new Promise<boolean>((resolver) => {
-          v.addEventListener("loadeddata", () => resolver(true), { once: true });
-          v.addEventListener("error", () => resolver(false), { once: true });
-          v.preload = "auto";
-          v.src = v.dataset.src ?? "";
-          v.load();
-        });
-        if (cancelado) return;
-        if (!ok) {
-          v.dataset.fallo = "1";
-          continue;
-        }
-        // En iOS un video no acepta saltos hasta que se reprodujo una vez.
-        await v.play().catch(() => {});
-        v.pause();
-        listos[i] = true;
+        if (i === undefined) break;
+        if (await cargar(videos[i])) listos[i] = true;
+        else videos[i].dataset.fallo = "1";
+      }
+      // El cierre va al final: es lo último que se ve.
+      if (!cancelado && final && (await cargar(final))) {
+        finalListo = true;
+        setCierreListo(true);
       }
     };
 
     const pintar = () => {
       cuadro = enPantalla ? requestAnimationFrame(pintar) : 0;
+      if (final && finalListo && Number.isFinite(final.duration)) {
+        actualCierre += (metaCierre.current - actualCierre) * 0.14;
+        const tc = actualCierre * (final.duration - 0.05);
+        if (!final.seeking && Math.abs(final.currentTime - tc) > 0.02) final.currentTime = tc;
+      }
       actual = (actual + vuelta(meta.current, actual) * 0.14 + N) % N;
       const clip = Math.min(N - 1, Math.floor(actual));
+      const sig = (clip + 1) % N;
+      const ant = (clip + N - 1) % N;
       const v = videos[clip];
-      if (!listos[clip] || !Number.isFinite(v.duration)) {
-        if (visto !== -1) setClipVisto((visto = -1));
+      if (!listos[clip] || !Number.isFinite(v.duration) || v.readyState < 2) {
+        // Sin el clip a mano se ven las fotos.
+        for (const otro of videos) otro.style.opacity = "0";
         return;
       }
-      const t = (actual - clip) * (v.duration - 0.05);
+      const avance = actual - clip;
+      const t = avance * (v.duration - 0.05);
       if (!v.seeking && Math.abs(v.currentTime - t) > 0.02) v.currentTime = t;
-      // El vecino queda parado en el cuadro de empalme, para que el cambio no se note.
-      const sig = (clip + 1) % N;
+      // Los vecinos quedan parados en el cuadro de empalme.
       if (listos[sig] && !videos[sig].seeking && videos[sig].currentTime > 0.02) videos[sig].currentTime = 0;
-      const ant = (clip + N - 1) % N;
       const fin = videos[ant].duration - 0.05;
       if (listos[ant] && !videos[ant].seeking && Math.abs(videos[ant].currentTime - fin) > 0.02) {
         videos[ant].currentTime = fin;
       }
-      if (visto !== clip && v.readyState >= 2) setClipVisto((visto = clip));
+      // Al final del clip entra el siguiente fundido encima (o sale este, si
+      // el siguiente está antes en la pila: pasa al cerrar la vuelta).
+      const mezcla = listos[sig] ? Math.max(0, (avance - (1 - FUNDIDO)) / FUNDIDO) : 0;
+      videos.forEach((otro, k) => {
+        let o = 0;
+        if (k === clip) o = sig > clip ? 1 : 1 - mezcla;
+        else if (k === sig && mezcla > 0) o = sig > clip ? mezcla : 1;
+        otro.style.opacity = String(o);
+      });
     };
 
     const visible = new IntersectionObserver(
@@ -231,7 +264,7 @@ export function RecorridoEstaciones({
       cancelado = true;
       visible.disconnect();
       if (cuadro) cancelAnimationFrame(cuadro);
-      for (const v of videos) {
+      for (const v of final ? [...videos, final] : videos) {
         v.removeAttribute("src");
         v.load();
       }
@@ -265,7 +298,7 @@ export function RecorridoEstaciones({
               )}
             />
           ))}
-          {PARADAS.map((p, i) => (
+          {PARADAS.map((p) => (
             <video
               key={p}
               data-clip
@@ -277,12 +310,41 @@ export function RecorridoEstaciones({
               disableRemotePlayback
               tabIndex={-1}
               aria-hidden
-              className={cn(
-                "absolute inset-0 size-full object-cover object-[62%_50%] lg:object-center",
-                i === clipVisto ? "visible" : "invisible",
-              )}
+              className="absolute inset-0 size-full object-cover object-[62%_50%] opacity-0 lg:object-center"
             />
           ))}
+
+          {/* El cierre: entra fundido sobre la cinta en la última tarjeta */}
+          <div
+            className={cn(
+              "absolute inset-0 transition-opacity duration-1000 motion-reduce:transition-none",
+              verCierre ? "opacity-100" : "opacity-0",
+            )}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element -- fondo decorativo a sangre */}
+            <img
+              src={`${MEDIOS}/${CIERRE}.webp`}
+              alt=""
+              decoding="async"
+              loading="lazy"
+              className="absolute inset-0 size-full object-cover object-[35%_50%] lg:object-center"
+            />
+            <video
+              data-cierre
+              data-src={`${MEDIOS}/${CIERRE}.mp4`}
+              muted
+              playsInline
+              preload="none"
+              disablePictureInPicture
+              disableRemotePlayback
+              tabIndex={-1}
+              aria-hidden
+              className={cn(
+                "absolute inset-0 size-full object-cover object-[35%_50%] lg:object-center",
+                cierreListo ? "visible" : "invisible",
+              )}
+            />
+          </div>
 
           {/* Contador y calendario: el scroll se lee aquí */}
           <div className="absolute inset-x-4 top-4 flex items-start justify-between gap-3 sm:inset-x-6 lg:inset-x-auto lg:top-8 lg:right-10 lg:w-[22rem] lg:flex-col lg:items-end lg:gap-2">

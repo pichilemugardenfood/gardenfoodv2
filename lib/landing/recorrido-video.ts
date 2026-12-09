@@ -1,16 +1,34 @@
 import { DIAS_ANIO, tras, type VentanasFenologia } from "@/lib/landing/fenologia3d";
 
 /**
- * El recorrido filmado de la portada: seis paradas del año del frutal y un
+ * El recorrido filmado de la portada: diez paradas del año del frutal y un
  * clip entre cada parada y la siguiente (el último vuelve a la primera).
+ * Aparte va el cierre: la cosecha llega a la mesa de la familia.
  *
  * El video no decide las fechas. Cada parada se ancla a un día del año que
  * sale de las ventanas de la base (poda, flor, cosecha), y el scroll, que ya
  * es un día, se traduce a «qué clip y en qué punto».
  */
 
-export const PARADAS = ["poda", "yema", "flor", "cuaja", "cosecha", "otono"] as const;
+export const PARADAS = [
+  "poda",
+  "pasta",
+  "yema",
+  "flor",
+  "abono",
+  "raleo",
+  "engorde",
+  "cosecha",
+  "postcosecha",
+  "otono",
+] as const;
 export type Parada = (typeof PARADAS)[number];
+
+/** El cierre, fuera del calendario: parte en la parada de la cosecha. */
+export const CIERRE = "familia";
+
+/** Días mínimos entre una parada y la siguiente. */
+const SEPARACION = 4;
 
 /** Día 128 (principios de mayo): cae la hoja. El mismo hito que usa `hitosDe`. */
 const DIA_CAIDA_HOJA = 128;
@@ -25,25 +43,29 @@ export function anclasDe(v: VentanasFenologia): number[] {
   const cosechaMedia = v.cosechaInicio + tras(v.cosechaFin, v.cosechaInicio) / 2;
   const crudas = [
     0,
-    desdePoda(v.florInicio - 22), // yema hinchada, tres semanas antes de abrir
+    SEPARACION, // las heridas se pintan apenas se termina de podar
+    desdePoda(v.florInicio - 10), // yema hinchada, días antes de abrir
     desdePoda(plenaFlor),
-    desdePoda(plenaFlor + 45), // fruto cuajado, momento del raleo
+    desdePoda(plenaFlor + 30), // cae el pétalo, brota la hoja: abono y riego
+    desdePoda(plenaFlor + 62), // fruto cuajado, momento del raleo
+    desdePoda(plenaFlor + 95), // el fruto engorda y empieza a pintar
     desdePoda(cosechaMedia),
+    desdePoda(v.cosechaFin + 25), // árbol sin fruta, todavía verde
     desdePoda(DIA_CAIDA_HOJA),
   ];
   // Una especie con fechas raras no puede desordenar la cinta: cada parada
-  // queda al menos diez días después de la anterior y antes del cierre.
+  // queda al menos unos días después de la anterior y antes del cierre.
   const anclas: number[] = [];
   crudas.forEach((d, i) => {
-    const minimo = i === 0 ? 0 : anclas[i - 1] + 10;
-    const maximo = DIAS_ANIO - 10 * (crudas.length - i);
+    const minimo = i === 0 ? 0 : anclas[i - 1] + SEPARACION;
+    const maximo = DIAS_ANIO - SEPARACION * (crudas.length - i);
     anclas.push(Math.min(maximo, Math.max(minimo, d)));
   });
   return anclas;
 }
 
 export type PuntoVideo = {
-  /** Índice del clip, 0–5: va de la parada `clip` a la siguiente. */
+  /** Índice del clip: va de la parada `clip` a la siguiente. */
   clip: number;
   /** Avance dentro del clip, 0–1. */
   t: number;
@@ -65,20 +87,18 @@ export function puntoDeVideo(dia: number, v: VentanasFenologia, anclas = anclasD
 }
 
 /**
- * Ritmo de cada clip. La cinta no reparte el cambio de estación de forma
- * pareja: en el clip de la cosecha al otoño la hoja amarillea en el primer
- * segundo, cuando en el calendario faltan tres meses. Cada curva dice a qué
- * punto del clip corresponde cada punto del tramo de fechas: pares
- * [avance en fechas, avance en el clip], de 0 a 1 y en orden.
+ * Ritmo de cada clip. Una cinta generada no siempre reparte el cambio de
+ * estación de forma pareja (la hoja puede amarillear en el primer segundo,
+ * cuando en el calendario faltan meses). Cada curva dice a qué punto del clip
+ * corresponde cada punto del tramo de fechas: pares [avance en fechas,
+ * avance en el clip], de 0 a 1 y en orden. Sin curva, el clip avanza parejo.
  *
  * Es propio de estos archivos: al regenerar un clip hay que revisar su curva.
  */
 export const RITMO: Record<number, [number, number][]> = {
-  // Cosecha → otoño: verde y con fruta hasta fines de marzo; el amarillo llega en abril.
-  4: [
-    [0.72, 0.1],
-    [0.9, 0.55],
-  ],
+  // Cosecha → postcosecha: en el clip la fruta se va en el primer tercio, pero
+  // en el calendario la cosecha sigue hasta bien entrado el tramo.
+  7: [[0.6, 0.3]],
 };
 
 /** Avance en fechas (0–1) → avance dentro del clip (0–1), según su curva. */

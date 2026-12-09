@@ -24,31 +24,34 @@ describe("anclas de la cinta", () => {
 
   it("siguen a la base: si la flor se atrasa un mes, su parada también", () => {
     const tarde = ventanasDe(TIRA.map((m, i) => ({ ...m, flor: i === 9 })));
-    expect(anclasDe(tarde)[2] - anclasDe(V)[2]).toBeCloseTo(INICIO_MES[9] - INICIO_MES[8], 0);
+    expect(anclasDe(tarde)[3] - anclasDe(V)[3]).toBeCloseTo(INICIO_MES[9] - INICIO_MES[8], 0);
   });
 
   it("no se desordenan con fechas imposibles", () => {
     const rara = { ...V, florInicio: V.podaCentro + 2, cosechaInicio: V.podaCentro + 3, cosechaFin: V.podaCentro + 4 };
     const a = anclasDe(rara);
-    for (let i = 1; i < a.length; i++) expect(a[i]).toBeGreaterThanOrEqual(a[i - 1] + 10);
-    expect(a[a.length - 1]).toBeLessThanOrEqual(355);
+    for (let i = 1; i < a.length; i++) expect(a[i]).toBeGreaterThan(a[i - 1]);
+    expect(a[a.length - 1]).toBeLessThan(365);
   });
 });
 
 describe("del día al punto de la cinta", () => {
-  it("cada mes cae en el clip de su etapa", () => {
-    expect(puntoDeVideo(medio(6), V).clip).toBe(0); // julio: de la poda a la yema
-    expect(puntoDeVideo(INICIO_MES[8] + 2, V).clip).toBe(1); // abre la flor
-    expect(puntoDeVideo(medio(9), V).clip).toBe(2); // octubre: cae el pétalo, cuaja
-    expect(puntoDeVideo(medio(11), V).clip).toBe(3); // diciembre: el fruto madura
-    expect(puntoDeVideo(medio(2), V).clip).toBe(4); // marzo: tras la cosecha
-    expect(puntoDeVideo(medio(5), V).clip).toBe(5); // junio: hacia la poda
+  it("cada fecha cae en el clip de su etapa", () => {
+    const clipDe = (dia: number) => PARADAS[puntoDeVideo(dia, V).clip];
+    expect(clipDe(V.podaCentro + 1)).toBe("poda"); // recién podado: hacia el pintado
+    expect(clipDe(medio(6) + 10)).toBe("pasta"); // fines de julio: hacia la yema
+    expect(clipDe(INICIO_MES[8] + 2)).toBe("yema"); // abre la flor
+    expect(clipDe(medio(9))).toBe("abono"); // octubre: brota la hoja, cuaja
+    expect(clipDe(medio(11))).toBe("raleo"); // diciembre: el fruto engorda
+    expect(clipDe(medio(1))).toBe("cosecha"); // febrero: se termina de cosechar
+    expect(clipDe(medio(3))).toBe("postcosecha"); // abril: hacia la caída de hoja
+    expect(clipDe(medio(5))).toBe("otono"); // junio: hacia la poda
   });
 
   it("la poda es el empalme: termina el último clip y empieza el primero", () => {
     expect(puntoDeVideo(V.podaCentro, V)).toEqual({ clip: 0, t: 0 });
     const antes = puntoDeVideo(V.podaCentro - 0.01, V);
-    expect(antes.clip).toBe(5);
+    expect(antes.clip).toBe(PARADAS.length - 1);
     expect(antes.t).toBeGreaterThan(0.99);
   });
 
@@ -60,7 +63,7 @@ describe("del día al punto de la cinta", () => {
       let lineal = p.clip + p.t;
       while (lineal < previo - 3) lineal += PARADAS.length;
       expect(lineal).toBeGreaterThanOrEqual(previo - 1e-9);
-      if (previo >= 0) expect(lineal - previo).toBeLessThan(0.2);
+      if (previo >= 0) expect(lineal - previo).toBeLessThan(0.3);
       previo = lineal;
     }
   });
@@ -75,6 +78,12 @@ describe("ritmo de cada clip", () => {
     expect(ritmoDe(0, 0.3)).toBeCloseTo(0.3);
   });
 
+  it("a mediados de febrero, plena cosecha, el árbol sigue con fruta", () => {
+    const p = puntoDeVideo(medio(1), V);
+    expect(PARADAS[p.clip]).toBe("cosecha");
+    expect(ritmoDe(p.clip, p.t)).toBeLessThan(0.3);
+  });
+
   it("toda curva empieza en 0, termina en 1 y nunca retrocede", () => {
     for (const clip of Object.keys(RITMO).map(Number)) {
       expect(ritmoDe(clip, 0)).toBe(0);
@@ -86,11 +95,5 @@ describe("ritmo de cada clip", () => {
         previo = y;
       }
     }
-  });
-
-  it("en febrero, plena cosecha, la cinta sigue en el árbol verde", () => {
-    const p = puntoDeVideo(medio(1), V);
-    expect(p.clip).toBe(4);
-    expect(ritmoDe(p.clip, p.t)).toBeLessThan(0.1);
   });
 });
