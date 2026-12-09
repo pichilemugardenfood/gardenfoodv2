@@ -18,13 +18,29 @@ export async function actualizarUbicacion(comuna: string) {
   } = await supabase.auth.getUser();
   if (!user) return { error: "No autenticado." };
 
-  const { error } = await supabase
+  const { data: actualizadas, error } = await supabase
     .from("perfiles")
     // Región y zona no se guardan: se deducen de la comuna (ubicacionDeComuna).
     .update({ comuna: match.comuna })
-    .eq("id", user.id);
+    .eq("id", user.id)
+    .select("id");
 
   if (error) return { error: "No se pudo actualizar tu ubicación." };
+
+  // Hay cuentas sin fila en perfiles (registradas sin comuna o que nunca
+  // pasaron por /auth/confirm). El update no toca ninguna fila y no da error:
+  // sin esto la app decía «actualizada» sin guardar nada.
+  if (!actualizadas?.length) {
+    if (!user.email) return { error: "No se pudo actualizar tu ubicación." };
+    const nombre = (user.user_metadata as { nombre?: unknown } | null)?.nombre;
+    const { error: errorAlta } = await supabase.from("perfiles").insert({
+      id: user.id,
+      email: user.email,
+      nombre: typeof nombre === "string" ? nombre : "",
+      comuna: match.comuna,
+    });
+    if (errorAlta) return { error: "No se pudo actualizar tu ubicación." };
+  }
 
   revalidatePath("/huerto");
   revalidatePath("/perfil");
@@ -47,16 +63,19 @@ export async function actualizarSuelo(tipoSuelo: string, origen: string) {
   } = await supabase.auth.getUser();
   if (!user) return { error: "No autenticado." };
 
-  const { error } = await supabase
+  const { data: actualizadas, error } = await supabase
     .from("perfiles")
     .update({
       tipo_suelo: tipoSuelo,
       suelo_origen: origen,
       suelo_at: new Date().toISOString(),
     })
-    .eq("id", user.id);
+    .eq("id", user.id)
+    .select("id");
 
   if (error) return { error: "No se pudo guardar tu tipo de suelo." };
+  // Sin perfil no hay dónde guardarlo, y el perfil necesita la comuna.
+  if (!actualizadas?.length) return { error: "Primero elige tu comuna en Perfil." };
 
   revalidatePath("/huerto");
   revalidatePath("/perfil");

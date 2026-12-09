@@ -38,6 +38,18 @@ type GrupoComuna = {
   items: string[];
 };
 
+// Supabase responde en inglés; estos son los rechazos que puede ver quien se registra.
+function mensajeRegistro(raw: string): string {
+  const m = raw.toLowerCase();
+  if (m.includes("rate limit") || m.includes("security purposes")) {
+    return "Hicimos demasiados envíos seguidos. Espera unos minutos y vuelve a intentarlo.";
+  }
+  if (m.includes("password")) return "La contraseña debe tener al menos 6 caracteres.";
+  if (m.includes("email") && m.includes("invalid")) return "Ese correo no parece válido. Revisa la escritura.";
+  if (m.includes("already registered")) return "Ese correo ya tiene una cuenta. Inicia sesión o recupera tu contraseña.";
+  return "No se pudo completar el registro. Intenta de nuevo.";
+}
+
 export default function RegistroPage() {
   const router = useRouter();
   const [nombre, setNombre] = useState("");
@@ -49,6 +61,8 @@ export default function RegistroPage() {
   const [showConsent, setShowConsent] = useState(false);
   const [userId, setUserId] = useState<string | null>(null);
   const [esperandoConfirmacion, setEsperandoConfirmacion] = useState(false);
+  const [cuentaExistente, setCuentaExistente] = useState(false);
+  const [reenvio, setReenvio] = useState<"idle" | "enviando" | "enviado" | "error">("idle");
 
   const grupos: GrupoComuna[] = useMemo(() => {
     const map = new Map<string, string[]>();
@@ -99,7 +113,15 @@ export default function RegistroPage() {
         },
       });
       if (signUpError) {
-        setError(signUpError.message);
+        setError(mensajeRegistro(signUpError.message));
+        return;
+      }
+      // Con la confirmación por correo activa, Supabase no dice si el correo ya
+      // estaba registrado: responde igual que a un registro nuevo, pero sin
+      // identidades y sin enviar ningún correo. Sin este aviso la persona
+      // espera un enlace que nunca va a llegar.
+      if (data.user && (data.user.identities?.length ?? 0) === 0) {
+        setCuentaExistente(true);
         return;
       }
       if (!data.session) {
@@ -122,6 +144,19 @@ export default function RegistroPage() {
     } finally {
       setSubmitting(false);
     }
+  }
+
+  async function reenviarConfirmacion() {
+    setReenvio("enviando");
+    const supabase = createClient();
+    const { error: resendError } = await supabase.auth.resend({
+      type: "signup",
+      email,
+      options: {
+        emailRedirectTo: `${window.location.origin}/auth/confirm?next=${encodeURIComponent(nextActual())}`,
+      },
+    });
+    setReenvio(resendError ? "error" : "enviado");
   }
 
   function handleConsentDone() {
@@ -147,7 +182,35 @@ export default function RegistroPage() {
           </div>
         </CardHeader>
         <CardContent className="flex flex-col gap-5">
-          {esperandoConfirmacion ? (
+          {cuentaExistente ? (
+            <>
+              <Alert className="rounded-xl">
+                <User className="size-4" aria-hidden />
+                <AlertTitle>Ese correo ya tiene una cuenta</AlertTitle>
+                <AlertDescription>
+                  <strong>{email}</strong> ya está registrado, así que no enviamos un correo nuevo.
+                  Inicia sesión con tu contraseña o pide una nueva si no la recuerdas.
+                </AlertDescription>
+              </Alert>
+              <Button className="h-11 w-full rounded-full" render={<Link href="/login" />}>
+                Iniciar sesión
+                <ArrowRight data-icon="inline-end" />
+              </Button>
+              <Button variant="outline" className="h-11 w-full rounded-full" render={<Link href="/recuperar" />}>
+                Recuperar contraseña
+              </Button>
+              <Button
+                variant="ghost"
+                className="h-11 w-full rounded-full"
+                onClick={() => {
+                  setCuentaExistente(false);
+                  setEmail("");
+                }}
+              >
+                Usar otro correo
+              </Button>
+            </>
+          ) : esperandoConfirmacion ? (
             <>
               <Alert className="rounded-xl">
                 <Mail className="size-4" aria-hidden />
@@ -161,6 +224,23 @@ export default function RegistroPage() {
                 Ya confirmé — iniciar sesión
                 <ArrowRight data-icon="inline-end" />
               </Button>
+              <Button
+                variant="ghost"
+                className="h-11 w-full rounded-full"
+                disabled={reenvio === "enviando" || reenvio === "enviado"}
+                onClick={reenviarConfirmacion}
+              >
+                {reenvio === "enviado"
+                  ? "Correo reenviado"
+                  : reenvio === "enviando"
+                    ? "Reenviando…"
+                    : "¿No llegó? Reenviar correo"}
+              </Button>
+              {reenvio === "error" ? (
+                <p className="text-center text-[13px] text-destructive">
+                  No pudimos reenviarlo ahora. Espera unos minutos y vuelve a intentarlo.
+                </p>
+              ) : null}
             </>
           ) : (
           <>
