@@ -1,5 +1,6 @@
 "use client";
 
+import { Skeleton } from "@/components/ui/skeleton";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -171,7 +172,11 @@ export default function AdminSponsorshipsPage() {
         <CardContent className="flex flex-col gap-4">
           {error ? <p className="text-sm text-destructive">{error}</p> : null}
           {loading ? (
-            <p className="text-sm text-muted-foreground">Cargando…</p>
+            <div className="flex flex-col gap-2" aria-busy="true" aria-label="Cargando patrocinios">
+              {[0, 1, 2].map((i) => (
+                <Skeleton key={i} className="h-[62px] rounded-lg" />
+              ))}
+            </div>
           ) : (
             <ul className="flex flex-col gap-2">
               {sponsorships.map((sponsorship) => (

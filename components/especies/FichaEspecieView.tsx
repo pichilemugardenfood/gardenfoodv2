@@ -381,9 +381,9 @@ function CalculoRiego({ dbKey, especieNombre, sueloId, zonaRiegoId, onVerSuelo }
           <div className="flex flex-1 flex-col gap-1 text-sm sm:border-l sm:pl-4">
             <span className="inline-flex items-start gap-1.5 font-semibold"><Droplets className="mt-0.5 size-4 shrink-0 text-primary" /> Cálculo ajustado a suelo {suelo.nombre.toLowerCase()} (×{String(suelo.factor).replace(".", ",")}){edad ? ` y a un árbol ${edad.nombre.toLowerCase()}` : ""} (×{String(edad.factorLitros).replace(".", ",")})</span>
             <span className="text-xs text-muted-foreground">Zona {zonaRiego?.nombre.toLowerCase() ?? "valle central"} · frecuencia ÷{String(zonaRiego.factorClima).replace(".", ",")} · <Link href="/perfil" className="underline underline-offset-2">cambiar comuna en tu perfil</Link></span>
-            <button type="button" onClick={onVerSuelo} className="w-fit text-xs font-medium text-primary underline underline-offset-2">
-              Cambiar tipo de suelo
-            </button>
+            <Button type="button" variant="outline" size="sm" className="mt-1 w-fit" onClick={onVerSuelo}>
+              <Layers data-icon="inline-start" /> Cambiar tipo de suelo
+            </Button>
           </div>
         ) : (
           <div className="flex flex-1 flex-col gap-1 text-sm sm:border-l sm:pl-4">
@@ -400,7 +400,7 @@ function CalculoRiego({ dbKey, especieNombre, sueloId, zonaRiegoId, onVerSuelo }
         const baseFreq = f.diasMin === f.diasMax ? `Cada ${f.diasMin} días` : `Cada ${f.diasMin}–${f.diasMax} días`;
         const freqAjustada = `Cada ${f.cadaDias} días`;
         return (
-          <Card key={f.mes} className={cn("flex flex-col rounded-2xl transition-colors hover:border-foreground/40", active && "border-primary/40 ring-1 ring-primary/10")}>
+          <Card key={f.mes} className={cn("flex flex-col rounded-2xl", active && "border-primary/40 ring-1 ring-primary/10")}>
             <CardHeader className="pb-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <Badge variant={active ? "default" : "secondary"} className="rounded-full text-[11px]">{f.etapa}</Badge>

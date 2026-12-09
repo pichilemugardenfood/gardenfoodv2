@@ -1,5 +1,6 @@
 "use client";
 
+import { Skeleton } from "@/components/ui/skeleton";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -54,7 +55,13 @@ export function UserDetail({ userId, email }: { userId: string; email: string })
       {open ? (
         <Card>
           <CardContent className="pt-4 flex flex-col gap-3 text-sm">
-            {loading ? <span>Cargando...</span> : detail ? (
+            {loading ? (
+              <div className="flex flex-col gap-2" aria-busy="true" aria-label="Cargando huerto">
+                {[0, 1, 2, 3].map((i) => (
+                  <Skeleton key={i} className="h-4 w-3/4" />
+                ))}
+              </div>
+            ) : detail ? (
               <>
                 <div>Cultivos: {detail.cultivos.length} {detail.cultivos.map((c) => c.especie).join(", ") || "—"}</div>
                 <div>Tareas: {detail.tareas.length} ({detail.tareas.filter((t)=>t.estado==="pendiente").length} pend)</div>

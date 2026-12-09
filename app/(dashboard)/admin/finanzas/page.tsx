@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { PageHeader } from "@/components/layout/PageHeader";
 import { isAdmin } from "@/lib/auth/admin";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -30,10 +31,7 @@ export default async function AdminFinanzasPage({ searchParams }: { searchParams
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="font-heading text-2xl font-semibold">Finanzas</h1>
-        <p className="text-sm text-muted-foreground">MRR {formatCLP(total)} · suscripciones por plan/estado</p>
-      </div>
+      <PageHeader titulo="Finanzas" descripcion={`MRR ${formatCLP(total)} · suscripciones por plan/estado`} />
       <Card>
         <CardHeader><CardTitle>MRR por tier</CardTitle></CardHeader>
         <CardContent className="flex flex-wrap gap-2">

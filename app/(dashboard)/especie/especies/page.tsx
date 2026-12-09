@@ -1,4 +1,5 @@
 
+import { claseBajadaPagina, claseTituloPagina } from "@/components/layout/PageHeader";
 import { Badge } from "@/components/ui/badge";
 import {
   ESPECIES,
@@ -48,10 +49,8 @@ export default async function EspeciesIndex() {
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-1.5">
-        <h1 className="font-heading text-2xl font-semibold tracking-tight sm:text-[1.9rem]">
-          Cuidados por especie
-        </h1>
-        <p className="max-w-2xl text-sm text-muted-foreground">
+        <h1 className={claseTituloPagina}>Cuidados por especie</h1>
+        <p className={claseBajadaPagina}>
           La guía de fertilización casera del socio (base INIA, Boletín 426) adaptada a tu región:
           qué se aplica en cada estación, en cucharadas y tazas, según tu zona y método de riego.
         </p>

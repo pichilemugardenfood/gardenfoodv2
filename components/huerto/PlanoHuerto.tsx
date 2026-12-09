@@ -1,5 +1,6 @@
 "use client";
 
+import { useConfirmar } from "@/components/ui/confirm-dialog";
 import { useEffect, useId, useMemo, useRef, useState, useTransition } from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
@@ -41,7 +42,9 @@ type Modo = "2d" | "3d";
 
 const PlanoHuerto3D = dynamic(
   () => import("@/components/huerto/PlanoHuerto3D").then((m) => m.PlanoHuerto3D),
-  { ssr: false, loading: () => <p className="text-xs text-muted-foreground">Cargando 3D…</p> },
+  // El contenedor ya tiene el alto del lienzo; el placeholder lo llena con
+  // un pulso sobre el mismo fondo oscuro en vez de un texto suelto arriba.
+  { ssr: false, loading: () => <div className="absolute inset-0 animate-pulse bg-white/5" aria-busy="true" aria-label="Cargando vista 3D" /> },
 );
 
 const TEXTURA_TIERRA = `url("data:image/svg+xml,${encodeURIComponent(
@@ -84,6 +87,7 @@ export function PlanoHuerto({
   onPlantarChange?: (plantando: boolean) => void;
 }) {
   const router = useRouter();
+  const [confirmar, dialogoConfirmar] = useConfirmar();
   // El huerto activo lo controla el padre; se cae al primero si el id ya no existe.
   const huertoId = huertos.some((h) => h.id === huertoIdProp)
     ? huertoIdProp ?? null
@@ -401,19 +405,18 @@ export function PlanoHuerto({
     }));
   }, [arbolesPlano]);
 
-  function sincronizar() {
+  async function sincronizar() {
     if (!huerto || !huerto.feature) return;
     if (unidadesALanzar === 0) {
       toast.error("No hay árboles para sincronizar. Registra árboles en tu inventario.");
       return;
     }
-    if (
-      !window.confirm(
-        `Sincronizar plano: tus ${unidadesALanzar} árbol(es) se convertirán en unidades individuales y se distribuirán en la matriz de "${huerto.nombre}". ¿Continuar?`,
-      )
-    ) {
-      return;
-    }
+    const ok = await confirmar({
+      titulo: "¿Sincronizar el plano?",
+      descripcion: `Tus ${unidadesALanzar} árbol(es) se convertirán en unidades individuales y se distribuirán en la matriz de «${huerto.nombre}».`,
+      confirmar: "Sincronizar",
+    });
+    if (!ok) return;
     startTransition(async () => {
       const result = await sincronizarPlanoHuerto(huerto.id);
       if (!result.ok) {
@@ -443,12 +446,12 @@ export function PlanoHuerto({
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">
         <div className="ml-auto flex items-center gap-2">
-          <div className={modoForzado ? "hidden" : "flex items-center rounded-lg border p-0.5"} role="group" aria-label="Modo de vista">
+          <div className={modoForzado ? "hidden" : "flex items-center rounded-full border p-0.5"} role="group" aria-label="Modo de vista">
             <Button
               type="button"
               size="sm"
               variant="ghost"
-              className={`min-h-8 rounded-md px-2.5 ${modo === "2d" ? "bg-primary text-primary-foreground hover:bg-primary" : ""}`}
+              className={`min-h-8 rounded-full px-3 ${modo === "2d" ? "bg-foreground text-background hover:bg-foreground hover:text-background" : "text-muted-foreground"}`}
               onClick={() => setModo("2d")}
               aria-pressed={modo === "2d"}
             >
@@ -458,7 +461,7 @@ export function PlanoHuerto({
               type="button"
               size="sm"
               variant="ghost"
-              className={`min-h-8 rounded-md px-2.5 ${modo === "3d" ? "bg-primary text-primary-foreground hover:bg-primary" : ""}`}
+              className={`min-h-8 rounded-full px-3 ${modo === "3d" ? "bg-foreground text-background hover:bg-foreground hover:text-background" : "text-muted-foreground"}`}
               onClick={() => setModo("3d")}
               aria-pressed={modo === "3d"}
             >
@@ -758,6 +761,7 @@ export function PlanoHuerto({
           />
         ) : null}
       </Dialog>
+      {dialogoConfirmar}
     </div>
   );
 }

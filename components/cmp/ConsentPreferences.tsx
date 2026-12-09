@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
@@ -106,12 +106,15 @@ export function ConsentPreferences({
   }
 
   return (
-    <DialogContent className="max-w-sm max-h-[85vh] overflow-y-auto rounded-2xl" showCloseButton={false}>
-      <DialogTitle className="text-lg font-semibold">{title}</DialogTitle>
-      <DialogDescription className="text-muted-foreground">
-        Gestiona qué datos nos permites usar. Puedes cambiar estas opciones
-        cuando quieras desde tu perfil.
-      </DialogDescription>
+    <DialogContent variant="panel" className="sm:w-[min(96vw,26rem)]" showCloseButton={false}>
+      <DialogHeader className="group-data-[variant=panel]/dialog:pr-5 sm:group-data-[variant=panel]/dialog:pr-6">
+        <DialogTitle>{title}</DialogTitle>
+        <DialogDescription>
+          Gestiona qué datos nos permites usar. Puedes cambiar estas opciones
+          cuando quieras desde tu perfil.
+        </DialogDescription>
+      </DialogHeader>
+      <DialogBody>
       <div className="flex flex-col gap-4">
         {PURPOSES.map((purpose) => (
           <div key={purpose.key} className="flex items-start justify-between gap-4">
@@ -149,7 +152,10 @@ export function ConsentPreferences({
           />
         </div>
       </div>
-      <div className="flex flex-col gap-2 pt-2">
+      </DialogBody>
+      {/* Acciones fijas abajo: con muchas opciones el botón de guardar no
+          queda escondido al final del scroll. */}
+      <DialogFooter className="flex-col gap-2 bg-popover sm:flex-col">
         {error ? (
           <p role="alert" className="rounded-lg bg-destructive/10 px-3 py-2 text-xs font-medium text-destructive">
             {error}
@@ -163,7 +169,7 @@ export function ConsentPreferences({
         <Button className="min-h-12 w-full text-base" onClick={handleConfirm} disabled={saving}>
           {saving ? "Guardando…" : "Guardar y continuar"}
         </Button>
-      </div>
+      </DialogFooter>
     </DialogContent>
   );
 }

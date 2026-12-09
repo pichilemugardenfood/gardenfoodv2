@@ -5,6 +5,7 @@ import { Wand2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogHeader,
@@ -42,19 +43,21 @@ export function AsistenteFlotante({ pasos, pasoInicial, marcarCompletado, onComp
         <Wand2 data-icon="inline-start" />
         <span className="hidden sm:inline">Abrir asistente</span>
       </DialogTrigger>
-      <DialogContent className="max-h-[88vh] w-[min(96vw,56rem)] sm:max-w-[56rem] overflow-y-auto rounded-2xl">
+      <DialogContent variant="panel" fill className="sm:w-[min(96vw,56rem)]">
         <DialogHeader>
           <DialogTitle>Asistente del huerto</DialogTitle>
           <DialogDescription>
             Terreno → Árboles → Posicionar → Listo. Retoma donde quedaste; nada se repite.
           </DialogDescription>
         </DialogHeader>
-        <AsistenteHuerto
-          pasos={pasos}
-          pasoInicial={pasoInicial}
-          marcarCompletado={marcarCompletado}
-          alCompletar={alCompletar}
-        />
+        <DialogBody>
+          <AsistenteHuerto
+            pasos={pasos}
+            pasoInicial={pasoInicial}
+            marcarCompletado={marcarCompletado}
+            alCompletar={alCompletar}
+          />
+        </DialogBody>
       </DialogContent>
     </Dialog>
   );

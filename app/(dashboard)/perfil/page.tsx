@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
+import { PageHeader } from "@/components/layout/PageHeader";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Input } from "@/components/ui/input";
 import { ConsentPreferences } from "@/components/cmp/ConsentPreferences";
@@ -45,14 +46,9 @@ export default function PerfilPage() {
   }
 
   return (
-    <>
+    <div className="flex flex-col gap-5">
+      <PageHeader titulo="Perfil" descripcion="Tu cuenta, tu ubicación y tus preferencias de privacidad." />
       <Card>
-        <CardHeader>
-          <CardTitle>Perfil</CardTitle>
-          <CardDescription>
-            Tu cuenta, tu ubicación y tus preferencias de privacidad.
-          </CardDescription>
-        </CardHeader>
         <CardContent className="flex flex-col gap-4">
           {/* El tipo de suelo se movió a la ficha de cada especie
               (Riego › Tipo de suelo), donde se ve el efecto en litros y
@@ -119,17 +115,16 @@ export default function PerfilPage() {
         />
       </Dialog>
       <Dialog open={borrarOpen} onOpenChange={setBorrarOpen}>
-        <DialogContent className="w-[min(92vw,420px)] rounded-2xl">
-        <Card className="rounded-2xl p-6">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-lg">Eliminar mi cuenta</CardTitle>
-            <CardDescription>
+        <DialogContent className="sm:max-w-[420px]">
+          <DialogHeader>
+            <DialogTitle>Eliminar mi cuenta</DialogTitle>
+            <DialogDescription>
               Se borrarán tu huerto, cultivos, tareas, cosechas, historial de
               telemetría y tu cuenta, de forma definitiva. Esta acción no se
               puede deshacer.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-3 pt-2">
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex flex-col gap-3">
             {errorBorrado ? (
               <Alert variant="destructive" className="rounded-xl">
                 <AlertTitle>No se pudo eliminar</AlertTitle>
@@ -155,10 +150,9 @@ export default function PerfilPage() {
                 {borrando ? "Eliminando…" : "Eliminar definitivamente"}
               </Button>
             </div>
-          </CardContent>
-        </Card>
+          </div>
         </DialogContent>
       </Dialog>
-    </>
+    </div>
   );
 }

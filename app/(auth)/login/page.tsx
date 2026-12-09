@@ -1,5 +1,6 @@
 "use client";
 
+import { Skeleton } from "@/components/ui/skeleton";
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -155,8 +156,14 @@ export default function LoginPage() {
           <CardHeader>
             <CardTitle>Iniciar sesión</CardTitle>
           </CardHeader>
-          <CardContent>
-            <p className="text-sm text-muted-foreground">Cargando…</p>
+          <CardContent className="flex flex-col gap-5" aria-busy="true" aria-label="Cargando formulario">
+            {[0, 1].map((i) => (
+              <div key={i} className="flex flex-col gap-2">
+                <Skeleton className="h-4 w-24" />
+                <Skeleton className="h-11 w-full rounded-[var(--radius-xl)]" />
+              </div>
+            ))}
+            <Skeleton className="h-12 w-full rounded-full" />
           </CardContent>
         </Card>
       }

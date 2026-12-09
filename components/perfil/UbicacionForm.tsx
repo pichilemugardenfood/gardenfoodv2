@@ -1,5 +1,6 @@
 "use client";
 
+import { Skeleton } from "@/components/ui/skeleton";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -85,7 +86,13 @@ export function UbicacionForm() {
   }
 
   if (loading) {
-    return <p className="text-sm text-muted-foreground">Cargando…</p>;
+    return (
+      <div className="flex flex-col gap-3" aria-busy="true" aria-label="Cargando ubicación">
+        <Skeleton className="h-4 w-20" />
+        <Skeleton className="h-11 w-full rounded-[var(--radius-xl)]" />
+        <Skeleton className="h-10 w-32 rounded-full" />
+      </div>
+    );
   }
 
   return (

@@ -1,11 +1,12 @@
 "use client";
 
+import { Skeleton } from "@/components/ui/skeleton";
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogBody, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { actualizarSuelo } from "@/lib/auth/actions";
 import { PASOS_CINTA, type SueloId } from "@/lib/riego/datos";
 import type { SueloCatalogo } from "@/lib/agronomy/catalogo";
@@ -188,7 +189,20 @@ export function SueloForm({ onGuardado }: { onGuardado?: (id: SueloId) => void }
     });
   }
 
-  if (cargando) return <p className="text-sm text-muted-foreground">Cargando…</p>;
+  // Silueta de las 4 tarjetas de suelo + el botón del test: mismo alto que el
+  // contenido real, así nada se mueve cuando llega el perfil.
+  if (cargando) {
+    return (
+      <div className="flex flex-col gap-3" aria-busy="true" aria-label="Cargando tipo de suelo">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {[0, 1, 2, 3].map((i) => (
+            <Skeleton key={i} className="h-[104px] rounded-xl" />
+          ))}
+        </div>
+        <Skeleton className="h-11 w-full rounded-full" />
+      </div>
+    );
+  }
 
   const pasoActual = PASOS_CINTA[Math.min(paso, PASOS_CINTA.length - 1)];
 
@@ -217,15 +231,18 @@ export function SueloForm({ onGuardado }: { onGuardado?: (id: SueloId) => void }
       </Button>
 
       <Dialog open={quizAbierto} onOpenChange={setQuizAbierto}>
-        <DialogContent className="max-h-[88vh] w-[min(96vw,42rem)] overflow-y-auto sm:max-w-[42rem]">
-          <DialogTitle className="text-lg font-semibold">Test de la cinta — ¿qué suelo tengo?</DialogTitle>
-          <DialogDescription>
-            Se hace una sola vez por terreno y toma dos minutos: una cucharada de tierra de 20 cm, un poco de
-            agua y tus manos.
-          </DialogDescription>
+        <DialogContent variant="panel">
+          <DialogHeader>
+            <DialogTitle>Test de la cinta — ¿qué suelo tengo?</DialogTitle>
+            <DialogDescription>
+              Se hace una sola vez por terreno y toma dos minutos: una cucharada de tierra de 20 cm, un poco de
+              agua y tus manos.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogBody>
 
           {paso < PASOS_CINTA.length ? (
-            <div className="mt-2 flex flex-col gap-3">
+            <div className="flex flex-col gap-3">
               <div className="flex items-center justify-between gap-3">
                 <p className="text-[12px] font-semibold text-muted-foreground">
                   Paso {paso + 1} de {PASOS_CINTA.length}
@@ -277,7 +294,7 @@ export function SueloForm({ onGuardado }: { onGuardado?: (id: SueloId) => void }
               </div>
             </div>
           ) : (
-            <div className="mt-2 flex flex-col gap-3">
+            <div className="flex flex-col gap-3">
               <p className="text-sm font-semibold">
                 ¿Cuál de estas cuatro se parece a tu cinta?
               </p>
@@ -306,6 +323,7 @@ export function SueloForm({ onGuardado }: { onGuardado?: (id: SueloId) => void }
               </Button>
             </div>
           )}
+          </DialogBody>
         </DialogContent>
       </Dialog>
     </div>

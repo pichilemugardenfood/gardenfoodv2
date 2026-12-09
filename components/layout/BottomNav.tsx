@@ -63,12 +63,21 @@ function ItemNav({
       href={href}
       aria-current={activo ? "page" : undefined}
       className={cn(
-        "relative flex h-16 flex-col items-center justify-center gap-1 text-[12px] font-medium tracking-tight transition-colors",
-        activo ? "text-foreground" : "text-muted-foreground hover:text-foreground",
+        // select-none + estado presionado: mantener el dedo no selecciona la
+        // etiqueta y el ícono se hunde al tocar, como en una barra nativa.
+        "group/nav relative flex h-16 flex-col items-center justify-center gap-1 text-[12px] font-medium tracking-tight transition-colors select-none",
+        activo ? "text-foreground" : "text-muted-foreground hover:text-foreground active:text-foreground",
       )}
     >
       {activo ? <span className="absolute top-0 h-0.5 w-10 rounded-full bg-primary" aria-hidden /> : null}
-      <Icon className={cn("size-[22px]", activo && "text-primary")} strokeWidth={activo ? 2.25 : 1.75} aria-hidden />
+      <Icon
+        className={cn(
+          "size-[22px] transition-transform duration-150 ease-out group-active/nav:scale-90 motion-reduce:group-active/nav:scale-100",
+          activo && "text-primary",
+        )}
+        strokeWidth={activo ? 2.25 : 1.75}
+        aria-hidden
+      />
       <span>{label}</span>
     </Link>
   );

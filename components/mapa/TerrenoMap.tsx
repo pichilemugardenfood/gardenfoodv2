@@ -1106,7 +1106,7 @@ export function TerrenoMap({
           // className INTENCIONALMENTE estático: si React lo reescribe,
           // borra las clases de Leaflet (leaflet-container…) y el fondo
           // satelital colapsa a blanco (ver efecto modoMarca).
-          className="isolate w-full overflow-hidden rounded-md border"
+          className="isolate w-full overflow-hidden rounded-xl border"
           aria-label="Mapa para delimitar tus huertos y agregar árboles"
         />
         {cargandoSatelite && (

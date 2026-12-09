@@ -16,6 +16,7 @@
  * Cuando la guía no cubre la especie en la región elegida se dice con todas
  * las letras y se ofrece cambiar de región, en vez de inventar un dato.
  */
+import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import Link from "next/link";
 import { AlertTriangle, CalendarDays, Droplets, Leaf, MapPinned, TreeDeciduous } from "lucide-react";
@@ -638,12 +639,9 @@ export function NutricionGuia({
                   </>
                 )}
               </CardDescription>
-              <Link
-                href="/perfil"
-                className="text-sm font-medium underline underline-offset-2"
-              >
-                {esDefault ? "Configurar mi comuna" : "Cambiar mi comuna"}
-              </Link>
+              <Button variant="outline" size="sm" className="w-fit" render={<Link href="/perfil" />}>
+                <MapPinned data-icon="inline-start" /> {esDefault ? "Configurar mi comuna" : "Cambiar mi comuna"}
+              </Button>
             </CardContent>
           </Card>
         </>

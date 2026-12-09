@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { claseBajadaPagina, claseTituloPagina } from "@/components/layout/PageHeader";
 import { LineaVidaArbol } from "@/components/fenologia/LineaVidaArbol";
 import { QuizFenologia } from "@/components/fenologia/QuizFenologia";
 import { ESPECIES, getEspeciePorDbKey, getFenologia, resolverZonaDeComuna } from "@/lib/agronomy";
@@ -55,10 +56,10 @@ export default async function FenologiaPage({
     : null;
 
   return (
-    <div className="flex flex-col gap-6">
-      <header className="flex flex-col gap-2">
-        <h1 className="font-heading text-2xl font-semibold sm:text-3xl">Fenología y quiz</h1>
-        <p className="max-w-prose text-sm text-muted-foreground sm:text-[15px]">
+    <div className="flex flex-col gap-5">
+      <header className="flex flex-col gap-1.5">
+        <h1 className={claseTituloPagina}>Fenología y quiz</h1>
+        <p className={claseBajadaPagina}>
           Las etapas de tu árbol en orden, con dónde está hoy según tu comuna. Toca una etapa para ver cómo
           reconocerla y qué hacer, y pon a prueba lo aprendido abajo.
         </p>

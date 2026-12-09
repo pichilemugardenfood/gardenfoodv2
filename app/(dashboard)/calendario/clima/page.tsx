@@ -1,4 +1,5 @@
 import { PanelClima } from "@/components/huerto/PanelClima";
+import { PageHeader } from "@/components/layout/PageHeader";
 import { climaDePerfil } from "@/lib/climate/open-meteo";
 import { getPerfil } from "@/lib/huerto/data";
 import { createClient } from "@/lib/supabase/server";
@@ -16,12 +17,7 @@ export default async function ClimaHuertoPage() {
 
   return (
     <div className="flex flex-col gap-5">
-      <div>
-        <h1 className="font-heading text-2xl font-semibold">Clima del huerto</h1>
-        <p className="text-sm text-muted-foreground">
-          Pronóstico de tu comuna, cuánto regar y los avisos de helada, lluvia o calor.
-        </p>
-      </div>
+      <PageHeader titulo="Clima del huerto" descripcion="Pronóstico de tu comuna, cuánto regar y los avisos de helada, lluvia o calor." />
       <PanelClima clima={clima} comuna={perfil?.comuna ?? null} />
     </div>
   );

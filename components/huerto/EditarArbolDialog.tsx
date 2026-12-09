@@ -1,5 +1,7 @@
 "use client";
 
+import { Skeleton } from "@/components/ui/skeleton";
+import { useConfirmar } from "@/components/ui/confirm-dialog";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -19,8 +21,10 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import {
+  DialogBody,
   DialogContent,
   DialogDescription,
+  DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
 import { actualizarArbol, eliminarArbol } from "@/lib/huerto/actions";
@@ -67,6 +71,7 @@ export function EditarArbolDialog({
   onEliminado?: () => void;
 }) {
   const router = useRouter();
+  const [confirmar, dialogoConfirmar] = useConfirmar();
   const [especie, setEspecie] = useState(arbol.especie);
   // Cambiar a una especie no apta para la comuna no se permite (el servidor
   // también lo rechaza); la especie actual del árbol sí, aunque ya no sea apta.
@@ -219,10 +224,14 @@ export function EditarArbolDialog({
     });
   }
 
-  function eliminar() {
-    if (!window.confirm(`¿Eliminar este ${nombreArbol(arbol.especie)} del inventario?`)) {
-      return;
-    }
+  async function eliminar() {
+    const ok = await confirmar({
+      titulo: `¿Eliminar este ${nombreArbol(arbol.especie).toLowerCase()}?`,
+      descripcion: "Sale de tu inventario y del plano. No se puede deshacer.",
+      confirmar: "Eliminar",
+      destructiva: true,
+    });
+    if (!ok) return;
     startTransition(async () => {
       const result = await eliminarArbol(arbol.id);
       if (result.error) {
@@ -239,14 +248,13 @@ export function EditarArbolDialog({
   const copaRef = base?.especie?.copaRefM ?? 2;
 
   return (
-    <DialogContent className="max-h-[88vh] w-[min(96vw,42rem)] overflow-y-auto sm:max-w-[42rem]">
-      <DialogTitle className="text-lg font-semibold">
-        {nombreArbol(arbol.especie)}
-      </DialogTitle>
-      <DialogDescription className="text-sm text-muted-foreground">
-        Árbol individual. Cada unidad se edita por separado.
-      </DialogDescription>
-      <div className="mt-2 flex flex-col gap-3">
+    <DialogContent variant="panel">
+      <DialogHeader>
+        <DialogTitle>{nombreArbol(arbol.especie)}</DialogTitle>
+        <DialogDescription>Árbol individual. Cada unidad se edita por separado.</DialogDescription>
+      </DialogHeader>
+      <DialogBody>
+      <div className="flex flex-col gap-3">
         {/* Puente E3 primero: ficha en sheet sobre la misma página */}
         <BotonFichaEspecie dbKey={arbol.especie} nombre={nombreArbol(arbol.especie)} huertoId={arbol.huertoId ?? null} />
         <button
@@ -441,10 +449,16 @@ export function EditarArbolDialog({
                   {riegoPreview.aproximada ? " · aproximada" : ""}.
                 </p>
               </div>
+            ) : baseKey !== especie ? (
+              // Misma caja que la dosis ya calculada: al llegar la base no
+              // empuja el botón de guardar.
+              <div className="flex flex-col gap-2 rounded-xl border bg-muted/30 p-3" aria-busy="true" aria-label="Calculando riego">
+                <Skeleton className="h-4 w-3/5" />
+                <Skeleton className="h-3 w-full" />
+                <Skeleton className="h-3 w-4/5" />
+              </div>
             ) : (
-              <p className="text-xs text-muted-foreground">
-                {baseKey !== especie ? "Cargando base de riego…" : "Completa especie y datos para ver la dosis estimada."}
-              </p>
+              <p className="text-xs text-muted-foreground">Completa especie y datos para ver la dosis estimada.</p>
             )}
             <Button type="button" className="min-h-11 w-full" onClick={guardar} disabled={pending}>
               {pending ? "Guardando…" : "Guardar cambios"}
@@ -462,6 +476,8 @@ export function EditarArbolDialog({
           <Trash2 data-icon="inline-start" /> Eliminar
         </Button>
       </div>
+      </DialogBody>
+      {dialogoConfirmar}
     </DialogContent>
   );
 }

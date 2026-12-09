@@ -1,9 +1,12 @@
 "use client";
 
+import { Skeleton } from "@/components/ui/skeleton";
 import { useEffect, useState } from "react";
 import { repararTexto } from "@/lib/texto/mojibake";
 import Link from "next/link";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { ChevronRight, ExternalLink } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogBody, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { FichaEspecieView } from "@/components/especies/FichaEspecieView";
 import { getEspeciePorDbKey, getFicha, urlFichaEspecie } from "@/lib/agronomy";
 import {
@@ -74,18 +77,48 @@ function ContenidoFicha({ dbKey, huertoId }: { dbKey: string; huertoId: string |
     return <p className="text-sm text-muted-foreground">No encontramos la ficha de esta especie.</p>;
   }
   if (!comunas || !zonas) {
-    return <p className="text-sm text-muted-foreground">Cargando ficha…</p>;
+    return <FichaSkeleton />;
   }
   // En /huerto el usuario está autenticado: contenido completo, sin lock.
   return (
     <div className="flex min-w-0 flex-col gap-3">
       <FichaEspecieView especie={especie} ficha={ficha} locked={false} comunas={comunas} zonas={zonas} huertoId={huertoId} />
-      <Link
-        href={huertoId ? `${urlFichaEspecie(dbKey)}?huerto=${encodeURIComponent(huertoId)}` : urlFichaEspecie(dbKey)}
-        className="text-center text-xs font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+      <Button
+        variant="outline"
+        className="min-h-11 w-full"
+        render={
+          <Link href={huertoId ? `${urlFichaEspecie(dbKey)}?huerto=${encodeURIComponent(huertoId)}` : urlFichaEspecie(dbKey)} />
+        }
       >
-        Abrir página completa de la ficha →
-      </Link>
+        <ExternalLink data-icon="inline-start" /> Abrir página completa de la ficha
+      </Button>
+    </div>
+  );
+}
+
+/**
+ * Silueta de la ficha mientras llega el catálogo: foto sobre el escenario a la
+ * izquierda, nombre, descripción y calendario a la derecha (apilado en móvil).
+ * Antes era una línea de texto y el contenido entraba de golpe.
+ */
+function FichaSkeleton() {
+  return (
+    <div className="grid gap-6 md:grid-cols-[1fr_1.1fr]" aria-busy="true" aria-label="Cargando ficha">
+      <Skeleton className="aspect-[4/5] w-full rounded-[1.35rem] md:aspect-square" />
+      <div className="flex flex-col gap-4">
+        <Skeleton className="h-14 w-4/5" />
+        <Skeleton className="h-4 w-1/2" />
+        <div className="flex flex-col gap-2">
+          <Skeleton className="h-4 w-full" />
+          <Skeleton className="h-4 w-11/12" />
+        </div>
+        <Skeleton className="h-40 w-full rounded-2xl" />
+        <div className="grid grid-cols-2 gap-4">
+          {[0, 1, 2, 3].map((i) => (
+            <Skeleton key={i} className="h-12" />
+          ))}
+        </div>
+      </div>
     </div>
   );
 }
@@ -120,26 +153,25 @@ export function BotonFichaEspecie({
         className={
           (variante === "chip"
             ? "inline-flex items-center gap-1.5 rounded-full border bg-card px-2.5 py-1 text-xs transition-colors hover:bg-muted/50 "
-            : "w-full rounded-full border px-3 py-2 text-center text-sm font-medium text-muted-foreground transition-colors hover:bg-muted/50 hover:text-foreground ") +
+            : "inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-full border px-3 py-2 text-center text-sm font-medium text-muted-foreground transition-[transform,background-color,color] duration-150 ease-out select-none hover:bg-muted/50 hover:text-foreground active:scale-[0.97] motion-reduce:active:scale-100 ") +
           className
         }
       >
-        {children ?? texto ?? (variante === "chip" ? nombre : "Ver ficha de la especie →")}
+        {children ?? texto ?? (variante === "chip" ? nombre : (
+          <>
+            Ver ficha de la especie <ChevronRight className="size-4" aria-hidden />
+          </>
+        ))}
       </button>
       <Dialog open={abierto} onOpenChange={setAbierto}>
-        {/* Alto fijo (no max-h): el popup va centrado con translate -50%, así
-            que cada cambio de alto del contenido (carga, pestañas) lo
-            recentraba y el modal entero saltaba. El scroll vive en el cuerpo,
-            no en el popup: la barra queda bajo el encabezado y lejos de las
-            esquinas redondeadas, y el encabezado no se va con el scroll. */}
-        <DialogContent className="flex h-[88dvh] w-[min(96vw,56rem)] flex-col gap-0 overflow-hidden rounded-2xl p-0 sm:max-w-[56rem] sm:p-0">
-          <DialogHeader className="shrink-0 border-b px-5 pt-5 pb-4 pr-12 sm:px-6 sm:pt-6 sm:pr-14">
+        {/* `fill`: la ficha carga por etapas y tiene pestañas; con alto fijo
+            nada de eso mueve el modal. */}
+        <DialogContent variant="panel" fill className="sm:w-[min(96vw,56rem)]">
+          <DialogHeader>
             <DialogTitle>Ficha de {nombre}</DialogTitle>
             <DialogDescription>Cuidados de la especie. Cierra para volver a tu huerto sin perder el mapa.</DialogDescription>
           </DialogHeader>
-          <div className="scrollbar-fino min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pt-4 pb-5 [scrollbar-gutter:stable] sm:px-6 sm:pb-6">
-            {abierto ? <ContenidoFicha dbKey={dbKey} huertoId={huertoId} /> : null}
-          </div>
+          <DialogBody>{abierto ? <ContenidoFicha dbKey={dbKey} huertoId={huertoId} /> : null}</DialogBody>
         </DialogContent>
       </Dialog>
     </>

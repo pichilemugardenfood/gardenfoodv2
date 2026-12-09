@@ -1,4 +1,5 @@
 import { Logros, LogrosChart } from "@/components/cosechas/CosechasView";
+import { PageHeader } from "@/components/layout/PageHeader";
 import { UpsellCard } from "@/components/cosechas/UpsellCard";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { calcularLogros } from "@/lib/cosechas/logros";
@@ -25,12 +26,7 @@ export default async function LogrosPage() {
 
   return (
     <div className="flex flex-col gap-5">
-      <div>
-        <h1 className="font-heading text-2xl font-semibold">Logros</h1>
-        <p className="text-sm text-muted-foreground">
-          Metas que se desbloquean con lo que registras en la bitácora de cosechas.
-        </p>
-      </div>
+      <PageHeader titulo="Logros" descripcion="Metas que se desbloquean con lo que registras en la bitácora de cosechas." />
 
       {puedeLogros ? (
         <div className="grid gap-4 lg:grid-cols-12">

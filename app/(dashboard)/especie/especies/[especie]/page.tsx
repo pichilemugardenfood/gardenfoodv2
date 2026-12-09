@@ -1,8 +1,10 @@
 import Link from "next/link";
+import { claseTituloPagina } from "@/components/layout/PageHeader";
 import { notFound } from "next/navigation";
-import { CalendarDays, ExternalLink, Leaf, Trees } from "lucide-react";
+import { CalendarDays, ChevronLeft, ExternalLink, Trees } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { BotonLoEche } from "@/components/especie/BotonLoEche";
@@ -88,15 +90,13 @@ export default async function FichaEspecie(props: {
 
   return (
     <div className="flex flex-col gap-5">
+      <Button variant="ghost" size="sm" className="-ml-2.5 w-fit text-muted-foreground" render={<Link href="/especie/especies" />}>
+        <ChevronLeft data-icon="inline-start" /> Todas las fichas
+      </Button>
       {/* Encabezado */}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex flex-col gap-1.5">
-          <Badge variant="secondary" className="w-fit gap-1.5 rounded-full px-2.5 py-1">
-            <Leaf className="size-3" /> Ficha de especie
-          </Badge>
-          <h1 className="font-heading text-2xl font-semibold tracking-tight sm:text-[1.9rem]">
-            {base.nombre}
-          </h1>
+          <h1 className={claseTituloPagina}>{base.nombre}</h1>
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant="outline" className="rounded-full">
               {regionGuia ?? "sin calibración regional"}
@@ -114,9 +114,6 @@ export default async function FichaEspecie(props: {
             ) : null}
           </div>
         </div>
-        <Badge variant="outline" className="rounded-full" render={<Link href="/especie/especies" />}>
-          ← Todas las fichas
-        </Badge>
       </div>
 
       {/* Programas por momento */}

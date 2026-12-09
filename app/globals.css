@@ -171,10 +171,33 @@
   html {
     @apply font-sans;
     scrollbar-color: color-mix(in oklch, var(--foreground) 25%, transparent) transparent;
+    /* Sin el destello gris/azul del navegador al tocar: cada control ya tiene
+       su propio estado presionado (scale 0.97, tinte). */
+    -webkit-tap-highlight-color: transparent;
+    /* iOS agranda el texto al girar a horizontal; una app no lo hace. */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
   }
   body {
     @apply bg-background text-foreground;
     touch-action: manipulation;
+  }
+  /* Mantener presionado un botón o un ítem de navegación no abre el menú de
+     enlace del sistema (copiar, abrir en pestaña): eso es de página web. Los
+     enlaces dentro de texto lo conservan. */
+  button,
+  [role="button"],
+  [role="tab"],
+  nav a {
+    -webkit-touch-callout: none;
+  }
+  /* Instalada como app: sin rebote elástico ni "tirar para recargar" en la
+     página entera. En el navegador se respeta el gesto, que ahí es esperado. */
+  @media (display-mode: standalone) {
+    html,
+    body {
+      overscroll-behavior-y: none;
+    }
   }
   h1,
   h2,

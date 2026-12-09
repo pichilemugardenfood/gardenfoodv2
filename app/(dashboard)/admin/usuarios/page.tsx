@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { PageHeader } from "@/components/layout/PageHeader";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isAdmin } from "@/lib/auth/admin";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -62,10 +63,7 @@ export default async function AdminUsuariosPage({
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="font-heading text-2xl font-semibold">Usuarios</h1>
-        <p className="text-sm text-muted-foreground">{total} perfiles · página {page}/{totalPages}</p>
-      </div>
+      <PageHeader titulo="Usuarios" descripcion={`${total} perfiles · página ${page}/${totalPages}`} />
 
       <Card>
         <CardHeader>

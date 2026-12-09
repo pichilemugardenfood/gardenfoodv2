@@ -1,4 +1,5 @@
 import { CalendarioView } from "@/components/calendario/CalendarioView";
+import { PageHeader } from "@/components/layout/PageHeader";
 import { sugerenciasDelMes } from "@/lib/calendario/sugerencias";
 import { hoyLocal } from "@/lib/climate/alertas";
 import { getTareasDelMes } from "@/lib/huerto/data";
@@ -24,12 +25,7 @@ export default async function CalendarioPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div>
-        <h1 className="font-heading text-2xl font-semibold">Calendario</h1>
-        <p className="text-sm text-muted-foreground">
-          Tus actividades agendadas. Toca un día para agregar tareas o sugerencias.
-        </p>
-      </div>
+      <PageHeader titulo="Calendario" descripcion="Tus actividades agendadas. Toca un día para agregar tareas o sugerencias." />
       <CalendarioView
         tareasMes={tareas}
         sugerencias={sugerencias}

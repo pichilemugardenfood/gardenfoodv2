@@ -1,4 +1,5 @@
 import { RecomendacionesView, type UbicacionRecomendacion } from "@/components/recomendaciones/RecomendacionesView";
+import { PageHeader } from "@/components/layout/PageHeader";
 import { getEspeciesPorZona, getZonaIdDeComuna } from "@/lib/agronomy";
 import { comunaDeHuerto } from "@/lib/agronomy/aptitud";
 import { getZonaDeComuna } from "@/lib/agronomy/catalogos";
@@ -48,12 +49,7 @@ export default async function RecomendadasPage({
 
   return (
     <div className="flex flex-col gap-4">
-      <div>
-        <h1 className="font-heading text-2xl font-semibold">Aptas para mi zona</h1>
-        <p className="text-sm text-muted-foreground">
-          {comuna ? `Qué funciona en ${comuna}, primero las recomendadas.` : "Qué puedes cultivar en tu comuna."}
-        </p>
-      </div>
+      <PageHeader titulo="Aptas para mi zona" descripcion={comuna ? `Qué funciona en ${comuna}, primero las recomendadas.` : "Qué puedes cultivar en tu comuna."} />
       <RecomendacionesView
         si={si}
         riesgo={riesgo}

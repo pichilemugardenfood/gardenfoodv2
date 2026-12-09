@@ -5,6 +5,7 @@ import {
   ProduccionChart,
   DistribucionEspecieChart,
 } from "@/components/cosechas/CosechasView";
+import { PageHeader } from "@/components/layout/PageHeader";
 import { UpsellCard } from "@/components/cosechas/UpsellCard";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ESPECIES } from "@/lib/agronomy";
@@ -34,10 +35,7 @@ export default async function CosechasPage() {
 
   return (
     <div className="flex flex-col gap-5">
-      <div>
-        <h1 className="font-heading text-2xl font-semibold">Bitácora de cosechas</h1>
-        <p className="text-sm text-muted-foreground">Registro de tu producción por temporada y por especie.</p>
-      </div>
+      <PageHeader titulo="Bitácora de cosechas" descripcion="Registro de tu producción por temporada y por especie." />
 
       <Estadisticas registros={registros} />
 

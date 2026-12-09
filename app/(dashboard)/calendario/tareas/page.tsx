@@ -1,4 +1,5 @@
 import { Sun } from "lucide-react";
+import { PageHeader } from "@/components/layout/PageHeader";
 import { TareasSugeridas } from "@/components/calendario/TareasSugeridas";
 import { TareasDelDia } from "@/components/huerto/TareasDelDia";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -34,12 +35,7 @@ export default async function TareasSugeridasPage() {
 
   return (
     <div className="flex flex-col gap-5">
-      <div>
-        <h1 className="font-heading text-2xl font-semibold">Tareas sugeridas</h1>
-        <p className="text-sm text-muted-foreground">
-          Lo que conviene hacer según tus especies, su etapa y el mes. Un toque y queda en tu calendario.
-        </p>
-      </div>
+      <PageHeader titulo="Tareas sugeridas" descripcion="Lo que conviene hacer según tus especies, su etapa y el mes. Un toque y queda en tu calendario." />
 
       <Card className="rounded-2xl">
         <CardHeader className="pb-3">

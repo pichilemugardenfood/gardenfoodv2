@@ -260,6 +260,16 @@ The Airbnb-style segmented search is the landing's primary action. It is a paper
 - **Bottom nav (app, below `lg`):** 64px cells with a 22px icon and an 11px label. The active cell gets a 2px green bar on top, a green icon and a heavier stroke. Translucent paper with blur, respecting the safe area.
 - **Footer:** stage band with 14px muted links on 36px rows and 13px semibold column heads.
 
+### App chrome (native feel)
+The authenticated app behaves like an installed app, not a website. These are the shared pieces; screens don't roll their own.
+- **Page header** (`PageHeader`): one H1 per screen in `font-heading` 600, 24px → 28px, tight tracking, with a muted lead capped at the reading measure and an optional actions slot on the right. Screens with a custom header use `claseTituloPagina` / `claseBajadaPagina` so the sizes match.
+- **Dialogs:** `default` is the short centred dialog for brief notices. `panel` is for long or loading content. On a phone it is a bottom sheet (full width, 26px top radius, slides up, respects the safe area). From `sm` it is a centred window. The header stays fixed with a hairline under it, and the scroll lives in `DialogBody` with the thin `scrollbar-fino` bar. Add `fill` when the content loads in stages or has tabs, so its height never changes.
+- **Confirmations** (`useConfirmar`): never `window.confirm`. A short centred dialog whose confirm button names the action ("Eliminar huerto"). Destructive actions get a solid red button.
+- **Loading:** never loose "Cargando…" text. Every async block shows a `Skeleton` with the shape and height of the content it becomes. Dashboard routes have `loading.tsx` (`PantallaCargando`), so tapping the bottom nav responds instantly.
+- **Touch:** no browser tap highlight, no link callout on buttons, tabs or nav items, and no page rubber-band when installed. Nav items sink on press. Static cards have no hover state.
+- **Segmented toggles:** a pill track with the selected segment in ink, not green. Green stays for the one primary action.
+- **Cards:** the base `Card` radius is `sobre` (rounded-2xl); screens don't override it.
+
 ### Seed Packet / Sobre (signature)
 The species unit everywhere. It shows the photo on the stage, mounted according to the catalogue's classification:
 - **recorte:** isolated fruit, `object-contain` with 12% padding and multiply blend.

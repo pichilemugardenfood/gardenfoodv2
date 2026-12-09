@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { claseTituloPagina } from "@/components/layout/PageHeader";
 import { Sprout, AlertTriangle, MapPinned, ArrowRight, Sun, Compass } from "lucide-react";
 
 import { NativeAdSlot } from "@/components/ads/NativeAdSlot";
@@ -110,7 +111,7 @@ export default async function HuertoPage() {
                 Configura tu comuna
               </Badge>
             )}
-            <h1 className="font-heading text-3xl font-semibold tracking-tight sm:text-[1.9rem]">
+            <h1 className={claseTituloPagina}>
               {nombreCorto ? `Hola, ${nombreCorto} —` : "Mi huerto"}
               <span className="text-muted-foreground"> {esHuertoVacio ? "empieza aquí" : "al día"}</span>
             </h1>

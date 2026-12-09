@@ -1,5 +1,6 @@
 "use client";
 
+import { useConfirmar } from "@/components/ui/confirm-dialog";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -223,6 +224,7 @@ export function TerrenoSection({
   onPlantarChange?: (plantando: boolean) => void;
 }) {
   const router = useRouter();
+  const [confirmar, dialogoConfirmar] = useConfirmar();
   const [huertos, setHuertos] = useState<HuertoItem[]>(() =>
     (huertosIniciales ?? []).flatMap((h) =>
       h.feature
@@ -436,13 +438,13 @@ export function TerrenoSection({
   async function handleEliminar(id: string): Promise<boolean> {
     const huerto = huertosRef.current.find((h) => h.id === id);
     if (!huerto) return false;
-    if (
-      !window.confirm(
-        `¿Eliminar "${huerto.nombre}" del mapa? Se borrará el polígono guardado y sus árboles quedarán sin huerto.`,
-      )
-    ) {
-      return false;
-    }
+    const ok = await confirmar({
+      titulo: `¿Eliminar «${huerto.nombre}» del mapa?`,
+      descripcion: "Se borrará el polígono guardado y sus árboles quedarán sin huerto.",
+      confirmar: "Eliminar huerto",
+      destructiva: true,
+    });
+    if (!ok) return false;
     const result = await eliminarHuerto(id);
     if (!result.ok) {
       toast.error(result.error);
@@ -581,7 +583,7 @@ export function TerrenoSection({
           <div className="ml-auto h-9 w-36 animate-pulse rounded-full bg-muted" />
         </div>
         <div
-          className="w-full animate-pulse rounded-md border bg-muted"
+          className="w-full animate-pulse rounded-xl border bg-muted"
           style={{ height: alto }}
         />
         <div className="h-4 w-2/3 animate-pulse rounded bg-muted" />
@@ -708,6 +710,7 @@ export function TerrenoSection({
           />
         ) : null}
       </Dialog>
+      {dialogoConfirmar}
     </div>
   );
 }
