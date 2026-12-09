@@ -430,12 +430,14 @@ export async function marcarAsistenteCompletado() {
   } = await supabase.auth.getUser();
   if (!user) return { error: "No autenticado." };
 
-  const { error } = await supabase
+  const { data: actualizadas, error } = await supabase
     .from("perfiles")
     .update({ asistente_completado_at: new Date().toISOString() })
-    .eq("id", user.id);
+    .eq("id", user.id)
+    .select("id");
 
   if (error) return { error: "No se pudo guardar el estado del asistente." };
+  if (!actualizadas?.length) return { error: "Primero elige tu comuna en Perfil." };
 
   revalidatePath("/huerto");
   return { ok: true as const };
