@@ -1,5 +1,5 @@
 {
-  "generado": "2026-12-09T01:53:12.944Z",
+  "generado": "2026-12-09T02:14:56.154Z",
   "tablas": [
     {
       "tabla": "cat_fert_casero",
@@ -1888,7 +1888,7 @@
     {
       "tabla": "gf_analytics_events",
       "familia": "gf",
-      "filas": 2251,
+      "filas": 2261,
       "descripcion": null,
       "columnas": [
         {
@@ -2886,7 +2886,7 @@
     {
       "tabla": "perfiles",
       "familia": "gf",
-      "filas": 2,
+      "filas": 3,
       "descripcion": null,
       "columnas": [
         {

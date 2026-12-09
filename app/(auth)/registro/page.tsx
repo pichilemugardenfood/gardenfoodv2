@@ -125,19 +125,12 @@ export default function RegistroPage() {
         return;
       }
       if (!data.session) {
-        // Confirmación por email activada: el perfil se crea server-side en /auth/confirm.
+        // Confirmación por correo activa: falta abrir el enlace. El perfil ya
+        // existe: lo crea la base al crearse la cuenta (migración 0063).
         setEsperandoConfirmacion(true);
         return;
       }
-      if (data.user) {
-        setUserId(data.user.id);
-        await supabase.from("perfiles").insert({
-          id: data.user.id,
-          email,
-          nombre,
-          comuna: match.comuna,
-        });
-      }
+      if (data.user) setUserId(data.user.id);
       setShowConsent(true);
     } catch {
       setError("No se pudo completar el registro. Intenta de nuevo.");
