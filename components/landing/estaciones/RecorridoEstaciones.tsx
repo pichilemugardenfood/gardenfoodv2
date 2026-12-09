@@ -19,15 +19,16 @@ import { cn } from "@/lib/utils";
 import type { EscenaEstaciones } from "./escena";
 
 /**
- * El primer tramo de la portada: el sobre del duraznero, pero vivo.
+ * El primer tramo de la portada: un huerto de durazneros a pantalla completa.
  *
- * A la derecha (arriba en el teléfono) queda fija una tarjeta con el árbol en
- * 3D; a la izquierda pasan los doce meses del año, empezando por el de hoy.
- * El scroll es el calendario: al bajar avanza el día, y el árbol florece, da
+ * La escena 3D queda fija detrás y ocupa toda la ventana. Encima pasa el
+ * contenido: primero el titular con el buscador de comuna y después una
+ * tarjeta por mes, empezando por el de hoy. El scroll es el calendario: al
+ * bajar avanza el día, la cámara rodea el árbol y el huerto florece, da
  * fruto, bota la hoja y se poda en las fechas que la base tiene para él.
  *
- * El contenido de cada mes es HTML normal que fluye con la página: no se
- * secuestra el scroll y todo se puede leer sin el 3D.
+ * Las tarjetas son HTML normal que fluye con la página: no se secuestra el
+ * scroll y todo se puede leer sin el 3D.
  */
 
 export type CapituloMes = {
@@ -57,6 +58,10 @@ type Props = {
 };
 
 const NADA = /^ningun/i;
+// Alinea el contenido con el resto del sitio (max-w-7xl) aunque la sección vaya a sangre.
+const MARGEN = "px-4 sm:px-6 lg:pr-10 lg:pl-[max(2.5rem,calc((100vw-80rem)/2+2.5rem))]";
+const TARJETA = "pointer-events-auto w-full rounded-[1.5rem] border border-border bg-background p-6 sm:max-w-md lg:p-8";
+const PASO = "flex min-h-[112svh] items-end pb-6 lg:min-h-[105svh] lg:items-center lg:pb-0";
 
 export function RecorridoEstaciones({
   children,
@@ -69,7 +74,7 @@ export function RecorridoEstaciones({
   isAuthenticated,
 }: Props) {
   const lienzo = useRef<HTMLCanvasElement>(null);
-  const tarjeta = useRef<HTMLDivElement>(null);
+  const escenario = useRef<HTMLDivElement>(null);
   const lista = useRef<HTMLOListElement>(null);
   const escena = useRef<EscenaEstaciones | null>(null);
   const [lista3d, setLista3d] = useState(false);
@@ -77,10 +82,9 @@ export function RecorridoEstaciones({
   const [semana, setSemana] = useState(() => semanaDe(diaHoy));
 
   const total = capitulos.length;
-  const mesCursor = activo < total ? capitulos[activo].mes : capitulos[0].mes;
 
-  // El scroll marca el día. Cada capítulo equivale a la mitad de su mes; el
-  // primero es hoy y el cierre vuelve a hoy, un año después.
+  // El scroll marca el día. Cada tarjeta equivale a la mitad de su mes; la
+  // primera es hoy y el cierre vuelve a hoy, un año después.
   useEffect(() => {
     const dias = capitulos.map((c, i) => {
       if (i === 0) return diaHoy;
@@ -96,12 +100,10 @@ export function RecorridoEstaciones({
       if (!ol) return;
       const items = Array.from(ol.children) as HTMLElement[];
       // La línea de lectura: el centro de la pantalla en escritorio; en el
-      // teléfono, el centro de lo que queda libre bajo la tarjeta fija.
-      const movil = window.innerWidth < 1024;
-      const techo = movil ? (tarjeta.current?.getBoundingClientRect().bottom ?? 0) : 0;
-      const linea = techo + (window.innerHeight - techo) * (movil ? 0.42 : 0.5);
+      // teléfono más abajo, porque las tarjetas entran por el borde inferior.
+      const linea = window.innerHeight * (window.innerWidth < 1024 ? 0.72 : 0.5);
       const centros = items.map((el) => {
-        const r = el.getBoundingClientRect();
+        const r = (el.firstElementChild ?? el).getBoundingClientRect();
         return r.top + r.height / 2;
       });
       let pos = 0;
@@ -129,10 +131,10 @@ export function RecorridoEstaciones({
     };
   }, [capitulos, diaHoy, total, lista3d]);
 
-  // Three.js se carga aparte, cuando la tarjeta está por verse.
+  // Three.js se carga aparte, cuando el escenario está por verse.
   useEffect(() => {
     const canvas = lienzo.current;
-    const caja = tarjeta.current;
+    const caja = escenario.current;
     if (!canvas || !caja) return;
     let cancelado = false;
     let creada: EscenaEstaciones | null = null;
@@ -173,71 +175,85 @@ export function RecorridoEstaciones({
 
   const enCierre = activo >= total;
   const capActivo = capitulos[Math.min(activo, total - 1)];
+  const esHoy = activo === 0 || enCierre;
 
   return (
-    <section className="mx-auto grid w-full max-w-7xl gap-x-14 px-4 pt-8 sm:px-6 sm:pt-14 lg:grid-cols-[minmax(0,1.12fr)_minmax(0,0.88fr)] lg:px-10 lg:pt-16">
-      <div className="flex min-w-0 flex-col gap-7 pb-12 lg:min-h-[calc(100svh-10rem)] lg:pb-24">{children}</div>
-
-      <div className="lg:contents">
-        <aside
-          className="sticky top-14 z-20 -mx-4 bg-background px-4 pt-3 pb-3 sm:top-16 sm:-mx-6 sm:px-6 lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mx-0 lg:self-start lg:bg-transparent lg:p-0"
-          aria-label={`${especie.nombre} a lo largo del año`}
+    <section className="relative" aria-label={`El año del ${especie.nombre.toLowerCase()}, mes a mes`}>
+      {/* El escenario: fijo detrás de todo el recorrido */}
+      <div className="absolute inset-0">
+        <div
+          ref={escenario}
+          className="sticky top-14 h-[calc(100svh-3.5rem)] overflow-hidden bg-stage sm:top-16 sm:h-[calc(100svh-4rem)]"
         >
-          <div
-            ref={tarjeta}
-            className="relative h-[38svh] min-h-[15rem] overflow-hidden rounded-[1.5rem] bg-stage lg:h-[min(62svh,40rem)] lg:rounded-t-[2rem] lg:rounded-b-none"
-          >
-            {especie.foto ? (
+          {especie.foto ? (
+            <div
+              className={cn(
+                "absolute inset-x-0 top-0 h-[55%] transition-opacity duration-700 motion-reduce:transition-none lg:inset-y-0 lg:right-0 lg:left-auto lg:h-auto lg:w-[44%]",
+                lista3d && "opacity-0",
+              )}
+            >
               <Image
                 src={especie.foto}
                 alt=""
                 fill
                 priority
-                sizes="(min-width: 1024px) 40vw, 92vw"
-                className={cn(
-                  "object-contain p-[14%] mix-blend-multiply transition-opacity duration-700 dark:mix-blend-normal motion-reduce:transition-none",
-                  lista3d && "opacity-0",
-                )}
+                sizes="(min-width: 1024px) 44vw, 100vw"
+                className="object-contain p-[18%] mix-blend-multiply dark:mix-blend-normal"
               />
-            ) : null}
-            <canvas
-              ref={lienzo}
-              aria-hidden
-              className={cn(
-                "absolute inset-0 size-full transition-opacity duration-700 motion-reduce:transition-none",
-                lista3d ? "opacity-100" : "opacity-0",
-              )}
-            />
-            <span className="absolute top-4 right-4 rounded-full bg-background px-3 py-1.5 text-[12px] font-semibold lg:top-5 lg:right-5">
-              {enCierre ? "Un año después" : estacionDe(capActivo.mes)}
-            </span>
-            <p className="absolute top-3.5 left-5 flex items-baseline gap-2 lg:top-5 lg:left-6">
-              <span className="display text-3xl tabular-nums lg:text-[2.75rem]">Semana {String(semana).padStart(2, "0")}</span>
-              <span className="text-[13px] font-semibold text-foreground/70">
-                {activo === 0 || enCierre ? "hoy" : capActivo.nombre.toLowerCase()}
+            </div>
+          ) : null}
+          <canvas
+            ref={lienzo}
+            aria-hidden
+            className={cn(
+              "absolute inset-0 size-full transition-opacity duration-1000 motion-reduce:transition-none",
+              lista3d ? "opacity-100" : "opacity-0",
+            )}
+          />
+
+          {/* Contador y calendario: el scroll se lee aquí */}
+          <div className="absolute inset-x-4 top-4 flex items-start justify-between gap-3 sm:inset-x-6 lg:inset-x-auto lg:top-8 lg:right-10 lg:w-[22rem] lg:flex-col lg:items-end lg:gap-2">
+            <p className="flex items-baseline gap-2 rounded-full bg-background px-3.5 py-1.5 lg:rounded-none lg:bg-transparent lg:p-0">
+              <span className="display text-2xl tabular-nums lg:text-6xl">Semana {String(semana).padStart(2, "0")}</span>
+              <span className="text-[13px] font-semibold text-foreground/70 lg:hidden">
+                {esHoy ? "hoy" : capActivo.nombre.toLowerCase()}
               </span>
             </p>
+            <span className="rounded-full bg-background px-3 py-1.5 text-[12px] font-semibold">
+              {enCierre ? "Un año después" : `${estacionDe(capActivo.mes)}${esHoy ? " · hoy" : ""}`}
+            </span>
           </div>
-
-          <div className="mt-2.5 lg:mt-0 lg:rounded-b-[2rem] lg:border lg:border-t-0 lg:border-border lg:bg-background lg:px-7 lg:pt-5 lg:pb-6">
-            <div className="hidden items-start justify-between gap-4 lg:flex">
-              <div className="min-w-0">
-                <p className="font-heading text-2xl font-bold tracking-tight">{especie.nombre}</p>
-                <p className="mt-1 text-[14px] text-muted-foreground">{especie.grupo} · datos de la zona central</p>
-              </div>
+          <div className="absolute right-10 bottom-8 hidden w-[22rem] rounded-[1.5rem] border border-border bg-background px-6 pt-5 pb-5 lg:block">
+            <div className="flex items-baseline justify-between gap-4">
+              <p className="text-[14px]">
+                <span className="font-heading text-lg font-bold tracking-tight">{especie.nombre}</span>
+                <span className="text-muted-foreground"> · zona central</span>
+              </p>
               <Link
                 href={`/especies/${especie.slug}`}
-                className="inline-flex shrink-0 items-center gap-1 pt-1 text-[14px] font-semibold text-primary hover:underline"
+                className="inline-flex shrink-0 items-center gap-1 text-[14px] font-semibold text-primary hover:underline"
               >
                 Ficha
                 <ArrowRight className="size-4" aria-hidden />
               </Link>
             </div>
-            <TiraMeses className="lg:mt-5 max-lg:[&_tbody]:hidden" meses={tira} mesActual={mesCursor} conEtiquetas={false} />
+            <TiraMeses className="mt-4" meses={tira} mesActual={enCierre ? capitulos[0].mes : capActivo.mes} conEtiquetas={false} />
           </div>
-        </aside>
+        </div>
+      </div>
 
-        <ol ref={lista} className="min-w-0 pb-16 lg:col-start-1 lg:pb-28">
+      {/* El contenido: pasa por encima del escenario */}
+      <div className="pointer-events-none relative">
+        <div
+          className={cn(
+            "pointer-events-auto flex flex-col justify-center gap-7 bg-background pt-8 pb-12 sm:pt-14 lg:min-h-[calc(100svh-4rem)] lg:w-[56%] lg:py-16",
+            MARGEN,
+          )}
+        >
+          {children}
+        </div>
+
+        <ol ref={lista} className={cn("pb-[40svh]", MARGEN)}>
           {capitulos.map((c, i) => {
             const datos = [
               { icono: Droplets, etiqueta: "Riego", valor: c.riego },
@@ -245,58 +261,49 @@ export function RecorridoEstaciones({
               { icono: ShieldCheck, etiqueta: "Sanidad", valor: c.sanidad },
             ].filter((d) => d.valor && !NADA.test(d.valor));
             return (
-              <li
-                key={c.mes}
-                className={cn(
-                  "flex min-h-[52svh] flex-col justify-center gap-5 border-t border-border py-10 transition-opacity duration-500 motion-reduce:transition-none lg:min-h-[74svh] lg:py-16",
-                  activo === i ? "opacity-100" : "opacity-35",
-                )}
-              >
-                <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2">
-                  <h2 className="display text-[3.25rem] sm:text-7xl lg:text-[5.5rem]">{c.nombre}</h2>
-                  {i === 0 ? (
-                    <span className="rounded-full bg-primary px-3 py-1 text-[12px] font-semibold text-primary-foreground">Hoy</span>
-                  ) : null}
-                </div>
-                <p className="max-w-[40ch] text-[19px] leading-snug font-semibold sm:text-[22px]">{c.etapa}</p>
-                <p className="flex max-w-[46ch] items-start gap-3 text-[17px] leading-relaxed">
-                  <Check className="mt-1 size-5 shrink-0 text-primary" aria-hidden />
-                  {c.alerta}
-                </p>
-                {datos.length > 0 ? (
-                  <dl className="grid max-w-xl grid-cols-1 gap-x-6 gap-y-3 border-t border-border pt-5 text-[14px] sm:grid-cols-3">
-                    {datos.map(({ icono: Icono, etiqueta, valor }) => (
-                      <div key={etiqueta} className="flex items-start gap-2.5 sm:flex-col sm:gap-1.5">
-                        <Icono className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
-                        <div>
-                          <dt className="text-muted-foreground">{etiqueta}</dt>
+              <li key={c.mes} className={PASO}>
+                <article className={cn(TARJETA, "flex flex-col gap-4")}>
+                  <div className="flex flex-wrap items-baseline gap-x-3 gap-y-2">
+                    <h2 className="display text-5xl lg:text-6xl">{c.nombre}</h2>
+                    {i === 0 ? (
+                      <span className="rounded-full bg-primary px-3 py-1 text-[12px] font-semibold text-primary-foreground">Hoy</span>
+                    ) : null}
+                  </div>
+                  <p className="text-[19px] leading-snug font-semibold">{c.etapa}</p>
+                  <p className="flex items-start gap-3 text-[16px] leading-relaxed">
+                    <Check className="mt-1 size-5 shrink-0 text-primary" aria-hidden />
+                    {c.alerta}
+                  </p>
+                  {datos.length > 0 ? (
+                    <dl className="flex flex-col gap-2.5 border-t border-border pt-4 text-[14px]">
+                      {datos.map(({ icono: Icono, etiqueta, valor }) => (
+                        <div key={etiqueta} className="flex items-baseline gap-2.5">
+                          <Icono className="size-4 shrink-0 self-center text-muted-foreground" aria-hidden />
+                          <dt className="w-20 shrink-0 text-muted-foreground">{etiqueta}</dt>
                           <dd className="font-semibold">{valor}</dd>
                         </div>
-                      </div>
-                    ))}
-                  </dl>
-                ) : null}
+                      ))}
+                    </dl>
+                  ) : null}
+                </article>
               </li>
             );
           })}
 
-          <li
-            className={cn(
-              "flex min-h-[52svh] flex-col justify-center gap-6 border-t border-border py-10 transition-opacity duration-500 motion-reduce:transition-none lg:min-h-[74svh] lg:py-16",
-              enCierre ? "opacity-100" : "opacity-35",
-            )}
-          >
-            <h2 className="display max-w-[11ch] text-[3.25rem] sm:text-7xl lg:text-[5.5rem]">Y tu árbol, ¿en qué semana va?</h2>
-            <p className="max-w-[46ch] text-[17px] leading-relaxed text-foreground/75 sm:text-[19px]">
-              Este es un duraznero en la zona central. En tu comuna las fechas cambian con las heladas, la lluvia y tu
-              suelo: tu huerto tiene su propio calendario.
-            </p>
-            <div>
-              <Button size="lg" variant="ink" render={<Link href={isAuthenticated ? "/huerto" : "/registro"} />}>
-                {isAuthenticated ? "Ir a mi huerto" : "Crear mi huerto gratis"}
-                <ArrowRight data-icon="inline-end" />
-              </Button>
-            </div>
+          <li className={PASO}>
+            <article className={cn(TARJETA, "flex flex-col gap-5")}>
+              <h2 className="display text-5xl lg:text-6xl">Y tu huerto, ¿en qué semana va?</h2>
+              <p className="text-[16px] leading-relaxed text-foreground/75">
+                Estos son durazneros en la zona central. En tu comuna las fechas cambian con las heladas, la lluvia y
+                tu suelo: tu huerto tiene su propio calendario.
+              </p>
+              <div>
+                <Button size="lg" variant="ink" render={<Link href={isAuthenticated ? "/huerto" : "/registro"} />}>
+                  {isAuthenticated ? "Ir a mi huerto" : "Crear mi huerto gratis"}
+                  <ArrowRight data-icon="inline-end" />
+                </Button>
+              </div>
+            </article>
           </li>
         </ol>
       </div>

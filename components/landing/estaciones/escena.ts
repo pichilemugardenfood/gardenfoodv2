@@ -148,7 +148,7 @@ function desviar(rnd: () => number, d: THREE.Vector3, angMin: number, angMax: nu
 
 /** Hoja lanceolada del duraznero: larga, angosta, plegada en el nervio central. */
 function geoHoja(): THREE.BufferGeometry {
-  const tramos = 6;
+  const tramos = 4;
   const pos: number[] = [];
   const col: number[] = [];
   const idx: number[] = [];
@@ -218,7 +218,7 @@ function geoFlor(): THREE.BufferGeometry {
 
 /** Durazno: esfera con la sutura marcada y chapa roja en una cara. */
 function geoFruto(): THREE.BufferGeometry {
-  const g = new THREE.SphereGeometry(1, 18, 14);
+  const g = new THREE.SphereGeometry(1, 12, 9);
   const pos = g.attributes.position;
   const col: number[] = [];
   const v = new THREE.Vector3();
@@ -276,16 +276,20 @@ type Flor = { pos: THREE.Vector3; quat: THREE.Quaternion; escala: number; azar: 
 type Fruto = { pos: THREE.Vector3; quat: THREE.Quaternion; radio: number; azar: number; raleado: boolean };
 type EnSuelo = { pos: THREE.Vector3; quat: THREE.Quaternion; escala: number; azar: number };
 
+// Marco de plantación: metros entre hileras y entre árboles de la misma hilera.
+const ENTRE_HILERAS = 4.5;
+const SOBRE_HILERA = 3.4;
+
 // Encuadres a lo largo del año: [día, distancia, altura del foco, elevación°].
 // Cerca en la flor y en la cosecha; lejos en invierno, para ver la estructura.
 const ENCUADRES: [number, number, number, number][] = [
-  [10, 6.4, 1.3, 13],
-  [75, 7.0, 1.25, 15],
-  [120, 7.2, 1.2, 12],
-  [195, 7.4, 1.15, 10],
-  [258, 5.7, 1.45, 14],
-  [300, 6.3, 1.3, 16],
-  [335, 6.6, 1.3, 15],
+  [10, 5.6, 1.4, 9],
+  [75, 8.2, 1.3, 11],
+  [120, 9.0, 1.25, 9],
+  [195, 9.6, 1.3, 7],
+  [258, 5.4, 1.55, 8],
+  [300, 6.4, 1.4, 11],
+  [335, 7.4, 1.35, 10],
 ];
 
 function encuadreDe(dia: number): [number, number, number] {
@@ -312,6 +316,7 @@ export function crearEscena(canvas: HTMLCanvasElement, opciones: OpcionesEscena)
     powerPreference: "high-performance",
   });
   renderer.setClearColor(0x000000, 0);
+  // El fondo es el de la página: la tarjeta del escenario se ve a través del lienzo.
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.08;
   renderer.shadowMap.enabled = true;
@@ -323,23 +328,24 @@ export function crearEscena(canvas: HTMLCanvasElement, opciones: OpcionesEscena)
   scene.environment = entorno;
   scene.environmentIntensity = 0.38;
 
-  const camara = new THREE.PerspectiveCamera(32, 1, 0.1, 60);
+  const camara = new THREE.PerspectiveCamera(32, 1, 0.1, 200);
   const cielo = new THREE.HemisphereLight(0xffffff, 0xb7a28a, 0.5);
   scene.add(cielo);
   const sol = new THREE.DirectionalLight(0xffffff, 3);
   sol.castShadow = true;
-  sol.shadow.mapSize.setScalar(lite ? 1024 : 2048);
+  sol.shadow.mapSize.setScalar(lite ? 1536 : 3072);
   sol.shadow.camera.near = 1;
-  sol.shadow.camera.far = 30;
-  sol.shadow.camera.left = -3.6;
-  sol.shadow.camera.right = 3.6;
-  sol.shadow.camera.top = 4.2;
-  sol.shadow.camera.bottom = -3;
-  sol.shadow.bias = -0.0004;
-  sol.shadow.normalBias = 0.02;
-  sol.shadow.radius = 4;
+  sol.shadow.camera.far = 80;
+  sol.shadow.camera.left = -13;
+  sol.shadow.camera.right = 13;
+  sol.shadow.camera.top = 13;
+  sol.shadow.camera.bottom = -13;
+  sol.shadow.bias = -0.0006;
+  sol.shadow.normalBias = 0.03;
+  sol.shadow.radius = 3;
   scene.add(sol, sol.target);
-  sol.target.position.set(0, 1, 0);
+  sol.target.position.set(0, 1, -5);
+  let luzBase = 1;
 
   const tiempo = { value: 0 };
   const arbol = new THREE.Group();
@@ -411,7 +417,7 @@ export function crearEscena(canvas: HTMLCanvasElement, opciones: OpcionesEscena)
         const q = new THREE.Quaternion().setFromUnitVectors(ARRIBA, mira);
         q.multiply(new THREE.Quaternion().setFromAxisAngle(ARRIBA, rnd() * TAU));
         const azar = rnd();
-        flores.push({ pos: pos.clone().addScaledVector(radial, 0.006), quat: q, escala: 0.031 + rnd() * 0.009, azar });
+        flores.push({ pos: pos.clone().addScaledVector(radial, 0.006), quat: q, escala: 0.026 + rnd() * 0.007, azar });
         if (rnd() < 0.18) {
           frutos.push({
             pos: pos.clone().addScaledVector(radial, 0.014),
@@ -504,57 +510,43 @@ export function crearEscena(canvas: HTMLCanvasElement, opciones: OpcionesEscena)
   arbol.add(mallaBrotes, mallaHojas, mallaFlores, mallaYemas, mallaFrutos);
   for (const m of [mallaBrotes, mallaHojas, mallaFlores, mallaYemas, mallaFrutos]) m.frustumCulled = false;
 
-  /* ── Suelo: un testigo de tierra con la taza de riego ── */
-  const R = 1.72;
+  /* ── Suelo: la taza de riego de cada árbol y el terreno del huerto ── */
+  const R = 1.68;
   const ondula = (x: number, z: number) =>
     Math.sin(x * 5.1 + z * 2.3) * 0.012 + Math.sin(x * 11.7 - z * 9.2) * 0.006 + Math.sin(z * 17.3 + x * 3.3) * 0.004;
   const alturaSuelo = (x: number, z: number) => {
     const r = Math.hypot(x, z);
-    // La taza: un hoyo suave alrededor del tronco con su camellón.
-    const taza = -0.035 * (1 - suave(0.55, 0.82, r)) + 0.04 * Math.exp(-(((r - 0.86) / 0.09) ** 2));
-    return ondula(x, z) * suave(0.1, 0.5, r) + taza;
+    // La taza: un plato alrededor del tronco, cerrado por su camellón.
+    const camellon = 0.045 * Math.exp(-(((r - 0.86) / 0.1) ** 2));
+    const base = 0.026 * (1 - suave(R - 0.5, R, r));
+    return ondula(x, z) * suave(0.1, 0.5, r) * (1 - suave(R - 0.4, R, r)) + camellon + base;
   };
-  const geoTapa = new THREE.RingGeometry(0.001, R, 80, 18);
+  const grano = (x: number, z: number) =>
+    0.86 + 0.2 * (0.5 + 0.5 * Math.sin(x * 23.1 + z * 19.7) * Math.sin(x * 7.7 - z * 13.3));
+  const pintarGrano = (g: THREE.BufferGeometry, fijo?: number) => {
+    const pos = g.attributes.position;
+    const col: number[] = [];
+    for (let i = 0; i < pos.count; i++) {
+      const v = fijo ?? grano(pos.getX(i), pos.getZ(i));
+      col.push(v, v, v);
+    }
+    g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+  };
+  const geoTapa = new THREE.RingGeometry(0.001, R, 72, 16);
   geoTapa.rotateX(-Math.PI / 2);
   {
     const pos = geoTapa.attributes.position;
-    const col: number[] = [];
     for (let i = 0; i < pos.count; i++) {
       const x = pos.getX(i);
       const z = pos.getZ(i);
-      const borde = Math.hypot(x, z) > R - 0.001;
-      pos.setY(i, borde ? 0 : alturaSuelo(x, z));
-      const g = 0.86 + 0.2 * (0.5 + 0.5 * Math.sin(x * 23.1 + z * 19.7) * Math.sin(x * 7.7 - z * 13.3));
-      col.push(g, g, g);
+      pos.setY(i, Math.hypot(x, z) > R - 0.001 ? 0 : alturaSuelo(x, z));
     }
-    geoTapa.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+    pintarGrano(geoTapa);
     geoTapa.computeVertexNormals();
   }
   const matTierra = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 });
   const tapa = new THREE.Mesh(geoTapa, matTierra);
   tapa.receiveShadow = true;
-
-  const ALTO = 0.46;
-  const geoCanto = new THREE.CylinderGeometry(R, R * 0.985, ALTO, 80, 8, true);
-  geoCanto.translate(0, -ALTO / 2, 0);
-  {
-    const pos = geoCanto.attributes.position;
-    const col: number[] = [];
-    const arriba = new THREE.Color("#4b382b");
-    const abajo = new THREE.Color("#9a8168");
-    const c = new THREE.Color();
-    for (let i = 0; i < pos.count; i++) {
-      // Horizontes del suelo: tierra oscura arriba, subsuelo más claro abajo.
-      const prof = -pos.getY(i) / ALTO;
-      const banda = suave(0.25, 0.5, prof + Math.sin(pos.getX(i) * 6 + pos.getZ(i) * 4) * 0.05);
-      c.copy(arriba).lerp(abajo, banda).multiplyScalar(0.92 + 0.12 * Math.sin(pos.getX(i) * 31 + pos.getY(i) * 57));
-      col.push(c.r, c.g, c.b);
-    }
-    geoCanto.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
-  }
-  const canto = new THREE.Mesh(geoCanto, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 }));
-  canto.castShadow = true;
-  canto.receiveShadow = true;
 
   const geoMojado = new THREE.CircleGeometry(0.8, 48, 0, TAU);
   geoMojado.rotateX(-Math.PI / 2);
@@ -572,15 +564,52 @@ export function crearEscena(canvas: HTMLCanvasElement, opciones: OpcionesEscena)
   const mojado = new THREE.Mesh(geoMojado, matMojado);
   mojado.receiveShadow = true;
 
-  // El piso del estudio solo recibe la sombra: el fondo lo pone la página.
-  const piso = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ opacity: 0.2 }));
-  piso.rotation.x = -Math.PI / 2;
-  piso.position.y = -ALTO;
-  piso.receiveShadow = true;
-  scene.add(tapa, canto, mojado, piso);
+  // Terreno: detallado cerca del árbol, y un disco grande que se pierde en la niebla.
+  const geoTerreno = new THREE.PlaneGeometry(34, 44, 120, 150);
+  geoTerreno.rotateX(-Math.PI / 2);
+  pintarGrano(geoTerreno);
+  const terreno = new THREE.Mesh(geoTerreno, matTierra);
+  terreno.position.y = -0.004;
+  terreno.receiveShadow = true;
+  const geoLejos = new THREE.CircleGeometry(120, 48);
+  geoLejos.rotateX(-Math.PI / 2);
+  pintarGrano(geoLejos, 0.96);
+  const lejos = new THREE.Mesh(geoLejos, matTierra);
+  lejos.position.y = -0.012;
+  scene.add(tapa, mojado, terreno, lejos);
+
+  // Entre hileras crece una franja de pasto; sobre la hilera el suelo va limpio.
+  const matPrado = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 });
+  const ANCHO_PRADO = 2.5;
+  for (const cx of [-2.5, -1.5, -0.5, 0.5, 1.5, 2.5]) {
+    const g = new THREE.PlaneGeometry(ANCHO_PRADO, 150, 10, 300);
+    g.rotateX(-Math.PI / 2);
+    const pos = g.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      // Borde irregular: el pasto no termina en línea recta.
+      const x = pos.getX(i);
+      const z = pos.getZ(i);
+      if (Math.abs(x) > ANCHO_PRADO / 2 - 0.01) pos.setX(i, x + Math.sin(z * 2.1 + cx * 7) * 0.05 + Math.sin(z * 6.7 + cx) * 0.03);
+    }
+    // Manchones: el pasto nunca es parejo.
+    {
+      const col: number[] = [];
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i) + cx * 3.1;
+        const z = pos.getZ(i);
+        const v = 0.74 + 0.3 * (0.5 + 0.5 * Math.sin(x * 1.9 + z * 0.83) * Math.sin(z * 0.47 - x * 1.3)) + 0.08 * Math.sin(z * 5.3 + x * 7.1);
+        col.push(v, v * (0.97 + 0.05 * Math.sin(z * 0.31 + cx)), v * 0.9);
+      }
+      g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+    }
+    const franja = new THREE.Mesh(g, matPrado);
+    franja.position.set(cx * ENTRE_HILERAS, 0.003, 0);
+    franja.receiveShadow = true;
+    scene.add(franja);
+  }
 
   /* ── Pasto, y pétalos y hojas caídas ── */
-  const nBriznas = lite ? 420 : 900;
+  const nBriznas = lite ? 2200 : 6500;
   const matPasto = new THREE.MeshStandardMaterial({ roughness: 0.8, side: THREE.DoubleSide });
   if (!quieta) conViento(matPasto, tiempo, 0.16);
   const pasto = new THREE.InstancedMesh(geoBrizna(), matPasto, nBriznas);
@@ -591,22 +620,16 @@ export function crearEscena(canvas: HTMLCanvasElement, opciones: OpcionesEscena)
     const s = new THREE.Vector3();
     const p = new THREE.Vector3();
     const c = new THREE.Color();
-    let matas: [number, number][] = [];
-    for (let i = 0; i < 70; i++) {
-      const r = 1.0 + Math.sqrt(rnd()) * 0.66;
-      const a = rnd() * TAU;
-      matas.push([Math.cos(a) * r, Math.sin(a) * r]);
-    }
-    matas = matas.filter(([x, z]) => Math.hypot(x, z) < R - 0.06);
     for (let i = 0; i < nBriznas; i++) {
-      const [mx, mz] = matas[Math.floor(rnd() * matas.length)];
-      const x = mx + (rnd() - 0.5) * 0.14;
-      const z = mz + (rnd() - 0.5) * 0.14;
-      const r = Math.min(R - 0.03, Math.hypot(x, z));
-      const k = r / (Math.hypot(x, z) || 1);
-      p.set(x * k, alturaSuelo(x * k, z * k) - 0.005, z * k);
+      // Casi todo en las dos franjas que flanquean al árbol; el resto, más lejos.
+      const cerca = rnd() < 0.78;
+      const lado = rnd() < 0.5 ? -1 : 1;
+      const cx = lado * (cerca ? 0.5 : 1.5) * ENTRE_HILERAS;
+      const x = cx + (rnd() + rnd() - 1) * (ANCHO_PRADO / 2 + 0.12);
+      const z = 2 - (rnd() + rnd()) * (cerca ? 6.5 : 9);
+      p.set(x, 0, z);
       q.setFromEuler(new THREE.Euler((rnd() - 0.5) * 0.5, rnd() * TAU, (rnd() - 0.5) * 0.5));
-      const alto = 0.07 + rnd() * 0.13;
+      const alto = 0.08 + rnd() * 0.16;
       s.set(alto * 0.9, alto, alto * 0.9);
       pasto.setMatrixAt(i, m4.compose(p, q, s));
       const v = 0.78 + rnd() * 0.4;
@@ -657,6 +680,8 @@ export function crearEscena(canvas: HTMLCanvasElement, opciones: OpcionesEscena)
   const colFrutoMaduro = new THREE.Color("#f4b548");
   const colPastoVerde = new THREE.Color("#5e8f38");
   const colPastoSeco = new THREE.Color("#c2a85e");
+  const colPradoVerde = new THREE.Color("#44682e");
+  const colPradoSeco = new THREE.Color("#a8905a");
   const colTierraSeca = new THREE.Color("#8e7359");
   const colTierraHumeda = new THREE.Color("#5c4636");
   const colSolBajo = new THREE.Color("#ffd2a0");
@@ -735,10 +760,10 @@ export function crearEscena(canvas: HTMLCanvasElement, opciones: OpcionesEscena)
     // Sol a media mañana, con su altura real para ese día.
     const s = solDe(dia);
     const [este, alto, norte] = s.direccion;
-    sol.position.set(este * 14, alto * 14 + 1, -norte * 14);
+    sol.position.set(este * 40, alto * 40 + 1, -norte * 40 - 5);
     const altura = suave(22, 68, s.elevacion);
     sol.color.copy(colSolBajo).lerp(colSolAlto, altura);
-    sol.intensity = 2.5 + 1.1 * altura;
+    sol.intensity = (2.5 + 1.1 * altura) * luzBase;
 
     // Lluvia de invierno y riego de verano oscurecen la tierra.
     const verdor = verdorPasto(dia);
@@ -747,9 +772,90 @@ export function crearEscena(canvas: HTMLCanvasElement, opciones: OpcionesEscena)
     const fm = mes - Math.floor(mes);
     const riegoHoy = (riego[m0] ?? 0.1) * (1 - fm) + (riego[(m0 + 1) % 12] ?? 0.1) * fm;
     matPasto.color.copy(colPastoSeco).lerp(colPastoVerde, verdor);
+    matPrado.color.copy(colPradoSeco).lerp(colPradoVerde, verdor);
     matTierra.color.copy(colTierraSeca).lerp(colTierraHumeda, 0.2 + 0.6 * verdor);
     matMojado.opacity = 0.12 + 0.62 * Math.max(riegoHoy, verdor * 0.5);
   }
+
+  /* ── El huerto: el mismo árbol, repetido en hileras ── */
+  // Cada copia comparte geometría, material y las matrices de las instancias
+  // del árbol principal, así que todo el huerto cambia de estación a la vez
+  // sin recalcular nada por árbol.
+  aplicar(0);
+  const copia = (m: THREE.InstancedMesh) => {
+    const c = new THREE.InstancedMesh(m.geometry, m.material, m.count);
+    c.instanceMatrix = m.instanceMatrix;
+    c.instanceColor = m.instanceColor;
+    c.castShadow = m.castShadow;
+    c.receiveShadow = m.receiveShadow;
+    c.frustumCulled = false;
+    return c;
+  };
+  const copas: { grupo: THREE.Group; fase: number }[] = [{ grupo: arbol, fase: 0 }];
+  // El árbol principal es el primero de su hilera: el huerto queda detrás y a
+  // los lados, y la cámara lo rodea por delante sin cruzarse con otra copa.
+  const hileras = lite ? 1 : 2;
+  const fondo = lite ? 2 : 3;
+  for (let ix = -hileras; ix <= hileras; ix++) {
+    for (let iz = -fondo; iz <= 0; iz++) {
+      if (ix === 0 && iz === 0) continue;
+      const x = ix * ENTRE_HILERAS + (rnd() - 0.5) * 0.25;
+      const z = iz * SOBRE_HILERA + (rnd() - 0.5) * 0.3;
+      const giroCopia = rnd() * TAU;
+      const talla = 0.9 + rnd() * 0.18;
+
+      const copa = new THREE.Group();
+      const tronco2 = new THREE.Mesh(geoMadera, mallaMadera.material);
+      tronco2.castShadow = true;
+      tronco2.receiveShadow = true;
+      copa.add(tronco2, copia(mallaBrotes), copia(mallaHojas), copia(mallaFlores), copia(mallaYemas), copia(mallaFrutos));
+      copa.position.set(x, 0, z);
+      copa.rotation.y = giroCopia;
+      copa.scale.setScalar(talla);
+      copas.push({ grupo: copa, fase: rnd() * TAU });
+
+      const pie2 = new THREE.Group();
+      const tapa2 = new THREE.Mesh(geoTapa, matTierra);
+      tapa2.receiveShadow = true;
+      const mojado2 = new THREE.Mesh(geoMojado, matMojado);
+      mojado2.receiveShadow = true;
+      pie2.add(tapa2, mojado2, copia(mallaPetalos), copia(mallaHojarasca));
+      pie2.position.set(x, 0, z);
+      pie2.rotation.y = giroCopia;
+      scene.add(copa, pie2);
+    }
+  }
+
+  /* ── Fondo: la niebla se funde con el color de la página ── */
+  // La escena no tiene cielo: a lo lejos el huerto se pierde en el mismo gris
+  // «escenario» del sitio. Three aplica la niebla después del mapeo de tonos,
+  // así que basta con darle el color del CSS tal cual.
+  const niebla = new THREE.Fog(0xffffff, 20, 50);
+  scene.fog = niebla;
+  const pincel = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+  const cFondo = new THREE.Color();
+  let fondoLeido = "";
+  const leerFondo = () => {
+    const caja = canvas.parentElement;
+    if (!caja || !pincel) return;
+    const css = getComputedStyle(caja).backgroundColor;
+    if (css === fondoLeido) return;
+    fondoLeido = css;
+    pincel.canvas.width = pincel.canvas.height = 1;
+    pincel.fillStyle = "#fff";
+    pincel.fillRect(0, 0, 1, 1);
+    pincel.fillStyle = css;
+    pincel.fillRect(0, 0, 1, 1);
+    const [r, g, b] = pincel.getImageData(0, 0, 1, 1).data;
+    cFondo.setRGB(r / 255, g / 255, b / 255, THREE.SRGBColorSpace);
+    niebla.color.copy(cFondo);
+    // De noche (modo oscuro) la escena baja la luz para no encandilar.
+    const oscuro = cFondo.r + cFondo.g + cFondo.b < 0.6;
+    scene.environmentIntensity = oscuro ? 0.22 : 0.38;
+    cielo.intensity = oscuro ? 0.3 : 0.5;
+    luzBase = oscuro ? 0.62 : 1;
+    primera = true;
+  };
 
   /* ── Bucle ── */
   let diaObjetivo = 0;
@@ -773,10 +879,17 @@ export function crearEscena(canvas: HTMLCanvasElement, opciones: OpcionesEscena)
     renderer.setSize(ancho, alto, false);
     aspecto = ancho / alto;
     camara.aspect = aspecto;
+    // El árbol no va al centro: en pantallas anchas se corre a la derecha para
+    // dejar sitio al texto; en el teléfono sube, porque el texto pasa por abajo.
+    if (aspecto >= 1) camara.setViewOffset(ancho, alto, -0.21 * ancho, 0, ancho, alto);
+    else camara.setViewOffset(ancho, alto, 0, 0.2 * alto, ancho, alto);
     camara.updateProjectionMatrix();
+    leerFondo();
   };
   const observador = new ResizeObserver(medir);
   observador.observe(canvas.parentElement ?? canvas);
+  const tema = new MutationObserver(leerFondo);
+  tema.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "style", "data-theme"] });
   medir();
 
   const pintar = (ms: number) => {
@@ -796,20 +909,27 @@ export function crearEscena(canvas: HTMLCanvasElement, opciones: OpcionesEscena)
       primera = false;
     }
 
+    // El recorrido: la cámara pasa por delante del árbol mientras corre el año y, al
+    // final, sube hasta ver el huerto desde arriba, como el plano de la app.
     const [dist, foco, elev] = encuadreDe(diaVisto);
     const sube = suave(0, 1, cierreVisto);
-    const el = ((elev + (56 - elev) * sube) * Math.PI) / 180;
-    const d = (dist + (8.6 - dist) * sube) * (aspecto < 1 ? Math.pow(1 / aspecto, 0.8) : 1);
-    const y = foco + (0.85 - foco) * sube;
-    const az = 0.7 + progresoVisto * 4.4;
-    camara.position.set(Math.sin(az) * Math.cos(el) * d, y + Math.sin(el) * d, Math.cos(az) * Math.cos(el) * d);
-    camara.lookAt(0, y, 0);
+    const visible = aspecto < 1 ? Math.min(1, aspecto * 1.15) : 1;
+    const el = ((elev + (66 - elev) * sube) * Math.PI) / 180;
+    const d = (dist + (21 - dist) * sube) * Math.pow(1 / visible, 0.8);
+    const y = foco + (0.4 - foco) * sube;
+    const az = -0.8 + progresoVisto * 1.6;
+    camara.position.set(Math.sin(az) * Math.cos(el) * d, y + Math.sin(el) * d, Math.cos(az) * Math.cos(el) * d - 4.5 * sube);
+    camara.lookAt(0, y, -4.5 * sube);
+    niebla.near = 20 + 14 * sube;
+    niebla.far = 50 + 22 * sube;
 
     if (!quieta) {
       tiempo.value = ms / 1000;
-      // Balanceo de todo el árbol: el de tu referencia, sin(t × 1,25) × 0,014.
-      arbol.rotation.z = Math.sin(tiempo.value * 1.25) * 0.014;
-      arbol.rotation.x = Math.sin(tiempo.value * 0.83 + 1.3) * 0.008;
+      // Balanceo de cada árbol: el de tu referencia, sin(t × 1,25) × 0,014.
+      for (const c of copas) {
+        c.grupo.rotation.z = Math.sin(tiempo.value * 1.25 + c.fase) * 0.014;
+        c.grupo.rotation.x = Math.sin(tiempo.value * 0.83 + 1.3 + c.fase) * 0.008;
+      }
     }
     renderer.render(scene, camara);
   };
@@ -828,12 +948,14 @@ export function crearEscena(canvas: HTMLCanvasElement, opciones: OpcionesEscena)
     destruir() {
       cancelAnimationFrame(cuadro);
       observador.disconnect();
+      tema.disconnect();
       scene.traverse((o) => {
         const malla = o as THREE.Mesh;
         malla.geometry?.dispose();
         const mat = malla.material;
         if (Array.isArray(mat)) mat.forEach((x) => x.dispose());
         else mat?.dispose();
+        if ((o as THREE.InstancedMesh).isInstancedMesh) (o as THREE.InstancedMesh).dispose();
       });
       entorno.dispose();
       pmrem.dispose();
