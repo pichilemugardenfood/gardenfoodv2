@@ -39,7 +39,7 @@ describe("del día al punto de la cinta", () => {
   it("cada fecha cae en el clip de su etapa", () => {
     const clipDe = (dia: number) => PARADAS[puntoDeVideo(dia, V).clip];
     expect(clipDe(V.podaCentro + 1)).toBe("poda"); // recién podado: hacia el pintado
-    expect(clipDe(medio(6) + 10)).toBe("pasta"); // fines de julio: hacia la yema
+    expect(clipDe(medio(6) + 20)).toBe("pasta"); // principios de agosto: hacia la yema
     expect(clipDe(INICIO_MES[8] + 2)).toBe("yema"); // abre la flor
     expect(clipDe(medio(9))).toBe("abono"); // octubre: brota la hoja, cuaja
     expect(clipDe(medio(11))).toBe("raleo"); // diciembre: el fruto engorda

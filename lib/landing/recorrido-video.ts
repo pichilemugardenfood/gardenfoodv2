@@ -27,8 +27,11 @@ export type Parada = (typeof PARADAS)[number];
 /** El cierre, fuera del calendario: parte en la parada de la cosecha. */
 export const CIERRE = "familia";
 
-/** Días mínimos entre una parada y la siguiente. */
-const SEPARACION = 4;
+/**
+ * Días mínimos entre una parada y la siguiente. Con menos, un clip entero
+ * pasa en un par de centímetros de scroll y se ve como un salto.
+ */
+const SEPARACION = 20;
 
 /** Día 128 (principios de mayo): cae la hoja. El mismo hito que usa `hitosDe`. */
 const DIA_CAIDA_HOJA = 128;
@@ -43,7 +46,7 @@ export function anclasDe(v: VentanasFenologia): number[] {
   const cosechaMedia = v.cosechaInicio + tras(v.cosechaFin, v.cosechaInicio) / 2;
   const crudas = [
     0,
-    SEPARACION, // las heridas se pintan apenas se termina de podar
+    0, // las heridas se pintan apenas se termina de podar: la separa el mínimo
     desdePoda(v.florInicio - 10), // yema hinchada, días antes de abrir
     desdePoda(plenaFlor),
     desdePoda(plenaFlor + 30), // cae el pétalo, brota la hoja: abono y riego

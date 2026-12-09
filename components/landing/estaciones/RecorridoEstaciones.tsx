@@ -45,6 +45,8 @@ const vuelta = (a: number, b: number) => ((((a - b) % N) + N + N / 2) % N) - N /
 const CIERRE_DESDE = 0.3;
 /** Último tramo de cada clip en que se funde con el siguiente, para tapar el empalme. */
 const FUNDIDO = 0.06;
+/** Cuánto se acerca la cinta al scroll en cada cuadro: alto para que no se sienta atrasada. */
+const SEGUIMIENTO = 0.35;
 
 export type CapituloMes = {
   /** Mes del calendario, 0–11. */
@@ -213,11 +215,11 @@ export function RecorridoEstaciones({
     const pintar = () => {
       cuadro = enPantalla ? requestAnimationFrame(pintar) : 0;
       if (final && finalListo && Number.isFinite(final.duration)) {
-        actualCierre += (metaCierre.current - actualCierre) * 0.14;
+        actualCierre += (metaCierre.current - actualCierre) * SEGUIMIENTO;
         const tc = actualCierre * (final.duration - 0.05);
         if (!final.seeking && Math.abs(final.currentTime - tc) > 0.02) final.currentTime = tc;
       }
-      actual = (actual + vuelta(meta.current, actual) * 0.14 + N) % N;
+      actual = (actual + vuelta(meta.current, actual) * SEGUIMIENTO + N) % N;
       const clip = Math.min(N - 1, Math.floor(actual));
       const sig = (clip + 1) % N;
       const ant = (clip + N - 1) % N;
@@ -229,7 +231,7 @@ export function RecorridoEstaciones({
       }
       const avance = actual - clip;
       const t = avance * (v.duration - 0.05);
-      if (!v.seeking && Math.abs(v.currentTime - t) > 0.02) v.currentTime = t;
+      if (!v.seeking && Math.abs(v.currentTime - t) > 0.015) v.currentTime = t;
       // Los vecinos quedan parados en el cuadro de empalme.
       if (listos[sig] && !videos[sig].seeking && videos[sig].currentTime > 0.02) videos[sig].currentTime = 0;
       const fin = videos[ant].duration - 0.05;
