@@ -106,7 +106,10 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  if (user && (pathname === "/admin" || pathname.startsWith("/admin/"))) {
+  // Solo admin: el panel y el diagrama de la base (/esquema es una herramienta
+  // interna; antes lo veía cualquier cuenta con sesión).
+  const soloAdmin = ["/admin", "/esquema"].some((r) => pathname === r || pathname.startsWith(`${r}/`));
+  if (user && soloAdmin) {
     const { data: profile } = await supabase
       .from("perfiles")
       .select("plan")

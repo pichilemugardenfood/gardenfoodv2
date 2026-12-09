@@ -443,6 +443,23 @@ export async function marcarAsistenteCompletado() {
   return { ok: true as const };
 }
 
+/** «No volver a mostrar» de la bienvenida (true la oculta, false la reactiva). */
+export async function fijarBienvenidaOculta(oculta: boolean) {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { error: "No autenticado." };
+
+  const { error } = await supabase
+    .from("perfiles")
+    .update({ bienvenida_oculta_at: oculta ? new Date().toISOString() : null })
+    .eq("id", user.id);
+
+  if (error) return { error: "No se pudo guardar la preferencia." };
+  return { ok: true as const };
+}
+
 /* ---------- Cuidados por especie: «Lo eché» (Propuesta E / módulo Especies) ---------- */
 
 const REGISTRAR_APLICACION = z.object({

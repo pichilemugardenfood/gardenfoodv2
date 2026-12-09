@@ -12,16 +12,11 @@ import { asegurarBaseAgro } from "@/lib/agronomy/base-servidor";
 
 export default async function ExplorarPage() {
   await asegurarBaseAgro();
-  const [sponsorships, user] = await Promise.all([
-    getActiveSponsorships("explorar"),
-    (async () => {
-      const supabase = await createClient();
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-      return user;
-    })(),
-  ]);
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  const sponsorships = await getActiveSponsorships("explorar", user?.id);
   const esAnonimo = !user;
   const mesActual = new Date().getMonth();
 

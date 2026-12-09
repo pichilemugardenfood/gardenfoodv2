@@ -1,5 +1,5 @@
 {
-  "generado": "2026-12-09T00:06:13.243Z",
+  "generado": "2026-12-09T01:53:12.944Z",
   "tablas": [
     {
       "tabla": "cat_fert_casero",
@@ -1888,7 +1888,7 @@
     {
       "tabla": "gf_analytics_events",
       "familia": "gf",
-      "filas": 2216,
+      "filas": 2251,
       "descripcion": null,
       "columnas": [
         {
@@ -2548,7 +2548,7 @@
     {
       "tabla": "gf_subscriptions",
       "familia": "gf",
-      "filas": 13,
+      "filas": 0,
       "descripcion": null,
       "columnas": [
         {
@@ -2788,7 +2788,7 @@
     {
       "tabla": "gf_user_consents",
       "familia": "gf",
-      "filas": 50,
+      "filas": 49,
       "descripcion": null,
       "columnas": [
         {
@@ -2886,7 +2886,7 @@
     {
       "tabla": "perfiles",
       "familia": "gf",
-      "filas": 6,
+      "filas": 2,
       "descripcion": null,
       "columnas": [
         {
@@ -2981,6 +2981,12 @@
         },
         {
           "nombre": "suelo_at",
+          "tipo": "timestamp with time zone",
+          "pk": false,
+          "fk": null
+        },
+        {
+          "nombre": "bienvenida_oculta_at",
           "tipo": "timestamp with time zone",
           "pk": false,
           "fk": null

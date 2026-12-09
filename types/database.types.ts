@@ -1978,6 +1978,7 @@ export type Database = {
       perfiles: {
         Row: {
           asistente_completado_at: string | null
+          bienvenida_oculta_at: string | null
           comuna: string
           created_at: string | null
           email: string
@@ -1997,6 +1998,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           asistente_completado_at?: string | null
+          bienvenida_oculta_at?: string | null
           comuna: string
           created_at?: string | null
           email: string
@@ -2015,6 +2017,7 @@ export type Database = {
         }
         Update: {
           asistente_completado_at?: string | null
+          bienvenida_oculta_at?: string | null
           comuna?: string
           created_at?: string | null
           email?: string

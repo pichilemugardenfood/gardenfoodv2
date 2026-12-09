@@ -1,6 +1,7 @@
 import type { Sponsorship, SponsorshipScreen, SponsorshipTargeting } from "@/types";
 import { createClient } from "@/lib/supabase/server";
 import { audienceMatchesTargeting, type AudienceSnapshot } from "@/lib/ads/targeting";
+import { isPaidTier } from "@/lib/payments/plans";
 
 interface SponsorshipRow {
   id: string;
@@ -63,6 +64,14 @@ export async function getActiveSponsorships(
   userId?: string,
 ): Promise<Sponsorship[]> {
   const supabase = await createClient();
+
+  // Huertero, Cosecha y Full no ven anuncios. El admin sí, para revisar cómo
+  // se ven. Se decide aquí y no en cada página para que ninguna lo olvide.
+  if (userId) {
+    const { data: perfil } = await supabase.from("perfiles").select("plan").eq("id", userId).maybeSingle();
+    if (isPaidTier(perfil?.plan)) return [];
+  }
+
   const { data, error } = await supabase
     .from("gf_sponsorships")
     .select("*")

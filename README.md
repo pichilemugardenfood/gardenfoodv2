@@ -8,9 +8,51 @@ Plataforma SaaS de agronomía doméstica para Chile: 346 comunas (fuente oficial
 |---|---|---|
 | **Anónimo** | Landing, `/explorar` (30 especies visibles; solo `duraznero` desbloqueada como muestra, resto con candado + ficha bloqueada con SEO server-side), ficha del duraznero completa, pricing. `/calculadoras` y core → redirect a `/registro?next=` | Teaser → registro |
 | **Registrado gratuito** | Core completo con límites: máx 3 cultivos, 1 árbol, anuncios visibles, sin logros ni analítica de producción. Catálogo y calculadoras desbloqueados | Audiencia ad-tech → suscripción |
-| **Pagos (MP)** | Huertero: ilimitado + sin anuncios + logros · Cosecha: + analítica/comparativas/export · Full: + equipo | `isPaidTier` en `lib/payments/plans.ts` (`FREE_LIMITS`) |
+| **Pagos (MP)** | Huertero: ilimitado + sin anuncios + logros · Cosecha: + analítica (comparativas y exportación pendientes) · Full: + equipo (pendiente) | `isPaidTier` en `lib/payments/plans.ts` (`FREE_LIMITS`) |
 
-Los límites se validan en server actions (`lib/huerto/actions.ts`); el gating de rutas vive en `proxy.ts` (auth + `/admin` por `isAdmin`).
+El detalle de qué ve cada rol y dónde se aplica cada regla está en [Roles y vistas](#roles-y-vistas).
+
+## Roles y vistas
+
+Cada cuenta tiene un rol en `perfiles.plan`: `gratuito`, `huertero`, `cosecha`, `full` o `admin`. Sin sesión, la persona es **anónima**. Solo el servidor puede cambiar el plan: el trigger `guarda_columnas_plan_perfiles` rechaza cualquier cambio que venga del navegador.
+
+**Leyenda:** ✓ acceso completo · ◐ con límites · ✗ sin acceso (el mensaje entre paréntesis es lo que aparece en su lugar) · → redirige.
+
+| Vista | Ruta | Anónimo | Gratis | Huertero | Cosecha | Full | Admin |
+|---|---|---|---|---|---|---|---|
+| Inicio y widget de zona | `/` | ◐ 3 regiones | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Biblioteca de especies | `/explorar` | ✓ con anuncios | ✓ con anuncios | ✓ | ✓ | ✓ | ✓ con anuncios |
+| Ficha de especie | `/especies/[slug]` | ◐ solo duraznero | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Planes | `/pricing` | ✓ | ✓ «Estás aquí» en Gratis | ✓ «Estás aquí» | ✓ «Estás aquí» | ✓ «Estás aquí» | ✓ |
+| Calculadoras | `/calculadoras` | → `/registro` | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Mi huerto › Mapa | `/huerto` | → `/registro` | ◐ 1 huerto, 3 cultivos, 1 árbol; con anuncios | ✓ | ✓ | ✓ | ✓ con anuncios |
+| Mi huerto › Bitácora de cosechas | `/cosechas` | → `/registro` | ◐ registro sin analítica | ◐ registro sin analítica | ✓ con analítica | ✓ con analítica | ✓ |
+| Mi huerto › Logros | `/cosechas/logros` | → `/registro` | ✗ (invitación a pagar) | ✓ | ✓ | ✓ | ✓ |
+| Agenda: calendario, tareas, clima | `/calendario/*` | → `/registro` | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Aprende: aptas para mi zona, fenología | `/recomendadas`, `/fenologia` | → `/registro` | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Perfil | `/perfil` | → `/registro` | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Panel de administración | `/admin/*` | → `/registro` | → `/` | → `/` | → `/` | → `/` | ✓ |
+| Diagrama de la base | `/esquema` | → `/registro` | → `/` | → `/` | → `/` | → `/` | ✓ |
+
+**Dónde se aplica cada regla:**
+
+| Regla | Dónde | Cómo |
+|---|---|---|
+| Rutas que piden sesión y rutas solo para admin | `proxy.ts` | `RUTAS_PUBLICAS`; `/admin` y `/esquema` exigen `plan = 'admin'` |
+| Límites de huertos, cultivos y árboles | `lib/huerto/actions.ts`, `lib/huerto/huertos.ts` | Server actions con `puedeAgregar*` y `FREE_LIMITS` (`lib/payments/plans.ts`); la interfaz solo muestra el contador |
+| Sin anuncios en los planes pagados | `lib/ads/sponsorships.ts` | `getActiveSponsorships` devuelve vacío si el plan es pagado; cada página le pasa el usuario |
+| Logros | `app/(dashboard)/cosechas/logros/page.tsx` y la bitácora | Planes pagados y admin; en Gratis tampoco aparece el contador |
+| Analítica de producción | `app/(dashboard)/cosechas/page.tsx` | `cosecha`, `full` y `admin` |
+| APIs de administración | `app/api/v1/admin/*` | `isAdmin` (`lib/auth/admin.ts`) en cada handler |
+| Cambio de plan | Trigger `guarda_columnas_plan_perfiles` | Solo el webhook y las rutas de pago (con la llave de servicio) escriben `plan` |
+
+**Prometido en `/pricing` pero todavía sin construir** (los pagos están apagados, `NEXT_PUBLIC_PAGOS_HABILITADOS`, así que nadie puede contratarlos aún):
+- **Cosecha:** comparativas de temporadas y exportación de registros. Hoy la analítica muestra los kg de los últimos 6 meses y la distribución por especie.
+- **Full:** usuarios del equipo (hasta 5), soporte prioritario y reportes para socios. En la práctica, Full hoy equivale a Cosecha.
+
+Antes de encender los pagos hay que construir esas funciones o quitarlas de `PLANS` en `lib/payments/plans.ts`.
+
+**Primera vez en la app:** al entrar a Mi huerto se abre una guía de bienvenida que recorre las tres secciones y termina invitando a dibujar el terreno con el asistente. Sigue apareciendo en cada sesión nueva hasta que la persona marca «No volver a mostrar» (`perfiles.bienvenida_oculta_at`). Desde Perfil se puede volver a abrir (`/huerto?bienvenida=1`).
 
 ## Modelo de negocio híbrido
 
