@@ -46,6 +46,8 @@ function buildCsp(nonce: string): string {
     "base-uri 'self'",
     "object-src 'none'",
     "upgrade-insecure-requests",
+    // Los clips de la portada se bajan a memoria y se reproducen desde ahí.
+    "media-src 'self' blob:",
   ];
   if (dev) {
     csp[5] =
@@ -128,6 +130,6 @@ export async function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     // /propuestas excluido del proxy: wireframes estáticos sin sesión ni CSP-nonce
-    "/((?!_next/static|_next/image|favicon.ico|propuestas(?:/|$)|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|propuestas(?:/|$)|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|mp4)$).*)",
   ],
 };

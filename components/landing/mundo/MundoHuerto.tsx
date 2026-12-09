@@ -1,0 +1,336 @@
+"use client";
+
+import { useEffect, useRef, type ReactNode } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import Lenis from "lenis";
+
+/* El año del duraznero, recorrido con el scroll.
+
+   Cada parada tiene una foto nítida y un clip que lleva hasta la parada
+   siguiente. Quieto en una parada se ve la foto; al deslizar, el clip entra
+   encima, avanza y retrocede con el scroll, y se retira al llegar para dejar
+   la foto de la parada nueva. Sin clip (carga lenta, ahorro de datos o
+   movimiento reducido) las fotos se funden entre sí y el recorrido igual
+   funciona. */
+
+export type ParadaMundo = {
+  id: string;
+  /** Nombre corto de la etapa, para el riel y el contador. */
+  etapa: string;
+  /** Meses de la etapa según la base; null si la base no los registra. */
+  cuando: string | null;
+  /** Punto horizontal (0–100) que debe quedar a la vista al recortar en vertical. */
+  foco: number;
+  contenido: ReactNode;
+};
+
+const MEDIOS = "/landing/mundo";
+/** Parte del tramo en que el clip entra sobre la foto, y parte en que se retira. */
+const ENTRA = 0.07;
+const SALE = 0.09;
+
+const acotar = (n: number) => Math.min(1, Math.max(0, n));
+
+type Clave = { y: number; v: number };
+function porTramos(y: number, claves: Clave[]): number {
+  if (y <= claves[0].y) return claves[0].v;
+  for (let i = 1; i < claves.length; i++) {
+    const a = claves[i - 1];
+    const b = claves[i];
+    if (y <= b.y) return a.v + (b.v - a.v) * ((y - a.y) / (b.y - a.y || 1));
+  }
+  return claves[claves.length - 1].v;
+}
+
+export function MundoHuerto({ paradas, cierre }: { paradas: ParadaMundo[]; cierre: string }) {
+  const raiz = useRef<HTMLElement>(null);
+  const total = paradas.length;
+  const dos = (n: number) => String(n).padStart(2, "0");
+
+  useEffect(() => {
+    const mundo = raiz.current;
+    if (!mundo) return;
+    const escena = mundo.querySelector<HTMLElement>("[data-escena]")!;
+    const articulos = [...mundo.querySelectorAll<HTMLElement>("[data-parada]")];
+    const fotos = [...mundo.querySelectorAll<HTMLElement>("[data-foto]")];
+    const clips = [...mundo.querySelectorAll<HTMLVideoElement>("[data-clip]")];
+    const capaClips = mundo.querySelector<HTMLElement>("[data-clips]")!;
+    const enlaces = [...mundo.querySelectorAll<HTMLAnchorElement>("[data-ir]")];
+    const relleno = mundo.querySelector<HTMLElement>("[data-riel]");
+    const pista = mundo.querySelector<HTMLElement>("[data-pista]");
+    const ultima = articulos.length - 1;
+    const focos = articulos.map((a) => Number(a.dataset.foco ?? 50));
+
+    const quieto = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    gsap.registerPlugin(ScrollTrigger);
+
+    let lenis: Lenis | null = null;
+    const latido = (t: number) => lenis?.raf(t * 1000);
+    if (!quieto) {
+      lenis = new Lenis({ autoRaf: false });
+      lenis.on("scroll", ScrollTrigger.update);
+      gsap.ticker.add(latido);
+      gsap.ticker.lagSmoothing(0);
+    }
+
+    const listo = clips.map(() => false);
+    const urls: string[] = [];
+    let w = 0;
+    let activo = 0;
+    let visto = -1;
+    let tiempo = 0;
+    let actual = -1;
+    let vivo = true;
+
+    const marcas = articulos.map((a) => ScrollTrigger.create({ trigger: a, start: "top top" }));
+
+    const fijarActual = (i: number) => {
+      if (i === actual) return;
+      actual = i;
+      articulos.forEach((a, k) => a.toggleAttribute("data-actual", k === i));
+      enlaces.forEach((e, k) => e.setAttribute("aria-current", k === i ? "step" : "false"));
+    };
+
+    /* El clip solo se muestra cuando ya buscó su cuadro; así nunca asoma un
+       cuadro viejo al cambiar de tramo. */
+    const mostrar = () => {
+      if (visto === activo) return;
+      visto = activo;
+      clips.forEach((c, i) => (c.style.visibility = i === activo ? "visible" : "hidden"));
+      pintar();
+    };
+
+    const sincronizar = () => {
+      const clip = clips[activo];
+      if (!clip || !listo[activo] || clip.seeking) return;
+      if (Math.abs(clip.currentTime - tiempo) > 0.01) clip.currentTime = tiempo;
+      else mostrar();
+    };
+
+    const pintar = () => {
+      const f = w - activo;
+      const conClip = listo[activo] && visto === activo;
+      const velo = conClip ? Math.min(acotar(f / ENTRA), acotar((1 - f) / SALE)) : 0;
+      capaClips.style.opacity = String(velo);
+
+      fotos.forEach((foto, i) => {
+        let o: number;
+        if (i === 0) o = 1;
+        else if (conClip && velo > 0.999) o = w >= i - 0.5 ? 1 : 0;
+        else if (conClip) o = w >= i - SALE * 1.5 ? 1 : 0;
+        else o = acotar((w - i + 0.5) / 0.5);
+        foto.style.opacity = String(o);
+        // Sin clip, la foto se acerca despacio mientras se avanza.
+        if (!quieto) foto.style.transform = `scale(${1 + (conClip ? 0 : 0.06) * acotar(w - i)})`;
+      });
+    };
+
+    const dibujar = (self: ScrollTrigger) => {
+      const y = self.scroll();
+      w = porTramos(y, [...marcas.map((m, i) => ({ y: m.start, v: i })), { y: self.end, v: articulos.length }]);
+      const en = Math.min(w, ultima);
+
+      fijarActual(Math.round(en));
+      escena.style.setProperty("--foco", `${porTramos(y, marcas.map((m, i) => ({ y: m.start, v: focos[i] })))}%`);
+      if (relleno) relleno.style.transform = `scaleY(${en / ultima})`;
+      if (pista) pista.style.opacity = String(acotar(1 - w * 4));
+
+      const antes = activo;
+      activo = Math.min(clips.length - 1, Math.floor(w));
+      if (antes !== activo) visto = -1;
+      const clip = clips[activo];
+      if (clip && listo[activo]) {
+        const d = clip.duration;
+        tiempo = Math.min((w - activo) * d, d - 0.05);
+      }
+      pintar();
+      sincronizar();
+    };
+
+    const alBuscar = clips.map((clip, i) => {
+      const fn = () => {
+        if (i !== activo) return;
+        if (Math.abs(clip.currentTime - tiempo) > 0.01) sincronizar();
+        else mostrar();
+      };
+      clip.addEventListener("seeked", fn);
+      return fn;
+    });
+
+    const tramo = ScrollTrigger.create({
+      trigger: mundo,
+      start: "top top",
+      end: "bottom bottom",
+      onUpdate: dibujar,
+      onRefresh: dibujar,
+    });
+    mundo.toggleAttribute("data-vivo", true);
+    dibujar(tramo);
+
+    const ir = (e: Event) => {
+      const i = enlaces.indexOf(e.currentTarget as HTMLAnchorElement);
+      if (i < 0) return;
+      e.preventDefault();
+      const y = marcas[i].start + 1;
+      if (lenis) lenis.scrollTo(y, { duration: 1.4 });
+      else window.scrollTo({ top: y });
+    };
+    enlaces.forEach((e) => e.addEventListener("click", ir));
+
+    /* Los clips bajan de a uno, completos y a memoria, empezando por el del
+       tramo a la vista: así el arrastre nunca depende de la red. */
+    const ahorro = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    const liviano = window.innerWidth < 768;
+    const distancia = (i: number) => (i === activo ? -1 : i > w ? i - w : w - (i + 1) + 0.5);
+    const cola = clips.map((_, i) => i);
+
+    const bajar = async () => {
+      cola.sort((a, b) => distancia(a) - distancia(b));
+      const i = cola.shift();
+      if (i === undefined || !vivo) return;
+      const clip = clips[i];
+      const src = `${MEDIOS}/${clip.dataset.clip}${liviano ? "-m" : ""}.mp4`;
+      clip.preload = "auto";
+      try {
+        const res = await fetch(src);
+        if (!res.ok) throw new Error(res.statusText);
+        const url = URL.createObjectURL(await res.blob());
+        urls.push(url);
+        clip.src = url;
+      } catch {
+        clip.src = src;
+      }
+      const cargo = await new Promise<boolean>((ok) => {
+        clip.addEventListener("loadeddata", () => ok(true), { once: true });
+        clip.addEventListener("error", () => ok(false), { once: true });
+      });
+      if (!vivo) return;
+      if (cargo) {
+        // iOS no pinta los cuadros buscados hasta que el video se reprodujo una vez.
+        await clip.play().catch(() => {});
+        clip.pause();
+        listo[i] = true;
+        dibujar(tramo);
+      }
+      bajar();
+    };
+
+    const alCargar = () => void bajar();
+    if (!quieto && !ahorro && clips.length) {
+      if (document.readyState === "complete") alCargar();
+      else window.addEventListener("load", alCargar, { once: true });
+    }
+
+    return () => {
+      vivo = false;
+      window.removeEventListener("load", alCargar);
+      enlaces.forEach((e) => e.removeEventListener("click", ir));
+      clips.forEach((c, i) => c.removeEventListener("seeked", alBuscar[i]));
+      marcas.forEach((m) => m.kill());
+      tramo.kill();
+      gsap.ticker.remove(latido);
+      lenis?.destroy();
+      urls.forEach((u) => URL.revokeObjectURL(u));
+      mundo.removeAttribute("data-vivo");
+    };
+  }, []);
+
+  const nombres = [...paradas.map((p) => p.id), cierre];
+
+  return (
+    <section ref={raiz} aria-label="El año de un duraznero, etapa por etapa" className="mundo dark relative bg-background text-foreground">
+      <div data-escena className="sticky top-0 h-lvh overflow-hidden bg-background" style={{ ["--foco" as string]: "50%" }}>
+        <div aria-hidden className="absolute inset-0">
+          {nombres.map((n, i) => (
+            // eslint-disable-next-line @next/next/no-img-element -- fotos estáticas ya dimensionadas; el motor controla su opacidad
+            <img
+              key={n}
+              data-foto
+              src={`${MEDIOS}/${n}.webp`}
+              srcSet={`${MEDIOS}/${n}-m.webp 960w, ${MEDIOS}/${n}.webp 1920w`}
+              sizes="(min-aspect-ratio: 16/9) 100vw, 178vh"
+              alt=""
+              loading={i === 0 ? "eager" : "lazy"}
+              fetchPriority={i === 0 ? "high" : "low"}
+              decoding="async"
+              className="mundo-foto absolute inset-0 size-full object-cover"
+              style={i === 0 ? undefined : { opacity: 0 }}
+            />
+          ))}
+          <div data-clips className="absolute inset-0" style={{ opacity: 0 }}>
+            {paradas.map((p) => (
+              <video
+                key={p.id}
+                data-clip={p.id}
+                muted
+                playsInline
+                preload="none"
+                disablePictureInPicture
+                disableRemotePlayback
+                tabIndex={-1}
+                className="mundo-foto absolute inset-0 size-full object-cover"
+                style={{ visibility: "hidden" }}
+              />
+            ))}
+          </div>
+        </div>
+
+        {/* Velos: dejan leer el texto sin tapar la escena. */}
+        <div aria-hidden className="absolute inset-x-0 top-0 h-40 bg-linear-to-b from-background/70 to-transparent" />
+        <div
+          aria-hidden
+          className="absolute inset-0 bg-linear-to-t from-background from-10% via-background/55 via-45% to-transparent to-75% lg:bg-linear-to-r lg:from-background/85 lg:via-background/35 lg:via-30% lg:to-transparent lg:to-65%"
+        />
+        <div aria-hidden className="absolute inset-x-0 bottom-0 hidden h-1/2 bg-linear-to-t from-background/75 to-transparent lg:block" />
+
+        <nav aria-label="Etapas del año" className="absolute top-1/2 right-6 hidden -translate-y-1/2 lg:block xl:right-8">
+          <ol className="relative flex flex-col items-end gap-4">
+            <li aria-hidden className="absolute top-3 right-1 bottom-3 w-px translate-x-1/2 bg-foreground/20">
+              <span data-riel className="absolute inset-0 origin-top scale-y-0 bg-primary" />
+            </li>
+            {paradas.map((p, i) => (
+              <li key={p.id}>
+                <a href={`#${p.id}`} data-ir aria-current={i === 0 ? "step" : "false"} className="mundo-riel group flex h-6 items-center gap-3 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                  <span className="mundo-riel-nombre rounded-full bg-background/65 px-3 py-1 text-xs font-medium whitespace-nowrap ring-1 ring-foreground/10 backdrop-blur-xl">
+                    {p.etapa}
+                    {p.cuando ? <span className="text-foreground/60"> · {p.cuando}</span> : null}
+                  </span>
+                  <span className="mundo-riel-punto block size-2 rounded-full bg-foreground/50" />
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+
+        <p data-pista aria-hidden className="absolute right-8 bottom-8 hidden items-center gap-3 text-xs font-medium tracking-widest text-foreground/70 uppercase lg:flex">
+          Desliza para recorrer el año
+          <span className="mundo-pista relative block h-8 w-px overflow-hidden bg-foreground/20" />
+        </p>
+      </div>
+
+      <div className="relative z-10 -mt-[100lvh]">
+        {paradas.map((p, i) => (
+          <article key={p.id} id={p.id} data-parada data-foco={p.foco} className="mundo-parada pointer-events-none flex min-h-[200svh] flex-col justify-end">
+            <div className="mundo-cuerpo pointer-events-auto sticky bottom-0 flex w-full max-w-2xl flex-col items-start px-4 pt-32 pb-12 sm:px-6 lg:px-10 lg:pb-16 xl:max-w-3xl">
+              <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium tracking-widest text-foreground/65 uppercase">
+                <span className="tabular-nums">
+                  {dos(i + 1)} / {dos(total)}
+                </span>
+                <span aria-hidden className="size-1 rounded-full bg-primary" />
+                <span>{p.etapa}</span>
+                {p.cuando ? (
+                  <>
+                    <span aria-hidden className="size-1 rounded-full bg-foreground/40" />
+                    <span>{p.cuando}</span>
+                  </>
+                ) : null}
+              </p>
+              {p.contenido}
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
