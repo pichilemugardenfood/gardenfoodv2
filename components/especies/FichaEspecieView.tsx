@@ -33,7 +33,8 @@ import { TiraMeses } from "@/components/marca/TiraMeses";
 import { tiraDeEspecie } from "@/lib/landing/tira";
 import { indicePorComuna, indicePorZona, type ComunaCatalogo, type ZonaCatalogo } from "@/lib/agronomy/catalogo";
 import type { SueloId, ZonaRiegoId } from "@/lib/riego/datos";
-import { obtenerRiegoBase } from "@/lib/riego/client-cache";
+import { obtenerRiegoBase, riegoBaseEnMemoria } from "@/lib/riego/client-cache";
+import { Skeleton } from "@/components/ui/skeleton";
 import { calcularRiego } from "@/lib/riego/calc";
 import type { RiegoBasePayload } from "@/lib/riego/actions";
 
@@ -215,10 +216,13 @@ function TabRiego({
           <Layers className="size-4" /> Tipo de suelo
         </TabsTrigger>
       </TabsList>
-      <TabsContent value="riego">
+      {/* keepMounted: cambiar entre "Riego por mes" y "Tipo de suelo" no
+          desmonta la otra vista, así no vuelve a pasar por su estado de carga
+          (y el modal no salta) cada vez que se alterna. */}
+      <TabsContent value="riego" keepMounted>
         <CalculoRiego {...props} onVerSuelo={() => setVista("suelo")} />
       </TabsContent>
-      <TabsContent value="suelo" className="flex flex-col gap-3">
+      <TabsContent value="suelo" keepMounted className="flex flex-col gap-3">
         <p className="text-sm text-muted-foreground">
           Se mide una vez por terreno con el test de la cinta y se aplica a todos tus riegos (litros y frecuencia), en
           todas las especies.
@@ -242,8 +246,10 @@ function TabRiego({
 }
 
 function CalculoRiego({ dbKey, especieNombre, sueloId, zonaRiegoId, onVerSuelo }: { dbKey: string; especieNombre: string; sueloId: SueloId | null; zonaRiegoId: ZonaRiegoId; onVerSuelo: () => void }) {
-  const [base, setBase] = useState<RiegoBasePayload | null>(null);
-  const [baseKey, setBaseKey] = useState<string | null>(null);
+  // Si la base ya está en memoria se usa desde el primer render: sin esto,
+  // volver a la pestaña pintaba "Cargando…" un frame y el layout saltaba.
+  const [base, setBase] = useState<RiegoBasePayload | null>(() => riegoBaseEnMemoria(dbKey));
+  const [baseKey, setBaseKey] = useState<string | null>(() => (riegoBaseEnMemoria(dbKey) ? dbKey : null));
   const [error, setError] = useState(false);
   const mesActual = new Date().getMonth() + 1;
 
@@ -314,7 +320,7 @@ function CalculoRiego({ dbKey, especieNombre, sueloId, zonaRiegoId, onVerSuelo }
     return <p className="rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm">No se pudo cargar la base de riego de esta especie. Revisa tu conexión e intenta de nuevo.</p>;
   }
   if (!base || cargando) {
-    return <p className="text-sm text-muted-foreground">Cargando base de riego…</p>;
+    return <CalculoRiegoSkeleton />;
   }
   if (faltaSuelo || faltaEdad || faltaZona) {
     const faltan = [
@@ -430,6 +436,31 @@ function CalculoRiego({ dbKey, especieNombre, sueloId, zonaRiegoId, onVerSuelo }
           Ver los otros {resto.length} meses <ChevronDown data-icon="inline-end" />
         </Button>
       )}
+    </div>
+  );
+}
+
+/**
+ * Placeholder con la misma silueta que el cálculo cargado (curva + selector +
+ * 3 meses + botón). Antes era una línea de texto que, al llegar los datos,
+ * empujaba ~800 px de contenido de golpe.
+ */
+function CalculoRiegoSkeleton() {
+  return (
+    <div className="flex flex-col gap-4" aria-busy="true" aria-label="Cargando base de riego">
+      <div className="flex flex-col gap-3 rounded-2xl border border-primary/20 p-4">
+        <Skeleton className="h-5 w-48 rounded-full" />
+        <Skeleton className="h-5 w-3/4" />
+        <Skeleton className="h-8 w-full" />
+        <Skeleton className="h-[240px] w-full rounded-xl sm:h-[280px]" />
+      </div>
+      <Skeleton className="h-[88px] w-full rounded-2xl" />
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {[0, 1, 2].map((i) => (
+          <Skeleton key={i} className="h-[150px] rounded-2xl" />
+        ))}
+      </div>
+      <Skeleton className="h-9 w-full rounded-xl" />
     </div>
   );
 }

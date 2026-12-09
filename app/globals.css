@@ -253,6 +253,27 @@
   }
 }
 
+/* Barra de scroll delgada para contenedores internos (modales, paneles): sin
+   flechas, pulgar redondeado y track transparente. La de `html` se hereda vía
+   scrollbar-color y en un modal se veía como la del navegador, con flechas. */
+@utility scrollbar-fino {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklch, var(--foreground) 22%, transparent) transparent;
+  &::-webkit-scrollbar {
+    width: 8px;
+  }
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  &::-webkit-scrollbar-thumb {
+    border-radius: 9999px;
+    background: color-mix(in oklch, var(--foreground) 22%, transparent);
+  }
+  &::-webkit-scrollbar-button {
+    display: none;
+  }
+}
+
 /* Row clicable: filas/listas que navegan. Tinte de fondo, sin levante. */
 @utility row-click {
   transition-property: background-color, border-color;

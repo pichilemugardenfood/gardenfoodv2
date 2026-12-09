@@ -127,12 +127,19 @@ export function BotonFichaEspecie({
         {children ?? texto ?? (variante === "chip" ? nombre : "Ver ficha de la especie →")}
       </button>
       <Dialog open={abierto} onOpenChange={setAbierto}>
-        <DialogContent className="max-h-[88vh] w-[min(96vw,56rem)] overflow-y-auto rounded-2xl sm:max-w-[56rem]">
-          <DialogHeader>
+        {/* Alto fijo (no max-h): el popup va centrado con translate -50%, así
+            que cada cambio de alto del contenido (carga, pestañas) lo
+            recentraba y el modal entero saltaba. El scroll vive en el cuerpo,
+            no en el popup: la barra queda bajo el encabezado y lejos de las
+            esquinas redondeadas, y el encabezado no se va con el scroll. */}
+        <DialogContent className="flex h-[88dvh] w-[min(96vw,56rem)] flex-col gap-0 overflow-hidden rounded-2xl p-0 sm:max-w-[56rem] sm:p-0">
+          <DialogHeader className="shrink-0 border-b px-5 pt-5 pb-4 pr-12 sm:px-6 sm:pt-6 sm:pr-14">
             <DialogTitle>Ficha de {nombre}</DialogTitle>
             <DialogDescription>Cuidados de la especie. Cierra para volver a tu huerto sin perder el mapa.</DialogDescription>
           </DialogHeader>
-          {abierto ? <ContenidoFicha dbKey={dbKey} huertoId={huertoId} /> : null}
+          <div className="scrollbar-fino min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pt-4 pb-5 [scrollbar-gutter:stable] sm:px-6 sm:pb-6">
+            {abierto ? <ContenidoFicha dbKey={dbKey} huertoId={huertoId} /> : null}
+          </div>
         </DialogContent>
       </Dialog>
     </>

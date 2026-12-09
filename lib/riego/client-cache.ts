@@ -19,6 +19,18 @@ export function obtenerRiegoTablas(): Promise<Tablas> {
  * El dato es de referencia casi estático; un deploy nuevo limpia la memoria.
  */
 const porEspecie = new Map<string, Promise<RiegoBasePayload | null>>();
+/** Bases ya resueltas, legibles de forma síncrona en el primer render. */
+const resueltas = new Map<string, RiegoBasePayload>();
+
+/**
+ * La base ya cargada, sin esperar. Una promesa resuelta igual se lee un tick
+ * después: al volver a la pestaña Riego se pintaba "Cargando…" un frame y
+ * luego el contenido completo, y el modal saltaba. Con esto el primer render
+ * ya trae los datos.
+ */
+export function riegoBaseEnMemoria(dbKey: string): RiegoBasePayload | null {
+  return resueltas.get(dbKey) ?? null;
+}
 
 export function obtenerRiegoBase(dbKey: string): Promise<RiegoBasePayload | null> {
   const cached = porEspecie.get(dbKey);
@@ -27,7 +39,8 @@ export function obtenerRiegoBase(dbKey: string): Promise<RiegoBasePayload | null
   porEspecie.set(dbKey, pedido);
   // Si falla, no se deja el null cacheado para siempre: se reintenta next.
   pedido.then((b) => {
-    if (!b) porEspecie.delete(dbKey);
+    if (b) resueltas.set(dbKey, b);
+    else porEspecie.delete(dbKey);
   });
   return pedido;
 }
