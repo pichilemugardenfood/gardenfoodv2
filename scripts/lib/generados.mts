@@ -55,3 +55,23 @@ ${d.map((e) => `  ${JSON.stringify(e)},`).join("\n")}
 ];
 `;
 }
+
+export function textoFertilizacion(d: import("../../lib/agronomy/fertilizacion-tipos").DatosFertilizacion): string {
+  return `${CABECERA}
+//
+// Guía de fertilización (fact_fert_programa, fact_fenologia, cat_fert_casero,
+// dim_edad_nutricion, dim_macrozonas).
+import type { DatosFertilizacion } from "./fertilizacion-tipos";
+
+export const FERTILIZACION_GENERADA: DatosFertilizacion = {
+  macrozonas: ${lit(d.macrozonas)},
+  factoresEdad: ${lit(d.factoresEdad)},
+  fertilizantes: [
+${d.fertilizantes.map((f) => `    ${lit(f)},`).join("\n")}
+  ],
+  especies: {
+${Object.entries(d.especies).map(([k, e]) => `    ${lit(k)}: ${lit(e)},`).join("\n")}
+  },
+};
+`;
+}

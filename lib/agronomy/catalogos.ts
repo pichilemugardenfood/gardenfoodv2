@@ -116,14 +116,13 @@ export const getComunas = unstable_cache(
     const supabase = createPublicClient();
     const { data } = await supabase
       .from("dim_comunas")
-      .select("comuna_id, comuna, region, zona_agro_id, zona_riego_id, macrozona_id")
+      .select("comuna_id, comuna, region, zona_agro_id, zona_riego_id")
       .order("comuna_id");
     return (data ?? []).map((r) => ({
       comuna: repararTexto(r.comuna as string),
       zonaId: r.zona_agro_id == null ? null : Number(r.zona_agro_id),
       region: repararTexto(r.region as string),
       zonaRiegoId: (r.zona_riego_id as string) || "C1",
-      macrozonaId: (r.macrozona_id as string) || "",
       zonaAgroId: String(r.zona_agro_id ?? ""),
     }));
   },

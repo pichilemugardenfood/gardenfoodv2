@@ -17,7 +17,7 @@ export async function leerBaseAgro(supabase: SupabaseClient): Promise<DatosBase>
     supabase.from("dim_especies").select("especie_id, alias_riego"),
     supabase.from("fact_viabilidad_zona").select("especie_id, zona_agro_id, viabilidad, razon").range(0, 9999),
     supabase.from("dim_comunas").select("comuna, region, zona_agro_id, lat, lng").range(0, 9999),
-    supabase.from("dim_regiones").select("region, nombre_corto").order("orden"),
+    supabase.from("dim_regiones").select("region, nombre_corto, macrozona_id").order("orden"),
   ]);
   const error = esp.error ?? viab.error ?? com.error ?? reg.error;
   if (error) throw new Error(`base agro: ${error.message}`);
@@ -42,7 +42,7 @@ export async function leerBaseAgro(supabase: SupabaseClient): Promise<DatosBase>
     })
     .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
 
-  const regiones = reg.data.map((r): [string, string] => [String(r.region), String(r.nombre_corto)]);
+  const regiones = reg.data.map((r): [string, string, string] => [String(r.region), String(r.nombre_corto), String(r.macrozona_id)]);
 
   return { viabilidad, comunas, regiones };
 }

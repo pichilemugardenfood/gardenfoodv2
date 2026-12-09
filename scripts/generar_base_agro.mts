@@ -3,6 +3,7 @@
  *   lib/agronomy/base.generado.ts       viabilidad y comunas
  *   lib/agronomy/contenido.generado.ts  fichas, fenología y consejos
  *   lib/agronomy/especies.generado.ts   catálogo de especies
+ *   lib/agronomy/fertilizacion.generado.ts  guía de fertilización
  *
  *   pnpm datos:generar     escribe los archivos
  *   pnpm datos:comprobar   falla si alguno difiere de la base (lo corre el CI)
@@ -19,7 +20,9 @@ import { firmaDe, FIRMA_GENERADA } from "../lib/agronomy/base";
 import { distintasDeLaCopia } from "../lib/agronomy/contenido";
 import { leerEspecies } from "../lib/agronomy/especies-lectura";
 import { ESPECIES_GENERADAS } from "../lib/agronomy/especies.generado";
-import { textoBase, textoContenido, textoEspecies } from "./lib/generados.mjs";
+import { leerFertilizacion } from "../lib/agronomy/fertilizacion-lectura";
+import { FIRMA_FERTILIZACION_GENERADA, firmaFertilizacion } from "../lib/agronomy/fertilizacion";
+import { textoBase, textoContenido, textoEspecies, textoFertilizacion } from "./lib/generados.mjs";
 
 function entorno(nombre: string): string {
   if (process.env[nombre]) return process.env[nombre]!.trim().replace(/^["']|["']$/g, "");
@@ -31,7 +34,12 @@ function entorno(nombre: string): string {
 }
 
 const sb = createClient(entorno("NEXT_PUBLIC_SUPABASE_URL"), entorno("NEXT_PUBLIC_SUPABASE_ANON_KEY"));
-const [base, contenido, especies] = await Promise.all([leerBaseAgro(sb), leerContenido(sb), leerEspecies(sb)]);
+const [base, contenido, especies, fertilizacion] = await Promise.all([
+  leerBaseAgro(sb),
+  leerContenido(sb),
+  leerEspecies(sb),
+  leerFertilizacion(sb),
+]);
 
 if (process.argv.includes("--comprobar")) {
   const fallas: string[] = [];
@@ -40,16 +48,18 @@ if (process.argv.includes("--comprobar")) {
   const distintas = Object.keys(distintasDeLaCopia(contenido));
   if (distintas.length) fallas.push(`contenido.generado.ts no coincide con la base en: ${distintas.join(", ")}`);
   if (JSON.stringify(especies) !== JSON.stringify(ESPECIES_GENERADAS)) fallas.push("especies.generado.ts no coincide con la base");
+  if (firmaFertilizacion(fertilizacion) !== FIRMA_FERTILIZACION_GENERADA) fallas.push("fertilizacion.generado.ts no coincide con la base");
   if (fallas.length) {
     for (const f of fallas) console.error(f);
     console.error("Regenera con: pnpm datos:generar");
     process.exit(1);
   }
-  console.log(`Las copias coinciden con la base (viabilidad y comunas ${firma}; contenido de ${Object.keys(contenido).length} especies).`);
+  console.log(`Las copias coinciden con la base (viabilidad y comunas ${firma}; contenido de ${Object.keys(contenido).length} especies; fertilización de ${Object.keys(fertilizacion.especies).length}).`);
 } else {
   writeFileSync("lib/agronomy/base.generado.ts", textoBase(base));
   writeFileSync("lib/agronomy/contenido.generado.ts", textoContenido(contenido));
   writeFileSync("lib/agronomy/especies.generado.ts", textoEspecies(especies));
+  writeFileSync("lib/agronomy/fertilizacion.generado.ts", textoFertilizacion(fertilizacion));
   console.log(`base.generado.ts: ${Object.keys(base.viabilidad).length} especies, ${base.comunas.length} comunas`);
   console.log(`contenido.generado.ts: ${Object.keys(contenido).length} especies`);
 }

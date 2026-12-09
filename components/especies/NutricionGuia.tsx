@@ -35,7 +35,7 @@ import { cn } from "@/lib/utils";
 
 import {
   EDADES_GUIA,
-  FACTORES_EDAD,
+  factoresEdad,
   MESES_GUIA,
   METODOS_GUIA,
   REPOSO_MOMENTO,
@@ -393,7 +393,7 @@ function PanelAjuste({
   /** `true` cuando la región visible viene de la comuna del perfil. */
   zonaDelPerfil: boolean;
 }) {
-  const factor = FACTORES_EDAD[edad];
+  const factor = factoresEdad()[edad];
   const meta = EDADES_GUIA.find((e) => e.id === edad);
 
   return (
@@ -574,7 +574,7 @@ export function NutricionGuia({
   // `region` es null cuando el usuario tiene comuna pero la guía no la cubre: en
   // ese caso no hay nada que mostrar y tampoco un programa al que caer.
   const guia = region ? guiaRegional(dbKey, region, metodo) : null;
-  const factorEdad = FACTORES_EDAD[edad];
+  const factorEdad = factoresEdad()[edad];
 
   return (
     <div className="flex flex-col gap-4">

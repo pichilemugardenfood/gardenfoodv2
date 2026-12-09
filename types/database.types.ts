@@ -66,9 +66,7 @@ export type Database = {
           cut: number | null
           lat: number
           lng: number
-          macrozona_id: string | null
           nota_cut: string | null
-          origen_macrozona: string | null
           origen_zona_agro: string | null
           origen_zona_riego: string | null
           region: string | null
@@ -83,9 +81,7 @@ export type Database = {
           cut?: number | null
           lat: number
           lng: number
-          macrozona_id?: string | null
           nota_cut?: string | null
-          origen_macrozona?: string | null
           origen_zona_agro?: string | null
           origen_zona_riego?: string | null
           region?: string | null
@@ -99,9 +95,7 @@ export type Database = {
           cut?: number | null
           lat?: number
           lng?: number
-          macrozona_id?: string | null
           nota_cut?: string | null
-          origen_macrozona?: string | null
           origen_zona_agro?: string | null
           origen_zona_riego?: string | null
           region?: string | null
@@ -109,13 +103,6 @@ export type Database = {
           zona_riego_id?: string | null
         }
         Relationships: [
-          {
-            foreignKeyName: "dim_comunas_macrozona_id_fkey"
-            columns: ["macrozona_id"]
-            isOneToOne: false
-            referencedRelation: "dim_macrozonas"
-            referencedColumns: ["macrozona_id"]
-          },
           {
             foreignKeyName: "dim_comunas_region_fkey"
             columns: ["region"]
@@ -194,7 +181,6 @@ export type Database = {
       }
       dim_especies: {
         Row: {
-          alias_nutricion: string | null
           alias_riego: string
           copa_ref_m: number | null
           especie: string | null
@@ -207,7 +193,6 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
-          alias_nutricion?: string | null
           alias_riego: string
           copa_ref_m?: number | null
           especie?: string | null
@@ -219,7 +204,6 @@ export type Database = {
           riego_mantencion_l?: number | null
         }
         Update: {
-          alias_nutricion?: string | null
           alias_riego?: string
           copa_ref_m?: number | null
           especie?: string | null
@@ -303,6 +287,7 @@ export type Database = {
           factor_p2o5: number | null
           macrozona: string | null
           macrozona_id: string
+          orden: number
           parcialidades_min_ano: number | null
           por_que: string | null
         }
@@ -315,6 +300,7 @@ export type Database = {
           factor_p2o5?: number | null
           macrozona?: string | null
           macrozona_id: string
+          orden: number
           parcialidades_min_ano?: number | null
           por_que?: string | null
         }
@@ -326,6 +312,7 @@ export type Database = {
           factor_p2o5?: number | null
           macrozona?: string | null
           macrozona_id?: string
+          orden?: number
           parcialidades_min_ano?: number | null
           por_que?: string | null
         }
@@ -352,22 +339,36 @@ export type Database = {
       }
       dim_regiones: {
         Row: {
+          macrozona_id: string
           nombre_corto: string
           orden: number
+          origen_macrozona: string | null
           region: string
         }
         ComputedFields: never
         Insert: {
+          macrozona_id: string
           nombre_corto: string
           orden: number
+          origen_macrozona?: string | null
           region: string
         }
         Update: {
+          macrozona_id?: string
           nombre_corto?: string
           orden?: number
+          origen_macrozona?: string | null
           region?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "dim_regiones_macrozona_fkey"
+            columns: ["macrozona_id"]
+            isOneToOne: false
+            referencedRelation: "dim_macrozonas"
+            referencedColumns: ["macrozona_id"]
+          },
+        ]
       }
       dim_suelos: {
         Row: {
@@ -741,6 +742,7 @@ export type Database = {
           meses_engorda: string | null
           meses_recupera: string | null
           nota: string | null
+          nota_fertilizacion: string | null
           veces_ano_goteo: number | null
           veces_ano_suelo: number | null
           viable: string | null
@@ -761,6 +763,7 @@ export type Database = {
           meses_engorda?: string | null
           meses_recupera?: string | null
           nota?: string | null
+          nota_fertilizacion?: string | null
           veces_ano_goteo?: number | null
           veces_ano_suelo?: number | null
           viable?: string | null
@@ -780,6 +783,7 @@ export type Database = {
           meses_engorda?: string | null
           meses_recupera?: string | null
           nota?: string | null
+          nota_fertilizacion?: string | null
           veces_ano_goteo?: number | null
           veces_ano_suelo?: number | null
           viable?: string | null
@@ -807,9 +811,9 @@ export type Database = {
           ca_g_periodo: number | null
           ca_producto: string | null
           ca_veces: number | null
+          cada_dias: number
           clave: string
           especie_id: string | null
-          frecuencia: string | null
           k_g_cada_vez: number | null
           k_g_periodo: number | null
           k_producto: string | null
@@ -839,9 +843,9 @@ export type Database = {
           ca_g_periodo?: number | null
           ca_producto?: string | null
           ca_veces?: number | null
+          cada_dias: number
           clave: string
           especie_id?: string | null
-          frecuencia?: string | null
           k_g_cada_vez?: number | null
           k_g_periodo?: number | null
           k_producto?: string | null
@@ -870,9 +874,9 @@ export type Database = {
           ca_g_periodo?: number | null
           ca_producto?: string | null
           ca_veces?: number | null
+          cada_dias?: number
           clave?: string
           especie_id?: string | null
-          frecuencia?: string | null
           k_g_cada_vez?: number | null
           k_g_periodo?: number | null
           k_producto?: string | null

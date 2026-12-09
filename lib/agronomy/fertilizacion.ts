@@ -1,111 +1,95 @@
 /**
- * Programa de fertilización casera por especie/región/método de riego.
+ * Programa de fertilización casera por especie, macrozona y método de riego.
  *
- * Fuente: GARDENFOOD_Guia_Fertilizacion_Casera.xlsx (del socio), trazada a INIA
- * (Hirzel y Hepp, Boletín INIA N° 426, cuadros 3.5–3.8; INIA 2013 olivo;
- * INIA 2014, Libros INIA N° 31). Regenerable con:
- *
- *   python3 scripts/fertilizacion_seed.py
- *
- * Las dosis del xlsx son para PLANTA ADULTA (cosecha típica por especie);
- * el ajuste por edad y cosecha del usuario (hoja MI PLAN) vive en ajustePorArbol().
+ * Los datos vienen de la base (ver fertilizacion-lectura.ts). Igual que
+ * base.ts y contenido.ts: arranca con la copia generada
+ * (fertilizacion.generado.ts) y la reemplaza por lo que lee el servidor
+ * (`asegurarBaseAgro`). Las dosis son para PLANTA ADULTA; el ajuste por edad y
+ * cosecha del usuario vive en ajustePorArbol().
  */
-import seed from "../../supabase/fertilizacion_seed.json";
+import { firmaDe, regionesCatalogo } from "./base";
+import { claveRegion } from "./comunas";
+import { FERTILIZACION_GENERADA } from "./fertilizacion.generado";
+import { vigente } from "./vigente";
+import type {
+  DatosFertilizacion,
+  FenologiaFertilizacion,
+  Fertilizante,
+  ProgramaFertilizacion,
+  RangoEdad,
+} from "./fertilizacion-tipos";
 
-export interface DetallePrograma {
-  nutriente: string;
-  producto: string | null;
-  gramos_cada_vez: number | null;
-  veces: number;
-  gramos_periodo: number | null;
+export type * from "./fertilizacion-tipos";
+
+let indices: {
+  datos: DatosFertilizacion;
+  fertilizantes: Map<string, Fertilizante>;
+  especies: Map<string, DatosFertilizacion["especies"][string]>;
+} | null = null;
+
+export function firmaFertilizacion(d: DatosFertilizacion): string {
+  return firmaDe(d as never);
 }
 
-export interface ProgramaFertilizacion {
-  especie: string;
-  region_guia: string;
-  metodo: "suelo" | "goteo";
-  orden: number;
-  momento: string;
-  meses: string;
-  veces: number;
-  cada_dias: number;
-  detalle: DetallePrograma[];
+export const FIRMA_FERTILIZACION_GENERADA = firmaFertilizacion(FERTILIZACION_GENERADA);
+
+/** Reemplaza la guía vigente. Idempotente: con la misma firma no hace nada. */
+export function usarFertilizacion(nuevos: DatosFertilizacion | null | undefined, firmaNueva?: string): void {
+  if (!nuevos) return;
+  vigente.fijarFertilizacion(nuevos, firmaNueva ?? firmaFertilizacion(nuevos));
 }
 
-export interface FenologiaFertilizacion {
-  especie: string;
-  region_guia: string;
-  se_cultiva: boolean | null;
-  brota: string | null;
-  florece: string | null;
-  cosecha: string | null;
-  m_despierta: string | null;
-  m_engorda: string | null;
-  m_recupera: string | null;
-  veces_suelo: number | null;
-  veces_goteo: number | null;
-  nota: string | null;
+/** La guía vigente: la de la base si llegó, o la copia generada. */
+export function fertilizacionVigente(): DatosFertilizacion {
+  return vigente.fertilizacion()?.datos ?? FERTILIZACION_GENERADA;
 }
 
-export interface Fertilizante {
-  producto: string;
-  etiqueta: string | null;
-  n_pct: number | null;
-  p_pct: number | null;
-  k_pct: number | null;
-  ca_pct: number | null;
-  mg_pct: number | null;
-  gramos_cucharada: number | null;
-  se_reparte: string | null;
-  consejo: string | null;
+function indicesVigentes() {
+  const datos = fertilizacionVigente();
+  if (indices?.datos !== datos) {
+    indices = {
+      datos,
+      fertilizantes: new Map(datos.fertilizantes.map((x) => [x.producto.toLowerCase().trim(), x])),
+      especies: new Map(Object.entries(datos.especies).map(([k, e]) => [k.toLowerCase().trim(), e])),
+    };
+  }
+  return indices;
 }
 
-/* Factores de edad de la hoja MI PLAN del xlsx. */
-export const FACTORES_EDAD = { recien: 0.3, formacion: 0.6, adulto: 1.0 } as const;
-export type RangoEdad = keyof typeof FACTORES_EDAD;
+function fertilizantesPorProducto(): Map<string, Fertilizante> {
+  return indicesVigentes().fertilizantes;
+}
 
-const FERTILIZANTES: Fertilizante[] = seed.fertilizantes;
-const FENOLOGIA: FenologiaFertilizacion[] = seed.fenologia;
-const PROGRAMAS: ProgramaFertilizacion[] = (seed.programas as ProgramaFertilizacion[]);
+/** Factores de edad (dim_edad_nutricion): recién plantado, en formación, adulto. */
+export function factoresEdad(): Record<RangoEdad, number> {
+  return fertilizacionVigente().factoresEdad;
+}
 
-const COSECHA_TIPICA: Record<string, number> = Object.fromEntries(
-  seed.cosecha_tipica.map((c) => [c.especie, c.cosecha_kg_adulto]),
-);
+/** Datos de la especie por su dbKey (sin distinguir mayúsculas). */
+function deEspecie(especie: string) {
+  return indicesVigentes().especies.get(especie.toLowerCase().trim()) ?? null;
+}
 
 /* Índice de fertilizantes por producto en minúsculas (para el peso por cucharada). */
-const FERTILIZANTE_POR_PRODUCTO = new Map<string, Fertilizante>(
-  FERTILIZANTES.map((f) => [f.producto.toLowerCase().trim(), f]),
-);
-
 export function fertilizantePorProducto(producto: string): Fertilizante | undefined {
-  return FERTILIZANTE_POR_PRODUCTO.get(producto.toLowerCase().trim());
+  return fertilizantesPorProducto().get(producto.toLowerCase().trim());
 }
 
 export function todosLosFertilizantes(): Fertilizante[] {
-  return [...FERTILIZANTES].sort((a, b) => a.producto.localeCompare(b.producto, "es"));
-}
-
-/* Fenología por especie (normalizada en minúsculas). */
-const FENOLOGIA_POR_ESPECIE = new Map<string, FenologiaFertilizacion[]>();
-for (const fila of FENOLOGIA) {
-  const clave = fila.especie.toLowerCase().trim();
-  const lista = FENOLOGIA_POR_ESPECIE.get(clave) ?? [];
-  lista.push(fila);
-  FENOLOGIA_POR_ESPECIE.set(clave, lista);
+  return [...fertilizacionVigente().fertilizantes].sort((a, b) => a.producto.localeCompare(b.producto, "es"));
 }
 
 export function fenologiaPorEspecie(especie: string): FenologiaFertilizacion[] {
-  return FENOLOGIA_POR_ESPECIE.get(especie.toLowerCase().trim()) ?? [];
+  return deEspecie(especie)?.fenologia ?? [];
 }
 
 /** ¿La guía (xlsx) tiene datos de esta especie? */
 export function tieneFertilizacion(especie: string): boolean {
-  const clave = especie.toLowerCase().trim();
-  return PROGRAMAS.some((p) => p.especie.toLowerCase() === clave);
+  return (deEspecie(especie)?.programas.length ?? 0) > 0;
 }
 
 export function cosechaTipicaAdulta(especie: string): number | undefined {
-  return COSECHA_TIPICA[especie];
+  return deEspecie(especie)?.cosecha ?? undefined;
 }
 
 /**
@@ -117,12 +101,9 @@ export function programaDeEspecie(
   regionGuia: string,
   metodo: "suelo" | "goteo",
 ): ProgramaFertilizacion[] {
-  return PROGRAMAS.filter(
-    (p) =>
-      p.especie.toLowerCase() === especie.toLowerCase() &&
-      p.region_guia === regionGuia &&
-      p.metodo === metodo,
-  ).sort((a, b) => a.orden - b.orden);
+  return (deEspecie(especie)?.programas ?? [])
+    .filter((p) => p.region_guia === regionGuia && p.metodo === metodo)
+    .sort((a, b) => a.orden - b.orden);
 }
 
 /**
@@ -135,9 +116,10 @@ export function ajustePorArbol(
   rangoEdad: RangoEdad,
   cosechaKgPorArbol?: number | null,
 ): number {
-  const tipica = COSECHA_TIPICA[especie];
-  if (!tipica || !cosechaKgPorArbol) return FACTORES_EDAD[rangoEdad];
-  return Math.max(0.1, Math.min(3, (cosechaKgPorArbol / tipica) * FACTORES_EDAD[rangoEdad]));
+  const tipica = cosechaTipicaAdulta(especie);
+  const factor = factoresEdad()[rangoEdad];
+  if (!tipica || !cosechaKgPorArbol) return factor;
+  return Math.max(0.1, Math.min(3, (cosechaKgPorArbol / tipica) * factor));
 }
 
 /* Gramos por cucharada sopera cuando el catálogo no define el producto. */
@@ -151,7 +133,7 @@ const GRAMOS_CUCHARADA_DEFAULT = 11;
 export function gramosACaseras(gramos: number | null, producto: string | null): string {
   if (!gramos || gramos <= 0) return "—";
   const fertilizante =
-    producto && producto !== "—" ? FERTILIZANTE_POR_PRODUCTO.get(producto.toLowerCase()) : undefined;
+    producto && producto !== "—" ? fertilizantesPorProducto().get(producto.toLowerCase()) : undefined;
   const gramosCucharada = fertilizante?.gramos_cucharada ?? GRAMOS_CUCHARADA_DEFAULT;
   const cucharadas = gramos / gramosCucharada;
 
@@ -363,7 +345,7 @@ export function medidaCasera(gramos: number | null, producto: string | null): Me
   if (g <= 0) return { unidad: "pesa", valor: 0, texto: "—", unidadTexto: "" };
 
   const fertilizante =
-    producto && producto !== "—" ? FERTILIZANTE_POR_PRODUCTO.get(producto.toLowerCase()) : undefined;
+    producto && producto !== "—" ? fertilizantesPorProducto().get(producto.toLowerCase()) : undefined;
   const gramosCucharada = fertilizante?.gramos_cucharada ?? GRAMOS_CUCHARADA_DEFAULT;
   const n = g / gramosCucharada;
 
@@ -422,7 +404,7 @@ export const EDADES_GUIA: RangoEdadGuia[] = [
  * Tipo de fertilizante, en el vocabulario del=XLSX.
  *
  * Los `id` siguen siendo `suelo`/`goteo` porque son la clave con la que se
- * consulta `programaDeEspecie` contra el campo `metodo` del seed. Lo que el
+ * consulta `programaDeEspecie` contra el método del programa (fact_fert_programa.sistema). Lo que el
  * usuario ve es el nombre del fertilizante, no el modo de riego: quien va a la
  * bodega busca «granulado» o «soluble», no «con manguera».
  *
@@ -437,29 +419,22 @@ export const METODOS_GUIA = [
 
 export type MetodoGuia = (typeof METODOS_GUIA)[number]["id"];
 
-/* Mapeo región administrativa (perfil) → región de la guía (xlsx). */
-const REGION_GUIA = [
-  { guia: "Norte (Atacama-Coquimbo)", claves: ["Atacama", "Coquimbo", "Arica", "Tarapacá", "Antofagasta"] },
-  { guia: "Valparaíso-Aconcagua", claves: ["Valparaíso", "Valparaiso"] },
-  { guia: "Santiago-RM", claves: ["Metropolitana"] },
-  { guia: "Centro-Sur (O'Higgins-Maule)", claves: ["O'Higgins", "Maule", "Libertador"] },
-  { guia: "Transición (Ñuble-Biobío)", claves: ["Ñuble", "Biobío", "Biobio", "Bio Bío"] },
-  { guia: "Sur (Araucanía-Los Lagos)", claves: ["Araucanía", "Los Ríos", "Los Lagos"] },
-] as const;
-
-/** Región de la guía que corresponde a la región administrativa del perfil. null = sin cobertura del xlsx. */
+/**
+ * Región de la guía (nombre de la macrozona) que corresponde a una región
+ * administrativa, escrita como venga («Metropolitana», «Región de
+ * Valparaíso»...). La macrozona de cada región está en dim_regiones.
+ * null = región desconocida.
+ */
 export function regionGuiaDeRegion(region?: string | null): string | null {
   if (!region) return null;
-  const r = region.toLowerCase();
-  for (const candidata of REGION_GUIA) {
-    if (candidata.claves.some((c) => r.includes(c.toLowerCase()))) return candidata.guia;
-  }
-  return null;
+  const clave = claveRegion(region);
+  const r = regionesCatalogo().find((x) => claveRegion(x.region) === clave || claveRegion(x.corto) === clave);
+  return (r && fertilizacionVigente().macrozonas.find(([id]) => id === r.macrozonaId)?.[1]) ?? null;
 }
 
 /** Regiones con cobertura en la guía. */
 export function regionesGuia(): string[] {
-  return REGION_GUIA.map((r) => r.guia);
+  return fertilizacionVigente().macrozonas.map(([, nombre]) => nombre);
 }
 
 /**
@@ -479,7 +454,7 @@ export function regionesGuia(): string[] {
  *
  * Se evalúa el método `suelo` para decidir si hay programa, no el que el
  * usuario tenga elegido: las dos variantes cubren las mismas especies y
- * regiones en el seed, así que usar el método activo haría que el estado vacío
+ * macrozonas en la base, así que usar el método activo haría que el estado vacío
  * dependiera de un control que no tiene relación con la pregunta.
  */
 export function regionDeZona(especie: string, region: string | null | undefined): string | null {

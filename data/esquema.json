@@ -1,5 +1,5 @@
 {
-  "generado": "2026-12-08T23:40:46.803Z",
+  "generado": "2026-12-09T00:06:13.243Z",
   "tablas": [
     {
       "tabla": "cat_fert_casero",
@@ -107,18 +107,6 @@
         },
         {
           "nombre": "origen_zona_riego",
-          "tipo": "text",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "macrozona_id",
-          "tipo": "text",
-          "pk": false,
-          "fk": "dim_macrozonas"
-        },
-        {
-          "nombre": "origen_macrozona",
           "tipo": "text",
           "pk": false,
           "fk": null
@@ -281,12 +269,6 @@
         },
         {
           "nombre": "nombre_en_excel_riego",
-          "tipo": "text",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "alias_nutricion",
           "tipo": "text",
           "pk": false,
           "fk": null
@@ -470,6 +452,12 @@
           "tipo": "text",
           "pk": false,
           "fk": null
+        },
+        {
+          "nombre": "orden",
+          "tipo": "smallint",
+          "pk": false,
+          "fk": null
         }
       ]
     },
@@ -520,6 +508,18 @@
         {
           "nombre": "orden",
           "tipo": "smallint",
+          "pk": false,
+          "fk": null
+        },
+        {
+          "nombre": "macrozona_id",
+          "tipo": "text",
+          "pk": false,
+          "fk": "dim_macrozonas"
+        },
+        {
+          "nombre": "origen_macrozona",
+          "tipo": "text",
           "pk": false,
           "fk": null
         }
@@ -1180,6 +1180,12 @@
           "tipo": "text",
           "pk": false,
           "fk": null
+        },
+        {
+          "nombre": "nota_fertilizacion",
+          "tipo": "text",
+          "pk": false,
+          "fk": null
         }
       ]
     },
@@ -1234,12 +1240,6 @@
         {
           "nombre": "veces",
           "tipo": "smallint",
-          "pk": false,
-          "fk": null
-        },
-        {
-          "nombre": "frecuencia",
-          "tipo": "text",
           "pk": false,
           "fk": null
         },
@@ -1360,6 +1360,12 @@
         {
           "nombre": "n_g_periodo",
           "tipo": "numeric",
+          "pk": false,
+          "fk": null
+        },
+        {
+          "nombre": "cada_dias",
+          "tipo": "smallint",
           "pk": false,
           "fk": null
         }

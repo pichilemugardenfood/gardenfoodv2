@@ -81,6 +81,7 @@ export function claveRegion(region: string | null | undefined): string {
     .replace(/^la\s+/, "")
     .replace(/\s+de\s+santiago$/, "")
     .replace(/^libertador\s+.*o'?higgins$/, "o'higgins")
+    .replace(/^bio\s+bio$/, "biobio")
     .trim();
 }
 

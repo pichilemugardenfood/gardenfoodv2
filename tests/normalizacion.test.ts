@@ -92,3 +92,39 @@ describe("datos vigentes de la base", () => {
     }
   });
 });
+
+describe("guía de fertilización desde la base", () => {
+  it("las especies se cruzan por dbKey: arándano, vid y mora tienen guía", async () => {
+    const { tieneFertilizacion, cosechaTipicaAdulta, guiaRegional } = await import("@/lib/agronomy/fertilizacion");
+    for (const k of ["Arandano", "Vid", "Mora"]) {
+      expect(tieneFertilizacion(k)).toBe(true);
+      expect(cosechaTipicaAdulta(k)).toBeGreaterThan(0);
+      expect(guiaRegional(k, "Santiago-RM", "suelo")?.momentos.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("la macrozona de cada región sale de dim_regiones (Aysén y Magallanes → Sur)", async () => {
+    const { regionGuiaDeRegion, regionesGuia } = await import("@/lib/agronomy/fertilizacion");
+    expect(regionesGuia()[2]).toBe("Santiago-RM");
+    expect(regionGuiaDeRegion("Metropolitana")).toBe("Santiago-RM");
+    expect(regionGuiaDeRegion("Metropolitana de Santiago")).toBe("Santiago-RM");
+    expect(regionGuiaDeRegion("Aysén")).toBe("Sur (Araucanía-Los Lagos)");
+    expect(regionGuiaDeRegion("Magallanes")).toBe("Sur (Araucanía-Los Lagos)");
+    expect(regionGuiaDeRegion("Arica y Parinacota")).toBe("Norte (Atacama-Coquimbo)");
+    expect(regionGuiaDeRegion("Bio Bío")).toBe("Transición (Ñuble-Biobío)");
+    expect(regionGuiaDeRegion("Narnia")).toBeNull();
+  });
+
+  it("la guía de la base reemplaza a la copia generada", async () => {
+    const { usarFertilizacion, fertilizacionVigente, cosechaTipicaAdulta } = await import("@/lib/agronomy/fertilizacion");
+    const { FERTILIZACION_GENERADA } = await import("@/lib/agronomy/fertilizacion.generado");
+    const { vigente } = await import("@/lib/agronomy/vigente");
+    const editada = structuredClone(FERTILIZACION_GENERADA);
+    editada.especies["Palto"].cosecha = 999;
+    usarFertilizacion(editada);
+    expect(cosechaTipicaAdulta("Palto")).toBe(999);
+    usarFertilizacion(FERTILIZACION_GENERADA);
+    expect(fertilizacionVigente().especies["Palto"].cosecha).toBe(FERTILIZACION_GENERADA.especies["Palto"].cosecha);
+    expect(vigente.fertilizacion()).not.toBeNull();
+  });
+});

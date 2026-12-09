@@ -23,7 +23,6 @@ export interface ComunaCatalogo {
   region: string;
   /** Zona de riego de esa comuna. La sabe la tabla, no un `if`. */
   zonaRiegoId: string;
-  macrozonaId: string;
   zonaAgroId: string;
 }
 

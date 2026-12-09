@@ -21,6 +21,8 @@ export interface RegionEntry {
   region: string;
   /** Nombre para selectores y etiquetas (p. ej. «Metropolitana»). */
   corto: string;
+  /** Macrozona de la región (dim_regiones.macrozona_id). */
+  macrozonaId: string;
 }
 
 /**
@@ -61,7 +63,13 @@ export function usarBaseAgro(nuevos: DatosBase | null | undefined, firmaNueva?: 
   if (!nuevos) return;
   // Datos con otra forma (p. ej. de una caché anterior a un cambio de
   // formato): se ignoran y sigue lo vigente, en vez de romper la página.
-  if (!Array.isArray(nuevos.comunas) || !Array.isArray(nuevos.regiones) || typeof nuevos.viabilidad !== "object") return;
+  if (
+    !Array.isArray(nuevos.comunas) ||
+    !Array.isArray(nuevos.regiones) ||
+    nuevos.regiones.some((r) => !Array.isArray(r) || r.length !== 3) ||
+    typeof nuevos.viabilidad !== "object"
+  )
+    return;
   const f = firmaNueva ?? firmaDe(nuevos);
   if (f === firma) return;
   datos = nuevos;
@@ -78,7 +86,7 @@ function derivar() {
     viabilidad[k] = porZona;
   }
   const comunas = datos.comunas.map(([comuna, region, zonaId, lat, lng]) => ({ comuna, region, zonaId, lat, lng }));
-  const regiones = datos.regiones.map(([region, corto]) => ({ region, corto }));
+  const regiones = datos.regiones.map(([region, corto, macrozonaId]) => ({ region, corto, macrozonaId }));
   derivados = { viabilidad, comunas, regiones };
   return derivados;
 }
