@@ -51,7 +51,7 @@ export default async function Home() {
         <>
           <h1 className="display mt-4 max-w-[14ch] text-[3.4rem] sm:text-7xl xl:text-[5.5rem]">Qué hacer esta semana en tu huerto</h1>
           <p className={cuerpo}>
-            Poda, riego y fertilización para tus frutales, calculados para tu comuna, tu suelo y tus heladas.
+            Poda, riego y fertilización para tus frutales, calculados para tu comuna y tu suelo.
           </p>
           <Button size="lg" className="mt-6" render={<Link href={destino} />}>
             {isAuthenticated ? "Ir a mi huerto" : "Crear mi huerto gratis"}
@@ -146,7 +146,7 @@ export default async function Home() {
           {/* ── La frase ── */}
           <section aria-label="Lo que hace AgroFrutal" className="dark bg-background px-4 py-24 text-foreground sm:px-6 sm:py-32 lg:px-10">
             <div className="mx-auto flex min-h-[60svh] w-full max-w-7xl items-center">
-              <FraseRevelada lineas={["Cada semana tiene su tarea.", "Te decimos cuál toca", "en tu comuna, tu suelo", "y tus heladas."]} />
+              <FraseRevelada lineas={["Cada semana tiene su tarea.", "Te decimos cuál toca", "en tu comuna y tu suelo."]} />
             </div>
           </section>
 
@@ -155,7 +155,7 @@ export default async function Home() {
             <div className="flex min-w-0 flex-col gap-7">
               <h2 className="display text-[2.75rem] sm:text-6xl lg:text-7xl">¿Qué toca hoy en tu comuna?</h2>
               <p className="max-w-[46ch] text-[17px] leading-relaxed text-foreground/75 sm:text-[19px]">
-                Poda, riego y fertilización para tus frutales, calculados para tu comuna, tu suelo y tus heladas.
+                Poda, riego y fertilización para tus frutales, calculados para tu comuna y tu suelo.
               </p>
 
               <ZoneWidget isAuthenticated={isAuthenticated} />
