@@ -26,6 +26,8 @@ export type ParadaMundo = {
 };
 
 const MEDIOS = "/landing/paseo";
+/* En teléfonos basta la foto de 960 px: es el mismo tamaño que su clip. */
+const TAMANOS = "(max-width: 767px) 320px, (min-aspect-ratio: 16/9) 100vw, 178vh";
 
 const acotar = (n: number) => Math.min(1, Math.max(0, n));
 
@@ -64,7 +66,10 @@ export function MundoHuerto({ paradas }: { paradas: ParadaMundo[] }) {
 
     let lenis: Lenis | null = null;
     const latido = (t: number) => lenis?.raf(t * 1000);
-    if (!quieto) {
+    // En pantallas táctiles el scroll nativo ya es suave y Lenis no lo toca:
+    // solo sumaría trabajo en cada cuadro.
+    const tactil = window.matchMedia("(pointer: coarse)").matches;
+    if (!quieto && !tactil) {
       lenis = new Lenis({ autoRaf: false });
       lenis.on("scroll", ScrollTrigger.update);
       gsap.ticker.add(latido);
@@ -252,14 +257,37 @@ export function MundoHuerto({ paradas }: { paradas: ParadaMundo[] }) {
       void bajar();
     };
 
-    /* Dos descargas a la vez: el tramo a la vista y el que sigue. */
-    if (!quieto && !ahorro && clips.length) {
-      void bajar();
-      void bajar();
-    }
+    /* Lo pesado espera a que la portada esté a la vista: primero la foto
+       inicial y la página, después las demás fotos y los clips. Si la persona
+       hace scroll o toca antes, parte en ese momento. */
+    let arrancado = false;
+    const arrancar = () => {
+      if (arrancado || !vivo) return;
+      arrancado = true;
+      inicio.forEach((g) => window.removeEventListener(g, arrancar));
+      mundo.querySelectorAll<HTMLSourceElement | HTMLImageElement>("[data-srcset]").forEach((el) => {
+        el.srcset = el.dataset.srcset!;
+        if (el instanceof HTMLImageElement && el.dataset.src) el.src = el.dataset.src;
+      });
+      /* Dos descargas a la vez: el tramo a la vista y el que sigue. */
+      if (!quieto && !ahorro && clips.length) {
+        void bajar();
+        void bajar();
+      }
+    };
+    const inicio = ["scroll", "pointerdown", "touchstart", "keydown"] as const;
+    inicio.forEach((g) => window.addEventListener(g, arrancar, { passive: true, once: true }));
+    const enCalma = () => {
+      if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(arrancar, { timeout: 2000 });
+      else window.setTimeout(arrancar, 300);
+    };
+    if (document.readyState === "complete") enCalma();
+    else window.addEventListener("load", enCalma, { once: true });
 
     return () => {
       vivo = false;
+      inicio.forEach((g) => window.removeEventListener(g, arrancar));
+      window.removeEventListener("load", enCalma);
       gestos.forEach((g) => window.removeEventListener(g, alTocar));
       enlaces.forEach((e) => e.removeEventListener("click", ir));
       clips.forEach((c, i) => c.removeEventListener("seeked", alBuscar[i]));
@@ -278,22 +306,29 @@ export function MundoHuerto({ paradas }: { paradas: ParadaMundo[] }) {
     <section ref={raiz} aria-label="El año de un duraznero, etapa por etapa" className="mundo dark relative bg-background text-foreground">
       <div data-escena className="sticky top-0 h-lvh overflow-hidden bg-background" style={{ ["--foco" as string]: "50%" }}>
         <div aria-hidden className="absolute inset-0">
-          {nombres.map((n, i) => (
-            // eslint-disable-next-line @next/next/no-img-element -- fotos estáticas ya dimensionadas; el motor controla su opacidad
-            <img
-              key={n}
-              data-foto
-              src={`${MEDIOS}/${n}.webp`}
-              srcSet={`${MEDIOS}/${n}-m.webp 960w, ${MEDIOS}/${n}.webp 1920w`}
-              sizes="(min-aspect-ratio: 16/9) 100vw, 178vh"
-              alt=""
-              loading={i === 0 ? "eager" : "lazy"}
-              fetchPriority={i === 0 ? "high" : "low"}
-              decoding="async"
-              className="mundo-foto absolute inset-0 size-full object-cover"
-              style={i === 0 ? undefined : { opacity: 0 }}
-            />
-          ))}
+          {nombres.map((n, i) => {
+            // Solo la primera foto viaja con la página; las demás reciben su
+            // dirección cuando la portada ya se ve (ver `arrancar`).
+            const avif = `${MEDIOS}/${n}-m.avif 960w, ${MEDIOS}/${n}.avif 1920w`;
+            const webp = `${MEDIOS}/${n}-m.webp 960w, ${MEDIOS}/${n}.webp 1920w`;
+            const src = `${MEDIOS}/${n}.webp`;
+            const primera = i === 0;
+            return (
+              <picture key={n} className="contents">
+                <source type="image/avif" sizes={TAMANOS} {...(primera ? { srcSet: avif } : { "data-srcset": avif })} />
+                <img
+                  data-foto
+                  {...(primera ? { src, srcSet: webp } : { "data-src": src, "data-srcset": webp })}
+                  sizes={TAMANOS}
+                  alt=""
+                  fetchPriority={primera ? "high" : "low"}
+                  decoding="async"
+                  className="mundo-foto absolute inset-0 size-full object-cover"
+                  style={primera ? undefined : { opacity: 0 }}
+                />
+              </picture>
+            );
+          })}
           <div data-clips className="mundo-clips absolute inset-0" style={{ opacity: 0 }}>
             {paradas.slice(0, -1).map((p) => (
               <video
