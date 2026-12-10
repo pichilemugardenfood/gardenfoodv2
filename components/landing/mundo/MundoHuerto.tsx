@@ -172,6 +172,9 @@ export function MundoHuerto({ paradas }: { paradas: ParadaMundo[] }) {
        tramo a la vista: así el arrastre nunca depende de la red. */
     const ahorro = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
     const liviano = window.innerWidth < 768;
+    /* HEVC pesa menos con la misma calidad, pero fuera de Safari depende del
+       equipo. Solo se usa si el navegador asegura que lo reproduce. */
+    let hevc = document.createElement("video").canPlayType('video/mp4; codecs="hvc1.1.6.L120.90"') === "probably";
     const distancia = (i: number) => (i === activo ? -1 : i > w ? i - w : w - (i + 1) + 0.5);
     const cola = clips.map((_, i) => i);
 
@@ -221,20 +224,29 @@ export function MundoHuerto({ paradas }: { paradas: ParadaMundo[] }) {
       const i = cola.shift();
       if (i === undefined || !vivo) return;
       const clip = clips[i];
-      const src = `${MEDIOS}/${clip.dataset.clip}${liviano ? "-m" : ""}.mp4`;
+      const base = `${MEDIOS}/${clip.dataset.clip}${liviano ? "-m" : ""}`;
       clip.preload = "auto";
-      try {
-        const res = await fetch(src);
-        if (!res.ok) throw new Error(res.statusText);
-        const datos = await res.blob();
-        const url = URL.createObjectURL(datos.type ? datos : new Blob([datos], { type: "video/mp4" }));
-        urls.push(url);
-        clip.src = url;
-      } catch {
-        clip.src = src;
+      const poner = async (src: string) => {
+        try {
+          const res = await fetch(src);
+          if (!res.ok) throw new Error(res.statusText);
+          const datos = await res.blob();
+          const url = URL.createObjectURL(datos.type ? datos : new Blob([datos], { type: "video/mp4" }));
+          urls.push(url);
+          clip.src = url;
+        } catch {
+          clip.src = src;
+        }
+        clip.load();
+        return cargado(clip);
+      };
+      let cargo = hevc ? await poner(`${base}.hevc.mp4`) : false;
+      if (!vivo) return;
+      if (!cargo) {
+        // Sin HEVC, o el equipo dijo que podía y falló: H.264 para todos los demás clips.
+        hevc = false;
+        cargo = await poner(`${base}.mp4`);
       }
-      clip.load();
-      const cargo = await cargado(clip);
       if (!vivo) return;
       if (cargo && !(await activar(i))) enEspera.add(i);
       void bajar();

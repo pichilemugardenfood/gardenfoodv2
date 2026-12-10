@@ -251,7 +251,7 @@ export function TerrenoMap({
             btn.title = "Centrar en mi ubicación";
             btn.setAttribute("aria-label", "Centrar en mi ubicación");
             btn.style.cssText =
-              "display:flex;align-items:center;justify-content:center;width:34px;height:34px;cursor:pointer;background:#fff;border:none;border-radius:4px;color:#333;";
+              "display:flex;align-items:center;justify-content:center;width:44px;height:44px;cursor:pointer;touch-action:manipulation;background:#fff;border:none;border-radius:4px;color:#333;";
             btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></svg>`;
             L.DomEvent.disableClickPropagation(container);
             L.DomEvent.disableScrollPropagation(container);
@@ -650,7 +650,11 @@ export function TerrenoMap({
           // Best-effort silencioso: fix rápido de baja precisión solo como
           // fondo inicial (caché permitida, sin GPS frío). La ubicación
           // precisa la pide el botón «Mi ubicación» en dos fases.
-          if ("geolocation" in navigator) {
+          // Solo si el permiso ya está concedido: pedirlo al abrir, sin un
+          // toque, hace que iOS muestre el aviso fuera de contexto y, si se
+          // rechaza, deja el botón bloqueado hasta recargar la página.
+          const yaConcedido = await estadoPermisoUbicacion().then((e) => e === "granted");
+          if (yaConcedido && !cancelled && mapRef.current === map && "geolocation" in navigator) {
             navigator.geolocation.getCurrentPosition(
               (pos) => {
                 if (cancelled || mapRef.current !== map) return;
@@ -880,7 +884,7 @@ export function TerrenoMap({
    *  nivel de sistema y el navegador ni siquiera pregunta. */
   function guiaUbicacionBloqueada(): string {
     if (esIOS()) {
-      return "La ubicación está bloqueada. Actívala así en iPhone/iPad: 1) abre Ajustes → Privacidad y seguridad → Localización y actívala, 2) en la lista busca Safari (o tu navegador) y elige «Al usar la app», 3) vuelve aquí, toca el botón aA junto a la dirección, abre «Configuración del sitio web» y permite Ubicación, 4) pulsa de nuevo el botón de ubicación del mapa. Si igual no pregunta, escribe tu comuna en el perfil: el huerto funciona igual sin GPS.";
+      return "La ubicación está bloqueada. Si recién tocaste «No permitir», recarga la página y vuelve a tocar el botón. Si no, actívala así en iPhone/iPad: 1) abre Ajustes → Privacidad y seguridad → Localización y actívala, 2) en la lista busca Safari (o tu navegador) y elige «Al usar la app», 3) vuelve aquí, toca el botón aA junto a la dirección, abre «Configuración del sitio web» y permite Ubicación, 4) pulsa de nuevo el botón de ubicación del mapa. Si igual no pregunta, escribe tu comuna en el perfil: el huerto funciona igual sin GPS.";
     }
     if (esSafari()) {
       return "La ubicación está bloqueada en Safari. Actívala así: 1) toca el botón aA junto a la dirección → «Configuración del sitio web» → Ubicación → Permitir, 2) en Mac revisa además Ajustes del Sistema → Privacidad y seguridad → Localización, 3) recarga y pulsa de nuevo el botón de ubicación del mapa.";
@@ -916,7 +920,23 @@ export function TerrenoMap({
         reject(new Error("sin-soporte"));
         return;
       }
-      navigator.geolocation.getCurrentPosition(resolve, reject, opciones);
+      // iOS a veces no llama a ningún callback (aviso ignorado, app en
+      // segundo plano). Tope propio para no dejar el botón en «Ubicando…».
+      const tope = window.setTimeout(
+        () => reject({ code: 3, message: "tope" }),
+        (opciones.timeout ?? 10_000) + 20_000,
+      );
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          window.clearTimeout(tope);
+          resolve(pos);
+        },
+        (err) => {
+          window.clearTimeout(tope);
+          reject(err);
+        },
+        opciones,
+      );
     });
   }
 
@@ -1000,7 +1020,10 @@ export function TerrenoMap({
       // paso a paso al instante, sin pedir una posición que va a fallar.
       const permiso = await estadoPermisoUbicacion();
       if (!vigente()) return;
-      if (permiso === "denied") {
+      // En iOS la Permissions API no es fiable para ubicación: puede decir
+      // «denied» con el permiso en «Preguntar». Ahí se pide la posición y
+      // se cree solo al error real.
+      if (permiso === "denied" && !esIOS()) {
         setPrecisionM(null);
         setUbicacionError(guiaUbicacionBloqueada());
         return;
