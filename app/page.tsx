@@ -65,7 +65,7 @@ export default async function Home() {
       id: "yema",
       etapa: "Yema hinchada",
       cuando: meses(fen?.brotacion),
-      foco: 62,
+      foco: 58,
       contenido: (
         <>
           <h2 className={titulo}>El árbol despierta</h2>
@@ -78,7 +78,7 @@ export default async function Home() {
       id: "flor",
       etapa: "Plena flor",
       cuando: tiraDurazno.flor,
-      foco: 60,
+      foco: 45,
       contenido: (
         <>
           <h2 className={titulo}>Cada flor es un durazno posible</h2>
@@ -102,7 +102,7 @@ export default async function Home() {
       id: "cosecha",
       etapa: "Cosecha",
       cuando: tiraDurazno.cosecha,
-      foco: 50,
+      foco: 62,
       contenido: (
         <>
           <h2 className={titulo}>El fruto toma color y se cosecha</h2>
@@ -115,7 +115,7 @@ export default async function Home() {
       id: "familia",
       etapa: "La mesa",
       cuando: null,
-      foco: 52,
+      foco: 50,
       contenido: (
         <>
           <h2 className={titulo}>Del árbol a la mesa</h2>
