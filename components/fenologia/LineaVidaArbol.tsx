@@ -3,7 +3,9 @@
 import { useMemo, useState } from "react";
 import { Flower2, MapPinned } from "lucide-react";
 
+import { DibujoEtapa } from "@/components/fenologia/DibujoEtapa";
 import { Badge } from "@/components/ui/badge";
+import { aspectoFenologia } from "@/lib/agronomy/aspectoFenologia";
 import {
   MESES_ABBR,
   avanceTemporada,
@@ -32,156 +34,17 @@ const ACENTO: Record<EtapaId, string> = {
   post: "#8a6a50",
 };
 
-const Rama = () => (
-  <>
-    <path d="M6 58 L58 6" stroke="#6b4f3a" strokeWidth="4" strokeLinecap="round" fill="none" />
-    <path d="M22 42 L14 30 M40 24 L50 20" stroke="#6b4f3a" strokeWidth="3" strokeLinecap="round" fill="none" />
-  </>
-);
-
-const Hoja = ({ d, fill = "#4f9d5a" }: { d: string; fill?: string }) => <path d={d} fill={fill} />;
-
-function petalos(cx: number, cy: number, r: number, dist: number) {
-  return Array.from({ length: 5 }, (_, i) => {
-    const a = (-90 + i * 72) * (Math.PI / 180);
-    return (
-      <circle
-        key={i}
-        cx={(cx + dist * Math.cos(a)).toFixed(1)}
-        cy={(cy + dist * Math.sin(a)).toFixed(1)}
-        r={r}
-        fill="#f7b6d2"
-        stroke="#d94f8c"
-        strokeWidth="1.2"
-      />
-    );
-  });
-}
-
-function Ilustracion({ id, siempreverde }: { id: EtapaId; siempreverde: boolean }) {
-  // Las siempreverdes conservan la hoja: el receso y la postcosecha no se
-  // dibujan con la rama pelada ni con hojas cayendo.
-  const hojasPersistentes = siempreverde ? (
-    <>
-      <Hoja d="M30 18 q12 -14 26 -8 q-9 14 -26 8z" />
-      <Hoja d="M8 34 q8 -12 18 -6 q-7 10 -18 6z" fill="#5fae5f" />
-    </>
-  ) : null;
-
-  switch (id) {
-    case "receso":
-      return siempreverde ? (
-        <>{hojasPersistentes}</>
-      ) : (
-        <>
-          <ellipse cx="14" cy="29" rx="2.5" ry="3.5" fill="#8a6a50" />
-          <ellipse cx="51" cy="19" rx="2.5" ry="3.5" fill="#8a6a50" />
-          <ellipse cx="33" cy="30" rx="2.5" ry="3.5" fill="#8a6a50" />
-        </>
-      );
-    case "yema":
-      return (
-        <>
-          {siempreverde ? <Hoja d="M8 34 q8 -12 18 -6 q-7 10 -18 6z" fill="#5fae5f" /> : null}
-          {[
-            [14, 28],
-            [51, 18],
-            [33, 29],
-          ].map(([x, y]) => (
-            <g key={x}>
-              <ellipse cx={x} cy={y} rx="4" ry="5.5" fill="#9c7b5c" />
-              <circle cx={x} cy={y - 5} r="2.4" fill="#7cc49a" />
-            </g>
-          ))}
-        </>
-      );
-    case "boton":
-      return (
-        <>
-          {[
-            [14, 27],
-            [51, 17],
-            [33, 28],
-          ].map(([x, y]) => (
-            <circle key={x} cx={x} cy={y} r="5" fill="#f2a7c6" stroke="#d94f8c" strokeWidth="1.2" />
-          ))}
-        </>
-      );
-    case "flor":
-      return (
-        <>
-          {petalos(15, 26, 5.2, 7)}
-          <circle cx="15" cy="26" r="3.1" fill="#f2c14e" />
-          {petalos(46, 15, 4.5, 6)}
-          <circle cx="46" cy="15" r="2.7" fill="#f2c14e" />
-          {petalos(33, 32, 3.8, 5)}
-          <circle cx="33" cy="32" r="2.2" fill="#f2c14e" />
-        </>
-      );
-    case "cuaja":
-      return (
-        <>
-          <circle cx="15" cy="29" r="4.5" fill="#8bc34a" stroke="#4f7d2b" strokeWidth="1" />
-          <path d="M11 25 l-3 -3 M19 25 l3 -3" stroke="#b07a5a" strokeWidth="1.5" />
-          <circle cx="50" cy="20" r="4.5" fill="#8bc34a" stroke="#4f7d2b" strokeWidth="1" />
-          <Hoja d="M30 16 q8 -10 18 -6 q-6 10 -18 6z" fill="#5fae5f" />
-        </>
-      );
-    case "crece":
-      return (
-        <>
-          <Hoja d="M30 18 q12 -14 26 -8 q-9 14 -26 8z" />
-          <circle cx="17" cy="35" r="10" fill="#a5cf6b" stroke="#5f8f2f" strokeWidth="1.5" />
-          <path d="M17 27 v4" stroke="#5f8f2f" strokeWidth="1.5" />
-        </>
-      );
-    case "madura":
-      return (
-        <>
-          <Hoja d="M30 18 q12 -14 26 -8 q-9 14 -26 8z" />
-          <circle cx="18" cy="37" r="13" fill="#f4a63a" />
-          <path d="M18 24 a13 13 0 0 1 12 17 a14 14 0 0 1 -12 -17z" fill="#e8618c" />
-          <path d="M18 26 v22" stroke="#c9822a" strokeWidth="1.2" fill="none" />
-        </>
-      );
-    case "post":
-      return siempreverde ? (
-        <>{hojasPersistentes}</>
-      ) : (
-        <>
-          <Hoja d="M8 30 q8 -10 16 -4 q-6 9 -16 4z" fill="#e0b43a" />
-          <Hoja d="M40 16 q8 -10 16 -4 q-6 9 -16 4z" fill="#d9822b" />
-          <Hoja d="M36 48 q8 -8 14 -2 q-6 7 -14 2z" fill="#e0b43a" />
-          <path d="M30 58 q3 -4 7 -1" stroke="#c9a03a" strokeWidth="1.5" fill="none" />
-        </>
-      );
-  }
-}
-
-function SvgEtapa({ id, siempreverde, size, label }: { id: EtapaId; siempreverde: boolean; size: number; label?: string }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 64 64"
-      role={label ? "img" : undefined}
-      aria-label={label}
-      aria-hidden={label ? undefined : true}
-    >
-      <Rama />
-      <Ilustracion id={id} siempreverde={siempreverde} />
-    </svg>
-  );
-}
-
 export function LineaVidaArbol({
   linea,
   especieNombre,
+  especieSlug,
   zonaNombre,
   className,
 }: {
   linea: LineaVida;
   especieNombre: string;
+  /** Elige el dibujo de la flor y del fruto; sin él sale el genérico. */
+  especieSlug?: string | null;
   zonaNombre?: string | null;
   className?: string;
 }) {
@@ -191,6 +54,7 @@ export function LineaVidaArbol({
   const d = linea.etapas.find((e) => e.id === sel) ?? linea.etapas[0];
   const avance = Math.round(avanceTemporada(linea, hoy.mes, hoy.dia, hoy.diasDelMes) * 100);
   const nombreMin = especieNombre.toLowerCase();
+  const aspecto = aspectoFenologia(especieSlug);
 
   return (
     <div className={cn("flex min-w-0 flex-col gap-4", className)}>
@@ -258,7 +122,7 @@ export function LineaVidaArbol({
                         Estás aquí
                       </span>
                     ) : null}
-                    <SvgEtapa id={e.id} siempreverde={linea.siempreverde} size={52} />
+                    <DibujoEtapa id={e.id} siempreverde={linea.siempreverde} aspecto={aspecto} size={52} />
                     <span className="text-[13px] leading-tight font-semibold">{e.nombre}</span>
                     <span className="text-xs text-muted-foreground">{e.rango}</span>
                     <span className="h-1 w-7 rounded-full" style={{ background: ACENTO[e.id] }} aria-hidden />
@@ -280,7 +144,7 @@ export function LineaVidaArbol({
         >
           <div className="flex flex-col items-center gap-2.5">
             <div className="flex size-36 items-center justify-center rounded-2xl bg-stage">
-              <SvgEtapa id={d.id} siempreverde={linea.siempreverde} size={124} label={d.nombre} />
+              <DibujoEtapa id={d.id} siempreverde={linea.siempreverde} aspecto={aspecto} size={124} label={d.nombre} />
             </div>
             <Badge variant="secondary" className="rounded-full">{d.bbch}</Badge>
           </div>

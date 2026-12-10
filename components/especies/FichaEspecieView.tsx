@@ -385,12 +385,7 @@ function CalculoRiego({ dbKey, especieNombre, sueloId, zonaRiegoId, onVerSuelo }
               <Layers data-icon="inline-start" /> Cambiar tipo de suelo
             </Button>
           </div>
-        ) : (
-          <div className="flex flex-1 flex-col gap-1 text-sm sm:border-l sm:pl-4">
-            <span className="font-medium">Suelo no definido — valores base en suelo franco (referencia de la guía).</span>
-            <span className="text-xs text-muted-foreground"><button type="button" onClick={onVerSuelo} className="font-medium text-primary underline underline-offset-2">Define tu tipo de suelo</button> y estos litros y frecuencias se recalculan solos.</span>
-          </div>
-        )}
+        ) : null}
       </div>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {visibles.map((f) => {
@@ -546,7 +541,7 @@ function TabFenologia({ dbKey, zonaId, zona }: { dbKey: string; ficha: FichaEspe
 
   return (
     <div className="flex flex-col gap-4">
-      <LineaVidaArbol linea={linea} especieNombre={especie?.nombre ?? dbKey} zonaNombre={zonaNombre} />
+      <LineaVidaArbol linea={linea} especieNombre={especie?.nombre ?? dbKey} especieSlug={especie?.slug} zonaNombre={zonaNombre} />
       {entrada.notas ? (
         <p className="rounded-xl bg-muted px-3 py-2 text-xs leading-relaxed text-muted-foreground">{entrada.notas}</p>
       ) : null}

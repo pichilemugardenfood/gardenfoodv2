@@ -103,7 +103,7 @@ export default async function FenologiaPage({
       {especie && linea ? (
         <>
           {/* `key`: al cambiar de especie la etapa elegida vuelve a la de hoy. */}
-          <LineaVidaArbol key={especie.dbKey} linea={linea} especieNombre={especie.nombre} zonaNombre={zona?.nombre ?? null} />
+          <LineaVidaArbol key={especie.dbKey} linea={linea} especieNombre={especie.nombre} especieSlug={especie.slug} zonaNombre={zona?.nombre ?? null} />
           <section className="flex flex-col gap-4 rounded-3xl border bg-card p-4 sm:p-6" aria-labelledby="quiz-titulo">
             <div>
               <h2 id="quiz-titulo" className="font-heading text-xl font-bold tracking-tight">
