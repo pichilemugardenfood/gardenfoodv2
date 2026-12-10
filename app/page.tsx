@@ -46,7 +46,7 @@ export default async function Home() {
       id: "poda",
       etapa: "Poda",
       cuando: tiraDurazno.poda,
-      foco: 46,
+      foco: 40,
       contenido: (
         <>
           <h1 className="display mt-4 max-w-[14ch] text-[3.4rem] sm:text-7xl xl:text-[5.5rem]">Qué hacer esta semana en tu huerto</h1>
@@ -62,24 +62,10 @@ export default async function Home() {
       ),
     },
     {
-      id: "pasta",
-      etapa: "Sellado de cortes",
-      cuando: null,
-      foco: 55,
-      contenido: (
-        <>
-          <h2 className={titulo}>Cada corte se sella</h2>
-          <p className={cuerpo}>
-            Después de podar, las heridas grandes se pintan con pasta cicatrizante. El árbol queda protegido mientras sigue en reposo.
-          </p>
-        </>
-      ),
-    },
-    {
       id: "yema",
       etapa: "Yema hinchada",
       cuando: meses(fen?.brotacion),
-      foco: 58,
+      foco: 62,
       contenido: (
         <>
           <h2 className={titulo}>El árbol despierta</h2>
@@ -101,23 +87,10 @@ export default async function Home() {
       ),
     },
     {
-      id: "abono",
-      etapa: "Abono y riego",
-      cuando: null,
-      foco: 42,
-      contenido: (
-        <>
-          <h2 className={titulo}>Abono y agua, en su medida</h2>
-          <p className={cuerpo}>Con las hojas nuevas el árbol pide nutrientes y riego parejo alrededor del tronco.</p>
-          <p className={apoyo}>La dosis de riego y de fertilizante se calcula para tu suelo.</p>
-        </>
-      ),
-    },
-    {
       id: "raleo",
       etapa: "Cuaja y raleo",
       cuando: meses(fen?.cuaja),
-      foco: 45,
+      foco: 35,
       contenido: (
         <>
           <h2 className={titulo}>Menos frutos, mejores frutos</h2>
@@ -126,23 +99,23 @@ export default async function Home() {
       ),
     },
     {
-      id: "engorde",
-      etapa: "Crecimiento del fruto",
-      cuando: null,
-      foco: 60,
+      id: "cosecha",
+      etapa: "Cosecha",
+      cuando: tiraDurazno.cosecha,
+      foco: 48,
       contenido: (
         <>
-          <h2 className={titulo}>El fruto engorda y toma color</h2>
-          <p className={cuerpo}>Semanas de riego constante. Es cuando más pesa saber si viene lluvia o sequía.</p>
-          <p className={apoyo}>Avisos de sequía y lluvia, junto al calendario semanal de cada especie.</p>
+          <h2 className={titulo}>El fruto toma color y se cosecha</h2>
+          <p className={cuerpo}>Semanas de riego constante hasta que el durazno está a punto. Es cuando más pesa saber si viene lluvia o sequía.</p>
+          <p className={apoyo}>Avisos de sequía y lluvia, y registro de cada cosecha.</p>
         </>
       ),
     },
     {
-      id: "cosecha",
-      etapa: "Cosecha",
-      cuando: tiraDurazno.cosecha,
-      foco: 62,
+      id: "familia",
+      etapa: "La mesa",
+      cuando: null,
+      foco: 45,
       contenido: (
         <>
           <h2 className={titulo}>Del árbol a la mesa</h2>
@@ -167,7 +140,7 @@ export default async function Home() {
         <main className="flex-1">
           {/* ── El año del duraznero: la escena ocupa la pantalla y el scroll la recorre ── */}
           <div className="-mt-14 sm:-mt-16">
-            <MundoHuerto paradas={paradas} cierre="familia" />
+            <MundoHuerto paradas={paradas} />
           </div>
 
           {/* ── La frase ── */}

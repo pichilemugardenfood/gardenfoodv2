@@ -7,12 +7,12 @@ import Lenis from "lenis";
 
 /* El año del duraznero, recorrido con el scroll.
 
-   Cada parada tiene una foto nítida y un clip que lleva hasta la parada
-   siguiente. Quieto en una parada se ve la foto; al deslizar, el clip entra
-   encima, avanza y retrocede con el scroll, y se retira al llegar para dejar
-   la foto de la parada nueva. Sin clip (carga lenta, ahorro de datos o
-   movimiento reducido) las fotos se funden entre sí y el recorrido igual
-   funciona. */
+   Cada parada tiene un clip que lleva hasta la siguiente; el scroll lo hace
+   avanzar y retroceder. Debajo va el primer cuadro de cada clip, con el mismo
+   encuadre, así el video entra sin que se note. Sin clip (carga lenta, ahorro
+   de datos o movimiento reducido) esos cuadros se funden entre sí y el
+   recorrido igual funciona. La última parada no tiene clip: se queda en el
+   cuadro final del anterior. */
 
 export type ParadaMundo = {
   id: string;
@@ -25,10 +25,7 @@ export type ParadaMundo = {
   contenido: ReactNode;
 };
 
-const MEDIOS = "/landing/mundo";
-/** Parte del tramo en que el clip entra sobre la foto, y parte en que se retira. */
-const ENTRA = 0.07;
-const SALE = 0.09;
+const MEDIOS = "/landing/paseo";
 
 const acotar = (n: number) => Math.min(1, Math.max(0, n));
 
@@ -43,7 +40,7 @@ function porTramos(y: number, claves: Clave[]): number {
   return claves[claves.length - 1].v;
 }
 
-export function MundoHuerto({ paradas, cierre }: { paradas: ParadaMundo[]; cierre: string }) {
+export function MundoHuerto({ paradas }: { paradas: ParadaMundo[] }) {
   const raiz = useRef<HTMLElement>(null);
   const total = paradas.length;
   const dos = (n: number) => String(n).padStart(2, "0");
@@ -109,18 +106,11 @@ export function MundoHuerto({ paradas, cierre }: { paradas: ParadaMundo[]; cierr
     };
 
     const pintar = () => {
-      const f = w - activo;
       const conClip = listo[activo] && visto === activo;
-      const velo = conClip ? Math.min(acotar(f / ENTRA), acotar((1 - f) / SALE)) : 0;
-      capaClips.style.opacity = String(velo);
+      capaClips.style.opacity = conClip ? "1" : "0";
 
       fotos.forEach((foto, i) => {
-        let o: number;
-        if (i === 0) o = 1;
-        else if (conClip && velo > 0.999) o = w >= i - 0.5 ? 1 : 0;
-        else if (conClip) o = w >= i - SALE * 1.5 ? 1 : 0;
-        else o = acotar((w - i + 0.5) / 0.5);
-        foto.style.opacity = String(o);
+        foto.style.opacity = String(i === 0 ? 1 : acotar((w - i + 0.5) / 0.5));
         // Sin clip, la foto se acerca despacio mientras se avanza.
         if (!quieto) foto.style.transform = `scale(${1 + (conClip ? 0 : 0.06) * acotar(w - i)})`;
       });
@@ -236,7 +226,7 @@ export function MundoHuerto({ paradas, cierre }: { paradas: ParadaMundo[]; cierr
     };
   }, []);
 
-  const nombres = [...paradas.map((p) => p.id), cierre];
+  const nombres = paradas.map((p) => p.id);
 
   return (
     <section ref={raiz} aria-label="El año de un duraznero, etapa por etapa" className="mundo dark relative bg-background text-foreground">
@@ -258,8 +248,8 @@ export function MundoHuerto({ paradas, cierre }: { paradas: ParadaMundo[]; cierr
               style={i === 0 ? undefined : { opacity: 0 }}
             />
           ))}
-          <div data-clips className="absolute inset-0" style={{ opacity: 0 }}>
-            {paradas.map((p) => (
+          <div data-clips className="mundo-clips absolute inset-0" style={{ opacity: 0 }}>
+            {paradas.slice(0, -1).map((p) => (
               <video
                 key={p.id}
                 data-clip={p.id}
