@@ -1,7 +1,6 @@
 import type { MetadataRoute } from "next";
 
-const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://gardenfoodv2.vercel.app";
+import { SITE_URL } from "@/lib/sitio";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const routes: { route: string; priority: number }[] = [
@@ -22,7 +21,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const all = [...routes, ...especiesRoutes];
   return all.map(({ route, priority }) => ({
     url: `${SITE_URL}${route}`,
-    lastModified: new Date(),
+    // Sin `lastModified`: poner la fecha de hoy en cada lectura le dice a Google
+    // que todo cambió siempre, y deja de creerle al dato.
     changeFrequency: "weekly" as const,
     priority,
   }));

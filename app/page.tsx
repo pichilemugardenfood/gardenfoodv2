@@ -19,6 +19,15 @@ import { fenologiaDe } from "@/lib/agronomy/fenologia";
 import { MundoHuerto, type ParadaMundo } from "@/components/landing/mundo/MundoHuerto";
 import { FraseRevelada } from "@/components/landing/mundo/FraseRevelada";
 import { asegurarBaseAgro } from "@/lib/agronomy/base-servidor";
+import { metadatosPagina } from "@/lib/sitio";
+
+export const metadata = metadatosPagina({
+  // La portada no pasa por la plantilla del layout: lleva la marca escrita.
+  titulo: "Poda, riego y fertilización de frutales en Chile · AgroFrutal",
+  descripcion:
+    "Calendario de poda, riego y fertilización para 30 frutales, calculado para tu comuna y tu suelo en Chile. Avisos de heladas y fichas técnicas por especie.",
+  ruta: "/",
+});
 
 export default async function Home() {
   await asegurarBaseAgro();
