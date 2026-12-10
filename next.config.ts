@@ -21,6 +21,13 @@ const nextConfig: NextConfig = {
     return [
       { source: "/:path*", headers: SECURITY_HEADERS },
       {
+        // Clips y pósters de la portada: pesan decenas de MB y cambian poco.
+        // Un día sin volver a preguntar y una semana sirviendo la copia
+        // mientras se revalida; así la segunda visita no los vuelve a bajar.
+        source: "/landing/paseo/:archivo*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
+      },
+      {
         // CSP relajada solo para los wireframes estáticos de /propuestas
         source: "/propuestas/:path*",
         headers: [
