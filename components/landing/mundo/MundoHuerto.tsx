@@ -175,6 +175,47 @@ export function MundoHuerto({ paradas }: { paradas: ParadaMundo[] }) {
     const distancia = (i: number) => (i === activo ? -1 : i > w ? i - w : w - (i + 1) + 0.5);
     const cola = clips.map((_, i) => i);
 
+    /* iOS a veces no avisa que hay datos hasta que el video se reproduce;
+       por eso la espera tiene tope y sigue con el intento de reproducir. */
+    const cargado = (clip: HTMLVideoElement) =>
+      new Promise<boolean>((ok) => {
+        if (clip.readyState >= 2) return ok(true);
+        const fin = (v: boolean) => {
+          window.clearTimeout(tope);
+          clip.removeEventListener("loadeddata", si);
+          clip.removeEventListener("error", no);
+          ok(v);
+        };
+        const si = () => fin(true);
+        const no = () => fin(false);
+        const tope = window.setTimeout(si, 4000);
+        clip.addEventListener("loadeddata", si);
+        clip.addEventListener("error", no);
+      });
+
+    /* iOS no pinta los cuadros buscados hasta que el video se reprodujo una
+       vez. Si el sistema lo impide (modo de bajo consumo), el clip queda en
+       espera y se activa con el primer toque. */
+    const enEspera = new Set<number>();
+    const activar = async (i: number) => {
+      const clip = clips[i];
+      try {
+        await clip.play();
+      } catch {
+        return false;
+      }
+      clip.pause();
+      if (!vivo) return true;
+      listo[i] = true;
+      dibujar(tramo);
+      return true;
+    };
+    const gestos = ["pointerup", "touchend", "click", "keydown"] as const;
+    const alTocar = () => {
+      for (const i of [...enEspera]) void activar(i).then((ok) => ok && enEspera.delete(i));
+    };
+    gestos.forEach((g) => window.addEventListener(g, alTocar, { passive: true }));
+
     const bajar = async () => {
       cola.sort((a, b) => distancia(a) - distancia(b));
       const i = cola.shift();
@@ -185,36 +226,29 @@ export function MundoHuerto({ paradas }: { paradas: ParadaMundo[] }) {
       try {
         const res = await fetch(src);
         if (!res.ok) throw new Error(res.statusText);
-        const url = URL.createObjectURL(await res.blob());
+        const datos = await res.blob();
+        const url = URL.createObjectURL(datos.type ? datos : new Blob([datos], { type: "video/mp4" }));
         urls.push(url);
         clip.src = url;
       } catch {
         clip.src = src;
       }
-      const cargo = await new Promise<boolean>((ok) => {
-        clip.addEventListener("loadeddata", () => ok(true), { once: true });
-        clip.addEventListener("error", () => ok(false), { once: true });
-      });
+      clip.load();
+      const cargo = await cargado(clip);
       if (!vivo) return;
-      if (cargo) {
-        // iOS no pinta los cuadros buscados hasta que el video se reprodujo una vez.
-        await clip.play().catch(() => {});
-        clip.pause();
-        listo[i] = true;
-        dibujar(tramo);
-      }
-      bajar();
+      if (cargo && !(await activar(i))) enEspera.add(i);
+      void bajar();
     };
 
-    const alCargar = () => void bajar();
+    /* Dos descargas a la vez: el tramo a la vista y el que sigue. */
     if (!quieto && !ahorro && clips.length) {
-      if (document.readyState === "complete") alCargar();
-      else window.addEventListener("load", alCargar, { once: true });
+      void bajar();
+      void bajar();
     }
 
     return () => {
       vivo = false;
-      window.removeEventListener("load", alCargar);
+      gestos.forEach((g) => window.removeEventListener(g, alTocar));
       enlaces.forEach((e) => e.removeEventListener("click", ir));
       clips.forEach((c, i) => c.removeEventListener("seeked", alBuscar[i]));
       marcas.forEach((m) => m.kill());
