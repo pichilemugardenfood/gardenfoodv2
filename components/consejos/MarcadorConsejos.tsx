@@ -259,7 +259,7 @@ export function MarcadorConsejos({ datos }: { datos: ConsejoNuevo[] }) {
 
       <main className="mx-auto max-w-5xl px-5 pb-24 pt-5">
         {visibles.length === 0 && (
-          <p className="mt-10 text-sm text-neutral-500">Ningún consejo coincide con el filtro.</p>
+          <p className="mt-10 text-sm text-neutral-600 dark:text-neutral-400">Ningún consejo coincide con el filtro.</p>
         )}
         {especies.map((e) => {
           const filas = visibles.filter((c) => c.especie === e);
@@ -268,7 +268,7 @@ export function MarcadorConsejos({ datos }: { datos: ConsejoNuevo[] }) {
             <section key={e}>
               <h2 className="mt-6 mb-2 text-sm font-bold">
                 {e}{" "}
-                <span className="text-xs font-normal text-neutral-500">
+                <span className="text-xs font-normal text-neutral-600 dark:text-neutral-400">
                   {filas.length} de {datos.filter((c) => c.especie === e).length}
                 </span>
               </h2>
@@ -309,7 +309,7 @@ export function MarcadorConsejos({ datos }: { datos: ConsejoNuevo[] }) {
                     </div>
                     <div className="min-w-0">
                       <p className="text-sm leading-snug">{c.consejo}</p>
-                      <p className="mt-0.5 text-xs text-neutral-500">
+                      <p className="mt-0.5 text-xs text-neutral-600 dark:text-neutral-400">
                         #{c.i} · fuente: {c.fuente}
                       </p>
                       {c.legacy ? (

@@ -81,13 +81,13 @@ export function PanelClima({ clima, comuna }: { clima: Clima; comuna: string | n
 
         {/* Atribución obligatoria: los datos de Open-Meteo son CC BY 4.0. */}
         {clima?.fuente === "pronostico" ? (
-          <p className="border-t pt-2.5 text-[11px] text-muted-foreground/70">
+          <p className="border-t pt-2.5 text-[11px] text-muted-foreground">
             Pronóstico y evapotranspiración:{" "}
             <a
               href="https://open-meteo.com"
               target="_blank"
               rel="noopener noreferrer"
-              className="underline underline-offset-2 hover:text-muted-foreground"
+              className="underline underline-offset-2 hover:text-foreground"
             >
               {ATRIBUCION}
             </a>

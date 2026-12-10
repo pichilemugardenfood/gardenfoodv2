@@ -54,7 +54,7 @@ function Section({ title, items, sinFicha = false, zonaNombre, sufijoFicha = "" 
 }
 
 function FilaEspecie({ href, children }: { href: string | null; children: React.ReactNode }) {
-  if (!href) return <div className="flex gap-3 p-3 opacity-80">{children}</div>;
+  if (!href) return <div className="flex gap-3 p-3">{children}</div>;
   return (
     <Link href={href} className="flex gap-3 p-3">
       {children}

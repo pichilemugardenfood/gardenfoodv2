@@ -132,10 +132,8 @@ export default async function Home() {
   return (
     <TelemetryProvider>
       <div className="flex min-h-full flex-col bg-background">
-        {/* La barra va oscura: flota sobre la escena filmada. */}
-        <div className="dark contents text-foreground">
-          <TopBar />
-        </div>
+        {/* La barra sigue el tema elegido, también sobre la escena filmada. */}
+        <TopBar />
 
         <main className="flex-1">
           {/* ── El año del duraznero: la escena ocupa la pantalla y el scroll la recorre ── */}

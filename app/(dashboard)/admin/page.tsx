@@ -78,7 +78,7 @@ export default async function AdminOverviewPage() {
         <CardContent className="flex flex-wrap gap-2 text-sm">
           <Badge>pending {funnel.pending}</Badge>
           <Badge variant="secondary">trialing {funnel.trialing}</Badge>
-          <Badge className="bg-emerald-600 text-white">active {funnel.active}</Badge>
+          <Badge className="bg-emerald-700 text-white">active {funnel.active}</Badge>
           <Badge variant="outline">canceled {funnel.canceled}</Badge>
           <Badge variant="outline">inactive {funnel.inactive}</Badge>
         </CardContent>

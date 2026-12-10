@@ -359,11 +359,11 @@ export function Logros({ logros }: { logros: Logro[] }) {
           key={l.id}
           className={cn(
             "flex flex-col gap-1 rounded-lg border px-4 py-3",
-            l.unlocked ? "border-primary/40 bg-card" : "border-muted opacity-60",
+            l.unlocked ? "border-primary/40 bg-card" : "border-dashed border-border bg-muted/40",
           )}
         >
           <Trophy
-            className={cn("size-5", l.unlocked ? "text-primary" : "text-muted-foreground")}
+            className={cn("size-5", l.unlocked ? "text-primary" : "text-muted-foreground/60")}
             aria-hidden
           />
           <span className="text-sm font-medium">{l.titulo}</span>
