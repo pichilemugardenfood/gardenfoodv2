@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { MarcadorConsejos, type ConsejoNuevo } from "@/components/consejos/MarcadorConsejos";
@@ -17,6 +18,12 @@ import { MarcadorConsejos, type ConsejoNuevo } from "@/components/consejos/Marca
  *
  * Documentación interna: no está enlazada desde ningún menú.
  */
+// Documentación interna: abierta por enlace, pero fuera de los buscadores.
+export const metadata: Metadata = {
+  title: "Marcador de consejos",
+  robots: { index: false, follow: false },
+};
+
 export default async function PaginaConsejos() {
   const crudo = await readFile(join(process.cwd(), "data", "consejos_nuevos.json"), "utf8");
   const datos = JSON.parse(crudo) as ConsejoNuevo[];

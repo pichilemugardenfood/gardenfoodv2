@@ -9,6 +9,14 @@ import { ESPECIES, esMuestraGratuis } from "@/lib/agronomy";
 import { CATALOGO, GRUPO_ORDEN } from "@/lib/landing/catalogo";
 import { createClient } from "@/lib/supabase/server";
 import { asegurarBaseAgro } from "@/lib/agronomy/base-servidor";
+import { metadatosPagina } from "@/lib/sitio";
+
+export const metadata = metadatosPagina({
+  titulo: "30 frutales para cultivar en Chile",
+  descripcion:
+    "Duraznero, manzano, limonero, palto, arándano y 25 frutales más: ficha técnica, calendario mensual de poda, riego y cosecha, y en qué zonas de Chile se dan.",
+  ruta: "/explorar",
+});
 
 export default async function ExplorarPage() {
   await asegurarBaseAgro();

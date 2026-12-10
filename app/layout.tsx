@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
+import { SITE_URL } from "@/lib/sitio";
 import { Archivo, Geist_Mono } from "next/font/google";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
 import { ConsentBanner } from "@/components/cmp/ConsentBanner";
@@ -23,12 +24,6 @@ const archivo = Archivo({
   axes: ["wdth"],
 });
 
-// Las variables de entorno de Vercel llegan con comillas literales cuando se
-// guardan así en el dashboard; `new URL('"https://..."')` lanza Invalid URL y
-// tumba el build entero en "Collecting page data". Se normalizan comillas y
-// espacios antes de construir la URL.
-const rawSiteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://gardenfoodv2.vercel.app";
-const SITE_URL = rawSiteUrl.trim().replace(/^["']|["']$/g, "");
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -43,7 +38,7 @@ export const metadata: Metadata = {
     "huerto",
     "frutales",
     "agronomía",
-    " Chile",
+    "Chile",
     "comuna",
     "podar",
     "regar",

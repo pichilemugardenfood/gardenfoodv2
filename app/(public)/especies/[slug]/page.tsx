@@ -1,9 +1,26 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { FichaEspecieView } from "@/components/especies/FichaEspecieView";
 import { esMuestraGratuis, getEspeciePorSlug, getFicha } from "@/lib/agronomy";
 import { getComunas, getZonas } from "@/lib/agronomy/catalogos";
 import { createClient } from "@/lib/supabase/server";
 import { asegurarBaseAgro } from "@/lib/agronomy/base-servidor";
+import { SITE_URL, metadatosPagina } from "@/lib/sitio";
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  await asegurarBaseAgro();
+  const { slug } = await params;
+  const especie = getEspeciePorSlug(slug);
+  // Sin especie no hay metadatos propios: la página responde 404 más abajo.
+  if (!especie) return {};
+  const nombre = especie.nombre.toLowerCase();
+  return metadatosPagina({
+    titulo: `${especie.nombre}: cuándo podar, regar y fertilizar`,
+    descripcion: `${especie.descripcion} Calendario de poda, riego, fertilización y cosecha del ${nombre} según tu comuna.`,
+    ruta: `/especies/${especie.slug}`,
+    imagen: especie.imagen || undefined,
+  });
+}
 
 export default async function EspeciePage({
   params,
@@ -34,7 +51,21 @@ export default async function EspeciePage({
   // pedir nada.
   const [comunas, zonas] = await Promise.all([getComunas(), getZonas()]);
 
+  // Migas de pan para los buscadores: Inicio › Especies › la especie.
+  const migas = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Inicio", item: SITE_URL },
+      { "@type": "ListItem", position: 2, name: "Especies", item: `${SITE_URL}/explorar` },
+      { "@type": "ListItem", position: 3, name: especie.nombre, item: `${SITE_URL}/especies/${especie.slug}` },
+    ],
+  };
+
   return (
-    <FichaEspecieView enPagina especie={especie} ficha={ficha} locked={locked} comunas={comunas} zonas={zonas} />
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(migas).replace(/</g, "\\u003c") }} />
+      <FichaEspecieView enPagina especie={especie} ficha={ficha} locked={locked} comunas={comunas} zonas={zonas} />
+    </>
   );
 }
