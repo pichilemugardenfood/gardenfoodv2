@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { FichaEspecieView } from "@/components/especies/FichaEspecieView";
+import { ResumenEspecie } from "@/components/especies/ResumenEspecie";
+import { resumenEspecie } from "@/lib/agronomy/resumenEspecie";
 import { esMuestraGratuis, getEspeciePorSlug, getFicha } from "@/lib/agronomy";
 import { getComunas, getZonas } from "@/lib/agronomy/catalogos";
 import { createClient } from "@/lib/supabase/server";
@@ -62,10 +64,26 @@ export default async function EspeciePage({
     ],
   };
 
+  // Sin sesión se suma el resumen público: es lo que leen los buscadores.
+  // Con sesión la persona ya tiene la ficha completa en las pestañas.
+  const preguntas = user ? [] : resumenEspecie(especie.nombre, ficha);
+  const faq = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: preguntas.map((p) => ({
+      "@type": "Question",
+      name: p.pregunta,
+      acceptedAnswer: { "@type": "Answer", text: p.respuesta },
+    })),
+  };
+  const enJson = (dato: unknown) => ({ __html: JSON.stringify(dato).replace(/</g, "\\u003c") });
+
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(migas).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={enJson(migas)} />
+      {preguntas.length ? <script type="application/ld+json" dangerouslySetInnerHTML={enJson(faq)} /> : null}
       <FichaEspecieView enPagina especie={especie} ficha={ficha} locked={locked} comunas={comunas} zonas={zonas} />
+      <ResumenEspecie nombre={especie.nombre} slug={especie.slug} preguntas={preguntas} bloqueada={locked} />
     </>
   );
 }
