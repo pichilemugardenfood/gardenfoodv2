@@ -46,7 +46,7 @@ export default async function Home() {
       id: "poda",
       etapa: "Poda",
       cuando: tiraDurazno.poda,
-      foco: 40,
+      foco: 55,
       contenido: (
         <>
           <h1 className="display mt-4 max-w-[14ch] text-[3.4rem] sm:text-7xl xl:text-[5.5rem]">Qué hacer esta semana en tu huerto</h1>
@@ -78,7 +78,7 @@ export default async function Home() {
       id: "flor",
       etapa: "Plena flor",
       cuando: tiraDurazno.flor,
-      foco: 50,
+      foco: 60,
       contenido: (
         <>
           <h2 className={titulo}>Cada flor es un durazno posible</h2>
@@ -90,7 +90,7 @@ export default async function Home() {
       id: "raleo",
       etapa: "Cuaja y raleo",
       cuando: meses(fen?.cuaja),
-      foco: 35,
+      foco: 50,
       contenido: (
         <>
           <h2 className={titulo}>Menos frutos, mejores frutos</h2>
@@ -102,7 +102,7 @@ export default async function Home() {
       id: "cosecha",
       etapa: "Cosecha",
       cuando: tiraDurazno.cosecha,
-      foco: 48,
+      foco: 50,
       contenido: (
         <>
           <h2 className={titulo}>El fruto toma color y se cosecha</h2>
@@ -115,7 +115,7 @@ export default async function Home() {
       id: "familia",
       etapa: "La mesa",
       cuando: null,
-      foco: 45,
+      foco: 52,
       contenido: (
         <>
           <h2 className={titulo}>Del árbol a la mesa</h2>
