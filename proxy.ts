@@ -15,6 +15,7 @@ const RUTAS_PUBLICAS = [
   "/restablecer",
   "/sitemap.xml",
   "/robots.txt",
+  "/llms.txt",
   "/manifest.webmanifest",
   "/offline.html",
   "/sw.js",
