@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { BrandMark } from "@/components/layout/BrandMark";
 import { SeccionesNav } from "@/components/layout/SeccionesNav";
 import { SignOutButton } from "@/components/layout/SignOutButton";
+import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { createClient } from "@/lib/supabase/server";
 
 /* Sin «Calculadoras»: se sacó de la navegación de visita. Antes de
@@ -38,6 +39,7 @@ function GuestNav() {
       >
         Especies
       </Link>
+      <ThemeToggle />
       <Link
         href="/login"
         className="hidden h-10 items-center rounded-full px-3.5 text-[14px] font-medium text-foreground/80 transition-colors hover:text-foreground sm:inline-flex"
@@ -70,6 +72,7 @@ function UserNav({ esAdmin }: { esAdmin?: boolean }) {
         <User data-icon="inline-start" />
         <span className="hidden lg:inline">Perfil</span>
       </Button>
+      <ThemeToggle />
       <SignOutButton />
     </nav>
   );
