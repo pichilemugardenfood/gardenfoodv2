@@ -26,8 +26,36 @@ const RUTAS_PUBLICAS = [
   "/consejos",
 ];
 
+/* Secciones que piden sesión. Toda página nueva debe quedar aquí o en
+   RUTAS_PUBLICAS: `tests/rutas-proxy.test.ts` recorre `app/` y falla si alguna
+   no está en ninguna de las dos listas. */
+const RUTAS_PRIVADAS = [
+  "/huerto",
+  "/calendario",
+  "/cosechas",
+  "/especie",
+  "/fenologia",
+  "/perfil",
+  "/recomendadas",
+  "/suscripcion",
+  "/calculadoras",
+  "/admin",
+  "/esquema",
+];
+
+const coincide = (rutas: string[], pathname: string) =>
+  rutas.some((ruta) => pathname === ruta || pathname.startsWith(`${ruta}/`));
+
+export function esRutaPublica(pathname: string): boolean {
+  return coincide(RUTAS_PUBLICAS, pathname);
+}
+
+/* Solo las secciones que existen mandan al registro. Una dirección que no
+   existe sigue de largo y Next responde 404: antes cualquier URL inventada
+   (o `/.well-known/...`) terminaba en /registro con código 200, y buscadores
+   y agentes la leían como una página real. */
 export function esRutaProtegida(pathname: string): boolean {
-  return !RUTAS_PUBLICAS.some((ruta) => pathname === ruta || pathname.startsWith(`${ruta}/`));
+  return !esRutaPublica(pathname) && coincide(RUTAS_PRIVADAS, pathname);
 }
 
 function buildCsp(nonce: string): string {
