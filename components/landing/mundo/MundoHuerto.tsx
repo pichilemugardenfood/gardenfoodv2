@@ -26,6 +26,10 @@ export type ParadaMundo = {
 };
 
 const MEDIOS = "/landing/paseo";
+/* Versión de los archivos de `public/landing/paseo`. Con ella en la dirección
+   el navegador los guarda un año (ver `next.config.ts`); al reemplazar una
+   foto o un clip hay que subir este número para que todos bajen el nuevo. */
+const V = "?v=2";
 /* En teléfonos basta la foto de 960 px: es el mismo tamaño que su clip. */
 const TAMANOS = "(max-width: 767px) 320px, (min-aspect-ratio: 16/9) 100vw, 178vh";
 
@@ -245,12 +249,12 @@ export function MundoHuerto({ paradas }: { paradas: ParadaMundo[] }) {
         clip.load();
         return cargado(clip);
       };
-      let cargo = hevc ? await poner(`${base}.hevc.mp4`) : false;
+      let cargo = hevc ? await poner(`${base}.hevc.mp4${V}`) : false;
       if (!vivo) return;
       if (!cargo) {
         // Sin HEVC, o el equipo dijo que podía y falló: H.264 para todos los demás clips.
         hevc = false;
-        cargo = await poner(`${base}.mp4`);
+        cargo = await poner(`${base}.mp4${V}`);
       }
       if (!vivo) return;
       if (cargo && !(await activar(i))) enEspera.add(i);
@@ -309,9 +313,9 @@ export function MundoHuerto({ paradas }: { paradas: ParadaMundo[] }) {
           {nombres.map((n, i) => {
             // Solo la primera foto viaja con la página; las demás reciben su
             // dirección cuando la portada ya se ve (ver `arrancar`).
-            const avif = `${MEDIOS}/${n}-m.avif 960w, ${MEDIOS}/${n}.avif 1920w`;
-            const webp = `${MEDIOS}/${n}-m.webp 960w, ${MEDIOS}/${n}.webp 1920w`;
-            const src = `${MEDIOS}/${n}.webp`;
+            const avif = `${MEDIOS}/${n}-m.avif${V} 960w, ${MEDIOS}/${n}.avif${V} 1920w`;
+            const webp = `${MEDIOS}/${n}-m.webp${V} 960w, ${MEDIOS}/${n}.webp${V} 1920w`;
+            const src = `${MEDIOS}/${n}.webp${V}`;
             const primera = i === 0;
             return (
               <picture key={n} className="contents">

@@ -17,6 +17,12 @@ const nextConfig: NextConfig = {
     formats: ["image/webp"],
     unoptimized: false,
   },
+  experimental: {
+    // El CSS (Tailwind, unos 26 KB) viaja dentro del HTML: la primera pintura
+    // no espera una segunda descarga. El HTML ya se genera por visita (CSP con
+    // nonce), así que no se pierde caché de página.
+    inlineCss: true,
+  },
   async headers() {
     return [
       { source: "/:path*", headers: SECURITY_HEADERS },
@@ -26,6 +32,13 @@ const nextConfig: NextConfig = {
         // mientras se revalida; así la segunda visita no los vuelve a bajar.
         source: "/landing/paseo/:archivo*",
         headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
+      },
+      {
+        // Con versión en la dirección (`?v=`, ver MundoHuerto) el archivo no
+        // cambia nunca bajo esa dirección: un año de caché sin revalidar.
+        source: "/landing/paseo/:archivo*",
+        has: [{ type: "query", key: "v" }],
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
       },
       {
         // CSP relajada solo para los wireframes estáticos de /propuestas

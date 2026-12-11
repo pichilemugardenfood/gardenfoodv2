@@ -111,4 +111,10 @@ describe("gating de rutas anónimo", () => {
     expect(esRutaProtegida("/registro")).toBe(false);
     expect(esRutaProtegida("/login")).toBe(false);
   });
+
+  it("una dirección que no existe no manda al registro: sigue y da 404", () => {
+    expect(esRutaProtegida("/no-existe")).toBe(false);
+    expect(esRutaProtegida("/.well-known/ard.json")).toBe(false);
+    expect(esRutaProtegida("/especie-inventada")).toBe(false);
+  });
 });
