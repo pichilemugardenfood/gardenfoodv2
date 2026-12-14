@@ -18,6 +18,203 @@ export type Database = {
   }
   public: {
     Tables: {
+      aprende_leccion_especie: {
+        Row: {
+          especie_id: string
+          leccion_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          especie_id: string
+          leccion_id: string
+        }
+        Update: {
+          especie_id?: string
+          leccion_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "aprende_leccion_especie_especie_id_fkey"
+            columns: ["especie_id"]
+            isOneToOne: false
+            referencedRelation: "dim_especies"
+            referencedColumns: ["especie_id"]
+          },
+          {
+            foreignKeyName: "aprende_leccion_especie_leccion_id_fkey"
+            columns: ["leccion_id"]
+            isOneToOne: false
+            referencedRelation: "aprende_lecciones"
+            referencedColumns: ["leccion_id"]
+          },
+        ]
+      }
+      aprende_lecciones: {
+        Row: {
+          fuente: string
+          ilustracion: string
+          leccion_id: string
+          mision: string
+          modulo_id: string
+          orden: number
+          titulo: string
+        }
+        ComputedFields: never
+        Insert: {
+          fuente: string
+          ilustracion: string
+          leccion_id: string
+          mision: string
+          modulo_id: string
+          orden: number
+          titulo: string
+        }
+        Update: {
+          fuente?: string
+          ilustracion?: string
+          leccion_id?: string
+          mision?: string
+          modulo_id?: string
+          orden?: number
+          titulo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "aprende_lecciones_modulo_id_fkey"
+            columns: ["modulo_id"]
+            isOneToOne: false
+            referencedRelation: "aprende_modulos"
+            referencedColumns: ["modulo_id"]
+          },
+        ]
+      }
+      aprende_modulos: {
+        Row: {
+          modulo_id: string
+          nivel_id: string
+          orden: number
+          semana: number | null
+          tipo: string
+          titulo: string
+        }
+        ComputedFields: never
+        Insert: {
+          modulo_id: string
+          nivel_id: string
+          orden: number
+          semana?: number | null
+          tipo: string
+          titulo: string
+        }
+        Update: {
+          modulo_id?: string
+          nivel_id?: string
+          orden?: number
+          semana?: number | null
+          tipo?: string
+          titulo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "aprende_modulos_nivel_id_fkey"
+            columns: ["nivel_id"]
+            isOneToOne: false
+            referencedRelation: "aprende_niveles"
+            referencedColumns: ["nivel_id"]
+          },
+        ]
+      }
+      aprende_niveles: {
+        Row: {
+          bajada: string
+          nivel_id: string
+          nombre: string
+          orden: number
+        }
+        ComputedFields: never
+        Insert: {
+          bajada: string
+          nivel_id: string
+          nombre: string
+          orden: number
+        }
+        Update: {
+          bajada?: string
+          nivel_id?: string
+          nombre?: string
+          orden?: number
+        }
+        Relationships: []
+      }
+      aprende_preguntas: {
+        Row: {
+          correcta: number
+          leccion_id: string
+          n: number
+          opciones: string[]
+          por_que: string
+          pregunta: string
+          tarjeta_n: number
+        }
+        ComputedFields: never
+        Insert: {
+          correcta: number
+          leccion_id: string
+          n: number
+          opciones: string[]
+          por_que: string
+          pregunta: string
+          tarjeta_n: number
+        }
+        Update: {
+          correcta?: number
+          leccion_id?: string
+          n?: number
+          opciones?: string[]
+          por_que?: string
+          pregunta?: string
+          tarjeta_n?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "aprende_preguntas_leccion_id_tarjeta_n_fkey"
+            columns: ["leccion_id", "tarjeta_n"]
+            isOneToOne: false
+            referencedRelation: "aprende_tarjetas"
+            referencedColumns: ["leccion_id", "n"]
+          },
+        ]
+      }
+      aprende_tarjetas: {
+        Row: {
+          ilustracion: string
+          leccion_id: string
+          n: number
+          parrafos: string[]
+        }
+        ComputedFields: never
+        Insert: {
+          ilustracion: string
+          leccion_id: string
+          n: number
+          parrafos: string[]
+        }
+        Update: {
+          ilustracion?: string
+          leccion_id?: string
+          n?: number
+          parrafos?: string[]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "aprende_tarjetas_leccion_id_fkey"
+            columns: ["leccion_id"]
+            isOneToOne: false
+            referencedRelation: "aprende_lecciones"
+            referencedColumns: ["leccion_id"]
+          },
+        ]
+      }
       cat_fert_casero: {
         Row: {
           calcio_pct: number | null
@@ -1543,6 +1740,37 @@ export type Database = {
           },
         ]
       }
+      gf_aprende_progreso: {
+        Row: {
+          aciertos: number
+          completada_at: string
+          leccion_id: string
+          semillas: number | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          aciertos: number
+          completada_at?: string
+          leccion_id: string
+          user_id: string
+        }
+        Update: {
+          aciertos?: number
+          completada_at?: string
+          leccion_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gf_aprende_progreso_leccion_id_fkey"
+            columns: ["leccion_id"]
+            isOneToOne: false
+            referencedRelation: "aprende_lecciones"
+            referencedColumns: ["leccion_id"]
+          },
+        ]
+      }
       gf_arboles: {
         Row: {
           cantidad: number
@@ -2107,6 +2335,27 @@ export type Database = {
       }
     }
     Views: {
+      v_aprende_lecciones: {
+        Row: {
+          especies: string[] | null
+          ilustracion: string | null
+          leccion_id: string | null
+          modulo: string | null
+          modulo_id: string | null
+          nivel: string | null
+          nivel_bajada: string | null
+          nivel_id: string | null
+          orden_leccion: number | null
+          orden_modulo: number | null
+          orden_nivel: number | null
+          preguntas: number | null
+          semana: number | null
+          tarjetas: number | null
+          tipo: string | null
+          titulo: string | null
+        }
+        Relationships: []
+      }
       v_aptitud_comuna: {
         Row: {
           aptitud: string | null

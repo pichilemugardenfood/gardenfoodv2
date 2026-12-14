@@ -300,8 +300,8 @@ function armarPasos({
         },
         {
           icono: GraduationCap,
-          titulo: "Fenología y quiz",
-          texto: "Reconoce en qué etapa está cada planta y pon a prueba lo aprendido.",
+          titulo: "Lecciones",
+          texto: "Yema: aprende a cuidar tus frutales en lecciones de tres minutos, con preguntas y algo para mirar en tu árbol.",
         },
       ],
     },

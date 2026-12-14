@@ -35,6 +35,7 @@ const RUTAS_PRIVADAS = [
   "/cosechas",
   "/especie",
   "/fenologia",
+  "/aprende",
   "/perfil",
   "/recomendadas",
   "/suscripcion",
