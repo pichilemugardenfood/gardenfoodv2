@@ -156,13 +156,6 @@ export type TipoTarea = "riego" | "nutricion" | "sanidad" | "personalizada";
 
 export type EstadoTarea = "pendiente" | "en_proceso" | "completada";
 
-export interface Cultivo {
-  id: string;
-  especie: string;
-  cantidad: number;
-  createdAt: string;
-}
-
 /**
  * Edad del árbol como `dim_edad.edad_n` (1..4), o null si no se eligió.
  *

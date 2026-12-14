@@ -17,17 +17,15 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const supabase = await createClient();
   if (!(await isAdmin(supabase))) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   const admin = createAdminClient();
-  const [perfil, cultivos, tareas, registros, arboles, subs] = await Promise.all([
+  const [perfil, tareas, registros, arboles, subs] = await Promise.all([
     admin.from("perfiles").select("plan, subscription_status").eq("id", id).maybeSingle(),
-    admin.from("gf_cultivos").select("especie, cantidad").eq("user_id", id),
     admin.from("gf_tareas").select("estado").eq("user_id", id),
     admin.from("gf_registro").select("produccion_kg").eq("user_id", id),
-    admin.from("gf_arboles").select("especie").eq("user_id", id),
+    admin.from("gf_arboles").select("especie, cantidad").eq("user_id", id),
     admin.from("gf_subscriptions").select("plan, interval, status, provider_subscription_id").eq("user_id", id).order("created_at", { ascending: false }).limit(5),
   ]);
   return NextResponse.json({
     perfil: perfil.data ?? { plan: "gratuito", subscription_status: null },
-    cultivos: cultivos.data ?? [],
     tareas: tareas.data ?? [],
     registros: registros.data ?? [],
     arboles: arboles.data ?? [],

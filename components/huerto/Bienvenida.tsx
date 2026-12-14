@@ -230,8 +230,8 @@ function armarPasos({
     : "Todo lo que ves se calcula según tu comuna: qué plantar, cuándo regar y qué heladas vienen. Elígela en Perfil para empezar.";
   const limites =
     plan === "gratuito"
-      ? "Tu plan Gratis incluye hasta 3 cultivos, 1 árbol y 1 huerto. Si necesitas más, revisa Planes."
-      : `Tu plan ${NOMBRE_PLAN[plan] ?? plan} no tiene límite de cultivos, árboles ni huertos.`;
+      ? "Tu plan Gratis incluye 1 árbol y 1 huerto. Si necesitas más, revisa Planes."
+      : `Tu plan ${NOMBRE_PLAN[plan] ?? plan} no tiene límite de árboles ni huertos.`;
 
   return [
     {
@@ -311,7 +311,7 @@ function armarPasos({
       bajada: (
         <>
           El primer paso es dibujar tu terreno: así la app sabe cuánto espacio tienes y dónde está cada
-          planta. Después agrega tus cultivos y revisa la Agenda. {limites} Puedes volver a ver esta guía
+          planta. Después pon tus árboles en el mapa y revisa la Agenda. {limites} Puedes volver a ver esta guía
           desde Perfil.
         </>
       ),

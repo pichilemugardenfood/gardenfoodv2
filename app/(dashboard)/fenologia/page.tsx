@@ -6,7 +6,7 @@ import { QuizFenologia } from "@/components/fenologia/QuizFenologia";
 import { ESPECIES, getEspeciePorDbKey, getFenologia, resolverZonaDeComuna } from "@/lib/agronomy";
 import { getZonaDeComuna } from "@/lib/agronomy/catalogos";
 import { construirLineaVida, esSiempreverde } from "@/lib/agronomy/lineaVida";
-import { getArboles, getCultivos, getPerfil } from "@/lib/huerto/data";
+import { getArboles, getPerfil } from "@/lib/huerto/data";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 import { asegurarBaseAgro } from "@/lib/agronomy/base-servidor";
@@ -30,19 +30,18 @@ export default async function FenologiaPage({
   } = await supabase.auth.getUser();
   if (!user) return null;
 
-  const [params, perfil, cultivos, arboles] = await Promise.all([
+  const [params, perfil, arboles] = await Promise.all([
     searchParams,
     getPerfil(user.id),
-    getCultivos(user.id),
     getArboles(user.id),
   ]);
 
   const { zonaId, esDefault } = resolverZonaDeComuna(perfil?.comuna);
   const zona = await getZonaDeComuna(perfil?.comuna);
 
-  // Especies del usuario (cultivos y árboles), sin repetir y con fenología en
+  // Especies de los árboles del usuario, sin repetir y con fenología en
   // su zona. Sin ninguna, el catálogo completo.
-  const propias = [...new Set([...cultivos.map((c) => c.especie), ...arboles.map((a) => a.especie)])]
+  const propias = [...new Set(arboles.map((a) => a.especie))]
     .map((k) => getEspeciePorDbKey(k))
     .filter((e): e is NonNullable<typeof e> => !!e);
   const conDatos = (lista: typeof ESPECIES) => lista.filter((e) => getFenologia(e.dbKey, zonaId));

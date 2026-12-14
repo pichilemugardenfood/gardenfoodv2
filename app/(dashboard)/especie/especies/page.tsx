@@ -14,7 +14,7 @@ import {
 } from "@/lib/agronomy/fertilizacion";
 import { IndiceEspecies } from "./IndiceEspecies";
 import { createClient } from "@/lib/supabase/server";
-import { getArboles, getCultivos, getPerfil } from "@/lib/huerto/data";
+import { getArboles, getPerfil } from "@/lib/huerto/data";
 import { asegurarBaseAgro } from "@/lib/agronomy/base-servidor";
 
 export const dynamic = "force-dynamic";
@@ -28,9 +28,8 @@ export default async function EspeciesIndex() {
   const user = data.user;
   if (!user) return null;
 
-  const [perfil, cultivos, arboles] = await Promise.all([
+  const [perfil, arboles] = await Promise.all([
     getPerfil(user.id),
-    getCultivos(user.id),
     getArboles(user.id),
   ]);
 
@@ -44,7 +43,7 @@ export default async function EspeciesIndex() {
 
   const fichas = ESPECIES.filter((e) => tieneFertilizacion(e.dbKey));
   const otras = ESPECIES.filter((e) => !tieneFertilizacion(e.dbKey));
-  const enUso = cultivos.map((c) => c.especie);
+  const enUso = [...porEspecie.keys()];
 
   return (
     <div className="flex flex-col gap-5">

@@ -66,7 +66,7 @@ export default async function Home() {
             {isAuthenticated ? "Ir a mi huerto" : "Crear mi huerto gratis"}
             <ArrowRight data-icon="inline-end" />
           </Button>
-          {!isAuthenticated ? <p className="mt-4 text-[13px] text-foreground/65">Gratis con 3 cultivos · Sin tarjeta</p> : null}
+          {!isAuthenticated ? <p className="mt-4 text-[13px] text-foreground/65">Gratis con 1 árbol · Sin tarjeta</p> : null}
         </>
       ),
     },
@@ -174,7 +174,7 @@ export default async function Home() {
                 </Button>
                 {!isAuthenticated ? (
                   <p className="text-[13px] text-muted-foreground">
-                    Gratis con 3 cultivos · Sin tarjeta · Desde $9.990/mes si necesitas más
+                    Gratis con 1 árbol · Sin tarjeta · Desde $9.990/mes si necesitas más
                   </p>
                 ) : null}
               </div>

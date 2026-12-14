@@ -144,7 +144,7 @@ export function PricingView({ planActual }: { planActual: PlanAcceso | null }) {
           <CardContent className="flex-1">
             <ul className="space-y-2.5 text-[14px]">
               {[
-                "Hasta 3 cultivos y 1 árbol",
+                "1 árbol y 1 huerto",
                 "Calendario y tareas",
                 "Registro de cosechas",
                 "Fichas técnicas completas",

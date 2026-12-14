@@ -8,10 +8,9 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 
 interface Detail {
-  cultivos: { especie: string; cantidad: number }[];
   tareas: { estado: string }[];
   registros: { produccion_kg: number | null }[];
-  arboles: { especie: string }[];
+  arboles: { especie: string; cantidad: number }[];
   subs: { plan: string; interval: string; status: string; provider_subscription_id: string | null }[];
   perfil: { plan: string; subscription_status: string | null };
 }
@@ -63,7 +62,6 @@ export function UserDetail({ userId, email }: { userId: string; email: string })
               </div>
             ) : detail ? (
               <>
-                <div>Cultivos: {detail.cultivos.length} {detail.cultivos.map((c) => c.especie).join(", ") || "—"}</div>
                 <div>Tareas: {detail.tareas.length} ({detail.tareas.filter((t)=>t.estado==="pendiente").length} pend)</div>
                 <div>Registros: {detail.registros.length} (kg {detail.registros.reduce((s,r)=>s+(r.produccion_kg??0),0)})</div>
                 <div>Árboles: {detail.arboles.length}</div>

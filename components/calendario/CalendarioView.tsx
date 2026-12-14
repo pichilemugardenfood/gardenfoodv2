@@ -18,6 +18,19 @@ export interface Sugerencia {
   tipo: TipoTarea;
   descripcion: string;
   mes: string;
+  /** Con qué se compara en las tareas ya agendadas (`gf_tareas.origen_id`). */
+  origenId: string;
+  /** Cuántos árboles y en qué huerto: «3 árboles · Casa». */
+  donde: string;
+  /** Nombre del huerto; null si el árbol no está en ninguno. */
+  huerto: string | null;
+  arboles: number;
+  /** El riego se calculó sin copa ni edad registradas (árbol adulto de copa media). */
+  estimado: boolean;
+  /** Comuna del huerto, de la que salen la zona de riego y la macrozona. */
+  lugar: string | null;
+  /** Etapa del mes en la macrozona del huerto. */
+  etapa: string | null;
 }
 
 export type SugerenciaConNombre = Sugerencia & { especieNombre: string };
@@ -116,7 +129,7 @@ export function CalendarioView({ tareasMes, sugerencias, nombres, anio, mes, hoy
         especie: s.dbKey,
         tipo: s.tipo,
         texto: s.descripcion,
-        origenId: `${s.dbKey}-${s.tipo}`,
+        origenId: s.origenId,
       });
       if (r.error) {
         toast.error(r.error);
@@ -125,6 +138,8 @@ export function CalendarioView({ tareasMes, sugerencias, nombres, anio, mes, hoy
       toast.success(`Agendada para el ${fechaLarga(fechaSel)}.`);
     });
   }
+
+  const mostrarHuertos = new Set(sugerencias.map((s) => s.huerto)).size > 1;
 
   const claseFlecha = cn(buttonVariants({ variant: "ghost", size: "icon" }), "min-h-12 min-w-12");
 
@@ -287,47 +302,92 @@ export function CalendarioView({ tareasMes, sugerencias, nombres, anio, mes, hoy
               Sugeridas para {nombreMes}
             </h2>
             <p className="text-[13px] text-muted-foreground">
-              Según tus especies y su etapa. Se agendan en el día que tengas elegido en el calendario.
+              Según los árboles de cada huerto, su tamaño y la zona donde están. Se agendan en el día que tengas elegido en el calendario.
             </p>
           </div>
           {sugerencias.length === 0 ? (
             <p className="rounded-2xl border border-dashed px-4 py-6 text-center text-sm text-muted-foreground">
-              No hay tareas sugeridas este mes. Agrega especies a tu huerto para recibir recomendaciones de riego,
-              poda, nutrición y sanidad.
+              No hay tareas sugeridas este mes. Pon tus árboles en el mapa de Mi huerto para recibir
+              recomendaciones de riego, nutrición y sanidad.
             </p>
           ) : (
-            <ul className="flex flex-col gap-2">
-              {sugerencias.map((s, i) => {
-                const origenId = `${s.dbKey}-${s.tipo}`;
-                const yaEnElMes = tareas.filter((t) => t.origenId === origenId);
-                const enEsteDia = yaEnElMes.some((t) => t.fecha === fechaSel);
-                return (
-                  <li key={`${origenId}-${i}`} className="flex flex-col gap-2 rounded-2xl border border-dashed p-4">
-                    <Etiqueta tipo={s.tipo} especie={s.especieNombre} />
-                    <p className="text-sm leading-relaxed">{s.descripcion}</p>
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-[12px] text-muted-foreground">
-                        {yaEnElMes.length > 0
-                          ? `Agendada: ${[...new Set(yaEnElMes.map((t) => Number(t.fecha.slice(8))))].sort((a, b) => a - b).join(", ")} de ${nombreMes}`
-                          : "Sin agendar"}
-                      </span>
-                      <Button
-                        type="button"
-                        size="sm"
-                        className="min-h-11"
-                        variant={enEsteDia ? "secondary" : "outline"}
-                        disabled={enEsteDia || ocupado}
-                        onClick={() => agendar(s)}
-                      >
-                        {enEsteDia ? <Check data-icon="inline-start" /> : <CalendarPlus data-icon="inline-start" />}
-                        {enEsteDia ? "Agendada" : `Agendar el ${dia}`}
-                      </Button>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
+            porHuerto(sugerencias).map(([huerto, grupos]) => (
+              <div key={huerto ?? "sin-huerto"} className="flex flex-col gap-2">
+                {mostrarHuertos ? (
+                  <h3 className="pt-1 text-[13px] font-semibold tracking-wide text-muted-foreground uppercase">
+                    {huerto ?? "Sin huerto asignado"}
+                  </h3>
+                ) : null}
+                <ul className="flex flex-col gap-2">
+                  {grupos.map((g) => (
+                    <li key={g[0].origenId} className="rounded-2xl border bg-card">
+                      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 px-4 pt-3 pb-2">
+                        <p className="text-[15px] font-semibold">
+                          {g[0].especieNombre}{" "}
+                          <span className="text-[13px] font-normal text-muted-foreground">
+                            · {g[0].arboles} {g[0].arboles === 1 ? "árbol" : "árboles"}
+                          </span>
+                        </p>
+                        {g[0].etapa || g[0].lugar ? (
+                          <p className="text-[12px] text-muted-foreground">
+                            {[g[0].etapa ? `En ${g[0].etapa.toLowerCase()}` : null, g[0].lugar ? `según ${g[0].lugar}` : null]
+                              .filter(Boolean)
+                              .join(" · ")}
+                          </p>
+                        ) : null}
+                      </div>
+                      <ul>
+                        {g.map((s) => {
+                          const yaEnElMes = tareas.filter((t) => t.origenId === s.origenId);
+                          const enEsteDia = yaEnElMes.some((t) => t.fecha === fechaSel);
+                          const dias = [...new Set(yaEnElMes.map((t) => Number(t.fecha.slice(8))))].sort((a, b) => a - b);
+                          return (
+                            <li key={s.origenId} className="flex items-center gap-3 border-t px-4 py-2.5">
+                              <div className="flex min-w-0 flex-1 flex-col gap-1">
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[12px] font-semibold text-primary">
+                                    {ETIQUETA_TIPO[s.tipo]}
+                                  </span>
+                                  {s.estimado ? <span className="text-[12px] text-muted-foreground">Estimado</span> : null}
+                                  {dias.length > 0 ? (
+                                    <span className="text-[12px] text-muted-foreground">
+                                      Agendada el {dias.join(", ")}
+                                    </span>
+                                  ) : null}
+                                </div>
+                                <p className="text-sm leading-relaxed">{s.descripcion}</p>
+                              </div>
+                              <Button
+                                type="button"
+                                size="sm"
+                                className="min-h-11 shrink-0"
+                                variant={enEsteDia ? "secondary" : "outline"}
+                                disabled={enEsteDia || ocupado}
+                                aria-label={`Agendar ${ETIQUETA_TIPO[s.tipo].toLowerCase()} de ${s.especieNombre} el ${fechaLarga(fechaSel)}`}
+                                onClick={() => agendar(s)}
+                              >
+                                {enEsteDia ? <Check data-icon="inline-start" /> : <CalendarPlus data-icon="inline-start" />}
+                                {enEsteDia ? "Agendada" : `El ${dia}`}
+                              </Button>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))
           )}
+          {sugerencias.some((s) => s.estimado) ? (
+            <p className="text-[12px] text-pretty text-muted-foreground">
+              «Estimado»: el riego se calculó para un árbol adulto de copa media.{" "}
+              <Link href="/huerto" className="font-medium text-foreground underline underline-offset-4">
+                Registra la copa y la edad de tus árboles
+              </Link>{" "}
+              para afinarlo.
+            </p>
+          ) : null}
         </section>
 
         {otrosDias.size > 0 ? (
@@ -362,6 +422,17 @@ export function CalendarioView({ tareasMes, sugerencias, nombres, anio, mes, hoy
       </div>
     </div>
   );
+}
+
+/** Sugerencias agrupadas por huerto y, dentro, por especie (en el orden en que llegan). */
+function porHuerto(sugerencias: SugerenciaConNombre[]): [string | null, SugerenciaConNombre[][]][] {
+  const huertos = new Map<string | null, Map<string, SugerenciaConNombre[]>>();
+  for (const s of sugerencias) {
+    const especies = huertos.get(s.huerto) ?? new Map<string, SugerenciaConNombre[]>();
+    especies.set(s.dbKey, [...(especies.get(s.dbKey) ?? []), s]);
+    huertos.set(s.huerto, especies);
+  }
+  return [...huertos.entries()].map(([huerto, especies]) => [huerto, [...especies.values()]]);
 }
 
 function Etiqueta({ tipo, especie }: { tipo: TipoTarea; especie: string | null }) {

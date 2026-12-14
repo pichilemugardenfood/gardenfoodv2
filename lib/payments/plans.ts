@@ -26,7 +26,7 @@ export const PLANS: PlanDef[] = [
     monthly: 9990,
     yearly: 99900,
     features: [
-      "Huertos y cultivos ilimitados",
+      "Huertos y árboles ilimitados",
       "Calendario y tareas automáticas",
       "Registro de cosechas y logros",
       "Sin anuncios patrocinados",
@@ -92,7 +92,6 @@ export function isBillingInterval(value: string | null | undefined): value is Bi
 export type PlanAcceso = PlanTier | "gratuito" | "admin";
 
 export const FREE_LIMITS = {
-  cultivos: 3,
   arboles: 1,
   huertos: 1,
 } as const;
@@ -120,14 +119,6 @@ function tieneAccesoIlimitado(plan: PlanAcceso): boolean {
   return plan === "admin" || isPaidTier(plan);
 }
 
-export function puedeAgregarCultivo(
-  cultivosActuales: number,
-  plan: PlanAcceso,
-): boolean {
-  if (tieneAccesoIlimitado(plan)) return true;
-  return cultivosActuales < FREE_LIMITS.cultivos;
-}
-
 export function puedeAgregarArbol(
   arbolesActuales: number,
   plan: PlanAcceso,
@@ -145,12 +136,11 @@ export function puedeAgregarHuerto(
 }
 
 export function limitesDe(plan: PlanAcceso): {
-  cultivos: number | null;
   arboles: number | null;
   huertos: number | null;
 } {
-  if (tieneAccesoIlimitado(plan)) return { cultivos: null, arboles: null, huertos: null };
-  return { cultivos: FREE_LIMITS.cultivos, arboles: FREE_LIMITS.arboles, huertos: FREE_LIMITS.huertos };
+  if (tieneAccesoIlimitado(plan)) return { arboles: null, huertos: null };
+  return { arboles: FREE_LIMITS.arboles, huertos: FREE_LIMITS.huertos };
 }
 
 export function getPlan(tier: PlanTier): PlanDef {

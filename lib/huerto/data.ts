@@ -1,16 +1,9 @@
-import type { Arbol, Cultivo, HuertoResumen, Tarea, TipoTarea, EstadoTarea } from "@/types";
+import type { Arbol, HuertoResumen, Tarea, TipoTarea, EstadoTarea } from "@/types";
 import { ubicacionDeComuna } from "@/lib/agronomy/comunas";
 import { repararTexto } from "@/lib/texto/mojibake";
 import { createClient } from "@/lib/supabase/server";
 import { parseTerrenoFeature, terrenoCentro } from "@/lib/huerto/terreno";
 import { asegurarBaseAgro } from "@/lib/agronomy/base-servidor";
-
-interface CultivoRow {
-  id: string;
-  especie: string;
-  cantidad: number;
-  created_at: string;
-}
 
 interface ArbolRow {
   id: string;
@@ -57,15 +50,6 @@ interface TareaRow {
   created_at: string;
 }
 
-export function mapCultivo(row: CultivoRow): Cultivo {
-  return {
-    id: row.id,
-    especie: repararTexto(row.especie),
-    cantidad: row.cantidad,
-    createdAt: row.created_at,
-  };
-}
-
 export function mapTarea(row: TareaRow): Tarea {
   return {
     id: row.id,
@@ -77,21 +61,6 @@ export function mapTarea(row: TareaRow): Tarea {
     estado: row.estado,
     createdAt: row.created_at,
   };
-}
-
-export async function getCultivos(userId: string): Promise<Cultivo[]> {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("gf_cultivos")
-    .select("id, especie, cantidad, created_at")
-    .eq("user_id", userId)
-    .order("created_at", { ascending: true });
-
-  if (error) {
-    console.error("[huerto/data] getCultivos: {}", error.message);
-    return [];
-  }
-  return (data as CultivoRow[]).map(mapCultivo);
 }
 
 export async function getArboles(userId: string): Promise<Arbol[]> {

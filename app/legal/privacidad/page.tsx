@@ -50,7 +50,7 @@ export default function PrivacidadPage() {
       <Ul
         items={[
           "Cuenta: nombre, correo electrónico, comuna, región y zona agroclimática declaradas al registrarte.",
-          "Tu huerto: huertos, cultivos, árboles, tareas y registros de cosechas, y los polígonos/superficie de tu terreno si lo dibujas en el mapa.",
+          "Tu huerto: huertos, árboles, tareas y registros de cosechas, y los polígonos/superficie de tu terreno si lo dibujas en el mapa.",
           "Telemetría de producto: identificadores del dispositivo y de sesión, páginas vistas, tiempo de permanencia, profundidad de scroll, interacciones con fichas y banners, metadatos técnicos (sistema operativo, navegador, resolución, conexión) y ubicación aproximada derivada de tu IP o de tu comuna declarada.",
           "Consentimientos: tu elección de privacidad con fecha y vigencia.",
           "Pagos: gestionados íntegramente por Mercado Pago; nosotros solo recibimos referencias del plan y su estado.",

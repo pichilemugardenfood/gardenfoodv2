@@ -1551,42 +1551,6 @@ export type Database = {
         }
         Relationships: []
       }
-      gf_cultivos: {
-        Row: {
-          cantidad: number
-          created_at: string
-          especie: string
-          id: string
-          updated_at: string
-          user_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          cantidad?: number
-          created_at?: string
-          especie: string
-          id?: string
-          updated_at?: string
-          user_id: string
-        }
-        Update: {
-          cantidad?: number
-          created_at?: string
-          especie?: string
-          id?: string
-          updated_at?: string
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "gf_cultivos_especie_fkey"
-            columns: ["especie"]
-            isOneToOne: false
-            referencedRelation: "dim_especies"
-            referencedColumns: ["alias_riego"]
-          },
-        ]
-      }
       gf_huertos: {
         Row: {
           comuna: string | null
