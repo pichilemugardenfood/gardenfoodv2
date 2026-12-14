@@ -16,11 +16,10 @@ export async function GET() {
   }
 
   const uid = user.id;
-  const [perfiles, huertos, cultivos, tareas, arboles, subscriptions, consents, registro] =
+  const [perfiles, huertos, tareas, arboles, subscriptions, consents, registro] =
     await Promise.all([
       supabase.from("perfiles").select("*").eq("id", uid),
       supabase.from("gf_huertos").select("*").eq("user_id", uid),
-      supabase.from("gf_cultivos").select("*").eq("user_id", uid),
       supabase.from("gf_tareas").select("*").eq("user_id", uid),
       supabase.from("gf_arboles").select("*").eq("user_id", uid),
       supabase.from("gf_subscriptions").select("*").eq("user_id", uid),
@@ -48,7 +47,6 @@ export async function GET() {
     datos: {
       perfil: perfiles.data ?? [],
       huertos: huertos.data ?? [],
-      cultivos: cultivos.data ?? [],
       tareas: tareas.data ?? [],
       arboles: arboles.data ?? [],
       suscripciones: subscriptions.data ?? [],
@@ -56,7 +54,7 @@ export async function GET() {
       registroCosechas: registro.data ?? [],
       eventosTelemetria: eventos,
     },
-    errores: [perfiles.error, huertos.error, cultivos.error, tareas.error, arboles.error, subscriptions.error, consents.error, registro.error]
+    errores: [perfiles.error, huertos.error, tareas.error, arboles.error, subscriptions.error, consents.error, registro.error]
       .filter(Boolean)
       .map((e) => (e as { message: string }).message),
   };

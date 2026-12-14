@@ -104,10 +104,10 @@ export default async function AdminOverviewPage() {
         <Card>
           <CardHeader>
             <CardTitle>Top comunas</CardTitle>
-            <CardDescription>Por cultivos registrados (join perfiles)</CardDescription>
+            <CardDescription>Por árboles registrados (comuna del perfil)</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-1 text-sm">
-            {topComunas.length === 0 ? <span className="text-muted-foreground">Sin cultivos aún</span> : topComunas.map((c) => (
+            {topComunas.length === 0 ? <span className="text-muted-foreground">Sin árboles aún</span> : topComunas.map((c) => (
               <div key={c.comuna} className="flex justify-between"><span>{c.comuna}</span><span>{c.count}</span></div>
             ))}
           </CardContent>

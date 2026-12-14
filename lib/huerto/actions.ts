@@ -9,7 +9,6 @@ import { ESPECIES } from "@/lib/agronomy";
 import {
   FREE_LIMITS,
   puedeAgregarArbol,
-  puedeAgregarCultivo,
   type PlanAcceso,
 } from "@/lib/payments/plans";
 import { rechazoPorZona } from "@/lib/huerto/aptitud-servidor";
@@ -30,101 +29,6 @@ export async function listarEspecies(): Promise<
   { dbKey: string; nombre: string }[]
 > {
   return ESPECIES.map((e) => ({ dbKey: e.dbKey, nombre: e.nombre }));
-}
-
-const AGREGAR_CULTIVO = z.object({
-  especie: especieDelCatalogo,
-  cantidad: z.number().int().min(1).max(1000).default(1),
-});
-
-const LIMITE_CULTIVOS = {
-  error: `Llegaste al límite de ${FREE_LIMITS.cultivos} cultivos del plan gratuito. Pásate a Huertero para cultivar sin límites.`,
-  limite: true as const,
-};
-
-export async function agregarCultivo(input: z.input<typeof AGREGAR_CULTIVO>) {
-  const parsed = AGREGAR_CULTIVO.parse(input);
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return { error: "No autenticado." };
-
-  const noApta = await rechazoPorZona(supabase, user.id, parsed.especie);
-  if (noApta) return { error: noApta };
-
-  const plan = await getPlanDe(supabase, user.id);
-  if (plan === "gratuito") {
-    const { count } = await supabase
-      .from("gf_cultivos")
-      .select("id", { count: "exact", head: true })
-      .eq("user_id", user.id);
-    if (!puedeAgregarCultivo(count ?? 0, plan)) {
-      return LIMITE_CULTIVOS;
-    }
-  }
-
-  const { error } = await supabase
-    .from("gf_cultivos")
-    .insert({ user_id: user.id, especie: parsed.especie, cantidad: parsed.cantidad });
-
-  if (error) {
-    // SQLSTATE from enforce_crop_plan_limit, e.g. when concurrent writes fill the quota.
-    if (error.code === "GF001") return LIMITE_CULTIVOS;
-    if (error.code === "23505") {
-      return { error: "Ya tienes esa especie en tu huerto." };
-    }
-    return { error: "No se pudo agregar el cultivo." };
-  }
-
-  revalidatePath("/huerto");
-  return { ok: true as const };
-}
-
-export async function eliminarCultivo(especie: string) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return { error: "No autenticado." };
-
-  const { error } = await supabase
-    .from("gf_cultivos")
-    .delete()
-    .eq("user_id", user.id)
-    .eq("especie", especie);
-
-  if (error) return { error: "No se pudo eliminar el cultivo." };
-
-  revalidatePath("/huerto");
-  return { ok: true as const };
-}
-
-const ACTUALIZAR_CULTIVO = z.object({
-  cantidad: z.number().int().min(1).max(1000),
-});
-
-export async function actualizarCultivo(
-  especie: string,
-  input: { cantidad: number },
-) {
-  const parsed = ACTUALIZAR_CULTIVO.parse(input);
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return { error: "No autenticado." };
-
-  const { error } = await supabase
-    .from("gf_cultivos")
-    .update({ cantidad: parsed.cantidad })
-    .eq("user_id", user.id)
-    .eq("especie", especie);
-
-  if (error) return { error: "No se pudo actualizar el cultivo." };
-
-  revalidatePath("/huerto");
-  return { ok: true as const };
 }
 
 const CICLO_ESTADO: Record<string, "pendiente" | "en_proceso" | "completada"> = {

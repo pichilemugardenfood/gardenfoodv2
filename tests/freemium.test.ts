@@ -5,7 +5,6 @@ import {
   esRegionExploracionLibre,
   limitesDe,
   puedeAgregarArbol,
-  puedeAgregarCultivo,
   puedeAgregarHuerto,
   puedeExplorarRegion,
 } from "@/lib/payments/plans";
@@ -13,16 +12,8 @@ import { esMuestraGratuis } from "@/lib/agronomy";
 import { esRutaProtegida } from "@/proxy";
 
 describe("límites del tier gratuito", () => {
-  it("define 3 cultivos, 1 árbol y 1 huerto", () => {
-    expect(FREE_LIMITS).toEqual({ cultivos: 3, arboles: 1, huertos: 1 });
-  });
-
-  it("gratuito puede agregar hasta el límite de cultivos", () => {
-    expect(puedeAgregarCultivo(0, "gratuito")).toBe(true);
-    expect(puedeAgregarCultivo(1, "gratuito")).toBe(true);
-    expect(puedeAgregarCultivo(2, "gratuito")).toBe(true);
-    expect(puedeAgregarCultivo(3, "gratuito")).toBe(false);
-    expect(puedeAgregarCultivo(10, "gratuito")).toBe(false);
+  it("define 1 árbol y 1 huerto", () => {
+    expect(FREE_LIMITS).toEqual({ arboles: 1, huertos: 1 });
   });
 
   it("gratuito puede agregar hasta el límite de árboles", () => {
@@ -39,16 +30,15 @@ describe("límites del tier gratuito", () => {
 
   it("tiers pagos y admin son ilimitados", () => {
     for (const plan of ["huertero", "cosecha", "full", "admin"] as const) {
-      expect(puedeAgregarCultivo(500, plan)).toBe(true);
       expect(puedeAgregarArbol(500, plan)).toBe(true);
       expect(puedeAgregarHuerto(500, plan)).toBe(true);
     }
   });
 
   it("limitesDe expone null para ilimitados y números para gratuito", () => {
-    expect(limitesDe("gratuito")).toEqual({ cultivos: 3, arboles: 1, huertos: 1 });
-    expect(limitesDe("huertero")).toEqual({ cultivos: null, arboles: null, huertos: null });
-    expect(limitesDe("admin")).toEqual({ cultivos: null, arboles: null, huertos: null });
+    expect(limitesDe("gratuito")).toEqual({ arboles: 1, huertos: 1 });
+    expect(limitesDe("huertero")).toEqual({ arboles: null, huertos: null });
+    expect(limitesDe("admin")).toEqual({ arboles: null, huertos: null });
   });
 });
 

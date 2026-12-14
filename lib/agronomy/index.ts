@@ -156,7 +156,9 @@ export function getTareasDelMes(
 
 function esNinguno(valor: string): boolean {
   const n = valor.toLowerCase();
-  return n === "ninguna" || n === "ninguno" || n === "no" || n === "—";
+  // «Sin fertilización programada este mes», «Sin problemas frecuentes este mes»:
+  // la base lo escribe así cuando no hay nada que hacer.
+  return n === "ninguna" || n === "ninguno" || n === "no" || n === "—" || n.startsWith("sin ");
 }
 
 export function getAlertasDelMes(

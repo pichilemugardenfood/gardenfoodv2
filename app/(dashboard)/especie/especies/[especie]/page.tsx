@@ -21,7 +21,7 @@ import {
   type ProgramaFertilizacion,
 } from "@/lib/agronomy/fertilizacion";
 import { createClient } from "@/lib/supabase/server";
-import { getArboles, getCultivos, getPerfil } from "@/lib/huerto/data";
+import { getArboles, getPerfil } from "@/lib/huerto/data";
 import { asegurarBaseAgro } from "@/lib/agronomy/base-servidor";
 
 export const dynamic = "force-dynamic";
@@ -65,9 +65,8 @@ export default async function FichaEspecie(props: {
   const user = data.user;
   if (!user) return null;
 
-  const [perfil, cultivos, arboles] = await Promise.all([
+  const [perfil, arboles] = await Promise.all([
     getPerfil(user.id),
-    getCultivos(user.id),
     getArboles(user.id),
   ]);
 
@@ -85,7 +84,6 @@ export default async function FichaEspecie(props: {
 
   // Árboles propios de esta especie (para el «Lo eché» grupal).
   const propios = arboles.filter((a) => a.especie === especie);
-  const cultivoPropio = cultivos.find((c) => c.especie === especie);
   const cosechaTipica = cosechaTipicaAdulta(especie);
 
   return (
@@ -107,7 +105,7 @@ export default async function FichaEspecie(props: {
             <Badge variant="outline" className="rounded-full">
               dosis para planta adulta
             </Badge>
-            {cultivoPropio ? (
+            {propios.length > 0 ? (
               <Badge className="rounded-full">
                 <Trees className="size-3" /> {propios.length} {propios.length === 1 ? "ejemplar" : "ejemplares"} en tu huerto
               </Badge>

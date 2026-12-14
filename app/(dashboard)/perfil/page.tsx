@@ -131,7 +131,7 @@ export default function PerfilPage() {
           <DialogHeader>
             <DialogTitle>Eliminar mi cuenta</DialogTitle>
             <DialogDescription>
-              Se borrarán tu huerto, cultivos, tareas, cosechas, historial de
+              Se borrarán tu huerto, árboles, tareas, cosechas, historial de
               telemetría y tu cuenta, de forma definitiva. Esta acción no se
               puede deshacer.
             </DialogDescription>

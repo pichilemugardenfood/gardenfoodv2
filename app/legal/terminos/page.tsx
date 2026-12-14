@@ -59,7 +59,7 @@ export default function TerminosPage() {
       <H2>3. Planes y pagos</H2>
       <Ul
         items={[
-          "El plan gratuito tiene límites (máximo de cultivos, árboles y huertos) y muestra publicidad.",
+          "El plan gratuito tiene límites (máximo de árboles y huertos) y muestra publicidad.",
           "Los planes de pago (Huertero, Cosecha, Full) se cobran por suscripción recurrente a través de Mercado Pago, con previsualización de 14 días de prueba según el plan elegido.",
           "La suscripción se renueva automáticamente al final de cada período (mensual o anual) hasta que la canceles. Puedes cancelar cuando quieras desde Mercado Pago; el servicio sigue activo hasta el fin del período ya pagado.",
           "El precio, la moneda, la frecuencia y el total a pagar se informan de forma destacada en la pantalla de compra antes de aceptar.",

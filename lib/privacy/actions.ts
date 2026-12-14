@@ -40,7 +40,6 @@ export async function eliminarMiCuenta(
 
     // Filas propias (RLS + service-role para tablas sin DELETE propio).
     await supabase.from("gf_tareas").delete().eq("user_id", uid);
-    await supabase.from("gf_cultivos").delete().eq("user_id", uid);
     await supabase.from("gf_arboles").delete().eq("user_id", uid);
     await supabase.from("gf_huertos").delete().eq("user_id", uid);
     await supabase.from("gf_registro").delete().eq("user_id", uid);

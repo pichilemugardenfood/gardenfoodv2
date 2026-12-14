@@ -19,7 +19,7 @@ Inventario de tratamientos según la Ley 21.719. Se actualiza en cada change que
 
 | Campo | Valor |
 |---|---|
-| Tablas | `gf_huertos`, `gf_cultivos`, `gf_arboles`, `gf_tareas`, `gf_registro`, `perfiles.terreno` (deprecado) / `gf_huertos` geo |
+| Tablas | `gf_huertos`, `gf_arboles`, `gf_tareas`, `gf_registro`, `perfiles.terreno` (deprecado) / `gf_huertos` geo |
 | Finalidad | Funcionalidad principal del servicio (planificador, calendario, cosechas) |
 | Base de licitud | Ejecución de contrato |
 | Conservación | Mientras exista la cuenta; borrado con la cuenta (cascade) |
