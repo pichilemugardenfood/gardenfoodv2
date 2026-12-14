@@ -38,7 +38,7 @@ import { cn } from "@/lib/utils";
  */
 const CONFIG: ChartConfig = {
   temp: { label: "Temperatura", color: "var(--chart-4)" },
-  probLluvia: { label: "Prob. de lluvia", color: "var(--chart-3)" },
+  lluvia: { label: "Lluvia", color: "var(--chart-3)" },
 };
 
 export function GraficoTemperatura({
@@ -66,9 +66,16 @@ export function GraficoTemperatura({
     hora: h.hora,
     etiqueta: `${Number(h.hora.slice(11, 13))}h`,
     temp: h.temp,
-    probLluvia: h.probLluvia,
+    // Barras: la probabilidad si la fuente la publica; si no, los mm de la hora.
+    lluvia: h.probLluvia ?? h.mmLluvia ?? 0,
+    textoLluvia: h.probLluvia != null ? `${h.probLluvia}% de lluvia` : `${(h.mmLluvia ?? 0).toFixed(1).replace(".", ",")} mm de lluvia`,
     condicion: condicionDe(h.codigo).etiqueta,
   }));
+
+  // En porcentaje el techo es 100; en mm, lo que más llueva (5 mm como mínimo,
+  // para que una llovizna no llene la barra).
+  const enPorcentaje = horas.some((h) => h.probLluvia != null);
+  const techoLluvia = enPorcentaje ? 100 : Math.max(5, ...horas.map((h) => h.mmLluvia ?? 0));
 
   const conHelada = umbral != null && umbral <= min;
   // Una línea de referencia por debajo de todo el rango no informa de nada; solo
@@ -101,7 +108,7 @@ export function GraficoTemperatura({
           {/* Eje de probabilidad: sin números. La escala va de 0 a 100 pero
               mostrar «100%» al lado de un «17 °C» en la misma pantalla confunde;
               las barras se leen por la altura contra la barra de arriba. */}
-          <YAxis yAxisId="lluvia" domain={[0, 100]} hide />
+          <YAxis yAxisId="lluvia" domain={[0, techoLluvia]} hide />
           <ChartTooltip
             content={<TooltipCustomizado />}
             cursor={{ stroke: "var(--muted-foreground)", strokeDasharray: "3 3" }}
@@ -116,7 +123,7 @@ export function GraficoTemperatura({
           ) : null}
           <Bar
             yAxisId="lluvia"
-            dataKey="probLluvia"
+            dataKey="lluvia"
             fill="var(--chart-3)"
             fillOpacity={0.35}
             radius={[3, 3, 0, 0]}
@@ -170,7 +177,7 @@ export function GraficoTemperatura({
  */
 function TooltipCustomizado(props: {
   active?: boolean;
-  payload?: { payload: { etiqueta: string; temp: number; probLluvia: number; condicion: string } }[];
+  payload?: { payload: { etiqueta: string; temp: number; textoLluvia: string; condicion: string } }[];
 }) {
   const { active, payload } = props;
   if (!active || !payload?.length) return null;
@@ -181,7 +188,7 @@ function TooltipCustomizado(props: {
       <p className="font-medium">{p.etiqueta}</p>
       <p className="mt-0.5 tabular-nums ">{Math.round(p.temp)} °C</p>
       <p className="text-muted-foreground">{p.condicion}</p>
-      <p className="text-muted-foreground">{p.probLluvia}% de lluvia</p>
+      <p className="text-muted-foreground">{p.textoLluvia}</p>
     </div>
   );
 }

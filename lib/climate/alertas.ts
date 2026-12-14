@@ -31,8 +31,12 @@ export interface DiaPronostico {
   max: number;
   /** Tª mínima en °C. */
   min: number;
-  /** Probabilidad de precipitación en %, 0-100. */
-  probLluvia: number;
+  /**
+   * Probabilidad de precipitación en %, 0-100. `null` cuando la fuente no la
+   * publica (MET Norway fuera de los países nórdicos): entonces la lluvia se
+   * decide con `mmLluvia`.
+   */
+  probLluvia: number | null;
   /** Código WMO del día. Sin él no hay ícono ni frase de tiempo. */
   codigo?: number | null;
   /** Milímetros de lluvia previstos, que no es lo mismo que la probabilidad. */
@@ -53,7 +57,10 @@ export interface HoraClima {
   /** `YYYY-MM-DDTHH`, ya recortada a hora local de Chile. */
   hora: string;
   temp: number;
-  probLluvia: number;
+  /** `null` cuando la fuente no publica probabilidad; ver `mmLluvia`. */
+  probLluvia: number | null;
+  /** Milímetros previstos en esa hora. */
+  mmLluvia?: number;
   codigo?: number | null;
 }
 
@@ -83,6 +90,22 @@ export interface Pronostico {
  * son absolutos porque no dependen de la zona.
  */
 export const UMBRAL_LLUVIA_PCT = 60;
+/** Sin probabilidad, un día cuenta como lluvioso desde 1 mm: menos no moja el suelo. */
+export const UMBRAL_LLUVIA_MM = 1;
+/** Desde aquí la lluvia ya reemplaza un riego. */
+const LLUVIA_FUERTE_MM = 10;
+
+type ConLluvia = { probLluvia: number | null; mmLluvia?: number };
+
+/** ¿Se espera lluvia ese día? Con la probabilidad si la hay; si no, con los mm. */
+export function llueve(d: ConLluvia): boolean {
+  return d.probLluvia != null ? d.probLluvia >= UMBRAL_LLUVIA_PCT : (d.mmLluvia ?? 0) >= UMBRAL_LLUVIA_MM;
+}
+
+/** «80%» o «3,5 mm», según lo que publique la fuente. */
+export function textoLluvia(d: ConLluvia): string {
+  return d.probLluvia != null ? `${d.probLluvia}%` : `${(d.mmLluvia ?? 0).toFixed(1).replace(".", ",")} mm`;
+}
 /** Por debajo de esto la mínima prevista es helada para un frutal. */
 export const CERO_CENTIGRADOS = 0;
 
@@ -247,15 +270,16 @@ export function alertasDesdePronostico(
       });
     }
 
-    if (dia.probLluvia >= UMBRAL_LLUVIA_PCT) {
+    if (llueve(dia)) {
+      const mes = MESES_LARGOS[Number(dia.fecha.slice(5, 7)) - 1].toLowerCase();
       alertas.push({
         tipo: "lluvia",
         titulo: "Lluvia probable",
         // El «hasta » lo pone `detalleEnPlural` del componente cuando agrupa varios días:
 // el detalle se arma por día, y cinco días juntos no pueden prometer la
 // probabilidad de uno.
-      detalle: `${dia.probLluvia}% de probabilidad en ${MESES_LARGOS[Number(dia.fecha.slice(5, 7)) - 1].toLowerCase()}. El riego al pie se puede saltear ese día.`,
-        severidad: dia.probLluvia >= 80 ? "media" : "baja",
+      detalle: `${dia.probLluvia != null ? `${dia.probLluvia}% de probabilidad` : `${textoLluvia(dia)} previstos`} en ${mes}. El riego al pie se puede saltear ese día.`,
+        severidad: (dia.probLluvia != null ? dia.probLluvia >= 80 : (dia.mmLluvia ?? 0) >= LLUVIA_FUERTE_MM) ? "media" : "baja",
         fecha: dia.fecha,
       });
     }
@@ -344,7 +368,7 @@ export function resumenAlertas(alertas: AlertaClimatica[]): string {
 /**
  * Perfil estático de la zona como RESPALDO, no como fuente principal.
  *
- * Se conserva porque cuando Open-Meteo no responde la pantalla tiene que
+ * Se conserva porque cuando el pronóstico no responde la pantalla tiene que
  * seguir mostrando algo, y el perfil anual de la zona es lo único que hay. Se
  * corrigen dos bugs que tenía:
  *

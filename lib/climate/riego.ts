@@ -97,7 +97,7 @@ export function diasDeRiego(dias: DiaRiego[]): DiaRiego[] {
 /**
  * Una frase corta para el encabezado del bloque.
  *
- * Sin ET₀ —cuando Open-Meteo no respondió o la variable vino nula— no se inventa
+ * Sin ET₀ —cuando el pronóstico no respondió o la variable vino nula— no se inventa
  * un número de riego: se dice que no hay dato.
  */
 export function fraseRiego(dias: DiaRiego[]): string {

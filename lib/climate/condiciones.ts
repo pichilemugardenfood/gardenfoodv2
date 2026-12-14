@@ -40,9 +40,9 @@ export interface Condicion {
 }
 
 /**
- * WMO 4677. Open-Meteo devuelve el número crudo y la documentación dice
- * explícitamente que el mapeo se hace del lado del cliente, así que esta tabla
- * es la fuente de verdad de lo que el usuario lee.
+ * WMO 4677. El pronóstico llega como código (los símbolos de MET Norway se
+ * traducen a WMO en `met-norway.ts`), así que esta tabla es la fuente de
+ * verdad de lo que el usuario lee.
  *
  * Las etiquetas dicen «probable» cuando el código es incierto o de duración
  * corta. Preferimos ese matiz a decir «Lluvia» a secas: si la app se equivoca de
