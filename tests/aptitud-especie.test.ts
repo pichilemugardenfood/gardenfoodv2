@@ -10,19 +10,19 @@ import {
 import { comunaMasCercana, comunasCercanas } from "@/lib/agronomy/centroides";
 
 describe("evaluarEspecieEnZona", () => {
-  it("bloquea una especie marcada «no» en la zona de la comuna", () => {
+  it("bloquea una especie marcada «no» en la comuna", () => {
     const a = evaluarEspecieEnZona("Duraznero", "Arica");
     expect(a.zonaId).toBe(1);
     expect(a.estado).toBe("no");
     expect(a.bloqueada).toBe(true);
-    expect(a.razon).toMatch(/frío/);
+    expect(a.fuente).toBe("comuna");
   });
 
   it("permite con aviso una especie en «riesgo»", () => {
-    const a = evaluarEspecieEnZona("Damasco", "Arica");
+    // Con el clima de la comuna (0065), el naranjo en Renca queda en riesgo por heladas.
+    const a = evaluarEspecieEnZona("Naranjo", "Renca");
     expect(a.estado).toBe("riesgo");
     expect(a.bloqueada).toBe(false);
-    expect(a.razon).toBeTruthy();
   });
 
   it("no bloquea sin comuna (zona de respaldo, no la del usuario)", () => {
@@ -40,11 +40,16 @@ describe("evaluarEspecieEnZona", () => {
     expect(a.bloqueada).toBe(false);
   });
 
-  it("bloquea el palto en Pichilemu (zona 11, corrección manual)", () => {
-    const a = evaluarEspecieEnZona("Palto", "Pichilemu");
-    expect(a.zonaId).toBe(11);
-    expect(a.estado).toBe("no");
-    expect(a.bloqueada).toBe(true);
+  // La matriz por zona bloqueaba el palto en toda la zona 11 (corrección
+  // manual). Con el clima de la comuna (0065), Pichilemu queda en riesgo por
+  // calor justo: se permite con aviso. La chirimoya sí queda bloqueada.
+  it("en Pichilemu manda el clima de la comuna, no la matriz de la zona 11", () => {
+    const palto = evaluarEspecieEnZona("Palto", "Pichilemu");
+    expect(palto.zonaId).toBe(11);
+    expect(palto.fuente).toBe("comuna");
+    expect(palto.estado).toBe("riesgo");
+    expect(palto.bloqueada).toBe(false);
+    expect(evaluarEspecieEnZona("Chirimoya", "Pichilemu").bloqueada).toBe(true);
   });
 
   // La zona 11 tiene el verano más fresco del catálogo, igual que la 17: los
@@ -86,9 +91,9 @@ describe("aptitud por ubicación del huerto (huertos en varias zonas)", () => {
     expect(comunaDeUbicacion(null, "Quillota")).toEqual({ comuna: "Quillota", origen: "perfil" });
   });
 
-  it("perfil en Quillota no habilita un palto en el huerto de Pichilemu", () => {
-    expect(evaluarEspecieEnUbicacion("Palto", huertoQuillota, "Quillota").bloqueada).toBe(false);
-    const enPichilemu = evaluarEspecieEnUbicacion("Palto", huertoPichilemu, "Quillota");
+  it("perfil en Quillota no habilita una chirimoya en el huerto de Pichilemu", () => {
+    expect(evaluarEspecieEnUbicacion("Chirimoya", huertoQuillota, "Quillota").bloqueada).toBe(false);
+    const enPichilemu = evaluarEspecieEnUbicacion("Chirimoya", huertoPichilemu, "Quillota");
     expect(enPichilemu.bloqueada).toBe(true);
     expect(enPichilemu.comuna).toBe("Pichilemu");
   });
@@ -141,7 +146,7 @@ describe("coherencia con el Excel y el clima de la DMC", () => {
 
   it("cítricos en riesgo donde la helada supera lo que aguanta la planta", () => {
     expect(evaluarEspecieEnZona("Naranjo", "Renca").estado).toBe("riesgo");
-    expect(evaluarEspecieEnZona("Naranjo", "Quillota").estado).toBe("si");
+    expect(evaluarEspecieEnZona("Naranjo", "Arica").estado).toBe("si");
     expect(evaluarEspecieEnZona("Limonero", "Pichilemu").estado).toBe("si");
   });
 

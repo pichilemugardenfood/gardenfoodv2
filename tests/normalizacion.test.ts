@@ -80,13 +80,17 @@ describe("datos vigentes de la base", () => {
     expect(nombreCortoRegion("La Araucanía")).toBe("Araucanía");
   });
 
-  it("la aptitud de un huerto usa la matriz vigente", () => {
-    expect(evaluarEspecieEnZona("Palto", "Pichilemu").bloqueada).toBe(true);
+  // Las comunas con clima propio (0065) no usan la matriz por zona; las que no
+  // lo tienen, como Isla de Pascua, sí.
+  it("la aptitud de una comuna sin clima propio usa la matriz vigente", () => {
+    const zona = BASE_GENERADA.comunas.find((c) => c[0] === "Isla de Pascua")![2];
+    const antes = BASE_GENERADA.viabilidad["Manzano"][zona][0] === "no";
+    expect(evaluarEspecieEnZona("Manzano", "Isla de Pascua").bloqueada).toBe(antes);
     const editada = structuredClone(BASE_GENERADA);
-    editada.viabilidad["Palto"][11] = ["si", "prueba"];
+    editada.viabilidad["Manzano"][zona] = [antes ? "si" : "no", "prueba"];
     try {
       usarBaseAgro(editada);
-      expect(evaluarEspecieEnZona("Palto", "Pichilemu").bloqueada).toBe(false);
+      expect(evaluarEspecieEnZona("Manzano", "Isla de Pascua").bloqueada).toBe(!antes);
     } finally {
       usarBaseAgro(BASE_GENERADA);
     }

@@ -2,6 +2,11 @@ import "server-only";
 import { unstable_cache } from "next/cache";
 import { createClient } from "@supabase/supabase-js";
 import { leerBaseAgro } from "./base-lectura";
+import { leerAptitudComuna, leerClimaDeComuna, leerRazonesDeComuna } from "./aptitud-comuna-lectura";
+import { FIRMA_APTITUD_GENERADA, firmaAptitud, fijarRazonesDeComuna } from "./aptitud-comuna";
+import type { ClimaComuna, DatosAptitud } from "./aptitud-comuna-tipos";
+import { buscarComuna } from "./comunas";
+import { vigente } from "./vigente";
 import { leerContenido } from "./contenido-lectura";
 import { leerFertilizacion } from "./fertilizacion-lectura";
 import { FIRMA_FERTILIZACION_GENERADA, firmaFertilizacion, usarFertilizacion } from "./fertilizacion";
@@ -35,6 +40,45 @@ const leerBase = unstable_cache(
   { revalidate: 3600, tags: ["base-agro"] },
 );
 
+// `null` = la base aún no tiene la tabla (0065 sin aplicar): sigue la copia.
+const leerAptitud = unstable_cache(
+  async (): Promise<{ datos: DatosAptitud; firma: string } | null> => {
+    const datos = await leerAptitudComuna(cliente());
+    return datos ? { datos, firma: firmaAptitud(datos) } : null;
+  },
+  ["aptitud-comuna-v1"],
+  { revalidate: 3600, tags: ["base-agro"] },
+);
+
+const leerDetalleComuna = unstable_cache(
+  async (comuna: string): Promise<{ razones: Record<string, string>; clima: ClimaComuna | null }> => {
+    const sb = cliente();
+    const [razones, clima] = await Promise.all([leerRazonesDeComuna(sb, comuna), leerClimaDeComuna(sb, comuna)]);
+    return { razones, clima };
+  },
+  ["detalle-comuna-v1"],
+  { revalidate: 3600, tags: ["base-agro"] },
+);
+
+/**
+ * Deja disponibles las razones de la aptitud en una comuna (las que muestra
+ * `evaluarEspecieEnZona`) y devuelve su clima. Llamarla antes de evaluar
+ * cuando se va a mostrar el porqué. Si la base falla, la evaluación sigue
+ * funcionando, solo que sin el texto de la razón.
+ */
+export async function asegurarComuna(comuna: string | null | undefined): Promise<{ razones: Record<string, string>; clima: ClimaComuna | null }> {
+  const oficial = comuna?.trim() ? buscarComuna(comuna)?.comuna : null;
+  if (!oficial) return { razones: {}, clima: null };
+  try {
+    const detalle = await leerDetalleComuna(oficial);
+    fijarRazonesDeComuna(oficial, detalle.razones);
+    return detalle;
+  } catch (e) {
+    console.error("[base-agro] razones y clima de la comuna:", motivo(e));
+    return { razones: {}, clima: null };
+  }
+}
+
 const leerFichas = unstable_cache(
   async (): Promise<{ contenido: DatosContenido; distinto: DatosContenido }> => {
     const contenido = await leerContenido(cliente());
@@ -60,6 +104,8 @@ export interface BaseVigente {
   contenido: DatosContenido;
   /** Guía de fertilización, solo si difiere de la copia generada. */
   fertilizacion: { datos: DatosFertilizacion; firma: string } | null;
+  /** Aptitud por comuna, solo si difiere de la copia generada. */
+  aptitud: { datos: DatosAptitud; firma: string } | null;
 }
 
 /**
@@ -80,6 +126,7 @@ export async function baseParaNavegador(firmaGenerada: string): Promise<BaseVige
     base: r.baseCompleta && r.baseCompleta.firma !== firmaGenerada ? r.baseCompleta : null,
     contenido: r.contenidoDistinto,
     fertilizacion: r.guia && r.guia.firma !== FIRMA_FERTILIZACION_GENERADA ? r.guia : null,
+    aptitud: r.aptitud && r.aptitud.firma !== FIRMA_APTITUD_GENERADA ? r.aptitud : null,
   };
 }
 
@@ -87,8 +134,9 @@ async function cargar(): Promise<{
   baseCompleta: { datos: DatosBase; firma: string } | null;
   contenidoDistinto: DatosContenido;
   guia: { datos: DatosFertilizacion; firma: string } | null;
+  aptitud: { datos: DatosAptitud; firma: string } | null;
 }> {
-  const [base, fichas, fert] = await Promise.allSettled([leerBase(), leerFichas(), leerGuia()]);
+  const [base, fichas, fert, apt] = await Promise.allSettled([leerBase(), leerFichas(), leerGuia(), leerAptitud()]);
   let baseCompleta = null;
   if (base.status === "fulfilled") {
     usarBaseAgro(base.value.datos, base.value.firma);
@@ -104,7 +152,12 @@ async function cargar(): Promise<{
     usarFertilizacion(fert.value.datos, fert.value.firma);
     guia = fert.value;
   } else console.error("[base-agro] fertilización: se usa la copia generada:", motivo(fert.reason));
-  return { baseCompleta, contenidoDistinto, guia };
+  let aptitud = null;
+  if (apt.status === "fulfilled") {
+    if (apt.value) vigente.fijarAptitud(apt.value.datos, apt.value.firma);
+    aptitud = apt.value;
+  } else console.error("[base-agro] aptitud por comuna: se usa la copia generada:", motivo(apt.reason));
+  return { baseCompleta, contenidoDistinto, guia, aptitud };
 }
 
 const motivo = (e: unknown) => (e instanceof Error ? e.message : String(e));

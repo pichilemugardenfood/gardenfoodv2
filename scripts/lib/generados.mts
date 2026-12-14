@@ -1,6 +1,7 @@
 // Escritura de las copias de respaldo generadas desde la base.
 import type { DatosBase } from "../../lib/agronomy/base-tipos";
 import type { DatosContenido } from "../../lib/agronomy/contenido-tipos";
+import type { DatosAptitud } from "../../lib/agronomy/aptitud-comuna-tipos";
 
 const lit = (v: unknown) => JSON.stringify(v);
 
@@ -24,6 +25,22 @@ ${d.comunas.map((c) => `    ${lit(c)},`).join("\n")}
   ],
   regiones: [
 ${d.regiones.map((r) => `    ${lit(r)},`).join("\n")}
+  ],
+};
+`;
+}
+
+export function textoAptitud(d: DatosAptitud): string {
+  return `${CABECERA}
+//
+// Veredicto de cada especie en cada comuna (fact_aptitud_comuna): una letra
+// por especie (s = sí, r = riesgo, n = no) en el orden de \`especies\`.
+import type { DatosAptitud } from "./aptitud-comuna-tipos";
+
+export const APTITUD_GENERADA: DatosAptitud = {
+  especies: ${lit(d.especies)},
+  comunas: [
+${d.comunas.map((c) => `    ${lit(c)},`).join("\n")}
   ],
 };
 `;
