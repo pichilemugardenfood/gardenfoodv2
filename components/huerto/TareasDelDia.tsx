@@ -6,13 +6,9 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { avanzarEstadoTarea } from "@/lib/huerto/actions";
 import type { Tarea } from "@/types";
+import { ETIQUETA_TIPO } from "@/lib/huerto/etiquetas";
 
-export const ETIQUETA_TIPO: Record<Tarea["tipo"], string> = {
-  riego: "Riego",
-  nutricion: "Nutrición",
-  sanidad: "Sanidad",
-  personalizada: "Personalizada",
-};
+export { ETIQUETA_TIPO };
 
 const ESTADOS = ["pendiente", "en_proceso", "completada"] as const;
 

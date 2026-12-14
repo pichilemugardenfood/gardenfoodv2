@@ -2,6 +2,8 @@ import { CalendarioView } from "@/components/calendario/CalendarioView";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { getEspeciePorDbKey } from "@/lib/agronomy";
 import { sugerenciasDelMes } from "@/lib/calendario/sugerencias";
+import { contarTareasEntre } from "@/lib/bitacora/lectura";
+import { esLunes, semanaDe, tocaAvisoDeLunes } from "@/lib/bitacora/logica";
 import { hoyLocal } from "@/lib/climate/alertas";
 import { getTareasDelMes } from "@/lib/huerto/data";
 import { createClient } from "@/lib/supabase/server";
@@ -39,6 +41,15 @@ export default async function CalendarioPage({
     sugerenciasDelMes(user.id, mes),
   ]);
 
+  // El aviso de comienzo de semana: solo los lunes, mirando el mes en curso,
+  // y solo si no hay nada agendado de lunes a domingo.
+  let avisoLunes = false;
+  if (esLunes(hoy) && !valido) {
+    const { lunes, domingo } = semanaDe(hoy);
+    const enLaSemana = await contarTareasEntre(supabase, user.id, lunes, domingo);
+    avisoLunes = enLaSemana != null && tocaAvisoDeLunes(hoy, enLaSemana, sugerencias.length);
+  }
+
   const nombre = (clave: string) => getEspeciePorDbKey(clave)?.nombre ?? clave;
   const nombres = Object.fromEntries(
     tareas.filter((t) => t.especie).map((t) => [t.especie as string, nombre(t.especie as string)]),
@@ -58,6 +69,7 @@ export default async function CalendarioPage({
         anio={anio}
         mes={mes}
         hoy={hoy}
+        avisoLunes={avisoLunes}
       />
     </div>
   );

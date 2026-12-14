@@ -1,6 +1,6 @@
 "use client";
 
-import { useOptimistic, useState, useTransition } from "react";
+import { useEffect, useOptimistic, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { CalendarPlus, Check, ChevronLeft, ChevronRight, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -10,7 +10,9 @@ import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { DIAS_SEMANA_CORTA, MESES, fechaISO, grillaDelMes } from "@/lib/fechas";
 import { agregarTarea, avanzarEstadoTarea, eliminarTarea } from "@/lib/huerto/actions";
+import { AvisoLunes } from "@/components/bitacora/AvisoLunes";
 import { ETIQUETA_TIPO } from "@/components/huerto/TareasDelDia";
+import { registrarSugerenciasVistas } from "@/lib/bitacora/acciones";
 import type { Tarea, TipoTarea } from "@/types";
 
 export interface Sugerencia {
@@ -45,6 +47,8 @@ interface Props {
   mes: number;
   /** AAAA-MM-DD en hora de Chile. */
   hoy: string;
+  /** Es lunes y no hay nada agendado esta semana: se abre el aviso. */
+  avisoLunes?: boolean;
 }
 
 const ESTADOS = ["pendiente", "en_proceso", "completada"] as const;
@@ -68,7 +72,7 @@ const fechaLarga = (iso: string) =>
  * elegido decide qué tareas se ven y dónde cae una sugerencia al agendarla.
  * En pantallas angostas las dos mitades se apilan.
  */
-export function CalendarioView({ tareasMes, sugerencias, nombres, anio, mes, hoy }: Props) {
+export function CalendarioView({ tareasMes, sugerencias, nombres, anio, mes, hoy, avisoLunes = false }: Props) {
   const mesIdx = mes - 1;
   const [anioHoy, mesHoy, diaHoy] = hoy.split("-").map(Number);
   const esMesActual = anio === anioHoy && mes === mesHoy;
@@ -77,6 +81,14 @@ export function CalendarioView({ tareasMes, sugerencias, nombres, anio, mes, hoy
   const [textoCustom, setTextoCustom] = useState("");
   const [ocupado, startTransition] = useTransition();
   const [tareas, setTareas] = useOptimistic(tareasMes);
+  const sugeridas = useRef<HTMLElement>(null);
+
+  // La persona vio las sugerencias del mes en curso: queda anotado para la
+  // bitácora (las que no agende contarán como «vistas y no agendadas»).
+  const anotarVistas = esMesActual && sugerencias.length > 0;
+  useEffect(() => {
+    if (anotarVistas) void registrarSugerenciasVistas({ anio, mes }).catch(() => {});
+  }, [anio, mes, anotarVistas]);
 
   const celdas = grillaDelMes(anio, mesIdx);
   const fechaSel = fechaISO(anio, mesIdx, dia);
@@ -145,6 +157,16 @@ export function CalendarioView({ tareasMes, sugerencias, nombres, anio, mes, hoy
 
   return (
     <div className="grid gap-6 lg:grid-cols-2 lg:gap-8">
+      {avisoLunes ? (
+        <AvisoLunes
+          hoy={hoy}
+          sugerencias={sugerencias.length}
+          alVerSugeridas={() => {
+            sugeridas.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+            sugeridas.current?.focus({ preventScroll: true });
+          }}
+        />
+      ) : null}
       {/* Mitad izquierda: el mes. Queda fija mientras la agenda se desplaza. */}
       <section aria-label={`Calendario de ${nombreMes} de ${anio}`} className="lg:sticky lg:top-20 lg:self-start">
         <div className="rounded-2xl border bg-card p-3 sm:p-4">
@@ -296,7 +318,7 @@ export function CalendarioView({ tareasMes, sugerencias, nombres, anio, mes, hoy
           </form>
         </section>
 
-        <section aria-labelledby="ag-sug" className="flex flex-col gap-3">
+        <section ref={sugeridas} tabIndex={-1} aria-labelledby="ag-sug" className="flex scroll-mt-24 flex-col gap-3 outline-none">
           <div>
             <h2 id="ag-sug" className="font-heading text-lg font-semibold">
               Sugeridas para {nombreMes}

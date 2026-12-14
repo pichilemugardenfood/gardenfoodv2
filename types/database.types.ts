@@ -2116,6 +2116,55 @@ export type Database = {
         }
         Relationships: []
       }
+      gf_sugerencias_vistas: {
+        Row: {
+          especie: string
+          huerto_id: string | null
+          mes: string
+          origen_id: string
+          texto: string
+          tipo: string
+          user_id: string
+          vista_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          especie: string
+          huerto_id?: string | null
+          mes: string
+          origen_id: string
+          texto: string
+          tipo: string
+          user_id: string
+          vista_at?: string
+        }
+        Update: {
+          especie?: string
+          huerto_id?: string | null
+          mes?: string
+          origen_id?: string
+          texto?: string
+          tipo?: string
+          user_id?: string
+          vista_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gf_sugerencias_vistas_especie_fkey"
+            columns: ["especie"]
+            isOneToOne: false
+            referencedRelation: "dim_especies"
+            referencedColumns: ["alias_riego"]
+          },
+          {
+            foreignKeyName: "gf_sugerencias_vistas_huerto_id_fkey"
+            columns: ["huerto_id"]
+            isOneToOne: false
+            referencedRelation: "gf_huertos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       gf_tareas: {
         Row: {
           created_at: string
@@ -2370,6 +2419,21 @@ export type Database = {
           comuna: string | null
           especies: string[] | null
           veredictos: string | null
+        }
+        Relationships: []
+      }
+      v_bitacora_actividades: {
+        Row: {
+          actualizada_at: string | null
+          especie: string | null
+          fecha: string | null
+          mes: string | null
+          origen_id: string | null
+          resultado: string | null
+          sugerida: boolean | null
+          texto: string | null
+          tipo: string | null
+          user_id: string | null
         }
         Relationships: []
       }

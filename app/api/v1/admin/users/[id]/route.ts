@@ -4,6 +4,9 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { isAdmin } from "@/lib/auth/admin";
 import { z } from "zod";
 import type { PerfilUpdate } from "@/lib/supabase/tipos";
+import { leerBitacora } from "@/lib/bitacora/lectura";
+import { primerDia, sumarMeses } from "@/lib/bitacora/logica";
+import { hoyLocal } from "@/lib/climate/alertas";
 
 export const dynamic = "force-dynamic";
 
@@ -17,12 +20,15 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const supabase = await createClient();
   if (!(await isAdmin(supabase))) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   const admin = createAdminClient();
-  const [perfil, tareas, registros, arboles, subs] = await Promise.all([
+  // Bitácora de los últimos tres meses, para preparar una asesoría.
+  const mesActual = hoyLocal().slice(0, 7);
+  const [perfil, tareas, registros, arboles, subs, bitacora] = await Promise.all([
     admin.from("perfiles").select("plan, subscription_status").eq("id", id).maybeSingle(),
     admin.from("gf_tareas").select("estado").eq("user_id", id),
     admin.from("gf_registro").select("produccion_kg").eq("user_id", id),
     admin.from("gf_arboles").select("especie, cantidad").eq("user_id", id),
     admin.from("gf_subscriptions").select("plan, interval, status, provider_subscription_id").eq("user_id", id).order("created_at", { ascending: false }).limit(5),
+    leerBitacora(admin, id, primerDia(sumarMeses(mesActual, -2)), primerDia(mesActual)),
   ]);
   return NextResponse.json({
     perfil: perfil.data ?? { plan: "gratuito", subscription_status: null },
@@ -30,6 +36,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     registros: registros.data ?? [],
     arboles: arboles.data ?? [],
     subs: subs.data ?? [],
+    bitacora,
   });
 }
 

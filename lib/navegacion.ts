@@ -39,7 +39,7 @@ export const SECCIONES: Seccion[] = [
     href: "/huerto",
     subs: [
       { href: "/huerto", label: "Mapa" },
-      { href: "/cosechas", label: "Bitácora de cosechas" },
+      { href: "/cosechas", label: "Bitácora" },
       { href: "/cosechas/logros", label: "Logros" },
     ],
     extras: ["/especie"],
