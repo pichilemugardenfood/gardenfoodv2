@@ -218,7 +218,7 @@ export default async function HuertoPage() {
       />
 
       {/* Clima, tareas y «qué plantar» se fueron a sus secciones:
-          Agenda › Clima del huerto, Agenda › Tareas sugeridas y
+          Agenda › Clima del huerto, Agenda › Calendario y tareas y
           Aprende › Aptas para mi zona. Mi huerto queda con el terreno y lo que
           produce (Mapa · Bitácora · Logros). */}
       {sponsorships.length > 0 ? (

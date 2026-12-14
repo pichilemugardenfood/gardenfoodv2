@@ -136,7 +136,9 @@ export async function getTareasDelMes(
   anio: number,
 ): Promise<Tarea[]> {
   const inicio = `${anio}-${mes}-01`;
-  const fin = new Date(anio, Number(mes) + 1, 1).toISOString().slice(0, 10);
+  // Primer día del mes siguiente (`mes` viene de 01 a 12).
+  const m = Number(mes);
+  const fin = m === 12 ? `${anio + 1}-01-01` : `${anio}-${String(m + 1).padStart(2, "0")}-01`;
 
   const supabase = await createClient();
   const { data, error } = await supabase

@@ -49,8 +49,7 @@ export const SECCIONES: Seccion[] = [
     label: "Agenda",
     href: "/calendario",
     subs: [
-      { href: "/calendario", label: "Calendario" },
-      { href: "/calendario/tareas", label: "Tareas sugeridas" },
+      { href: "/calendario", label: "Calendario y tareas" },
       { href: "/calendario/clima", label: "Clima del huerto" },
     ],
   },
