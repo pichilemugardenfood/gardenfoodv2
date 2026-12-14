@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { BitacoraUsuario } from "@/components/admin/BitacoraUsuario";
+import type { Actividad } from "@/lib/bitacora/logica";
 
 interface Detail {
   tareas: { estado: string }[];
@@ -13,6 +15,7 @@ interface Detail {
   arboles: { especie: string; cantidad: number }[];
   subs: { plan: string; interval: string; status: string; provider_subscription_id: string | null }[];
   perfil: { plan: string; subscription_status: string | null };
+  bitacora?: Actividad[] | null;
 }
 
 export function UserDetail({ userId, email }: { userId: string; email: string }) {
@@ -65,6 +68,7 @@ export function UserDetail({ userId, email }: { userId: string; email: string })
                 <div>Tareas: {detail.tareas.length} ({detail.tareas.filter((t)=>t.estado==="pendiente").length} pend)</div>
                 <div>Registros: {detail.registros.length} (kg {detail.registros.reduce((s,r)=>s+(r.produccion_kg??0),0)})</div>
                 <div>Árboles: {detail.arboles.length}</div>
+                <BitacoraUsuario actividades={detail.bitacora ?? null} />
                 <div>Subs: {detail.subs.map((s)=> `${s.plan} ${s.interval} ${s.status} ${s.provider_subscription_id ? `[${s.provider_subscription_id.slice(0,8)}]` : ""}`).join(" | ") || "—"}</div>
                 <div className="flex items-center gap-2">
                   <Badge>{detail.perfil.plan}</Badge>

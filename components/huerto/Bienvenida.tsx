@@ -261,8 +261,8 @@ function armarPasos({
         },
         {
           icono: NotebookPen,
-          titulo: "Bitácora de cosechas",
-          texto: "Anota lo que cosechas para ver cuánto produce tu huerto en cada temporada.",
+          titulo: "Bitácora",
+          texto: "Qué tareas agendaste, cuáles hiciste y cuáles quedaron sin hacer, y lo que cosechas en cada temporada.",
         },
       ],
     },
