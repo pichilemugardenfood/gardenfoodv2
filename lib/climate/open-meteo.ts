@@ -12,6 +12,7 @@ import {
   type Pronostico,
 } from "./alertas";
 import { asegurarBaseAgro } from "@/lib/agronomy/base-servidor";
+import { urlPronostico } from "./url-pronostico";
 
 /**
  * Pronóstico real, de Open-Meteo.
@@ -31,7 +32,6 @@ import { asegurarBaseAgro } from "@/lib/agronomy/base-servidor";
  * al navegador. Lo mismo que con las llamadas a Supabase y MercadoPago.
  */
 
-const URL_API = "https://api.open-meteo.com/v1/forecast";
 const DIAS = 7;
 
 /** Una hora. El pronóstico no cambia cada minuto y /huerto se pide en cada visita. */
@@ -121,10 +121,11 @@ export async function fetchPronostico(
   lat: number,
   lng: number,
 ): Promise<Pronostico | null> {
-  const url =
-    `${URL_API}?latitude=${lat}&longitude=${lng}` +
-    `&daily=${DIARIAS}&hourly=${HORARIAS}&current=${ACTUALES}` +
-    `&timezone=America%2FSantiago&forecast_days=${DIAS}&past_days=1`;
+  const url = urlPronostico(
+    `latitude=${lat}&longitude=${lng}` +
+      `&daily=${DIARIAS}&hourly=${HORARIAS}&current=${ACTUALES}` +
+      `&timezone=America%2FSantiago&forecast_days=${DIAS}&past_days=1`,
+  );
 
   try {
     const res = await fetch(url, { next: { revalidate: REVALIDATE_S } });
