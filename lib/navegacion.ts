@@ -60,7 +60,7 @@ export const SECCIONES: Seccion[] = [
     subs: [
       { href: "/recomendadas", label: "Aptas para mi zona" },
       { href: "/explorar", label: "Biblioteca" },
-      { href: "/fenologia", label: "Fenología y quiz" },
+      { href: "/aprende", label: "Lecciones" },
     ],
     extras: ["/especies"],
   },

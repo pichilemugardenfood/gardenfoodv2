@@ -9,8 +9,8 @@
  * empieza en su mes de dato y dura hasta que empieza la siguiente, y cada mes
  * cae en UNA sola etapa. Así el «estás aquí» nunca es ambiguo.
  *
- * Módulo puro (sin React ni Supabase): lo usan la ficha de especie, la página
- * /fenologia y el quiz.
+ * Módulo puro (sin React ni Supabase): lo usan la ficha de especie y la
+ * agenda.
  */
 
 import type { FenologiaEntrada } from "./fenologia";

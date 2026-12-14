@@ -43,6 +43,7 @@ export async function eliminarMiCuenta(
     await supabase.from("gf_arboles").delete().eq("user_id", uid);
     await supabase.from("gf_huertos").delete().eq("user_id", uid);
     await supabase.from("gf_registro").delete().eq("user_id", uid);
+    await supabase.from("gf_aprende_progreso").delete().eq("user_id", uid);
     await admin.from("gf_user_consents").delete().eq("user_id", uid);
     await admin.from("gf_analytics_events").delete().eq("user_id", uid);
     await admin.from("gf_user_audiences").delete().eq("user_id", uid);

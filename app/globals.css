@@ -308,6 +308,20 @@
   }
 }
 
+/* Yema: cada paso de una lección entra desde abajo, corto y sin rebote. */
+@keyframes paso-entra {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@utility paso-entra {
+  animation: paso-entra 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
 /* Botón: se hunde al presionar (Apple scale 0.97). */
 @utility press {
   transition-property: transform, background-color, color, border-color;
