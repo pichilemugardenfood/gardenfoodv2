@@ -1,5 +1,9 @@
 import { getEspeciePorDbKey, resolverZonaDeComuna, viabilidades, type Viabilidad } from "./index";
 import { comunaMasCercana } from "./centroides";
+import { razonEnComuna, veredictoEnComuna } from "./aptitud-comuna";
+import { buscarComuna } from "./comunas";
+import { ESPECIES } from "./especies";
+import type { EspeciePorZona } from "./index";
 
 /**
  * Aptitud de una especie para la comuna del usuario.
@@ -12,6 +16,11 @@ import { comunaMasCercana } from "./centroides";
  * - `si` / `null`: sin restricción. `null` = la tabla no tiene dato para esa
  *   especie y zona, y sin dato no se bloquea.
  *
+ * El veredicto es el de la COMUNA (fact_aptitud_comuna: grados día, horas
+ * frío y heladas medidos ahí). Dos comunas de la misma zona agroclimática
+ * pueden recibir veredictos distintos. Solo si la comuna no tiene dato propio
+ * se usa la matriz por zona (fact_viabilidad_zona).
+ *
  * Sin comuna en el perfil (`esDefault`) nunca se bloquea: la zona sería la
  * neutra de respaldo, no la del usuario, y bloquear con ella sería inventar.
  */
@@ -22,6 +31,8 @@ export interface AptitudEspecie {
   esDefault: boolean;
   /** `true` solo cuando el alta debe rechazarse. */
   bloqueada: boolean;
+  /** De dónde salió el veredicto: el clima de la comuna o la matriz de su zona. */
+  fuente?: "comuna" | "zona";
 }
 
 export function evaluarEspecieEnZona(
@@ -31,6 +42,20 @@ export function evaluarEspecieEnZona(
   const { zonaId, esDefault } = resolverZonaDeComuna(comuna);
   if (esDefault) {
     return { estado: null, razon: null, zonaId, esDefault, bloqueada: false };
+  }
+  const oficial = comuna ? buscarComuna(comuna)?.comuna : null;
+  const enComuna = oficial ? veredictoEnComuna(dbKey, oficial) : null;
+  if (oficial && enComuna) {
+    return {
+      estado: enComuna,
+      // La razón de la matriz por zona no sirve acá: puede decir «Viable»
+      // para una comuna donde el veredicto es «riesgo».
+      razon: razonEnComuna(dbKey, oficial),
+      zonaId,
+      esDefault,
+      bloqueada: enComuna === "no",
+      fuente: "comuna",
+    };
   }
   const entrada = viabilidades()[dbKey]?.[zonaId];
   if (!entrada) {
@@ -42,7 +67,26 @@ export function evaluarEspecieEnZona(
     zonaId,
     esDefault,
     bloqueada: entrada.v === "no",
+    fuente: "zona",
   };
+}
+
+/**
+ * Las especies del catálogo clasificadas para una comuna, con su razón (si
+ * ya se cargaron las razones de esa comuna, ver `asegurarComuna`).
+ */
+export function getEspeciesPorComuna(comuna: string | null | undefined): {
+  si: EspeciePorZona[];
+  riesgo: EspeciePorZona[];
+  no: EspeciePorZona[];
+} {
+  const grupos = { si: [] as EspeciePorZona[], riesgo: [] as EspeciePorZona[], no: [] as EspeciePorZona[] };
+  for (const especie of ESPECIES) {
+    const a = evaluarEspecieEnZona(especie.dbKey, comuna);
+    if (!a.estado) continue;
+    grupos[a.estado].push({ ...especie, viabilidad: a.estado, viabRazon: a.razon || undefined });
+  }
+  return grupos;
 }
 
 /** Mensaje de rechazo para una especie bloqueada. */

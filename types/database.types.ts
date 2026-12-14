@@ -615,6 +615,103 @@ export type Database = {
           },
         ]
       }
+      fact_aptitud_comuna: {
+        Row: {
+          aptitud: string
+          comuna_id: string
+          especie_id: string
+          razon: string
+        }
+        ComputedFields: never
+        Insert: {
+          aptitud: string
+          comuna_id: string
+          especie_id: string
+          razon: string
+        }
+        Update: {
+          aptitud?: string
+          comuna_id?: string
+          especie_id?: string
+          razon?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fact_aptitud_comuna_comuna_id_fkey"
+            columns: ["comuna_id"]
+            isOneToOne: false
+            referencedRelation: "dim_comunas"
+            referencedColumns: ["comuna_id"]
+          },
+          {
+            foreignKeyName: "fact_aptitud_comuna_especie_id_fkey"
+            columns: ["especie_id"]
+            isOneToOne: false
+            referencedRelation: "dim_especies"
+            referencedColumns: ["especie_id"]
+          },
+        ]
+      }
+      fact_clima_comuna: {
+        Row: {
+          altitud_m: number
+          comuna_id: string
+          dias_sobre_30: number
+          grados_dia_sep_abr: number
+          heladas_dias_ano: number
+          heladas_sep_oct: number
+          horas_frio_may_ago: number
+          influencia_mar: number
+          nota_precision: string | null
+          tmax_enero: number
+          tmin_julio: number
+          tmin_peor_10_anos: number
+          tmin_tipica_ano: number
+          unidades_frio_utah: number
+        }
+        ComputedFields: never
+        Insert: {
+          altitud_m: number
+          comuna_id: string
+          dias_sobre_30: number
+          grados_dia_sep_abr: number
+          heladas_dias_ano: number
+          heladas_sep_oct: number
+          horas_frio_may_ago: number
+          influencia_mar: number
+          nota_precision?: string | null
+          tmax_enero: number
+          tmin_julio: number
+          tmin_peor_10_anos: number
+          tmin_tipica_ano: number
+          unidades_frio_utah: number
+        }
+        Update: {
+          altitud_m?: number
+          comuna_id?: string
+          dias_sobre_30?: number
+          grados_dia_sep_abr?: number
+          heladas_dias_ano?: number
+          heladas_sep_oct?: number
+          horas_frio_may_ago?: number
+          influencia_mar?: number
+          nota_precision?: string | null
+          tmax_enero?: number
+          tmin_julio?: number
+          tmin_peor_10_anos?: number
+          tmin_tipica_ano?: number
+          unidades_frio_utah?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fact_clima_comuna_comuna_id_fkey"
+            columns: ["comuna_id"]
+            isOneToOne: true
+            referencedRelation: "dim_comunas"
+            referencedColumns: ["comuna_id"]
+          },
+        ]
+      }
       fact_clima_zona: {
         Row: {
           fuente: string | null
@@ -2010,7 +2107,42 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      v_aptitud_comuna: {
+        Row: {
+          aptitud: string | null
+          comuna: string | null
+          especie: string | null
+          razon: string | null
+        }
+        Relationships: []
+      }
+      v_aptitud_comuna_resumen: {
+        Row: {
+          comuna: string | null
+          especies: string[] | null
+          veredictos: string | null
+        }
+        Relationships: []
+      }
+      v_clima_comuna: {
+        Row: {
+          altitud_m: number | null
+          comuna: string | null
+          dias_sobre_30: number | null
+          grados_dia_sep_abr: number | null
+          heladas_dias_ano: number | null
+          heladas_sep_oct: number | null
+          horas_frio_may_ago: number | null
+          influencia_mar: number | null
+          nota_precision: string | null
+          tmax_enero: number | null
+          tmin_julio: number | null
+          tmin_peor_10_anos: number | null
+          tmin_tipica_ano: number | null
+          unidades_frio_utah: number | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       admin_insights_metrics: {

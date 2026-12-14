@@ -3,6 +3,7 @@
 import { usarBaseAgro, type DatosBase } from "@/lib/agronomy/base";
 import type { DatosContenido } from "@/lib/agronomy/contenido-tipos";
 import type { DatosFertilizacion } from "@/lib/agronomy/fertilizacion-tipos";
+import type { DatosAptitud } from "@/lib/agronomy/aptitud-comuna-tipos";
 import { vigente } from "@/lib/agronomy/vigente";
 
 /**
@@ -21,16 +22,19 @@ export function BaseAgro({
   firma,
   contenido,
   fertilizacion,
+  aptitud,
   children,
 }: {
   datos: DatosBase | null;
   firma: string | null;
   contenido: DatosContenido;
   fertilizacion: { datos: DatosFertilizacion; firma: string } | null;
+  aptitud: { datos: DatosAptitud; firma: string } | null;
   children: React.ReactNode;
 }) {
   if (datos && firma) usarBaseAgro(datos, firma);
   vigente.agregarContenido(contenido);
   vigente.fijarFertilizacion(fertilizacion?.datos, fertilizacion?.firma);
+  vigente.fijarAptitud(aptitud?.datos, aptitud?.firma);
   return children;
 }

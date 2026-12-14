@@ -24,8 +24,9 @@ import { useMemo } from "react";
 import { usePerfilZona, zonaDeComuna } from "@/hooks/usePerfilZona";
 import { useTrackedView } from "@/hooks/useTrackedView";
 import { cn } from "@/lib/utils";
-import { type FichaEspecie, type Especie, getFenologia, getConsejos, getMacrozona, getEspeciePorDbKey, viabilidades } from "@/lib/agronomy";
-import { textoZonasRecomendadas } from "@/lib/agronomy/aptitud";
+import { type FichaEspecie, type Especie, getFenologia, getConsejos, getMacrozona, getEspeciePorDbKey } from "@/lib/agronomy";
+import { evaluarEspecieEnZona, textoZonasRecomendadas } from "@/lib/agronomy/aptitud";
+import { useRazonesComuna } from "@/hooks/useRazonesComuna";
 import { construirLineaVida, esSiempreverde } from "@/lib/agronomy/lineaVida";
 import { LineaVidaArbol } from "@/components/fenologia/LineaVidaArbol";
 import { numeroDe, tipoFoto } from "@/lib/landing/catalogo";
@@ -642,8 +643,10 @@ export function FichaEspecieView({
   // Especie no apta en la zona del usuario: los cuidados (riego, nutrición,
   // fenología de su zona) no se muestran de entrada, para no invitar a
   // plantarla. Se pueden abrir a propósito como referencia de otra zona.
-  const viabZona = !esDefault ? viabilidades()[especie.dbKey]?.[zonaId] : undefined;
-  const noAptaEnZona = viabZona?.v === "no";
+  // El veredicto es el de la comuna evaluada (su clima), no el de toda la zona.
+  useRazonesComuna(comunaEvaluada);
+  const viabZona = !esDefault ? evaluarEspecieEnZona(especie.dbKey, comunaEvaluada) : undefined;
+  const noAptaEnZona = viabZona?.estado === "no";
   const [verComoReferencia, setVerComoReferencia] = useState(false);
   // Las tabs que muestran nombre, clima y temperaturas necesitan el objeto
   // completo, no solo el id. `getFenologia` y `getMacrozona` siguen con el id.

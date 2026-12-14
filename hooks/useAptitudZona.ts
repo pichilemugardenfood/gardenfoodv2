@@ -10,6 +10,7 @@ import {
   type PuntoGeo,
 } from "@/lib/agronomy/aptitud";
 import { createClient } from "@/lib/supabase/client";
+import { useRazonesComuna } from "@/hooks/useRazonesComuna";
 
 /**
  * Comuna del perfil para decidir qué especies se pueden plantar.
@@ -79,16 +80,21 @@ export function useAptitudZona(punto?: PuntoGeo | null): AptitudZona {
     () => comunaDeUbicacion(lat != null && lng != null ? { lat, lng, comuna: comunaFijada } : null, comuna),
     [lat, lng, comunaFijada, comuna],
   );
+  // Las razones de la comuna llegan después; `razones` cambia cuando llegan
+  // y rehace las funciones para que la interfaz muestre el porqué.
+  const razones = useRazonesComuna(ubicacion.comuna);
   const aptitud = useCallback(
     (dbKey: string) => evaluarEspecieEnZona(dbKey, ubicacion.comuna),
-    [ubicacion.comuna],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [ubicacion.comuna, razones],
   );
   const aptitudEn = useCallback(
     (dbKey: string, p: PuntoGeo | null | undefined) =>
       p
         ? evaluarEspecieEnUbicacion(dbKey, { ...p, comuna: p.comuna ?? comunaFijada }, comuna)
         : evaluarEspecieEnZona(dbKey, ubicacion.comuna),
-    [comuna, comunaFijada, ubicacion.comuna],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [comuna, comunaFijada, ubicacion.comuna, razones],
   );
   return { comuna: ubicacion.comuna, origen: ubicacion.origen, cargando, aptitud, aptitudEn };
 }

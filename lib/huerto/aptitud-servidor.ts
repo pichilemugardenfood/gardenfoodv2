@@ -2,12 +2,13 @@ import "server-only";
 
 import type { createClient } from "@/lib/supabase/server";
 import {
+  comunaDeUbicacion,
   evaluarEspecieEnUbicacion,
   mensajeEspecieNoApta,
   type PuntoGeo,
 } from "@/lib/agronomy/aptitud";
 import { parseTerrenoFeature, terrenoCentro } from "@/lib/huerto/terreno";
-import { asegurarBaseAgro } from "@/lib/agronomy/base-servidor";
+import { asegurarBaseAgro, asegurarComuna } from "@/lib/agronomy/base-servidor";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
@@ -60,6 +61,8 @@ export async function rechazoPorZona(
     .maybeSingle();
   const comunaPerfil = (data?.comuna as string | null | undefined) ?? null;
 
+  // Las razones de la comuna, para que el rechazo diga por qué.
+  await asegurarComuna(comunaDeUbicacion(punto, comunaPerfil).comuna);
   const aptitud = evaluarEspecieEnUbicacion(especie, punto, comunaPerfil);
   return aptitud.bloqueada ? mensajeEspecieNoApta(especie, aptitud.comuna, aptitud) : null;
 }

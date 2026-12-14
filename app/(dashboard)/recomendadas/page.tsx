@@ -1,17 +1,21 @@
 import { RecomendacionesView, type UbicacionRecomendacion } from "@/components/recomendaciones/RecomendacionesView";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { getEspeciesPorZona, getZonaIdDeComuna } from "@/lib/agronomy";
-import { comunaDeHuerto } from "@/lib/agronomy/aptitud";
+import { comunaDeHuerto, getEspeciesPorComuna } from "@/lib/agronomy/aptitud";
+import { comunaTieneAptitud } from "@/lib/agronomy/aptitud-comuna";
+import { buscarComuna } from "@/lib/agronomy/comunas";
 import { getZonaDeComuna } from "@/lib/agronomy/catalogos";
 import { getHuertos, getPerfil } from "@/lib/huerto/data";
 import { createClient } from "@/lib/supabase/server";
-import { asegurarBaseAgro } from "@/lib/agronomy/base-servidor";
+import { asegurarBaseAgro, asegurarComuna } from "@/lib/agronomy/base-servidor";
 
 /**
  * Aprende › Aptas para mi zona.
  *
- * Las recomendaciones son de UNA zona a la vez: la de la comuna del perfil o
- * la de cada huerto (que sale de dónde está dibujado). Quien tiene huertos en
+ * Las recomendaciones son de UN lugar a la vez: la comuna del perfil o la de
+ * cada huerto (que sale de dónde está dibujado). El veredicto se calcula con
+ * el clima de esa comuna (horas frío, grados día, heladas); solo si la comuna
+ * no tiene dato propio se usa la matriz de su zona agroclimática. Quien tiene huertos en
  * Pichilemu y en Quillota ve dos listas distintas, y lo que no se da en la
  * zona elegida no muestra su ficha de cuidados hasta que cambie de zona.
  */
@@ -44,8 +48,12 @@ export default async function RecomendadasPage({
   const zonaId = getZonaIdDeComuna(comuna ?? undefined);
   const zona = await getZonaDeComuna(comuna);
   const fallback = !zonaId && !!comuna;
-  // getZonaDeComuna ya cae a la zona 7 si la comuna no se conoce; las listas igual.
-  const { si, riesgo, no } = getEspeciesPorZona(zonaId ?? 7);
+  // Razones y clima de la comuna, antes de clasificar: la lista dice por qué.
+  const { clima } = await asegurarComuna(comuna);
+  const oficial = comuna ? buscarComuna(comuna)?.comuna : null;
+  const porComuna = !!oficial && comunaTieneAptitud(oficial);
+  // Comuna desconocida: se clasifica con la zona neutra, como hace getZonaDeComuna.
+  const { si, riesgo, no } = oficial ? getEspeciesPorComuna(oficial) : getEspeciesPorZona(zonaId ?? 7);
 
   return (
     <div className="flex flex-col gap-4">
@@ -55,6 +63,8 @@ export default async function RecomendadasPage({
         riesgo={riesgo}
         no={no}
         zonaNombre={zona?.nombre ?? "Santiago Norte"}
+        clima={clima}
+        porComuna={porComuna}
         comuna={comuna}
         isFallback={fallback}
         ubicaciones={ubicaciones}

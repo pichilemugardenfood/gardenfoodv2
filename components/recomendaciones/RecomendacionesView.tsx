@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { Pie, PieChart } from "recharts";
 import type { EspeciePorZona } from "@/lib/agronomy";
+import type { ClimaComuna } from "@/lib/agronomy/aptitud-comuna-tipos";
 
 function ViabBadge({ v }: { v: string }) {
   if (v === "si") return <Badge className="bg-primary text-primary-foreground">Recomendado</Badge>;
@@ -70,13 +71,60 @@ type Props = {
   no: EspeciePorZona[];
   zonaNombre: string;
   comuna: string | null;
+  /** Clima medido de la comuna (fact_clima_comuna), si hay. */
+  clima?: ClimaComuna | null;
+  /** El veredicto salió del clima de la comuna y no de la matriz de su zona. */
+  porComuna?: boolean;
   isFallback?: boolean;
   /** Comuna del perfil y cada huerto, cada uno con su zona. */
   ubicaciones?: UbicacionRecomendacion[];
   ubicacionActiva?: string | null;
 };
 
-export function RecomendacionesView({ si, riesgo, no, zonaNombre, comuna, isFallback, ubicaciones = [], ubicacionActiva }: Props) {
+const es = (n: number, decimales = 0) => n.toLocaleString("es-CL", { minimumFractionDigits: decimales, maximumFractionDigits: decimales });
+
+/** Los números con los que se decidió qué se da en la comuna. */
+function ClimaDeComuna({ comuna, clima }: { comuna: string; clima: ClimaComuna }) {
+  const datos: [string, string, string][] = [
+    ["Horas frío", `${es(clima.horasFrio)} h`, "mayo a agosto, bajo 7 °C"],
+    ["Grados día", es(clima.gradosDia), "septiembre a abril: calor para madurar"],
+    ["Heladas", `${es(clima.heladasAno, 1)} días al año`, `${es(clima.heladasPrimavera, 1)} en septiembre y octubre`],
+    ["Mínima del año", `${es(clima.tminTipica, 1)} °C`, `la peor en 10 años: ${es(clima.tminPeor10, 1)} °C`],
+    ["Días sobre 30 °C", es(clima.diasSobre30, 1), `máxima media de enero: ${es(clima.tmaxEnero, 1)} °C`],
+    ["Altitud", `${es(clima.altitud)} m`, clima.influenciaMar >= 0.3 ? "con influencia del mar" : clima.influenciaMar > 0 ? "algo de influencia del mar" : "sin influencia del mar"],
+  ];
+  return (
+    <Card className="rounded-2xl">
+      <CardHeader>
+        <CardTitle>El clima de {comuna}</CardTitle>
+        <CardDescription>Con estos números se decide qué se da y qué no.</CardDescription>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-3">
+        <dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
+          {datos.map(([nombre, valor, detalle]) => (
+            <div key={nombre} className="flex min-w-0 flex-col">
+              <dt className="text-xs text-muted-foreground">{nombre}</dt>
+              <dd className="text-base font-semibold tabular-nums">{valor}</dd>
+              <dd className="text-[11px] leading-snug text-muted-foreground">{detalle}</dd>
+            </div>
+          ))}
+        </dl>
+        {clima.notaPrecision ? (
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            Dato menos preciso ({clima.notaPrecision}). Es el promedio de la comuna: tu huerto puede ser más frío o más
+            abrigado según la altura y la cercanía al mar.
+          </p>
+        ) : (
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            Es el promedio de la comuna: un huerto en una quebrada fría o en una ladera abrigada puede variar.
+          </p>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+export function RecomendacionesView({ si, riesgo, no, zonaNombre, comuna, clima, porComuna, isFallback, ubicaciones = [], ubicacionActiva }: Props) {
   const sufijo = ubicacionActiva && ubicacionActiva !== "perfil" ? `?huerto=${encodeURIComponent(ubicacionActiva)}` : "";
   if (!comuna) {
     return (
@@ -127,8 +175,10 @@ export function RecomendacionesView({ si, riesgo, no, zonaNombre, comuna, isFall
       ) : null}
       <Card className="overflow-hidden rounded-2xl">
         <CardHeader>
-          <CardTitle>Recomendadas para {zonaNombre}</CardTitle>
-          <CardDescription>{comuna} {isFallback ? "· zona por defecto (Santiago Norte)" : ""} — 30 especies clasificadas</CardDescription>
+          <CardTitle>Recomendadas para {porComuna ? comuna : zonaNombre}</CardTitle>
+          <CardDescription>
+            {porComuna ? `Zona ${zonaNombre}` : comuna} {isFallback ? "· zona por defecto (Santiago Norte)" : ""} — {si.length + riesgo.length + no.length} especies clasificadas
+          </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-4 sm:grid-cols-[1.2fr_0.8fr] sm:items-center">
           <div className="flex flex-col gap-3">
@@ -137,7 +187,11 @@ export function RecomendacionesView({ si, riesgo, no, zonaNombre, comuna, isFall
               <span className="inline-flex items-center gap-1.5 rounded-full bg-cosecha/10 px-2.5 py-1 font-medium text-cosecha-ink"><span className="size-2 rounded-full bg-cosecha" />{riesgo.length} con riesgo</span>
               <span className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-muted-foreground">{no.length} no recomendadas</span>
             </div>
-            <p className="text-xs leading-relaxed text-muted-foreground">Basado en viabilidad por zona agroclimática — filtrado para tu comuna, no genérico.</p>
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              {porComuna
+                ? `Calculado con el clima de ${comuna}: horas frío, grados día y heladas. Dos comunas vecinas pueden dar resultados distintos.`
+                : "Basado en la zona agroclimática de tu comuna: todavía no tenemos su clima medido."}
+            </p>
           </div>
           <ChartContainer config={{ value: { label: "especies" } }} className="mx-auto h-[140px] w-full">
             <PieChart>
@@ -147,10 +201,11 @@ export function RecomendacionesView({ si, riesgo, no, zonaNombre, comuna, isFall
           </ChartContainer>
         </CardContent>
       </Card>
+      {clima ? <ClimaDeComuna comuna={comuna} clima={clima} /> : null}
       {/* La ficha se abre evaluada en el mismo huerto que se está mirando. */}
       <Section title="Recomendadas" items={si} sufijoFicha={sufijo} />
       <Section title="Con riesgo" items={riesgo} sufijoFicha={sufijo} />
-      <Section title="No aptas en esta zona" items={no} sinFicha zonaNombre={zonaNombre} />
+      <Section title={porComuna ? `No aptas en ${comuna}` : "No aptas en esta zona"} items={no} sinFicha zonaNombre={porComuna ? comuna : zonaNombre} />
     </div>
   );
 }

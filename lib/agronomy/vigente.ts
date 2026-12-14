@@ -1,5 +1,6 @@
 import type { DatosContenido } from "./contenido-tipos";
 import type { DatosFertilizacion } from "./fertilizacion-tipos";
+import type { DatosAptitud } from "./aptitud-comuna-tipos";
 
 /**
  * Lo que llegó de la base y reemplaza a las copias generadas.
@@ -13,6 +14,7 @@ import type { DatosFertilizacion } from "./fertilizacion-tipos";
 let contenidoCompleto: DatosContenido | null = null;
 let contenidoParcial: DatosContenido = {};
 let fertilizacion: { datos: DatosFertilizacion; firma: string } | null = null;
+let aptitud: { datos: DatosAptitud; firma: string } | null = null;
 
 export const vigente = {
   /** Servidor: el contenido completo leído de la base (reemplaza la copia). */
@@ -36,5 +38,14 @@ export const vigente = {
   },
   fertilizacion(): { datos: DatosFertilizacion; firma: string } | null {
     return fertilizacion;
+  },
+  /** Aptitud por comuna leída de la base, con su firma. Idempotente. */
+  fijarAptitud(datos: DatosAptitud | null | undefined, firma: string | null | undefined): void {
+    if (!datos || !firma || aptitud?.firma === firma) return;
+    if (!Array.isArray(datos.especies) || !Array.isArray(datos.comunas)) return;
+    aptitud = { datos, firma };
+  },
+  aptitud(): { datos: DatosAptitud; firma: string } | null {
+    return aptitud;
   },
 };
