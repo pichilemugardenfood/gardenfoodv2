@@ -6,7 +6,7 @@ import { asegurarBaseAgro } from "@/lib/agronomy/base-servidor";
 
 /**
  * Tareas agronómicas que tocan este mes para las especies del usuario.
- * Las usan el Calendario (para agregarlas a un día) y «Tareas sugeridas».
+ * Las usa Agenda › Calendario y tareas, para agendarlas en un día.
  *
  * `mes` es 1..12.
  */

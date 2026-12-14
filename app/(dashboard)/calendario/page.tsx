@@ -1,12 +1,26 @@
 import { CalendarioView } from "@/components/calendario/CalendarioView";
 import { PageHeader } from "@/components/layout/PageHeader";
+import { getEspeciePorDbKey } from "@/lib/agronomy";
 import { sugerenciasDelMes } from "@/lib/calendario/sugerencias";
 import { hoyLocal } from "@/lib/climate/alertas";
 import { getTareasDelMes } from "@/lib/huerto/data";
 import { createClient } from "@/lib/supabase/server";
 import { asegurarBaseAgro } from "@/lib/agronomy/base-servidor";
 
-export default async function CalendarioPage() {
+/**
+ * Agenda › Calendario y tareas. Una sola pantalla en dos mitades: el mes a la
+ * izquierda y, a la derecha, las tareas del día elegido y las sugeridas del
+ * mes. Antes eran dos pestañas (Calendario y Tareas sugeridas) y había que ir
+ * y volver para agendar.
+ *
+ * El mes va en la dirección (`?mes=AAAA-MM`) para que al cambiarlo el servidor
+ * traiga las tareas y sugerencias de ese mes.
+ */
+export default async function CalendarioPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ mes?: string | string[] }>;
+}) {
   await asegurarBaseAgro();
   const supabase = await createClient();
   const {
@@ -15,22 +29,35 @@ export default async function CalendarioPage() {
   if (!user) return null;
 
   // Año y mes en hora de Chile, no del servidor (UTC en Vercel).
-  const [anio, mes] = hoyLocal().split("-").map(Number);
-  const mesISO = String(mes).padStart(2, "0");
+  const hoy = hoyLocal();
+  const pedido = (await searchParams).mes;
+  const valido = typeof pedido === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(pedido);
+  const [anio, mes] = (valido ? pedido : hoy).split("-").map(Number);
 
   const [tareas, sugerencias] = await Promise.all([
-    getTareasDelMes(user.id, mesISO, anio),
+    getTareasDelMes(user.id, String(mes).padStart(2, "0"), anio),
     sugerenciasDelMes(user.id, mes),
   ]);
 
+  const nombre = (clave: string) => getEspeciePorDbKey(clave)?.nombre ?? clave;
+  const nombres = Object.fromEntries(
+    tareas.filter((t) => t.especie).map((t) => [t.especie as string, nombre(t.especie as string)]),
+  );
+
   return (
-    <div className="flex flex-col gap-4">
-      <PageHeader titulo="Calendario" descripcion="Tus actividades agendadas. Toca un día para agregar tareas o sugerencias." />
+    <div className="flex flex-col gap-5">
+      <PageHeader
+        titulo="Calendario y tareas"
+        descripcion="Elige un día en el calendario para ver lo que toca hacer y agendar las tareas sugeridas."
+      />
       <CalendarioView
+        key={`${anio}-${mes}`}
         tareasMes={tareas}
-        sugerencias={sugerencias}
-        anioInicial={anio}
-        mesInicial={mes - 1}
+        sugerencias={sugerencias.map((s) => ({ ...s, especieNombre: nombre(s.dbKey) }))}
+        nombres={nombres}
+        anio={anio}
+        mes={mes}
+        hoy={hoy}
       />
     </div>
   );

@@ -9,7 +9,6 @@ import {
   CalendarDays,
   CloudSun,
   GraduationCap,
-  ListChecks,
   MapPinned,
   NotebookPen,
   Sprout,
@@ -274,13 +273,8 @@ function armarPasos({
       puntos: [
         {
           icono: CalendarDays,
-          titulo: "Calendario",
-          texto: "Siembras, podas, abonos y cosechas mes a mes.",
-        },
-        {
-          icono: ListChecks,
-          titulo: "Tareas sugeridas",
-          texto: "Lo que conviene hacer esta semana con tus cultivos.",
+          titulo: "Calendario y tareas",
+          texto: "El mes a un lado y, al otro, lo que toca hacer y las tareas sugeridas para agendar.",
         },
         {
           icono: CloudSun,
