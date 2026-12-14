@@ -151,7 +151,7 @@ export function GraficoTemperatura({
         </span>
         <span className="flex items-center gap-1.5">
           <span className="h-2 w-3 rounded-sm bg-chart-3/50" />
-          Probabilidad de lluvia
+          {enPorcentaje ? "Probabilidad de lluvia" : "Lluvia (mm por hora)"}
         </span>
         {referencia != null ? (
           <span className="flex items-center gap-1.5 text-destructive">

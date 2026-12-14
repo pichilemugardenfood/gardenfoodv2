@@ -1,7 +1,9 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-import { alertasDesdePronostico, llueve, textoLluvia } from "@/lib/climate/alertas";
+import { agruparAlertas, alertasDesdePronostico, llueve, textoLluvia } from "@/lib/climate/alertas";
+import { condicionDe } from "@/lib/climate/condiciones";
+import { fraseRiego, riegoDeSemana } from "@/lib/climate/riego";
 import { codigoWmo, enChile, et0Hargreaves, pronosticoDesdeMet, solDelDia, type RespuestaMet } from "@/lib/climate/met-norway";
 
 // Respuesta real de MET Norway para Pichilemu, pedida el 14-12-2026 a las 18:55 UTC.
@@ -77,7 +79,11 @@ describe("MET Norway: piezas", () => {
     expect(codigoWmo("rainshowers_day")).toBe(81);
     expect(codigoWmo("heavyrainshowersandthunder_night")).toBe(95);
     expect(codigoWmo("lightsnow")).toBe(71);
-    expect(codigoWmo("sleet")).toBe(66);
+    expect(codigoWmo("sleet")).toBe(68);
+    expect(codigoWmo("heavysleet")).toBe(69);
+    expect(codigoWmo("lightsleetshowers_day")).toBe(83);
+    expect(condicionDe(codigoWmo("sleet")).etiqueta).toBe("Aguanieve");
+    expect(condicionDe(codigoWmo("sleet")).helada).toBeUndefined();
     expect(codigoWmo(undefined)).toBeNull();
     expect(codigoWmo("algo_nuevo")).toBeNull();
   });
@@ -122,5 +128,76 @@ describe("lluvia sin probabilidad: se decide con los milímetros", () => {
     const lluvia = alertasDesdePronostico({ dias: [dia], lugar: "x" }, zona as never).find((a) => a.tipo === "lluvia");
     expect(lluvia?.detalle).toContain("12,4 mm previstos");
     expect(lluvia?.severidad).toBe("media");
+  });
+
+  const zona = { id: 11, nombre: "Pichilemu Costa", tnMin: 5 } as never;
+  const dia = (o: object) => ({ fecha: "2026-10-09", max: 20, min: 9, probLluvia: null, mmLluvia: 0, ...o });
+
+  it("no aconseja saltar el riego si la lluvia no cubre la demanda", () => {
+    const [poca] = alertasDesdePronostico({ dias: [dia({ mmLluvia: 1, et0: 5 })], lugar: "x" }, zona);
+    expect(poca.detalle).not.toContain("saltear");
+    const [harta] = alertasDesdePronostico({ dias: [dia({ mmLluvia: 12, et0: 3 })], lugar: "x" }, zona);
+    expect(harta.detalle).toContain("saltear");
+    const [sinEt0] = alertasDesdePronostico({ dias: [dia({ mmLluvia: 12, et0: null })], lugar: "x" }, zona);
+    expect(sinEt0.detalle).not.toContain("saltear");
+  });
+
+  it("varios días de lluvia se resumen con el máximo y el total, no con el primero", () => {
+    const alertas = alertasDesdePronostico(
+      { dias: [dia({ mmLluvia: 1, et0: 5 }), dia({ fecha: "2026-10-10", mmLluvia: 20, et0: 2 })], lugar: "x" },
+      zona,
+    );
+    const [grupo] = agruparAlertas(alertas.filter((a) => a.tipo === "lluvia"));
+    expect(grupo.fechas).toHaveLength(2);
+    expect(grupo.detalle).toBe("Hasta 20,0 mm en un día y 21,0 mm en total.");
+  });
+});
+
+describe("tramos de 6 horas que cruzan la medianoche", () => {
+  const entrada = (time: string, temp: number, seis?: { mm: number; max: number; min: number }) => ({
+    time,
+    data: {
+      instant: { details: { air_temperature: temp } },
+      ...(seis ? { next_6_hours: { summary: { symbol_code: "rain" }, details: { precipitation_amount: seis.mm, air_temperature_max: seis.max, air_temperature_min: seis.min } } } : {}),
+    },
+  });
+  // Diciembre: Chile va 3 horas detrás de UTC. 00:00Z son las 21:00 del día anterior.
+  const serie = {
+    properties: {
+      timeseries: [
+        entrada("2026-12-17T12:00:00Z", 15, { mm: 0, max: 19, min: 15 }), // 09–15 del 17
+        entrada("2026-12-17T18:00:00Z", 19, { mm: 0, max: 20, min: 16 }), // 15–21 del 17
+        entrada("2026-12-18T00:00:00Z", 16, { mm: 6, max: 16, min: 4 }), // 21 del 17 a 03 del 18
+        entrada("2026-12-18T06:00:00Z", 12, { mm: 0, max: 14, min: 11 }), // 03–09 del 18
+        entrada("2026-12-18T12:00:00Z", 14),
+      ],
+    },
+  };
+  const p = pronosticoDesdeMet(serie, -34.4, -72, new Date("2026-12-17T11:00:00Z"))!;
+
+  it("reparte la lluvia entre los dos días según las horas de cada uno", () => {
+    expect(p.dias.map((d) => [d.fecha, d.mmLluvia])).toEqual([["2026-12-17", 3], ["2026-12-18", 3]]);
+  });
+
+  it("no le carga a ningún día los extremos de un tramo partido", () => {
+    expect(p.dias[0].min).toBe(15);
+    expect(p.dias[1].min).toBe(11);
+  });
+});
+
+describe("riego con días sin evapotranspiración", () => {
+  const d = (fecha: string, et0: number | null, mmLluvia = 0) => ({ fecha, max: 22, min: 12, probLluvia: null, mmLluvia, et0 });
+
+  it("un día sin ET₀ queda marcado como no evaluado y el total se declara parcial", () => {
+    const dias = riegoDeSemana([d("2026-12-14", null), d("2026-12-15", 4), d("2026-12-16", 4)]);
+    expect(dias[0]).toMatchObject({ sinDato: true, riego: 0 });
+    expect(dias[1].sinDato).toBeUndefined();
+    expect(fraseRiego(dias)).toBe("6,8 mm de riego en 2 días evaluados");
+  });
+
+  it("no certifica la semana cuando faltan días", () => {
+    const dias = riegoDeSemana([d("2026-12-14", null), d("2026-12-15", 1, 30)]);
+    expect(fraseRiego(dias)).toBe("La lluvia cubre la demanda de 1 día evaluado");
+    expect(fraseRiego(riegoDeSemana([d("2026-12-14", null)]))).toBe("Sin dato de evapotranspiración");
   });
 });

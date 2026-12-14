@@ -58,8 +58,12 @@ const SIMBOLO: [RegExp, number][] = [
   [/^heavysnow/, 75],
   [/^lightsnow/, 71],
   [/^snow/, 73],
-  [/^heavysleet/, 67],
-  [/^(light)?sleet/, 66],
+  // Aguanieve (lluvia y nieve mezcladas): no es lluvia helada, que es la que
+  // se congela al tocar el suelo.
+  [/^heavysleetshowers/, 84],
+  [/^(light)?sleetshowers/, 83],
+  [/^heavysleet/, 69],
+  [/^(light)?sleet/, 68],
   [/^heavyrainshowers/, 82],
   [/^lightrainshowers/, 80],
   [/^rainshowers/, 81],
@@ -145,6 +149,11 @@ export function pronosticoDesdeMet(json: RespuestaMet, lat: number, lng: number,
   }
   const porDia = new Map<string, Acumulado>();
   const hoy = hoyLocal(ahora);
+  const acumulado = (fecha: string, hora: number): Acumulado => {
+    let a = porDia.get(fecha);
+    if (!a) porDia.set(fecha, (a = { temps: [], mm: 0, viento: null, uv: null, primeraHora: hora, ultimaHora: hora, codigos: [] }));
+    return a;
+  };
 
   for (const e of serie) {
     const cuando = new Date(e.time);
@@ -153,15 +162,26 @@ export function pronosticoDesdeMet(json: RespuestaMet, lat: number, lng: number,
     const d = e.data.instant!.details!;
     // Por hora mientras exista; después, el tramo de 6 horas.
     const periodo = e.data.next_1_hours ?? e.data.next_6_hours;
-    let dia = porDia.get(fecha);
-    if (!dia) porDia.set(fecha, (dia = { temps: [], mm: 0, viento: null, uv: null, primeraHora: Number(hora), ultimaHora: Number(hora), codigos: [] }));
+    const dia = acumulado(fecha, Number(hora));
     dia.temps.push(d.air_temperature!);
-    if (!e.data.next_1_hours && e.data.next_6_hours?.details) {
-      const { air_temperature_max: mx, air_temperature_min: mn } = e.data.next_6_hours.details;
-      if (typeof mx === "number") dia.temps.push(mx);
-      if (typeof mn === "number") dia.temps.push(mn);
+    const mm = periodo?.details?.precipitation_amount ?? 0;
+    if (e.data.next_1_hours || !e.data.next_6_hours) {
+      dia.mm += mm;
+    } else {
+      // Tramo de 6 horas. Si cruza la medianoche de Chile (el de las 21:00
+      // llega hasta las 03:00), su lluvia se reparte entre los dos días en
+      // proporción a las horas que cae en cada uno: MET Norway no dice en qué
+      // hora llovió, y cargarla entera al día en que empieza la corría de
+      // fecha. Sus extremos de temperatura solo se usan si el tramo cabe
+      // entero en el día: no se sabe de qué lado de la medianoche ocurrieron.
+      const fechas = Array.from({ length: 6 }, (_, k) => enChile(new Date(cuando.getTime() + k * 3_600_000)).fecha);
+      for (const f of fechas) if (mm > 0 && f >= hoy) acumulado(f, 0).mm += mm / 6;
+      if (fechas.every((f) => f === fecha)) {
+        const { air_temperature_max: mx, air_temperature_min: mn } = e.data.next_6_hours.details ?? {};
+        if (typeof mx === "number") dia.temps.push(mx);
+        if (typeof mn === "number") dia.temps.push(mn);
+      }
     }
-    dia.mm += periodo?.details?.precipitation_amount ?? 0;
     const v = kmh(d.wind_speed);
     if (v != null) dia.viento = Math.max(dia.viento ?? 0, v);
     // El UV máximo solo se conoce si hay datos por hora cerca del mediodía:
@@ -173,7 +193,7 @@ export function pronosticoDesdeMet(json: RespuestaMet, lat: number, lng: number,
     dia.codigos.push({ hora: Number(hora), codigo: codigoWmo(periodo?.summary?.symbol_code ?? e.data.next_12_hours?.summary?.symbol_code) });
   }
 
-  const dias: DiaPronostico[] = [...porDia.entries()].slice(0, DIAS).map(([fecha, a]) => {
+  const dias: DiaPronostico[] = [...porDia.entries()].filter(([, a]) => a.temps.length > 0).slice(0, DIAS).map(([fecha, a]) => {
     const max = redondo(Math.max(...a.temps));
     const min = redondo(Math.min(...a.temps));
     const mmLluvia = redondo(a.mm);

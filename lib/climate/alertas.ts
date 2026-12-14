@@ -1,4 +1,5 @@
 import type { ZonaCatalogo } from "@/lib/agronomy/catalogo";
+import { deficitDelDia, UMBRAL_MINIMO_MM } from "./riego";
 
 /**
  * Alertas climáticas a partir del PRONÓSTICO, no del perfil histórico.
@@ -17,6 +18,10 @@ export interface AlertaClimatica {
   titulo: string;
   detalle: string;
   severidad: Severidad;
+  /** Lluvia prevista ese día en mm, cuando la alerta se decidió con mm. */
+  mm?: number;
+  /** La lluvia de ese día cubre la demanda de agua: se puede saltar el riego. */
+  cubreElRiego?: boolean;
   /**
    * Día al que se refiere la alerta, en `YYYY-MM-DD`. Todo aviso que se emita
    * la trae: una alerta sin fecha es un evento que ya pasó, que es exactamente
@@ -272,13 +277,22 @@ export function alertasDesdePronostico(
 
     if (llueve(dia)) {
       const mes = MESES_LARGOS[Number(dia.fecha.slice(5, 7)) - 1].toLowerCase();
+      const porMm = dia.probLluvia == null;
+      // Con mm, el consejo de saltar el riego sale del mismo cálculo que el
+      // bloque de riego: 1 mm en un día de calor no reemplaza nada. Sin ET₀
+      // no se puede saber, y no se aconseja.
+      const cubreElRiego = porMm
+        ? dia.et0 != null && deficitDelDia(dia.et0, dia.mmLluvia ?? 0) < UMBRAL_MINIMO_MM
+        : true;
       alertas.push({
         tipo: "lluvia",
         titulo: "Lluvia probable",
         // El «hasta » lo pone `detalleEnPlural` del componente cuando agrupa varios días:
 // el detalle se arma por día, y cinco días juntos no pueden prometer la
 // probabilidad de uno.
-      detalle: `${dia.probLluvia != null ? `${dia.probLluvia}% de probabilidad` : `${textoLluvia(dia)} previstos`} en ${mes}. El riego al pie se puede saltear ese día.`,
+      detalle: `${dia.probLluvia != null ? `${dia.probLluvia}% de probabilidad` : `${textoLluvia(dia)} previstos`} en ${mes}.${cubreElRiego ? " El riego al pie se puede saltear ese día." : ""}`,
+        ...(porMm ? { mm: dia.mmLluvia ?? 0 } : {}),
+        cubreElRiego,
         severidad: (dia.probLluvia != null ? dia.probLluvia >= 80 : (dia.mmLluvia ?? 0) >= LLUVIA_FUERTE_MM) ? "media" : "baja",
         fecha: dia.fecha,
       });
@@ -333,7 +347,7 @@ export function agruparAlertas(alertas: AlertaClimatica[]): GrupoAlerta[] {
     .map(([tipo, items]) => ({
       tipo,
       titulo: items[0].titulo,
-      detalle: items[0].detalle,
+      detalle: detalleDelGrupo(items),
       severidad: items.reduce(
         (peor, a) => (ORDEN_SEVERIDAD[a.severidad] > ORDEN_SEVERIDAD[peor] ? a.severidad : peor),
         items[0].severidad,
@@ -341,6 +355,21 @@ export function agruparAlertas(alertas: AlertaClimatica[]): GrupoAlerta[] {
       fechas: Array.from(new Set(items.map((a) => a.fecha).filter(Boolean))),
     }))
     .sort((a, b) => ORDEN_SEVERIDAD[b.severidad] - ORDEN_SEVERIDAD[a.severidad]);
+}
+
+/**
+ * Detalle de un grupo. Para varios días de lluvia medidos en mm no sirve el
+ * del primero (1 mm el lunes y 20 mm el martes no son «1,0 mm previstos» los
+ * dos días): se resume con el máximo y el total, y el consejo de saltar el
+ * riego solo va si vale para todos.
+ */
+function detalleDelGrupo(items: AlertaClimatica[]): string {
+  const conMm = items.filter((a) => typeof a.mm === "number");
+  if (items.length < 2 || conMm.length !== items.length) return items[0].detalle;
+  const mm = conMm.map((a) => a.mm!);
+  const total = mm.reduce((s, x) => s + x, 0);
+  const consejo = items.every((a) => a.cubreElRiego) ? " El riego al pie se puede saltear esos días." : "";
+  return `Hasta ${conDecimal(Math.max(...mm))} mm en un día y ${conDecimal(total)} mm en total.${consejo}`;
 }
 
 /** «1 día» / «3 días», sin pluralizar a mano en cada lado. */

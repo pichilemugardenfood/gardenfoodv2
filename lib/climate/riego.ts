@@ -46,6 +46,11 @@ export interface DiaRiego {
   lluvia: number;
   /** Déficit: lo que hay que reponer, en mm. Redondeado a un decimal. */
   riego: number;
+  /**
+   * El pronóstico no trajo ET₀ para ese día (p. ej. hoy, cuando ya pasó la
+   * mañana): no se pudo evaluar. `riego: 0` ahí no significa «no hace falta».
+   */
+  sinDato?: boolean;
 }
 
 /**
@@ -74,6 +79,7 @@ export function riegoDeSemana(
   kc = KC_HUERTO,
 ): DiaRiego[] {
   return dias.map((d) => {
+    const sinDato = d.et0 == null;
     const et0 = d.et0 ?? 0;
     // Los mm previstos, que es lo que repone el suelo. La probabilidad dice
     // cuánto probable es que llueva, no cuánta agua deja.
@@ -82,7 +88,8 @@ export function riegoDeSemana(
       fecha: d.fecha,
       et0,
       lluvia,
-      riego: Math.round(deficitDelDia(et0, lluvia, kc) * 10) / 10,
+      riego: sinDato ? 0 : Math.round(deficitDelDia(et0, lluvia, kc) * 10) / 10,
+      ...(sinDato ? { sinDato } : {}),
     };
   });
 }
@@ -98,14 +105,19 @@ export function diasDeRiego(dias: DiaRiego[]): DiaRiego[] {
  * Una frase corta para el encabezado del bloque.
  *
  * Sin ET₀ —cuando el pronóstico no respondió o la variable vino nula— no se inventa
- * un número de riego: se dice que no hay dato.
+ * un número de riego: se dice que no hay dato. Si falta solo en algunos días,
+ * el total se presenta como parcial.
  */
 export function fraseRiego(dias: DiaRiego[]): string {
-  const conEt0 = dias.filter((d) => d.et0 > 0);
+  const conEt0 = dias.filter((d) => !d.sinDato && d.et0 > 0);
   if (!conEt0.length) return "Sin dato de evapotranspiración";
   const total = conEt0.reduce((s, d) => s + d.riego, 0);
+  // Con días sin evaluar el total es parcial, y se dice: no es «la semana».
+  const parcial = dias.some((d) => d.sinDato);
+  const cuantos = `${conEt0.length} ${conEt0.length === 1 ? "día evaluado" : "días evaluados"}`;
   if (total < UMBRAL_MINIMO_MM) {
-    return "La lluvia cubre la demanda de la semana";
+    return parcial ? `La lluvia cubre la demanda de ${cuantos}` : "La lluvia cubre la demanda de la semana";
   }
-  return `${total.toFixed(1).replace(".", ",")} mm de riego en 7 días`;
+  const mm = total.toFixed(1).replace(".", ",");
+  return parcial ? `${mm} mm de riego en ${cuantos}` : `${mm} mm de riego en 7 días`;
 }

@@ -69,6 +69,9 @@ const WMO: Record<number, Condicion> = {
   66: { etiqueta: "Lluvia helada", icono: "lluvia", helada: true },
   67: { etiqueta: "Lluvia helada intensa", icono: "lluvia", helada: true },
 
+  68: { etiqueta: "Aguanieve", icono: "nieve" },
+  69: { etiqueta: "Aguanieve intensa", icono: "nieve" },
+
   71: { etiqueta: "Nevada ligera", icono: "nieve" },
   73: { etiqueta: "Nevada", icono: "nieve" },
   75: { etiqueta: "Nevada intensa", icono: "nieve" },
@@ -77,6 +80,8 @@ const WMO: Record<number, Condicion> = {
   80: { etiqueta: "Chubascos ligeros", icono: "chubascos" },
   81: { etiqueta: "Chubascos", icono: "chubascos" },
   82: { etiqueta: "Chubascos intensos", icono: "chubascos" },
+  83: { etiqueta: "Chubascos de aguanieve", icono: "nieve" },
+  84: { etiqueta: "Chubascos de aguanieve intensos", icono: "nieve" },
   85: { etiqueta: "Chubascos de nieve", icono: "nieve" },
   86: { etiqueta: "Chubascos de nieve fuertes", icono: "nieve" },
 
