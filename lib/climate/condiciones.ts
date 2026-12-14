@@ -40,9 +40,9 @@ export interface Condicion {
 }
 
 /**
- * WMO 4677. Open-Meteo devuelve el número crudo y la documentación dice
- * explícitamente que el mapeo se hace del lado del cliente, así que esta tabla
- * es la fuente de verdad de lo que el usuario lee.
+ * WMO 4677. El pronóstico llega como código (los símbolos de MET Norway se
+ * traducen a WMO en `met-norway.ts`), así que esta tabla es la fuente de
+ * verdad de lo que el usuario lee.
  *
  * Las etiquetas dicen «probable» cuando el código es incierto o de duración
  * corta. Preferimos ese matiz a decir «Lluvia» a secas: si la app se equivoca de
@@ -69,6 +69,9 @@ const WMO: Record<number, Condicion> = {
   66: { etiqueta: "Lluvia helada", icono: "lluvia", helada: true },
   67: { etiqueta: "Lluvia helada intensa", icono: "lluvia", helada: true },
 
+  68: { etiqueta: "Aguanieve", icono: "nieve" },
+  69: { etiqueta: "Aguanieve intensa", icono: "nieve" },
+
   71: { etiqueta: "Nevada ligera", icono: "nieve" },
   73: { etiqueta: "Nevada", icono: "nieve" },
   75: { etiqueta: "Nevada intensa", icono: "nieve" },
@@ -77,6 +80,8 @@ const WMO: Record<number, Condicion> = {
   80: { etiqueta: "Chubascos ligeros", icono: "chubascos" },
   81: { etiqueta: "Chubascos", icono: "chubascos" },
   82: { etiqueta: "Chubascos intensos", icono: "chubascos" },
+  83: { etiqueta: "Chubascos de aguanieve", icono: "nieve" },
+  84: { etiqueta: "Chubascos de aguanieve intensos", icono: "nieve" },
   85: { etiqueta: "Chubascos de nieve", icono: "nieve" },
   86: { etiqueta: "Chubascos de nieve fuertes", icono: "nieve" },
 

@@ -95,13 +95,3 @@ describe("aptitud por comuna: lectura", () => {
     expect(aptitudDesdeFilas([...filas].reverse())).toEqual(esperado);
   });
 });
-
-describe("pronóstico: API abierta o servicio con licencia comercial", () => {
-  it("sin llave usa la API abierta; con llave, el servicio para clientes", async () => {
-    const { urlPronostico } = await import("@/lib/climate/url-pronostico");
-    expect(urlPronostico("latitude=1&longitude=2", "")).toBe("https://api.open-meteo.com/v1/forecast?latitude=1&longitude=2");
-    expect(urlPronostico("latitude=1&longitude=2", "abc 1")).toBe(
-      "https://customer-api.open-meteo.com/v1/forecast?latitude=1&longitude=2&apikey=abc%201",
-    );
-  });
-});

@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 
 const NOMBRE_DIA = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"];
 const diaDe = (fecha: string) => NOMBRE_DIA[new Date(`${fecha}T12:00:00Z`).getUTCDay()];
+const lista = (xs: string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} y ${xs.at(-1)}`);
 
 /**
  * Cuánta agua reponer, en milímetros.
@@ -24,7 +25,8 @@ const diaDe = (fecha: string) => NOMBRE_DIA[new Date(`${fecha}T12:00:00Z`).getUT
  */
 export function BloqueRiego({ dias }: { dias: DiaRiego[] }) {
   const conRiego = diasDeRiego(dias);
-  const sinEt0 = dias.every((d) => !d.et0);
+  const sinEt0 = dias.every((d) => d.sinDato || !d.et0);
+  const sinEvaluar = dias.filter((d) => d.sinDato);
 
   if (sinEt0) {
     return (
@@ -77,6 +79,13 @@ export function BloqueRiego({ dias }: { dias: DiaRiego[] }) {
           Ningún día supera {UMBRAL_MINIMO_MM} mm: la lluvia cubre la demanda.
         </p>
       )}
+
+      {sinEvaluar.length ? (
+        <p className="text-xs text-muted-foreground">
+          Sin estimación para {lista(sinEvaluar.map((d) => diaDe(d.fecha)))}: el pronóstico ya no cubre el día
+          completo. No significa que no haga falta regar.
+        </p>
+      ) : null}
 
       <p className="text-[11px] leading-relaxed text-muted-foreground">
         Según la evapotranspiración del pronóstico y la lluvia prevista, con el

@@ -1,6 +1,6 @@
 import { PanelClima } from "@/components/huerto/PanelClima";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { climaDePerfil } from "@/lib/climate/open-meteo";
+import { climaDePerfil } from "@/lib/climate/pronostico";
 import { getPerfil } from "@/lib/huerto/data";
 import { createClient } from "@/lib/supabase/server";
 

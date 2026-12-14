@@ -1,6 +1,7 @@
 import { cn } from "@/lib/utils";
 import {
-  UMBRAL_LLUVIA_PCT,
+  llueve,
+  textoLluvia,
   diaSemanaDe,
   fechaCorta,
   hoyLocal,
@@ -41,12 +42,12 @@ export function TiraPronostico({ dias }: { dias: DiaPronostico[] }) {
         const esHoy = d.fecha === hoy;
         const [, mes, dia] = d.fecha.split("-").map(Number);
         const condicion = condicionDe(d.codigo);
-        const lluvia = d.probLluvia >= UMBRAL_LLUVIA_PCT;
+        const lluvia = llueve(d);
 
         return (
           <div
             key={d.fecha}
-            title={`${fechaCorta(d.fecha)}: ${condicion.etiqueta.toLowerCase()}, mínima ${conDecimal(d.min)}°, máxima ${conDecimal(d.max)}°, ${d.probLluvia}% de lluvia`}
+            title={`${fechaCorta(d.fecha)}: ${condicion.etiqueta.toLowerCase()}, mínima ${conDecimal(d.min)}°, máxima ${conDecimal(d.max)}°, ${textoLluvia(d)} de lluvia`}
             className={cn(
               "flex flex-col items-center gap-1 rounded-xl border px-1.5 py-2 text-center",
               esHoy ? "border-primary bg-primary/5" : "bg-card",
@@ -74,7 +75,7 @@ export function TiraPronostico({ dias }: { dias: DiaPronostico[] }) {
                 lluvia ? "font-medium text-primary" : "text-muted-foreground/60",
               )}
             >
-              {lluvia ? `${d.probLluvia}%` : ""}
+              {lluvia ? textoLluvia(d) : ""}
             </span>
           </div>
         );
@@ -85,5 +86,5 @@ export function TiraPronostico({ dias }: { dias: DiaPronostico[] }) {
 
 /** Etiqueta larga de un día, para el tooltip de cada celda. */
 export function etiquetaDia(d: DiaPronostico): string {
-  return `${fechaCorta(d.fecha)}: mínima ${conDecimal(d.min)}°, máxima ${conDecimal(d.max)}°, ${d.probLluvia}% de lluvia`;
+  return `${fechaCorta(d.fecha)}: mínima ${conDecimal(d.min)}°, máxima ${conDecimal(d.max)}°, ${textoLluvia(d)} de lluvia`;
 }

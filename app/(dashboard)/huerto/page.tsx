@@ -19,7 +19,7 @@ import { getArboles, getHuertos, getPerfil, getTareasDelDia } from "@/lib/huerto
 import { getZonaDeComuna } from "@/lib/agronomy/catalogos";
 import { createClient } from "@/lib/supabase/server";
 import { hoyLocal } from "@/lib/climate/alertas";
-import { climaDePerfil } from "@/lib/climate/open-meteo";
+import { climaDePerfil } from "@/lib/climate/pronostico";
 import { Bienvenida } from "@/components/huerto/Bienvenida";
 
 /**

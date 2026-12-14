@@ -9,7 +9,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { resumenAlertas } from "@/lib/climate/alertas";
-import { ATRIBUCION, type climaDePerfil } from "@/lib/climate/open-meteo";
+import { ATRIBUCION, ATRIBUCION_URL, type climaDePerfil } from "@/lib/climate/pronostico";
 import { riegoDeSemana } from "@/lib/climate/riego";
 
 type Clima = Awaited<ReturnType<typeof climaDePerfil>>;
@@ -79,18 +79,19 @@ export function PanelClima({ clima, comuna }: { clima: Clima; comuna: string | n
           <AlertasClimaticas alertas={alertas} />
         )}
 
-        {/* Atribución obligatoria: los datos de Open-Meteo son CC BY 4.0. */}
+        {/* Atribución obligatoria: los datos de MET Norway son CC BY 4.0. */}
         {clima?.fuente === "pronostico" ? (
           <p className="border-t pt-2.5 text-[11px] text-muted-foreground">
-            Pronóstico y evapotranspiración:{" "}
+            Pronóstico:{" "}
             <a
-              href="https://open-meteo.com"
+              href={ATRIBUCION_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="underline underline-offset-2 hover:text-foreground"
             >
               {ATRIBUCION}
-            </a>
+            </a>{" "}
+            (CC BY 4.0) · evapotranspiración estimada por AgroFrutal
             {clima.puntoAproximado ? " · punto aproximado por zona" : ""}
           </p>
         ) : null}
