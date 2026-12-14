@@ -478,7 +478,16 @@ export function TerrenoMap({
               if (disponible >= nivel) {
                 if (capa.options.maxNativeZoom !== nivel) {
                   capa.options.maxNativeZoom = nivel;
-                  capa.redraw();
+                  // Quitar y volver a poner la capa, no `redraw()`: redraw
+                  // cambia el nivel de las imágenes sin recalcular la grilla,
+                  // y con el mapa más cerca que el nivel nativo (un huerto
+                  // chico al abrir) pedía imágenes de otra parte del mundo:
+                  // el satélite quedaba en blanco hasta mover el zoom.
+                  if (map.hasLayer(capa)) {
+                    map.removeLayer(capa);
+                    capa.addTo(map);
+                    capa.bringToBack();
+                  }
                 }
                 return;
               }
