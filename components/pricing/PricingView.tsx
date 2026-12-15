@@ -10,12 +10,13 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { useConfirmar } from "@/components/ui/confirm-dialog";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { PAGOS_HABILITADOS, type BillingInterval, type PlanAcceso } from "@/lib/payments/plans";
 import { anotarseComoFundador, salirDeLaListaFundador } from "@/lib/planes/acciones";
+import { DialogoFundador } from "@/components/planes/DialogoFundador";
 import { SelloCampana, plazoDeCampana } from "@/components/planes/SelloCampana";
-import { ahorroAnualPct, cuposDe, diasQueQuedan, formatoCLP, precioDe, precioFundador, textoDescuento } from "@/lib/planes/logica";
-import type { Campana, Fundador, Plan } from "@/lib/planes/tipos";
+import { ahorroAnualPct, cuposDe, esPlanDePago, diasQueQuedan, formatoCLP, precioDe, precioFundador, textoDescuento } from "@/lib/planes/logica";
+import type { OrigenFundador } from "@/lib/planes/origenes";
+import type { Campana, Fundador, Plan, PlanDePago } from "@/lib/planes/tipos";
 
 interface Props {
   planes: Plan[];
@@ -27,6 +28,10 @@ interface Props {
   fundador: Fundador | null;
   /** AAAA-MM-DD en hora de Chile. */
   hoy: string;
+  /** Llega desde otra pantalla con la intención de anotarse en este plan: abre el diálogo. */
+  abrirFundador?: PlanDePago | null;
+  /** Pantalla desde la que llegó; por defecto, Planes. */
+  origenFundador?: OrigenFundador;
 }
 
 /**
@@ -34,15 +39,16 @@ interface Props {
  * hay una campaña vigente, cada plan pagado ofrece anotarse en la lista
  * fundador en vez de suscribirse.
  */
-export function PricingView({ planes, planActual, campana, fundador, hoy }: Props) {
+export function PricingView({ planes, planActual, campana, fundador, hoy, abrirFundador = null, origenFundador = "planes" }: Props) {
   const conSesion = planActual !== null;
   const [interval, setInterval] = useState<BillingInterval>("monthly");
   const [selectedTier, setSelectedTier] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [terminosAceptados, setTerminosAceptados] = useState(false);
-  const [planFundador, setPlanFundador] = useState<Plan | null>(null);
-  const [aceptaAviso, setAceptaAviso] = useState(false);
+  const [planFundador, setPlanFundador] = useState<Plan | null>(
+    () => (abrirFundador && planActual !== null && !fundador && campana && !PAGOS_HABILITADOS ? (planes.find((p) => p.clave === abrirFundador) ?? null) : null),
+  );
   const [guardando, startTransition] = useTransition();
   const [confirmar, dialogoConfirmar] = useConfirmar();
   const router = useRouter();
@@ -88,8 +94,6 @@ export function PricingView({ planes, planActual, campana, fundador, hoy }: Prop
         toast.error(r.error);
         return;
       }
-      setPlanFundador(null);
-      setAceptaAviso(false);
       toast.success(`Listo: te avisaremos cuando abra el plan ${plan.nombre}.`);
       router.refresh();
     });
@@ -353,7 +357,7 @@ export function PricingView({ planes, planActual, campana, fundador, hoy }: Prop
                     )
                   ) : (
                     <Button className="w-full" variant="outline" onClick={() => setPlanFundador(plan)}>
-                      Avísame cuando abra
+                      Quiero ser fundador
                     </Button>
                   )
                 ) : (
@@ -394,38 +398,16 @@ export function PricingView({ planes, planActual, campana, fundador, hoy }: Prop
           : ""}
       </p>
 
-      <Dialog
-        open={planFundador !== null}
-        onOpenChange={(abrir) => {
-          if (!abrir) {
-            setPlanFundador(null);
-            setAceptaAviso(false);
-          }
-        }}
-      >
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle className="text-lg leading-tight">Anotarme para el plan {planFundador?.nombre}</DialogTitle>
-            <DialogDescription className="pt-1 text-[15px] leading-relaxed text-foreground/80">
-              Te escribimos al correo de tu cuenta cuando abran los planes pagados
-              {campana ? `, con ${textoDescuento(campana.descuentoPct, campana.descuentoMeses)}` : ""}. No se te cobra nada ahora y puedes salir de la lista
-              cuando quieras.
-            </DialogDescription>
-          </DialogHeader>
-          <label className="flex min-h-11 items-start gap-3 text-sm">
-            <input type="checkbox" checked={aceptaAviso} onChange={(e) => setAceptaAviso(e.target.checked)} className="mt-0.5 size-4 shrink-0" />
-            <span>Acepto que AgroFrutal me escriba por correo para avisarme de la apertura de los planes.</span>
-          </label>
-          <DialogFooter>
-            <Button variant="outline" className="min-h-11" onClick={() => setPlanFundador(null)}>
-              Ahora no
-            </Button>
-            <Button className="min-h-11" disabled={!aceptaAviso || guardando} onClick={() => planFundador && anotar(planFundador)}>
-              Anotarme
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      {campana && dePago.length > 0 ? (
+        <DialogoFundador
+          abierto={planFundador !== null}
+          alCerrar={() => setPlanFundador(null)}
+          planes={dePago.flatMap((p) => (esPlanDePago(p.clave) ? [{ clave: p.clave, nombre: p.nombre, precioMensual: p.precioMensual }] : []))}
+          planInicial={planFundador && esPlanDePago(planFundador.clave) ? planFundador.clave : "basico"}
+          campana={campana}
+          origen={origenFundador}
+        />
+      ) : null}
 
       {/* Ayuda de sandbox: solo en desarrollo local. En producción (y en los
           previews de Vercel) no se renderiza: expone datos de prueba. */}

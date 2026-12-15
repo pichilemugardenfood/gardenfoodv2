@@ -1,5 +1,6 @@
 "use client";
 
+import { AnotarmeFundador } from "@/components/planes/AnotarmeFundador";
 import { useEffect, useOptimistic, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { CalendarPlus, Check, ChevronLeft, ChevronRight, Lock, Plus, Trash2 } from "lucide-react";
@@ -245,9 +246,8 @@ export function CalendarioView({ tareasMes, sugerencias, nombres, anio, mes, hoy
             <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 border-t pt-3 text-[13px] text-muted-foreground">
               <Lock className="size-3.5 shrink-0" aria-hidden />
               <span>Tu plan muestra la agenda hasta el {fechaLarga(agendaHasta)}.</span>
-              <Link href="/pricing" className="font-medium text-foreground underline underline-offset-4">
-                Ver toda la temporada
-              </Link>
+              <span>La temporada completa está desde el plan Básico.</span>
+              <AnotarmeFundador plan="basico" origen="agenda" variante="outline" />
             </p>
           ) : null}
           <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t pt-3 text-[12px] text-muted-foreground">

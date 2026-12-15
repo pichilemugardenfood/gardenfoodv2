@@ -6,6 +6,7 @@ import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { isAdmin } from "@/lib/auth/admin";
 import { hoyLocal } from "@/lib/climate/alertas";
 import { NOMBRE_PLAN, diasQueQuedan, formatoCLP, textoDescuento } from "@/lib/planes/logica";
+import { NOMBRE_ORIGEN, esOrigen } from "@/lib/planes/origenes";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -29,8 +30,9 @@ export default async function AdminCampanaPage() {
   const admin = createAdminClient();
   const [campanas, lista] = await Promise.all([
     admin.from("gf_campanas").select("*").order("created_at").limit(1),
-    admin.from("gf_lista_fundador").select("user_id, plan_interes, descuento_pct, descuento_meses, created_at").order("created_at"),
+    admin.from("gf_lista_fundador").select("user_id, plan_interes, descuento_pct, descuento_meses, created_at, origen").order("created_at", { ascending: false }),
   ]);
+  const cuentasGratis = await admin.from("perfiles").select("id", { count: "exact", head: true }).eq("plan", "gratuito");
   // Quién es cada persona de la lista y qué suscripciones ya usaron el descuento.
   const ids = (lista.data ?? []).map((r) => r.user_id);
   const [personas, conDescuento] = await Promise.all([
@@ -78,7 +80,16 @@ export default async function AdminCampanaPage() {
 
   const filas = lista.data ?? [];
   const porPlan = new Map<string, number>();
-  for (const r of filas) porPlan.set(r.plan_interes, (porPlan.get(r.plan_interes) ?? 0) + 1);
+  const porOrigen = new Map<string, number>();
+  for (const r of filas) {
+    porPlan.set(r.plan_interes, (porPlan.get(r.plan_interes) ?? 0) + 1);
+    porOrigen.set(r.origen, (porOrigen.get(r.origen) ?? 0) + 1);
+  }
+  const nombreOrigen = (o: string) => (esOrigen(o) ? NOMBRE_ORIGEN[o] : o);
+  const totalGratis = cuentasGratis.count ?? 0;
+  const tasa = totalGratis > 0 ? Math.round((filas.length / totalGratis) * 100) : null;
+  const desglose = (m: Map<string, number>, nombre: (k: string) => string) =>
+    [...m.entries()].sort((a, b) => b[1] - a[1]).map(([k, n]) => ({ k, nombre: nombre(k), n }));
 
   return (
     <div className="flex flex-col gap-8">
@@ -100,8 +111,28 @@ export default async function AdminCampanaPage() {
         ) : (
           <>
             <p className="text-[15px]">
-              {[...porPlan.entries()].map(([plan, n]) => `${NOMBRE_PLAN[plan] ?? plan}: ${n}`).join(" · ")}
+              <span className="font-semibold tabular-nums">{filas.length}</span> de {totalGratis} cuentas gratis se anotaron
+              {tasa !== null ? <span className="tabular-nums"> ({tasa}%)</span> : null}. A cada una se le respeta el descuento que aparece en su fila.
             </p>
+            <div className="grid gap-6 sm:grid-cols-2">
+              {[
+                { titulo: "Plan que les interesa", filas: desglose(porPlan, (k) => NOMBRE_PLAN[k] ?? k) },
+                { titulo: "Dónde se anotaron", filas: desglose(porOrigen, nombreOrigen) },
+              ].map((g) => (
+                <div key={g.titulo} className="flex flex-col gap-1">
+                  <h3 className="text-sm font-semibold">{g.titulo}</h3>
+                  <ul className="divide-y divide-border border-y border-border">
+                    {g.filas.map((x) => (
+                      <li key={x.k} className="flex justify-between py-2 text-[15px]">
+                        <span>{x.nombre}</span>
+                        <span className="font-semibold tabular-nums">{x.n}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+            <h3 className="mt-2 text-sm font-semibold">Personas, de la más reciente a la más antigua</h3>
             <ul className="divide-y divide-border border-y border-border">
               {filas.map((r) => {
                 const p = persona.get(r.user_id);
@@ -113,7 +144,7 @@ export default async function AdminCampanaPage() {
                     </span>
                     <span className="shrink-0 text-[13px] text-muted-foreground sm:text-right">
                       <span className="font-medium text-foreground">{NOMBRE_PLAN[r.plan_interes] ?? r.plan_interes}</span> ·{" "}
-                      {textoDescuento(r.descuento_pct, r.descuento_meses)} · se anotó el {fecha(r.created_at.slice(0, 10))}
+                      {textoDescuento(r.descuento_pct, r.descuento_meses)} · se anotó el {fecha(r.created_at.slice(0, 10))} desde {nombreOrigen(r.origen)}
                     </span>
                   </li>
                 );

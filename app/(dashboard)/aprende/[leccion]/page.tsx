@@ -63,7 +63,7 @@ export default async function LeccionPage({ params }: Props) {
     return (
       <div className="flex flex-col gap-5">
         <PageHeader titulo={leccion.titulo} descripcion="Esta lección es parte de Yema completo." />
-        <UpsellCard titulo="Yema completo" descripcion="Los 3 niveles y todas sus lecciones se abren con el plan Full." />
+        <UpsellCard titulo="Yema completo" descripcion="Los 3 niveles y todas sus lecciones se abren con el plan Full." plan="full" origen="yema" />
         <Button variant="outline" className="self-start" render={<Link href="/aprende" />}>
           Volver a Yema
         </Button>

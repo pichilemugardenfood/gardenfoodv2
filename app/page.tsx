@@ -20,6 +20,10 @@ import { MundoHuerto, type ParadaMundo } from "@/components/landing/mundo/MundoH
 import { FraseRevelada } from "@/components/landing/mundo/FraseRevelada";
 import { asegurarBaseAgro } from "@/lib/agronomy/base-servidor";
 import { metadatosPagina } from "@/lib/sitio";
+import { PAGOS_HABILITADOS } from "@/lib/payments/plans";
+import { leerCampanaVigente } from "@/lib/planes/lectura";
+import { textoDescuento } from "@/lib/planes/logica";
+import { plazoDeCampana } from "@/components/planes/SelloCampana";
 
 export const metadata = metadatosPagina({
   // La portada no pasa por la plantilla del layout: lleva la marca escrita.
@@ -36,6 +40,8 @@ export default async function Home() {
     data: { user },
   } = await supabase.auth.getUser();
   const isAuthenticated = !!user;
+  // Lanzamiento: mientras hay campaña y los pagos no abren, el cierre invita a ser fundador.
+  const campana = PAGOS_HABILITADOS ? null : await leerCampanaVigente();
 
   const mesActual = new Date().getMonth();
   const durazno = ESPECIES.find((e) => e.slug === "duraznero") ?? ESPECIES[0];
@@ -284,6 +290,12 @@ export default async function Home() {
                   <p className="mt-6 max-w-[46ch] text-[17px] leading-relaxed text-ink-foreground/70 sm:text-[19px]">
                     Crea tu huerto en dos minutos, elige tus árboles y recibe cada semana lo que toca hacer en tu comuna.
                   </p>
+                  {campana ? (
+                    <p className="mt-4 max-w-[46ch] text-[15px] leading-relaxed text-ink-foreground/85">
+                      Estamos de lanzamiento: {plazoDeCampana(campana)} el plan gratis incluye {campana.arbolesGratis} árboles, y quienes se anoten como
+                      fundadores tendrán {textoDescuento(campana.descuentoPct, campana.descuentoMeses)} cuando abran los planes pagados.
+                    </p>
+                  ) : null}
                   <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                     <Button size="lg" render={<Link href="/registro" />}>
                       Crear mi huerto gratis
@@ -293,9 +305,11 @@ export default async function Home() {
                       size="lg"
                       variant="outline"
                       className="border-ink-foreground/30 bg-transparent text-ink-foreground hover:border-ink-foreground hover:text-ink-foreground dark:bg-transparent"
-                      render={<Link href="/pricing" />}
+                      render={
+                        <Link href={campana ? `/registro?next=${encodeURIComponent("/pricing?fundador=basico&origen=inicio")}` : "/pricing"} />
+                      }
                     >
-                      Ver planes
+                      {campana ? "Quiero ser fundador" : "Ver planes"}
                     </Button>
                   </div>
                 </div>

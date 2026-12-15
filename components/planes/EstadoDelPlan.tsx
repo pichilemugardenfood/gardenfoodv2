@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { buttonVariants } from "@/components/ui/button";
+import { AnotarmeFundador } from "@/components/planes/AnotarmeFundador";
 import { SelloCampana } from "@/components/planes/SelloCampana";
 import { NOMBRE_PLAN, textoDescuento } from "@/lib/planes/logica";
 import type { Acceso, Campana, Fundador } from "@/lib/planes/tipos";
@@ -53,9 +54,11 @@ export function EstadoDelPlan({
               : "Puedes agregar más árboles en el mapa hasta llegar al cupo de tu plan."}
         </p>
       </div>
-      {(enCampana && !fundador) || lleno ? (
+      {enCampana && !fundador ? (
+        <AnotarmeFundador plan="basico" origen="huerto" variante="outline" className="shrink-0 self-start sm:self-auto" />
+      ) : lleno ? (
         <Link href="/pricing" className={cn(buttonVariants({ variant: "outline" }), "min-h-11 shrink-0 self-start sm:self-auto")}>
-          {enCampana && !fundador ? "Anotarme" : "Ver planes"}
+          Ver planes
         </Link>
       ) : null}
     </section>

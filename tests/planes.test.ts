@@ -22,6 +22,7 @@ import {
   textoDescuento,
   ultimoDiaDeAgenda,
 } from "@/lib/planes/logica";
+import { NOMBRE_ORIGEN, ORIGENES, esOrigen } from "@/lib/planes/origenes";
 import type { Campana, Plan } from "@/lib/planes/tipos";
 
 const plan = (p: Partial<Plan>): Plan => ({
@@ -163,5 +164,19 @@ describe("migración 0068: la dificultad de la base es la del catálogo", () => 
     expect(delCatalogo).toHaveLength(30);
     expect(enSql.size).toBe(30);
     for (const e of delCatalogo) expect([e.dbKey, enSql.get(e.dbKey!)]).toEqual([e.dbKey, e.dificultad]);
+  });
+});
+
+describe("migración 0070: los orígenes de la lista fundador", () => {
+  const sql = readFileSync(join(process.cwd(), "supabase/migrations/0070_origen_lista_fundador.sql"), "utf8");
+  it("la base acepta exactamente los orígenes que usa la app", () => {
+    const enSql = [...(sql.match(/origen in \(([^)]+)\)/)?.[1] ?? "").matchAll(/'([a-z_]+)'/g)].map((m) => m[1]);
+    expect(enSql.sort()).toEqual([...ORIGENES].sort());
+    expect(Object.keys(NOMBRE_ORIGEN).sort()).toEqual([...ORIGENES].sort());
+  });
+  it("un origen desconocido no pasa", () => {
+    expect(esOrigen("yema")).toBe(true);
+    expect(esOrigen("otro")).toBe(false);
+    expect(esOrigen(undefined)).toBe(false);
   });
 });

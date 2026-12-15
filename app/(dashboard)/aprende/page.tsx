@@ -51,6 +51,8 @@ export default async function AprendePage({ searchParams }: { searchParams: Prom
         <UpsellCard
           titulo={`${total} lecciones más en Yema completo`}
           descripcion={`${cerradas.map((c) => `${c.nivel}: ${c.lecciones}`).join(" · ")}. Se abren con el plan Full.`}
+          plan="full"
+          origen="yema"
         />
       ) : null}
     </div>
