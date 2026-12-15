@@ -75,7 +75,7 @@ export function UserDetail({ userId, email }: { userId: string; email: string })
                   <span>{detail.perfil.subscription_status ?? "—"}</span>
                 </div>
                 <div className="flex gap-2">
-                  <Input placeholder="plan huertero" value={plan} onChange={(e)=>setPlan(e.target.value)} className="h-9 w-32" />
+                  <Input placeholder="plan basico" value={plan} onChange={(e)=>setPlan(e.target.value)} className="h-9 w-32" />
                   <Input placeholder="status active" value={status} onChange={(e)=>setStatus(e.target.value)} className="h-9 w-32" />
                   <Button size="sm" onClick={patch}>Cambiar plan</Button>
                 </div>

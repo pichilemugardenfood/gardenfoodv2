@@ -1,31 +1,56 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { Check, Clock, Minus } from "lucide-react";
+import { toast } from "sonner";
+
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Check, Clock, Minus } from "lucide-react";
-import { PAGOS_HABILITADOS, PLANS, type BillingInterval, type PlanAcceso } from "@/lib/payments/plans";
+import { useConfirmar } from "@/components/ui/confirm-dialog";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { PAGOS_HABILITADOS, type BillingInterval, type PlanAcceso } from "@/lib/payments/plans";
+import { anotarseComoFundador, salirDeLaListaFundador } from "@/lib/planes/acciones";
+import { cuposDe, diasQueQuedan, formatoCLP, mesesQuePagaElAnual, precioDe, precioFundador, textoDescuento } from "@/lib/planes/logica";
+import type { Campana, Fundador, Plan } from "@/lib/planes/tipos";
 
-function formatCLP(n: number): string {
-  return `$${n.toLocaleString("es-CL")}`;
+interface Props {
+  planes: Plan[];
+  /** null sin sesión; si no, el plan del perfil. */
+  planActual: PlanAcceso | null;
+  /** La campaña vigente, si hay. */
+  campana: Campana | null;
+  /** Si la persona ya está en la lista fundador. */
+  fundador: Fundador | null;
+  /** AAAA-MM-DD en hora de Chile. */
+  hoy: string;
 }
 
 /**
- * `planActual`: null sin sesión; si no, el plan del perfil. Con sesión no se
- * ofrece «Crear cuenta gratis» y el plan que ya tiene se marca «Estás aquí».
+ * Planes y precios, tal como están en la base. Mientras los pagos no abren y
+ * hay una campaña vigente, cada plan pagado ofrece anotarse en la lista
+ * fundador en vez de suscribirse.
  */
-export function PricingView({ planActual }: { planActual: PlanAcceso | null }) {
+export function PricingView({ planes, planActual, campana, fundador, hoy }: Props) {
   const conSesion = planActual !== null;
-  const enGratis = planActual === "gratuito";
   const [interval, setInterval] = useState<BillingInterval>("monthly");
   const [selectedTier, setSelectedTier] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [terminosAceptados, setTerminosAceptados] = useState(false);
+  const [planFundador, setPlanFundador] = useState<Plan | null>(null);
+  const [aceptaAviso, setAceptaAviso] = useState(false);
+  const [guardando, startTransition] = useTransition();
+  const [confirmar, dialogoConfirmar] = useConfirmar();
   const router = useRouter();
+
+  const listaAbierta = !PAGOS_HABILITADOS && campana !== null;
+  const dePago = planes.filter((p) => p.dePago);
+  const mesesAnual = dePago[0] ? mesesQuePagaElAnual(dePago[0]) : 12;
+  const quedan = campana ? diasQueQuedan(hoy, campana.hasta) : null;
+  const nombreDe = (clave: string) => planes.find((p) => p.clave === clave)?.nombre ?? clave;
 
   async function subscribe(tier: string) {
     setSubmitting(true);
@@ -55,8 +80,38 @@ export function PricingView({ planActual }: { planActual: PlanAcceso | null }) {
     }
   }
 
+  function anotar(plan: Plan) {
+    startTransition(async () => {
+      const r = await anotarseComoFundador({ plan: plan.clave, aceptaAviso: true });
+      if (!r.ok) {
+        toast.error(r.error);
+        return;
+      }
+      setPlanFundador(null);
+      setAceptaAviso(false);
+      toast.success(`Listo: te avisaremos cuando abra el plan ${plan.nombre}.`);
+      router.refresh();
+    });
+  }
+
+  async function salir() {
+    const ok = await confirmar({
+      titulo: "¿Salir de la lista fundador?",
+      descripcion: "Dejarás de recibir el aviso y pierdes el descuento reservado. Si la campaña sigue abierta puedes volver a anotarte.",
+      confirmar: "Salir de la lista",
+      destructiva: true,
+    });
+    if (!ok) return;
+    startTransition(async () => {
+      const r = await salirDeLaListaFundador();
+      if (!r.ok) toast.error(r.error);
+      else router.refresh();
+    });
+  }
+
   return (
     <div className="flex flex-col gap-10">
+      {dialogoConfirmar}
       <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="display text-[3.25rem] sm:text-7xl lg:text-[5.5rem]">Planes</h1>
@@ -79,19 +134,45 @@ export function PricingView({ planActual }: { planActual: PlanAcceso | null }) {
             aria-pressed={interval === "yearly"}
             className={`press h-10 rounded-full px-5 text-[14px] font-medium transition-colors ${interval === "yearly" ? "bg-ink text-ink-foreground" : "text-foreground/70 hover:text-foreground"}`}
           >
-            Anual (2 meses gratis)
+            Anual{mesesAnual < 12 ? ` (pagas ${mesesAnual} meses)` : ""}
           </button>
         </div>
       </div>
 
-      {!PAGOS_HABILITADOS ? (
+      {fundador ? (
+        <div role="status" className="flex flex-col gap-3 rounded-3xl bg-stage p-5 sm:flex-row sm:items-center sm:justify-between sm:p-7">
+          <div className="flex flex-col gap-1.5">
+            <p className="text-[17px] font-semibold">Estás en la lista fundador</p>
+            <p className="max-w-[62ch] text-[15px] leading-relaxed text-foreground/80">
+              Te escribiremos cuando abra el plan {nombreDe(fundador.planInteres)}, con {textoDescuento(fundador.descuentoPct, fundador.descuentoMeses)}. No
+              se te cobra nada ahora.
+            </p>
+          </div>
+          <Button variant="outline" className="min-h-11 shrink-0 self-start sm:self-auto" disabled={guardando} onClick={salir}>
+            Salir de la lista
+          </Button>
+        </div>
+      ) : campana ? (
+        <div role="status" className="flex flex-col gap-1.5 rounded-3xl bg-stage p-5 sm:p-7">
+          <p className="text-[17px] font-semibold">
+            {campana.nombre}
+            {quedan !== null ? <span className="font-normal text-muted-foreground"> · {quedan === 1 ? "último día" : `quedan ${quedan} días`}</span> : null}
+          </p>
+          <p className="max-w-[62ch] text-[15px] leading-relaxed text-foreground/80">
+            Mientras dura, el plan Gratis incluye {campana.arbolesGratis} árboles.
+            {listaAbierta
+              ? ` Los planes pagados abren pronto: anótate en la lista fundador y tendrás ${textoDescuento(campana.descuentoPct, campana.descuentoMeses)}. No se te cobra nada ahora.`
+              : ""}
+          </p>
+        </div>
+      ) : !PAGOS_HABILITADOS ? (
         <div role="status" className="flex flex-col gap-1.5 rounded-3xl border border-primary/30 bg-primary/5 p-5 sm:p-7">
           <p className="flex items-center gap-2 text-sm font-semibold text-primary">
             <Clock className="size-4" aria-hidden /> Muy pronto
           </p>
           <p className="max-w-[62ch] text-[15px] leading-relaxed">
-            Estamos terminando de habilitar los pagos. Los planes Huertero, Cosecha y Full se podrán contratar muy
-            pronto; mientras tanto, {conSesion ? "usa" : "crea tu cuenta gratis y usa"} todo lo del plan Gratis.
+            Estamos terminando de habilitar los pagos. Los planes {dePago.map((p) => p.nombre).join(", ").replace(/, ([^,]*)$/, " y $1")} se podrán
+            contratar muy pronto; mientras tanto, {conSesion ? "usa" : "crea tu cuenta gratis y usa"} todo lo del plan Gratis.
           </p>
         </div>
       ) : null}
@@ -128,99 +209,97 @@ export function PricingView({ planActual }: { planActual: PlanAcceso | null }) {
       </div>
       ) : null}
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Card className={`flex flex-col rounded-3xl py-6 [--card-spacing:--spacing(6)] ${enGratis ? "ring-2 ring-primary" : "ring-border"}`}>
-          <CardHeader>
-            <div className="flex items-center justify-between">
-              <CardTitle>Gratis</CardTitle>
-              {enGratis ? <Badge>Estás aquí</Badge> : <Badge variant="secondary">Para empezar</Badge>}
-            </div>
-            <CardDescription>Prueba el huerto sin pagar nada.</CardDescription>
-            <div className="mt-3">
-              <span className="font-heading text-4xl font-bold tracking-tight tabular-nums">$0</span>
-              <span className="text-muted-foreground">/para siempre</span>
-            </div>
-          </CardHeader>
-          <CardContent className="flex-1">
-            <ul className="space-y-2.5 text-[14px]">
-              {[
-                "1 árbol y 1 huerto",
-                "Calendario y tareas",
-                "Registro de cosechas",
-                "Fichas técnicas completas",
-                "Calculadoras y diagnóstico",
-                "Con anuncios patrocinados",
-              ].map((f) => (
-                <li key={f} className="flex gap-2.5">
-                  <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
-                  <span>{f}</span>
-                </li>
-              ))}
-            </ul>
-            <ul className="mt-4 space-y-2 border-t pt-4 text-sm text-muted-foreground">
-              {["Sin logros", "Sin analítica de producción"].map((f) => (
-                <li key={f} className="flex gap-2.5">
-                  <Minus className="mt-0.5 size-4 shrink-0" aria-hidden />
-                  <span>{f}</span>
-                </li>
-              ))}
-            </ul>
-          </CardContent>
-          <CardFooter className="border-0 bg-transparent pt-2">
-            {!conSesion ? (
-              <Button
-                variant="outline"
-                className="w-full"
-                render={<Link href="/registro?next=/huerto" />}
-              >
-                Crear cuenta gratis
-              </Button>
-            ) : (
-              <Button variant="outline" className="w-full" disabled>
-                {enGratis ? "Tu plan actual" : "Incluido en tu plan"}
-              </Button>
-            )}
-          </CardFooter>
-        </Card>
+      {planes.length === 0 ? (
+        <p className="rounded-2xl border border-dashed px-4 py-6 text-[15px] text-muted-foreground">
+          No pudimos cargar los planes. Revisa tu conexión y vuelve a entrar en unos minutos.
+        </p>
+      ) : null}
 
-        {PLANS.map((plan) => {
-          const price = interval === "yearly" ? plan.yearly : plan.monthly;
-          const active = selectedTier === plan.tier;
-          const esElActual = planActual === plan.tier;
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {planes.map((plan) => {
+          const price = precioDe(plan, interval);
+          const active = selectedTier === plan.clave;
+          const esElActual = planActual === plan.clave;
+          const esSuInteres = fundador?.planInteres === plan.clave;
+          const descuento = fundador ?? (listaAbierta && campana ? { descuentoPct: campana.descuentoPct, descuentoMeses: campana.descuentoMeses } : null);
+          const menos = [
+            plan.logrosLibres !== null ? `Solo los ${plan.logrosLibres} primeros logros` : null,
+            plan.dePago || plan.analitica ? null : "Sin analítica de cosechas",
+            plan.anuncios ? "Con anuncios en Explorar" : null,
+          ].filter((x): x is string => x !== null);
           return (
             <Card
-              key={plan.tier}
+              key={plan.clave}
               className={`flex flex-col rounded-3xl py-6 [--card-spacing:--spacing(6)] ${active || esElActual ? "ring-2 ring-primary" : "ring-border"}`}
             >
               <CardHeader>
-                <div className="flex items-center justify-between">
-                  <CardTitle>{plan.name}</CardTitle>
+                <div className="flex items-center justify-between gap-2">
+                  <CardTitle>{plan.nombre}</CardTitle>
                   {esElActual ? (
                     <Badge>Estás aquí</Badge>
-                  ) : !PAGOS_HABILITADOS ? (
+                  ) : esSuInteres ? (
+                    <Badge variant="secondary">En tu lista</Badge>
+                  ) : plan.dePago && !PAGOS_HABILITADOS ? (
                     <Badge variant="secondary">Muy pronto</Badge>
-                  ) : plan.tier === "full" ? (
-                    <Badge>Equipo</Badge>
                   ) : null}
                 </div>
-                <CardDescription>{plan.tagline}</CardDescription>
+                <CardDescription>{plan.paraQuien}</CardDescription>
                 <div className="mt-3">
-                  <span className="font-heading text-4xl font-bold tracking-tight tabular-nums">{formatCLP(price)}</span>
-                  <span className="text-muted-foreground">/{interval === "yearly" ? "año" : "mes"}</span>
+                  <span className="font-heading text-4xl font-bold tracking-tight tabular-nums">{formatoCLP(price)}</span>
+                  <span className="text-muted-foreground">{plan.dePago ? `/${interval === "yearly" ? "año" : "mes"}` : "/para siempre"}</span>
                 </div>
+                {plan.dePago && descuento ? (
+                  <p className="mt-1 text-[13px] text-muted-foreground">
+                    Fundador: <span className="font-semibold text-foreground tabular-nums">{formatoCLP(precioFundador(price, descuento.descuentoPct))}</span>
+                    {interval === "yearly" ? " el primer año" : ` al mes durante ${descuento.descuentoMeses} meses`}
+                  </p>
+                ) : null}
               </CardHeader>
               <CardContent className="flex-1">
                 <ul className="space-y-2.5 text-[14px]">
-                  {plan.features.map((f) => (
+                  {[...cuposDe(plan, campana), ...plan.incluye].map((f) => (
                     <li key={f} className="flex gap-2.5">
                       <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
                       <span>{f}</span>
                     </li>
                   ))}
                 </ul>
+                {plan.proximamente.length > 0 ? (
+                  <div className="mt-4 border-t pt-4">
+                    <p className="text-[13px] font-semibold text-muted-foreground">Próximamente</p>
+                    <ul className="mt-2 space-y-2 text-sm text-muted-foreground">
+                      {plan.proximamente.map((f) => (
+                        <li key={f} className="flex gap-2.5">
+                          <Clock className="mt-0.5 size-4 shrink-0" aria-hidden />
+                          <span>{f}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
+                {menos.length > 0 ? (
+                  <ul className="mt-4 space-y-2 border-t pt-4 text-sm text-muted-foreground">
+                    {menos.map((f) => (
+                      <li key={f} className="flex gap-2.5">
+                        <Minus className="mt-0.5 size-4 shrink-0" aria-hidden />
+                        <span>{f}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
               </CardContent>
               <CardFooter className="flex-col gap-3 border-0 bg-transparent pt-2">
-                {esElActual ? (
+                {!plan.dePago ? (
+                  !conSesion ? (
+                    <Button variant="outline" className="w-full" render={<Link href="/registro?next=/huerto" />}>
+                      Crear cuenta gratis
+                    </Button>
+                  ) : (
+                    <Button variant="outline" className="w-full" disabled>
+                      {esElActual ? "Tu plan actual" : "Incluido en tu plan"}
+                    </Button>
+                  )
+                ) : esElActual ? (
                   <Button className="w-full" variant="outline" disabled>
                     Tu plan actual
                   </Button>
@@ -229,9 +308,33 @@ export function PricingView({ planActual }: { planActual: PlanAcceso | null }) {
                     Incluido en tu cuenta de administrador
                   </Button>
                 ) : !PAGOS_HABILITADOS ? (
-                  <Button className="w-full" variant="secondary" disabled>
-                    Muy pronto
-                  </Button>
+                  esSuInteres ? (
+                    <Button className="w-full" variant="outline" disabled>
+                      Te avisaremos
+                    </Button>
+                  ) : !listaAbierta && !fundador ? (
+                    <Button className="w-full" variant="secondary" disabled>
+                      Muy pronto
+                    </Button>
+                  ) : !conSesion ? (
+                    <Button className="w-full" variant="outline" render={<Link href="/registro?next=/pricing" />}>
+                      Crear cuenta y anotarme
+                    </Button>
+                  ) : fundador ? (
+                    listaAbierta ? (
+                      <Button className="w-full" variant="outline" disabled={guardando} onClick={() => anotar(plan)}>
+                        Prefiero este plan
+                      </Button>
+                    ) : (
+                      <Button className="w-full" variant="secondary" disabled>
+                        Muy pronto
+                      </Button>
+                    )
+                  ) : (
+                    <Button className="w-full" variant="outline" onClick={() => setPlanFundador(plan)}>
+                      Avísame cuando abra
+                    </Button>
+                  )
                 ) : (
                 <>
                 <Button
@@ -239,8 +342,8 @@ export function PricingView({ planActual }: { planActual: PlanAcceso | null }) {
                   disabled={submitting || !terminosAceptados}
                   title={terminosAceptados ? undefined : "Acepta los Términos y Condiciones para continuar"}
                   onClick={() => {
-                    setSelectedTier(plan.tier);
-                    subscribe(plan.tier);
+                    setSelectedTier(plan.clave);
+                    subscribe(plan.clave);
                   }}
                 >
                   {submitting && active
@@ -262,6 +365,46 @@ export function PricingView({ planActual }: { planActual: PlanAcceso | null }) {
           );
         })}
       </div>
+
+      <p className="max-w-[70ch] text-[13px] leading-relaxed text-muted-foreground">
+        Precios en pesos chilenos, con IVA incluido. «Próximamente» son funciones anunciadas que todavía no están disponibles.
+        {listaAbierta && campana
+          ? ` El precio fundador es para quienes se anoten mientras dure la campaña y se aplica a los primeros ${campana.descuentoMeses} meses de suscripción.`
+          : ""}
+      </p>
+
+      <Dialog
+        open={planFundador !== null}
+        onOpenChange={(abrir) => {
+          if (!abrir) {
+            setPlanFundador(null);
+            setAceptaAviso(false);
+          }
+        }}
+      >
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="text-lg leading-tight">Anotarme para el plan {planFundador?.nombre}</DialogTitle>
+            <DialogDescription className="pt-1 text-[15px] leading-relaxed text-foreground/80">
+              Te escribimos al correo de tu cuenta cuando abran los planes pagados
+              {campana ? `, con ${textoDescuento(campana.descuentoPct, campana.descuentoMeses)}` : ""}. No se te cobra nada ahora y puedes salir de la lista
+              cuando quieras.
+            </DialogDescription>
+          </DialogHeader>
+          <label className="flex min-h-11 items-start gap-3 text-sm">
+            <input type="checkbox" checked={aceptaAviso} onChange={(e) => setAceptaAviso(e.target.checked)} className="mt-0.5 size-4 shrink-0" />
+            <span>Acepto que AgroFrutal me escriba por correo para avisarme de la apertura de los planes.</span>
+          </label>
+          <DialogFooter>
+            <Button variant="outline" className="min-h-11" onClick={() => setPlanFundador(null)}>
+              Ahora no
+            </Button>
+            <Button className="min-h-11" disabled={!aceptaAviso || guardando} onClick={() => planFundador && anotar(planFundador)}>
+              Anotarme
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       {/* Ayuda de sandbox: solo en desarrollo local. En producción (y en los
           previews de Vercel) no se renderiza: expone datos de prueba. */}

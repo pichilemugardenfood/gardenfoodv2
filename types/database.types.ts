@@ -93,6 +93,7 @@ export type Database = {
           modulo_id: string
           nivel_id: string
           orden: number
+          libre: boolean
           semana: number | null
           tipo: string
           titulo: string
@@ -102,6 +103,7 @@ export type Database = {
           modulo_id: string
           nivel_id: string
           orden: number
+          libre?: boolean
           semana?: number | null
           tipo: string
           titulo: string
@@ -110,6 +112,7 @@ export type Database = {
           modulo_id?: string
           nivel_id?: string
           orden?: number
+          libre?: boolean
           semana?: number | null
           tipo?: string
           titulo?: string
@@ -378,6 +381,7 @@ export type Database = {
       }
       dim_especies: {
         Row: {
+          dificultad: string
           alias_riego: string
           copa_ref_m: number | null
           especie: string | null
@@ -390,6 +394,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          dificultad?: string
           alias_riego: string
           copa_ref_m?: number | null
           especie?: string | null
@@ -401,6 +406,7 @@ export type Database = {
           riego_mantencion_l?: number | null
         }
         Update: {
+          dificultad?: string
           alias_riego?: string
           copa_ref_m?: number | null
           especie?: string | null
@@ -1876,6 +1882,55 @@ export type Database = {
         }
         Relationships: []
       }
+      gf_campanas: {
+        Row: {
+          activa: boolean
+          arboles_gratis: number
+          campana_id: string
+          clave: string
+          created_at: string
+          descuento_meses: number
+          descuento_pct: number
+          desde: string | null
+          especies_todas: boolean
+          hasta: string | null
+          nombre: string
+          updated_at: string
+          yema_completo: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          activa?: boolean
+          arboles_gratis: number
+          campana_id?: string
+          clave: string
+          created_at?: string
+          descuento_meses: number
+          descuento_pct: number
+          desde?: string | null
+          especies_todas?: boolean
+          hasta?: string | null
+          nombre: string
+          updated_at?: string
+          yema_completo?: boolean
+        }
+        Update: {
+          activa?: boolean
+          arboles_gratis?: number
+          campana_id?: string
+          clave?: string
+          created_at?: string
+          descuento_meses?: number
+          descuento_pct?: number
+          desde?: string | null
+          especies_todas?: boolean
+          hasta?: string | null
+          nombre?: string
+          updated_at?: string
+          yema_completo?: boolean
+        }
+        Relationships: []
+      }
       gf_huertos: {
         Row: {
           comuna: string | null
@@ -1917,6 +1972,116 @@ export type Database = {
             referencedColumns: ["comuna"]
           },
         ]
+      }
+      gf_lista_fundador: {
+        Row: {
+          acepta_aviso: boolean
+          campana_id: string
+          created_at: string
+          descuento_meses: number
+          descuento_pct: number
+          plan_interes: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          acepta_aviso: boolean
+          campana_id?: string
+          created_at?: string
+          descuento_meses?: number
+          descuento_pct?: number
+          plan_interes: string
+          user_id: string
+        }
+        Update: {
+          acepta_aviso?: boolean
+          campana_id?: string
+          created_at?: string
+          descuento_meses?: number
+          descuento_pct?: number
+          plan_interes?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gf_lista_fundador_campana_id_fkey"
+            columns: ["campana_id"]
+            isOneToOne: false
+            referencedRelation: "gf_campanas"
+            referencedColumns: ["campana_id"]
+          },
+          {
+            foreignKeyName: "gf_lista_fundador_plan_interes_fkey"
+            columns: ["plan_interes"]
+            isOneToOne: false
+            referencedRelation: "gf_planes"
+            referencedColumns: ["clave"]
+          },
+        ]
+      }
+      gf_planes: {
+        Row: {
+          analitica: boolean
+          anuncios: boolean
+          clave: string
+          de_pago: boolean
+          dias_calendario: number | null
+          especies: string
+          incluye: string[]
+          limite_arboles: number | null
+          limite_huertos: number | null
+          logros_libres: number | null
+          nombre: string
+          orden: number
+          para_quien: string
+          precio_anual: number
+          precio_mensual: number
+          proximamente: string[]
+          publico: boolean
+          yema_completo: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          analitica: boolean
+          anuncios: boolean
+          clave: string
+          de_pago: boolean
+          dias_calendario?: number | null
+          especies: string
+          incluye?: string[]
+          limite_arboles?: number | null
+          limite_huertos?: number | null
+          logros_libres?: number | null
+          nombre: string
+          orden: number
+          para_quien: string
+          precio_anual: number
+          precio_mensual: number
+          proximamente?: string[]
+          publico?: boolean
+          yema_completo: boolean
+        }
+        Update: {
+          analitica?: boolean
+          anuncios?: boolean
+          clave?: string
+          de_pago?: boolean
+          dias_calendario?: number | null
+          especies?: string
+          incluye?: string[]
+          limite_arboles?: number | null
+          limite_huertos?: number | null
+          logros_libres?: number | null
+          nombre?: string
+          orden?: number
+          para_quien?: string
+          precio_anual?: number
+          precio_mensual?: number
+          proximamente?: string[]
+          publico?: boolean
+          yema_completo?: boolean
+        }
+        Relationships: []
       }
       gf_registro: {
         Row: {
@@ -2402,6 +2567,25 @@ export type Database = {
           tarjetas: number | null
           tipo: string | null
           titulo: string | null
+          libre: boolean | null
+        }
+        Relationships: []
+      }
+      v_campana_vigente: {
+        Row: {
+          activa: boolean | null
+          arboles_gratis: number | null
+          campana_id: string | null
+          clave: string | null
+          created_at: string | null
+          descuento_meses: number | null
+          descuento_pct: number | null
+          desde: string | null
+          especies_todas: boolean | null
+          hasta: string | null
+          nombre: string | null
+          updated_at: string | null
+          yema_completo: boolean | null
         }
         Relationships: []
       }
@@ -2466,6 +2650,21 @@ export type Database = {
       admin_overview_metrics: {
         Args: Record<PropertyKey, never>
         Returns: Json
+      }
+      gf_mi_acceso: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          plan: string
+          limite_arboles: number | null
+          limite_huertos: number | null
+          especies: string
+          dias_calendario: number | null
+          logros_libres: number | null
+          analitica: boolean
+          anuncios: boolean
+          yema_completo: boolean
+          campana_id: string | null
+        }[]
       }
       gf_reparar_mojibake: { Args: { t: string }; Returns: string }
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }

@@ -21,6 +21,8 @@ import { createClient } from "@/lib/supabase/server";
 import { hoyLocal } from "@/lib/climate/alertas";
 import { climaDePerfil } from "@/lib/climate/pronostico";
 import { Bienvenida } from "@/components/huerto/Bienvenida";
+import { EstadoDelPlan } from "@/components/planes/EstadoDelPlan";
+import { leerAcceso, leerCampanaVigente, leerFundador } from "@/lib/planes/lectura";
 
 /**
  * Fecha de hoy para consultar las tareas del día.
@@ -42,12 +44,15 @@ export default async function HuertoPage() {
   } = await supabase.auth.getUser();
   if (!user) return null;
 
-  const [tareas, perfil, arboles, huertos, sponsorships] = await Promise.all([
+  const [tareas, perfil, arboles, huertos, sponsorships, acceso, campana, fundador] = await Promise.all([
     getTareasDelDia(user.id, hoyISO()),
     getPerfil(user.id),
     getArboles(user.id),
     getHuertos(user.id),
     getActiveSponsorships("huerto", user.id),
+    leerAcceso(supabase),
+    leerCampanaVigente(),
+    leerFundador(supabase, user.id),
   ]);
 
   // Sin comuna no hay zona: getZonaDeComuna caería en la zona neutra (Santiago
@@ -103,6 +108,7 @@ export default async function HuertoPage() {
           ocultaInicial={!!perfil.bienvenidaOcultaAt}
         />
       ) : null}
+      <EstadoDelPlan acceso={acceso} arboles={arboles.length} campana={campana} fundador={fundador} />
       {/* Header + stats — zona se lee una sola vez arriba. Va después del lienzo
           porque el saludo no compite con el mapa: es contexto, no la acción. */}
       <div className="flex flex-col gap-4">

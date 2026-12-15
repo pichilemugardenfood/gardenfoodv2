@@ -24,6 +24,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { NOMBRE_PLAN } from "@/lib/planes/logica";
 import { fijarBienvenidaOculta } from "@/lib/huerto/actions";
 import { cn } from "@/lib/utils";
 
@@ -61,7 +62,7 @@ interface BienvenidaProps {
   nombre: string | null;
   comuna: string | null;
   zona: string | null;
-  /** «gratuito», «huertero», «cosecha», «full» o «admin». */
+  /** «gratuito», «basico», «intermedio», «full» o «admin». */
   plan: string;
   /** true si ya marcó «No volver a mostrar». */
   ocultaInicial: boolean;
@@ -210,14 +211,6 @@ export function Bienvenida({ nombre, comuna, zona, plan, ocultaInicial }: Bienve
   );
 }
 
-const NOMBRE_PLAN: Record<string, string> = {
-  gratuito: "Gratis",
-  huertero: "Huertero",
-  cosecha: "Cosecha",
-  full: "Full",
-  admin: "Administrador",
-};
-
 function armarPasos({
   nombre,
   comuna,
@@ -229,9 +222,9 @@ function armarPasos({
     ? `Todo lo que ves está calculado para ${comuna}${zona ? ` (${zona})` : ""}: qué plantar, cuándo regar y qué heladas vienen.`
     : "Todo lo que ves se calcula según tu comuna: qué plantar, cuándo regar y qué heladas vienen. Elígela en Perfil para empezar.";
   const limites =
-    plan === "gratuito"
-      ? "Tu plan Gratis incluye 1 árbol y 1 huerto. Si necesitas más, revisa Planes."
-      : `Tu plan ${NOMBRE_PLAN[plan] ?? plan} no tiene límite de árboles ni huertos.`;
+    plan === "gratuito" || plan === "basico"
+      ? `Tu plan ${NOMBRE_PLAN[plan]} tiene un cupo de árboles y huertos; lo ves arriba del mapa. Si necesitas más, revisa Planes.`
+      : `Tu plan ${NOMBRE_PLAN[plan] ?? plan} no tiene límite de árboles.`;
 
   return [
     {

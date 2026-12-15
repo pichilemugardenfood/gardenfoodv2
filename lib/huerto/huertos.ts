@@ -4,7 +4,6 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { especieDelCatalogo } from "@/lib/agronomy/especieValida";
 import { createClient } from "@/lib/supabase/server";
-import { getPlanDe } from "@/lib/huerto/actions";
 import {
   parseTerrenoFeature,
   terrenoAreaM2,
@@ -15,7 +14,7 @@ import {
 import { rechazoPorZona } from "@/lib/huerto/aptitud-servidor";
 import { evaluarEspecieEnZona } from "@/lib/agronomy/aptitud";
 import { comunasCercanas } from "@/lib/agronomy/centroides";
-import { FREE_LIMITS, puedeAgregarArbol, puedeAgregarHuerto } from "@/lib/payments/plans";
+import { rechazoDeLaBase, rechazoPorPlan, type MotivoCupo } from "@/lib/planes/cupos";
 import type { HuertoUpdate } from "@/lib/supabase/tipos";
 import {
   PLANO_MAX_ARBOLES,
@@ -98,18 +97,8 @@ export async function crearHuerto(input: {
     return { ok: false, error: "El polígono dibujado no es un terreno válido." };
   }
 
-  const plan = await getPlanDe(supabase, user.id);
-  const { count } = await supabase
-    .from("gf_huertos")
-    .select("id", { count: "exact", head: true })
-    .eq("user_id", user.id);
-  if (!puedeAgregarHuerto(count ?? 0, plan)) {
-    return {
-      ok: false,
-      error: `Llegaste al límite de ${FREE_LIMITS.huertos} huerto del plan gratuito. Pásate a Huertero para delimitar todos tus huertos.`,
-      limite: true,
-    };
-  }
+  const fueraDePlan = await rechazoPorPlan(supabase, user.id, { tabla: "gf_huertos" });
+  if (fueraDePlan) return { ok: false, error: fueraDePlan.error, limite: true };
 
   const nombreParsed = NOMBRE_HUERTO.safeParse(input.nombre ?? "");
   const nombre =
@@ -383,12 +372,8 @@ export async function sincronizarPlanoHuerto(
       p_anteriores: aReemplazar.map(({ id, updated_at }) => ({ id, updated_at })),
       p_nuevos: aInsertar,
     });
-    if (error?.code === "GF001") {
-      return {
-        ok: false,
-        error: `El plan gratuito admite ${FREE_LIMITS.arboles} árbol individual. Pásate a Huertero para sincronizar más árboles.`,
-      };
-    }
+    const cupo = await rechazoDeLaBase(supabase, error, "gf_arboles");
+    if (cupo) return { ok: false, error: cupo.error };
     if (error) {
       return { ok: false, error: "No se pudo completar la matriz. Tu inventario sigue intacto." };
     }
@@ -420,7 +405,7 @@ export type ArbolEnMapaResult =
         posY: number;
       };
     }
-  | { ok: false; error: string; limite?: true };
+  | { ok: false; error: string; limite?: true; motivo?: MotivoCupo };
 
 export async function agregarArbolEnMapa(
   input: z.input<typeof MARCAR_ARBOL>,
@@ -458,18 +443,8 @@ export async function agregarArbolEnMapa(
   });
   if (noApta) return { ok: false, error: noApta };
 
-  const plan = await getPlanDe(supabase, user.id);
-  const { count } = await supabase
-    .from("gf_arboles")
-    .select("id", { count: "exact", head: true })
-    .eq("user_id", user.id);
-  if (!puedeAgregarArbol(count ?? 0, plan)) {
-    return {
-      ok: false,
-      error: `Llegaste al límite de ${FREE_LIMITS.arboles} árbol del plan gratuito. Pásate a Huertero para agregar todos los árboles que ves.`,
-      limite: true,
-    };
-  }
+  const fueraDePlan = await rechazoPorPlan(supabase, user.id, { tabla: "gf_arboles", especie });
+  if (fueraDePlan) return { ok: false, error: fueraDePlan.error, limite: true, motivo: fueraDePlan.motivo };
 
   const pos = posDesdeLatLng(punto, feature.geometry.coordinates);
   const { data, error } = await supabase
@@ -485,7 +460,10 @@ export async function agregarArbolEnMapa(
     .select("id")
     .single();
 
-  if (error || !data) return { ok: false, error: "No se pudo agregar el árbol." };
+  if (error || !data) {
+    const cupo = await rechazoDeLaBase(supabase, error, "gf_arboles", especie);
+    return cupo ? { ok: false, error: cupo.error, limite: true, motivo: cupo.motivo } : { ok: false, error: "No se pudo agregar el árbol." };
+  }
 
   revalidatePath("/huerto");
   return {

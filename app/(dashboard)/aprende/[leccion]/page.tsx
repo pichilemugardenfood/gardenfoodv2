@@ -6,7 +6,9 @@ import { ReproductorLeccion } from "@/components/aprende/ReproductorLeccion";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/button";
 import { leerIndice, leerLeccion, leerProgreso } from "@/lib/aprende/lectura";
-import { idDeSlug, leccionesEnOrden, siguienteLeccion } from "@/lib/aprende/logica";
+import { UpsellCard } from "@/components/cosechas/UpsellCard";
+import { idDeSlug, indiceAbierto, leccionAbierta, leccionesEnOrden, siguienteLeccion } from "@/lib/aprende/logica";
+import { leerAcceso } from "@/lib/planes/lectura";
 import type { Leccion } from "@/lib/aprende/tipos";
 import { createClient } from "@/lib/supabase/server";
 
@@ -38,7 +40,12 @@ export default async function LeccionPage({ params }: Props) {
   } = await supabase.auth.getUser();
   if (!user) return null;
 
-  const [leccion, indice, progreso] = await Promise.all([cargar((await params).leccion), leerIndice(), leerProgreso(user.id)]);
+  const [leccion, indiceEntero, progreso, acceso] = await Promise.all([
+    cargar((await params).leccion),
+    leerIndice(),
+    leerProgreso(user.id),
+    leerAcceso(supabase),
+  ]);
   if (!leccion) notFound();
   if (leccion === "error") {
     return (
@@ -50,6 +57,20 @@ export default async function LeccionPage({ params }: Props) {
       </div>
     );
   }
+
+  // Lección de un módulo que el plan no abre: no se entrega el contenido.
+  if (!leccionAbierta(indiceEntero, leccion.id, acceso.yemaCompleto)) {
+    return (
+      <div className="flex flex-col gap-5">
+        <PageHeader titulo={leccion.titulo} descripcion="Esta lección es parte de Yema completo." />
+        <UpsellCard titulo="Yema completo" descripcion="Los 3 niveles y todas sus lecciones se abren con el plan Full." />
+        <Button variant="outline" className="self-start" render={<Link href="/aprende" />}>
+          Volver a Yema
+        </Button>
+      </div>
+    );
+  }
+  const indice = indiceAbierto(indiceEntero, acceso.yemaCompleto);
 
   const aqui = leccionesEnOrden(indice).find((u) => u.leccion.id === leccion.id);
   // La que sigue una vez terminada esta: la próxima sin hacer en el plan.

@@ -1,0 +1,65 @@
+/** Planes de AgroFrutal. La definición vive en la base (`gf_planes`). */
+export type ClavePlan = "gratuito" | "basico" | "intermedio" | "full" | "admin";
+export type PlanDePago = "basico" | "intermedio" | "full";
+export type Periodo = "monthly" | "yearly";
+
+/** Una fila de `gf_planes`. Un límite en null es «sin límite». */
+export interface Plan {
+  clave: ClavePlan;
+  orden: number;
+  nombre: string;
+  paraQuien: string;
+  dePago: boolean;
+  precioMensual: number;
+  precioAnual: number;
+  limiteArboles: number | null;
+  limiteHuertos: number | null;
+  especies: "faciles" | "todas";
+  diasCalendario: number | null;
+  logrosLibres: number | null;
+  analitica: boolean;
+  anuncios: boolean;
+  yemaCompleto: boolean;
+  incluye: string[];
+  proximamente: string[];
+}
+
+/** La campaña que rige hoy (`v_campana_vigente`). */
+export interface Campana {
+  id: string;
+  nombre: string;
+  desde: string;
+  /** Último día; null si dura hasta que se apague a mano. */
+  hasta: string | null;
+  arbolesGratis: number;
+  especiesTodas: boolean;
+  yemaCompleto: boolean;
+  descuentoPct: number;
+  descuentoMeses: number;
+}
+
+/**
+ * Lo que una persona puede hacer hoy: su plan con la campaña vigente ya
+ * aplicada. Lo calcula la base (`gf_mi_acceso`), que es la misma regla que usan
+ * los triggers de cupo.
+ */
+export interface Acceso {
+  plan: ClavePlan;
+  limiteArboles: number | null;
+  limiteHuertos: number | null;
+  especies: "faciles" | "todas";
+  diasCalendario: number | null;
+  logrosLibres: number | null;
+  analitica: boolean;
+  anuncios: boolean;
+  yemaCompleto: boolean;
+  /** La campaña que le está subiendo el cupo, si hay. */
+  campanaId: string | null;
+}
+
+/** Quien está en la lista fundador y lo que se le prometió. */
+export interface Fundador {
+  planInteres: PlanDePago;
+  descuentoPct: number;
+  descuentoMeses: number;
+}

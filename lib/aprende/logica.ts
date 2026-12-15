@@ -94,3 +94,28 @@ export function leccionesDeEspecies(indice: Indice, especies: string[], progreso
 
 /** «Semana 3» o «Para profundizar». */
 export const etiquetaModulo = (m: Pick<Modulo, "tipo" | "semana">) => (m.tipo === "semana" ? `Semana ${m.semana}` : "Para profundizar");
+
+/** Un módulo está abierto si es libre o si el plan trae Yema completo. */
+export const moduloAbierto = (modulo: Pick<Modulo, "libre">, yemaCompleto: boolean) => yemaCompleto || modulo.libre;
+
+/** El índice solo con lo que el plan deja abrir (niveles sin módulos abiertos se omiten). */
+export function indiceAbierto(indice: Indice, yemaCompleto: boolean): Indice {
+  if (yemaCompleto) return indice;
+  return indice
+    .map((n) => ({ ...n, modulos: n.modulos.filter((m) => m.libre) }))
+    .filter((n) => n.modulos.length > 0);
+}
+
+/** Lecciones que quedan fuera del plan, por nivel (solo los niveles con algo cerrado). */
+export function leccionesCerradas(indice: Indice, yemaCompleto: boolean): { nivel: string; lecciones: number }[] {
+  if (yemaCompleto) return [];
+  return indice
+    .map((n) => ({ nivel: n.nombre, lecciones: n.modulos.filter((m) => !m.libre).reduce((s, m) => s + m.lecciones.length, 0) }))
+    .filter((x) => x.lecciones > 0);
+}
+
+/** Si el plan deja abrir esa lección. Una lección que no está en el índice se trata como cerrada. */
+export function leccionAbierta(indice: Indice, leccionId: string, yemaCompleto: boolean): boolean {
+  for (const n of indice) for (const m of n.modulos) if (m.lecciones.some((l) => l.id === leccionId)) return moduloAbierto(m, yemaCompleto);
+  return false;
+}

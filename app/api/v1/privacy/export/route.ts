@@ -16,7 +16,7 @@ export async function GET() {
   }
 
   const uid = user.id;
-  const [perfiles, huertos, tareas, arboles, subscriptions, consents, registro, sugerenciasVistas, lecciones] =
+  const [perfiles, huertos, tareas, arboles, subscriptions, consents, registro, sugerenciasVistas, lecciones, listaFundador] =
     await Promise.all([
       supabase.from("perfiles").select("*").eq("id", uid),
       supabase.from("gf_huertos").select("*").eq("user_id", uid),
@@ -27,6 +27,7 @@ export async function GET() {
       supabase.from("gf_registro").select("*").eq("user_id", uid),
       supabase.from("gf_sugerencias_vistas").select("*").eq("user_id", uid),
       supabase.from("gf_aprende_progreso").select("*").eq("user_id", uid),
+      supabase.from("gf_lista_fundador").select("*").eq("user_id", uid),
     ]);
 
   // RLS no permite SELECT propio de eventos (solo service-role) → admin client.
@@ -56,9 +57,10 @@ export async function GET() {
       registroCosechas: registro.data ?? [],
       sugerenciasVistas: sugerenciasVistas.data ?? [],
       leccionesHechas: lecciones.data ?? [],
+      listaFundador: listaFundador.data ?? [],
       eventosTelemetria: eventos,
     },
-    errores: [perfiles.error, huertos.error, tareas.error, arboles.error, subscriptions.error, consents.error, registro.error, sugerenciasVistas.error, lecciones.error]
+    errores: [perfiles.error, huertos.error, tareas.error, arboles.error, subscriptions.error, consents.error, registro.error, sugerenciasVistas.error, lecciones.error, listaFundador.error]
       .filter(Boolean)
       .map((e) => (e as { message: string }).message),
   };

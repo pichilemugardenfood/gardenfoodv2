@@ -15,7 +15,7 @@ import { leerBitacora } from "@/lib/bitacora/lectura";
 import { primerDia } from "@/lib/bitacora/logica";
 import { hoyLocal } from "@/lib/climate/alertas";
 import { getRegistros } from "@/lib/cosechas/data";
-import { isPaidTier } from "@/lib/payments/plans";
+import { leerAcceso } from "@/lib/planes/lectura";
 import { createClient } from "@/lib/supabase/server";
 
 /**
@@ -37,16 +37,13 @@ export default async function CosechasPage({ searchParams }: { searchParams: Pro
   const pedido = (await searchParams).mes;
   const mes = typeof pedido === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(pedido) && pedido <= hoy.slice(0, 7) ? pedido : hoy.slice(0, 7);
 
-  const [actividades, registros, perfil] = await Promise.all([
+  const [actividades, registros, acceso] = await Promise.all([
     leerBitacora(supabase, user.id, primerDia(mes)),
     getRegistros(user.id),
-    supabase.from("perfiles").select("plan").eq("id", user.id).maybeSingle(),
+    leerAcceso(supabase),
   ]);
 
-  const plan = perfil.data?.plan ?? "gratuito";
-  const esAdmin = plan === "admin";
-  const puedeAnalitica = plan === "cosecha" || plan === "full" || esAdmin;
-  const puedeLogros = isPaidTier(plan) || esAdmin;
+  const puedeAnalitica = acceso.analitica;
   const especies = ESPECIES.map((e) => e.dbKey);
   const nombres = Object.fromEntries(
     [...new Set((actividades ?? []).map((a) => a.especie).filter((e): e is string => !!e))].map((e) => [e, getEspeciePorDbKey(e)?.nombre ?? e]),
@@ -63,7 +60,7 @@ export default async function CosechasPage({ searchParams }: { searchParams: Pro
 
       <h2 className="mt-3 border-t border-border pt-6 font-heading text-lg font-semibold">Cosechas</h2>
 
-      <Estadisticas registros={registros} conLogros={puedeLogros} />
+      <Estadisticas registros={registros} logrosLibres={acceso.logrosLibres} />
 
       <div className="grid gap-4 lg:grid-cols-12">
         <Card className="lg:col-span-5">
@@ -97,7 +94,7 @@ export default async function CosechasPage({ searchParams }: { searchParams: Pro
       ) : (
         <UpsellCard
           titulo="Analítica de producción"
-          descripcion="Kg por especie, comparativas de temporadas y exportación de registros. Disponible en los planes Cosecha y Full."
+          descripcion="Kilos por especie y por temporada. Disponible desde el plan Intermedio."
         />
       )}
     </div>

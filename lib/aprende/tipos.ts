@@ -26,6 +26,8 @@ export interface Modulo {
   tipo: "semana" | "profundizar";
   /** Número de semana; null en «Para profundizar». */
   semana: number | null;
+  /** Abierto a todos los planes; el resto es del plan con Yema completo. */
+  libre: boolean;
   lecciones: LeccionResumen[];
 }
 

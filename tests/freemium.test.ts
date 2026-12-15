@@ -1,46 +1,7 @@
 import { describe, expect, it } from "vitest";
-import {
-  FREE_LIMITS,
-  REGIONES_EXPLORACION_LIBRE,
-  esRegionExploracionLibre,
-  limitesDe,
-  puedeAgregarArbol,
-  puedeAgregarHuerto,
-  puedeExplorarRegion,
-} from "@/lib/payments/plans";
+import { REGIONES_EXPLORACION_LIBRE, esRegionExploracionLibre, puedeExplorarRegion } from "@/lib/payments/plans";
 import { esMuestraGratuis } from "@/lib/agronomy";
 import { esRutaProtegida } from "@/proxy";
-
-describe("límites del tier gratuito", () => {
-  it("define 1 árbol y 1 huerto", () => {
-    expect(FREE_LIMITS).toEqual({ arboles: 1, huertos: 1 });
-  });
-
-  it("gratuito puede agregar hasta el límite de árboles", () => {
-    expect(puedeAgregarArbol(0, "gratuito")).toBe(true);
-    expect(puedeAgregarArbol(1, "gratuito")).toBe(false);
-    expect(puedeAgregarArbol(5, "gratuito")).toBe(false);
-  });
-
-  it("gratuito puede agregar hasta el límite de huertos", () => {
-    expect(puedeAgregarHuerto(0, "gratuito")).toBe(true);
-    expect(puedeAgregarHuerto(1, "gratuito")).toBe(false);
-    expect(puedeAgregarHuerto(5, "gratuito")).toBe(false);
-  });
-
-  it("tiers pagos y admin son ilimitados", () => {
-    for (const plan of ["huertero", "cosecha", "full", "admin"] as const) {
-      expect(puedeAgregarArbol(500, plan)).toBe(true);
-      expect(puedeAgregarHuerto(500, plan)).toBe(true);
-    }
-  });
-
-  it("limitesDe expone null para ilimitados y números para gratuito", () => {
-    expect(limitesDe("gratuito")).toEqual({ arboles: 1, huertos: 1 });
-    expect(limitesDe("huertero")).toEqual({ arboles: null, huertos: null });
-    expect(limitesDe("admin")).toEqual({ arboles: null, huertos: null });
-  });
-});
 
 describe("muestra gratuita del catálogo", () => {
   it("solo duraznero es muestra", () => {

@@ -4,7 +4,9 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
 import { createClient } from "@/lib/supabase/server";
-import { leerLeccion } from "./lectura";
+import { leerAcceso } from "@/lib/planes/lectura";
+import { leerIndice, leerLeccion } from "./lectura";
+import { leccionAbierta } from "./logica";
 
 const ENTRADA = z.object({
   leccionId: z.string().regex(/^[A-Z]{1,2}\d{1,2}\.\d{1,2}$/),
@@ -36,6 +38,11 @@ export async function completarLeccion(input: { leccionId: string; aciertos: num
     return { ok: false, error: "No se pudo guardar tu avance. Revisa la conexión y vuelve a intentar." };
   }
   if (!leccion) return { ok: false, error: "Esa lección ya no existe." };
+
+  const [indice, acceso] = await Promise.all([leerIndice(), leerAcceso(supabase)]);
+  if (!leccionAbierta(indice, leccion.id, acceso.yemaCompleto)) {
+    return { ok: false, error: "Esta lección es parte de Yema completo, del plan Full." };
+  }
 
   // Los aciertos los cuenta el navegador; aquí solo se acotan a lo posible.
   const aciertos = Math.min(parsed.data.aciertos, leccion.preguntas.length);

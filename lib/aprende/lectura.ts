@@ -20,6 +20,8 @@ type FilaIndice = {
   modulo_id: string; modulo: string; tipo: "semana" | "profundizar"; semana: number | null; orden_modulo: number;
   nivel_id: string; nivel: string; nivel_bajada: string; orden_nivel: number;
   tarjetas: number; preguntas: number; especies: string[] | null;
+  /** Falta hasta aplicar la migración 0068: sin la columna, todo queda abierto. */
+  libre?: boolean | null;
 };
 
 const leerIndiceCacheado = unstable_cache(
@@ -38,7 +40,7 @@ const leerIndiceCacheado = unstable_cache(
       let nivel = niveles.find((n) => n.id === f.nivel_id);
       if (!nivel) niveles.push((nivel = { id: f.nivel_id as NivelId, nombre: f.nivel, bajada: f.nivel_bajada, modulos: [] }));
       let modulo = nivel.modulos.find((m) => m.id === f.modulo_id);
-      if (!modulo) nivel.modulos.push((modulo = { id: f.modulo_id, titulo: f.modulo, tipo: f.tipo, semana: f.semana, lecciones: [] }));
+      if (!modulo) nivel.modulos.push((modulo = { id: f.modulo_id, titulo: f.modulo, tipo: f.tipo, semana: f.semana, libre: f.libre ?? true, lecciones: [] }));
       modulo.lecciones.push({
         id: f.leccion_id,
         titulo: f.titulo,
@@ -50,7 +52,7 @@ const leerIndiceCacheado = unstable_cache(
     }
     return niveles;
   },
-  ["aprende-indice-v1"],
+  ["aprende-indice-v2"],
   { revalidate: 3600, tags: ["aprende"] },
 );
 

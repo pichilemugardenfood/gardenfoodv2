@@ -73,7 +73,7 @@ export default async function AdminUsuariosPage({
           <form method="get" action="/admin/usuarios" className="grid gap-3 sm:grid-cols-4">
             <div className="flex flex-col gap-1">
               <Label htmlFor="plan">Plan</Label>
-              <Input id="plan" name="plan" placeholder="huertero" defaultValue={params.plan} />
+              <Input id="plan" name="plan" placeholder="basico" defaultValue={params.plan} />
             </div>
             <div className="flex flex-col gap-1">
               <Label htmlFor="comuna">Comuna</Label>

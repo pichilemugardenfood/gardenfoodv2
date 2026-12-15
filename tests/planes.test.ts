@@ -1,0 +1,142 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+
+import { EDITORIAL } from "@/lib/agronomy/especies.editorial";
+import { indiceAbierto, leccionAbierta, leccionesCerradas } from "@/lib/aprende/logica";
+import type { Indice, LeccionResumen } from "@/lib/aprende/tipos";
+import { logrosVisibles, type Logro } from "@/lib/cosechas/logros";
+import {
+  cabeOtro,
+  cuposDe,
+  diaFueraDeAgenda,
+  diasQueQuedan,
+  esPlanDePago,
+  formatoCLP,
+  mesesQuePagaElAnual,
+  precioDe,
+  precioFundador,
+  textoDescuento,
+  ultimoDiaDeAgenda,
+} from "@/lib/planes/logica";
+import type { Campana, Plan } from "@/lib/planes/tipos";
+
+const plan = (p: Partial<Plan>): Plan => ({
+  clave: "gratuito", orden: 1, nombre: "Gratis", paraQuien: "", dePago: false, precioMensual: 0, precioAnual: 0,
+  limiteArboles: 1, limiteHuertos: 1, especies: "faciles", diasCalendario: 14, logrosLibres: 3,
+  analitica: false, anuncios: true, yemaCompleto: false, incluye: [], proximamente: [], ...p,
+});
+const campana = { arbolesGratis: 3, especiesTodas: false, yemaCompleto: false, descuentoPct: 15, descuentoMeses: 12 } as Campana;
+
+describe("planes: precios", () => {
+  it("solo los tres planes pagados son de pago", () => {
+    expect(["basico", "intermedio", "full"].every(esPlanDePago)).toBe(true);
+    expect(["gratuito", "admin", "huertero", "cosecha", null, undefined].some((p) => esPlanDePago(p))).toBe(false);
+  });
+  it("elige el precio del período y lo escribe en pesos", () => {
+    const basico = plan({ precioMensual: 2990, precioAnual: 24990 });
+    expect(precioDe(basico, "monthly")).toBe(2990);
+    expect(precioDe(basico, "yearly")).toBe(24990);
+    expect(formatoCLP(24990)).toBe("$24.990");
+  });
+  it("el precio fundador nunca supera el descuento prometido", () => {
+    for (const precio of [2990, 5990, 10990, 24990, 47990, 87990]) {
+      const f = precioFundador(precio, 15);
+      expect(f).toBeLessThanOrEqual(precio * 0.85);
+      expect(f % 10).toBe(0);
+      expect(precio * 0.85 - f).toBeLessThan(10);
+    }
+    expect(precioFundador(2990, 0)).toBe(2990);
+  });
+  it("el anual equivale a unas 8 mensualidades", () => {
+    expect(mesesQuePagaElAnual({ precioMensual: 2990, precioAnual: 24990 })).toBe(8);
+    expect(mesesQuePagaElAnual({ precioMensual: 0, precioAnual: 0 })).toBe(12);
+  });
+  it("describe el descuento", () => {
+    expect(textoDescuento(15, 12)).toBe("15% de descuento durante el primer año");
+    expect(textoDescuento(15, 6)).toBe("15% de descuento durante los primeros 6 meses");
+  });
+});
+
+describe("planes: cupos", () => {
+  it("el gratuito tiene 1 árbol y la campaña lo sube a 3, solo a él", () => {
+    expect(cuposDe(plan({}), null)[0]).toBe("1 árbol de una especie fácil");
+    expect(cuposDe(plan({}), campana)[0]).toBe("3 árboles de especies fáciles");
+    const basico = plan({ clave: "basico", dePago: true, limiteArboles: 15 });
+    expect(cuposDe(basico, campana)).toEqual(cuposDe(basico, null));
+    expect(cuposDe(basico, null)[0]).toBe("Hasta 15 árboles de especies fáciles");
+  });
+  it("la campaña nunca baja el cupo ni abre especies si no se pide", () => {
+    expect(cuposDe(plan({ limiteArboles: 5 }), campana)[0]).toContain("5 árboles");
+    expect(cuposDe(plan({}), { ...campana, especiesTodas: true })[0]).toBe("3 árboles");
+  });
+  it("sin límite", () => {
+    expect(cuposDe(plan({ clave: "intermedio", dePago: true, limiteArboles: null, limiteHuertos: 3, especies: "todas" }), null)).toEqual([
+      "Árboles ilimitados",
+      "Hasta 3 huertos",
+    ]);
+    expect(cabeOtro(100, null)).toBe(true);
+    expect(cabeOtro(2, 3)).toBe(true);
+    expect(cabeOtro(3, 3)).toBe(false);
+  });
+});
+
+describe("planes: agenda y campaña en el tiempo", () => {
+  it("14 días cuentan desde hoy", () => {
+    expect(ultimoDiaDeAgenda("2026-12-15", 14)).toBe("2026-12-28");
+    expect(ultimoDiaDeAgenda("2026-12-25", 14)).toBe("2027-01-07");
+    expect(ultimoDiaDeAgenda("2026-12-15", null)).toBeNull();
+    expect(diaFueraDeAgenda("2026-12-28", "2026-12-28")).toBe(false);
+    expect(diaFueraDeAgenda("2026-12-29", "2026-12-28")).toBe(true);
+    expect(diaFueraDeAgenda("2030-01-01", null)).toBe(false);
+  });
+  it("días que quedan de campaña, con el último incluido", () => {
+    expect(diasQueQuedan("2026-12-15", "2026-12-15")).toBe(1);
+    expect(diasQueQuedan("2026-12-15", "2027-12-15")).toBe(366);
+    expect(diasQueQuedan("2026-12-15", null)).toBeNull();
+  });
+});
+
+describe("planes: logros y Yema", () => {
+  const logros = Array.from({ length: 6 }, (_, i) => ({ id: String(i) }) as Logro);
+  it("el plan muestra los primeros logros o todos", () => {
+    expect(logrosVisibles(logros, 3).map((l) => l.id)).toEqual(["0", "1", "2"]);
+    expect(logrosVisibles(logros, null)).toHaveLength(6);
+  });
+
+  const res = (id: string): LeccionResumen => ({ id, titulo: id, ilustracion: "arbol", tarjetas: 2, preguntas: 5, especies: [] });
+  const indice: Indice = [
+    { id: "raiz", nombre: "Raíz", bajada: "", modulos: [
+      { id: "R-S01", titulo: "Uno", tipo: "semana", semana: 1, libre: true, lecciones: [res("R1.1"), res("R1.2")] },
+      { id: "R-S02", titulo: "Dos", tipo: "semana", semana: 2, libre: false, lecciones: [res("R2.1")] },
+    ] },
+    { id: "caduca", nombre: "Hoja caduca", bajada: "", modulos: [
+      { id: "C-S06", titulo: "Seis", tipo: "semana", semana: 6, libre: false, lecciones: [res("C6.1"), res("C6.2")] },
+    ] },
+  ];
+  it("sin Yema completo solo queda el módulo libre", () => {
+    const abierto = indiceAbierto(indice, false);
+    expect(abierto.map((n) => n.id)).toEqual(["raiz"]);
+    expect(abierto[0].modulos.map((m) => m.id)).toEqual(["R-S01"]);
+    expect(leccionesCerradas(indice, false)).toEqual([{ nivel: "Raíz", lecciones: 1 }, { nivel: "Hoja caduca", lecciones: 2 }]);
+    expect(leccionAbierta(indice, "R1.2", false)).toBe(true);
+    expect(leccionAbierta(indice, "C6.1", false)).toBe(false);
+    expect(leccionAbierta(indice, "no-existe", false)).toBe(false);
+  });
+  it("con Yema completo se abre todo", () => {
+    expect(indiceAbierto(indice, true)).toBe(indice);
+    expect(leccionesCerradas(indice, true)).toEqual([]);
+    expect(leccionAbierta(indice, "C6.1", true)).toBe(true);
+  });
+});
+
+describe("migración 0068: la dificultad de la base es la del catálogo", () => {
+  const sql = readFileSync(join(process.cwd(), "supabase/migrations/0068_planes_y_campana.sql"), "utf8");
+  const enSql = new Map([...sql.matchAll(/^\s*\('([^']+)', '(Fácil|Moderado|Avanzado)'\),?$/gm)].map((m) => [m[1], m[2]]));
+  it("las 30 especies, con la misma dificultad", () => {
+    const delCatalogo = Object.values(EDITORIAL).filter((e) => e.dbKey);
+    expect(delCatalogo).toHaveLength(30);
+    expect(enSql.size).toBe(30);
+    for (const e of delCatalogo) expect([e.dbKey, enSql.get(e.dbKey!)]).toEqual([e.dbKey, e.dificultad]);
+  });
+});

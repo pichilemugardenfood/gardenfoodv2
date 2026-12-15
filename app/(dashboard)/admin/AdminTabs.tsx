@@ -12,6 +12,7 @@ const PESTANAS = [
   { href: "/admin/finanzas", label: "Finanzas", exacta: false },
   { href: "/admin/audiencias", label: "Audiencias", exacta: false },
   { href: "/admin/sponsorships", label: "Patrocinios", exacta: false },
+  { href: "/admin/campana", label: "Campaña", exacta: false },
 ];
 
 export function AdminTabs() {
