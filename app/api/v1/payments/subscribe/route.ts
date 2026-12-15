@@ -7,10 +7,11 @@ import {
 import {
   type PlanTier,
   type BillingInterval,
-  getPlan,
-  planAmount,
+  isPaidTier,
   PAGOS_HABILITADOS,
 } from "@/lib/payments/plans";
+import { leerPlanes } from "@/lib/planes/lectura";
+import { precioDe } from "@/lib/planes/logica";
 import { TERMINOS_VERSION } from "@/lib/legal/terminos";
 
 export const dynamic = "force-dynamic";
@@ -24,10 +25,7 @@ function parse(input: {
 }): { tier: PlanTier; interval: BillingInterval } | null {
   const tier = input.tier;
   const interval = input.interval;
-  if (
-    (tier !== "huertero" && tier !== "cosecha" && tier !== "full") ||
-    (interval !== "monthly" && interval !== "yearly")
-  ) {
+  if (typeof tier !== "string" || !isPaidTier(tier) || (interval !== "monthly" && interval !== "yearly")) {
     return null;
   }
   return { tier, interval };
@@ -73,7 +71,7 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         error:
-          "tier and interval are required (huertero|cosecha|full, monthly|yearly)",
+          "tier and interval are required (basico|intermedio|full, monthly|yearly)",
       },
       { status: 400 },
     );
@@ -81,8 +79,12 @@ export async function POST(request: Request) {
   const { tier, interval } = parsed;
 
   const admin = createAdminClient();
-  const plan = getPlan(tier);
-  const amount = planAmount(tier, interval);
+  // El precio sale de la base (gf_planes), no del navegador ni del código.
+  const plan = (await leerPlanes()).find((p) => p.clave === tier && p.dePago);
+  if (!plan) {
+    return NextResponse.json({ error: "Ese plan no está disponible." }, { status: 400 });
+  }
+  const amount = precioDe(plan, interval);
   const backUrl = `${SITE_URL}/suscripcion/confirmar`;
 
   // Draft subscription row; its id is the Mercado Pago external_reference.
@@ -125,7 +127,7 @@ export async function POST(request: Request) {
     created = await createSubscription({
       externalReference: draft.id,
       payerEmail: email,
-      reason: `AgroFrutal ${plan.name} ${interval === "yearly" ? "anual" : "mensual"}`,
+      reason: `AgroFrutal ${plan.nombre} ${interval === "yearly" ? "anual" : "mensual"}`,
       transactionAmount: amount,
       interval,
       backUrl,

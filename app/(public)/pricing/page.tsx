@@ -1,6 +1,9 @@
 import { PricingView } from "@/components/pricing/PricingView";
-import { createClient } from "@/lib/supabase/server";
+import { hoyLocal } from "@/lib/climate/alertas";
 import type { PlanAcceso } from "@/lib/payments/plans";
+import { leerCampanaVigente, leerFundador, leerPlanes } from "@/lib/planes/lectura";
+import type { Fundador } from "@/lib/planes/tipos";
+import { createClient } from "@/lib/supabase/server";
 import { metadatosPagina } from "@/lib/sitio";
 
 export const metadata = metadatosPagina({
@@ -11,20 +14,29 @@ export const metadata = metadatosPagina({
 });
 
 /**
- * Planes. Se lee el plan en el servidor para marcar «Estás aquí» en el que la
- * persona ya tiene, en vez de ofrecerle crear una cuenta que ya existe.
+ * Planes. Los planes y la campaña vigente salen de la base; el plan de la
+ * persona se lee en el servidor para marcar «Estás aquí» en el que ya tiene.
  */
 export default async function PricingPage() {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const [
+    {
+      data: { user },
+    },
+    planes,
+    campana,
+  ] = await Promise.all([supabase.auth.getUser(), leerPlanes(), leerCampanaVigente()]);
 
   let planActual: PlanAcceso | null = null;
+  let fundador: Fundador | null = null;
   if (user) {
-    const { data } = await supabase.from("perfiles").select("plan").eq("id", user.id).maybeSingle();
-    planActual = (data?.plan as PlanAcceso | undefined) ?? "gratuito";
+    const [perfil, lista] = await Promise.all([
+      supabase.from("perfiles").select("plan").eq("id", user.id).maybeSingle(),
+      leerFundador(supabase, user.id),
+    ]);
+    planActual = (perfil.data?.plan as PlanAcceso | undefined) ?? "gratuito";
+    fundador = lista;
   }
 
-  return <PricingView planActual={planActual} />;
+  return <PricingView planes={planes} planActual={planActual} campana={campana} fundador={fundador} hoy={hoyLocal()} />;
 }

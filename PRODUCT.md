@@ -20,7 +20,7 @@ Calendario vivo y localizado: 346 comunas oficiales (SUBDERE DPA), 20 zonas agro
 
 ## Operating Context
 
-- Funnel freemium en 3 capas: anónimo (landing, /explorar con solo el duraznero desbloqueado, pricing), registrado gratis (máx. 3 cultivos, 1 árbol, con anuncios), pago vía Mercado Pago (Huertero, Cosecha, Full). Precio visible: desde $9.990/mes.
+- Funnel freemium en 3 capas: anónimo (landing, /explorar con solo el duraznero desbloqueado, pricing), registrado gratis (1 árbol de especie fácil, 1 huerto, agenda de 14 días, con anuncios en Explorar; una campaña de lanzamiento puede subirlo a 3 árboles), pago vía Mercado Pago (Básico, Intermedio, Full). Precio visible: desde $2.990/mes. Planes y campaña viven en la base (`gf_planes`, `gf_campanas`).
 - Exploración libre sin cuenta para RM, Ñuble y O'Higgins.
 - Superficies: landing, explorar, ficha de especie (tabs), pricing, auth, y app (huerto, calendario, cosechas, calculadoras, perfil, admin).
 - Banner de consentimiento CMP (LPDP) en primera visita.

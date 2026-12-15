@@ -15,7 +15,7 @@ const draft = {
   id: "42e93e7b-bc80-45f6-8111-a2c0f62881ae",
   user_id: "subscriber",
   provider_subscription_id: "agreement",
-  plan: "cosecha",
+  plan: "intermedio",
   interval: "yearly",
   checkout_amount_clp: 189900 as number | null,
 };
@@ -84,7 +84,7 @@ describe.each([
     const response = await reconcile();
     expect(response.status).toBe(200);
     expect(writeDraft).toHaveBeenCalledWith(expect.objectContaining({ status: "active" }));
-    expect(writeProfile).toHaveBeenCalledWith(expect.objectContaining({ plan: "cosecha" }));
+    expect(writeProfile).toHaveBeenCalledWith(expect.objectContaining({ plan: "intermedio" }));
     if (reconcile === checkStatus) {
       expect(await response.json()).toMatchObject({ grantsAccess: true, monto: 189900 });
     }

@@ -6,24 +6,11 @@ import { especieDelCatalogo } from "@/lib/agronomy/especieValida";
 import { createClient } from "@/lib/supabase/server";
 import type { ArbolUpdate } from "@/lib/supabase/tipos";
 import { ESPECIES } from "@/lib/agronomy";
-import {
-  FREE_LIMITS,
-  puedeAgregarArbol,
-  type PlanAcceso,
-} from "@/lib/payments/plans";
+import { hoyLocal } from "@/lib/climate/alertas";
+import { rechazoDeLaBase, rechazoPorPlan } from "@/lib/planes/cupos";
+import { leerAcceso } from "@/lib/planes/lectura";
+import { diaFueraDeAgenda, ultimoDiaDeAgenda } from "@/lib/planes/logica";
 import { rechazoPorZona } from "@/lib/huerto/aptitud-servidor";
-
-export async function getPlanDe(
-  supabase: Awaited<ReturnType<typeof createClient>>,
-  userId: string,
-): Promise<PlanAcceso> {
-  const { data } = await supabase
-    .from("perfiles")
-    .select("plan")
-    .eq("id", userId)
-    .maybeSingle();
-  return (data?.plan as PlanAcceso | undefined) ?? "gratuito";
-}
 
 export async function listarEspecies(): Promise<
   { dbKey: string; nombre: string }[]
@@ -96,6 +83,12 @@ export async function agregarTarea(input: z.infer<typeof AGREGAR_TAREA>) {
   } = await supabase.auth.getUser();
   if (!user) return { error: "No autenticado." };
 
+  // El plan decide hasta qué día se puede agendar (el gratuito, 14 días).
+  const acceso = await leerAcceso(supabase);
+  if (diaFueraDeAgenda(parsed.fecha, ultimoDiaDeAgenda(hoyLocal(), acceso.diasCalendario))) {
+    return { error: `Tu plan agenda hasta ${acceso.diasCalendario} días hacia adelante. La temporada completa está desde el plan Básico.` };
+  }
+
   const { error } = await supabase.from("gf_tareas").insert({
     user_id: user.id,
     fecha: parsed.fecha,
@@ -131,19 +124,8 @@ export async function agregarArbol(input: z.input<typeof AGREGAR_ARBOL>) {
   const noApta = await rechazoPorZona(supabase, user.id, parsed.especie);
   if (noApta) return { error: noApta };
 
-  const plan = await getPlanDe(supabase, user.id);
-  if (plan === "gratuito") {
-    const { count } = await supabase
-      .from("gf_arboles")
-      .select("id", { count: "exact", head: true })
-      .eq("user_id", user.id);
-    if (!puedeAgregarArbol(count ?? 0, plan)) {
-      return {
-        error: `Llegaste al límite de ${FREE_LIMITS.arboles} árbol del plan gratuito. Pásate a Huertero para registrar sin límites.`,
-        limite: true as const,
-      };
-    }
-  }
+  const fueraDePlan = await rechazoPorPlan(supabase, user.id, { tabla: "gf_arboles", especie: parsed.especie });
+  if (fueraDePlan) return { ...fueraDePlan, limite: true as const };
 
   const { error } = await supabase.from("gf_arboles").insert({
     user_id: user.id,
@@ -153,7 +135,10 @@ export async function agregarArbol(input: z.input<typeof AGREGAR_ARBOL>) {
     observaciones: parsed.observaciones ?? null,
   });
 
-  if (error) return { error: "No se pudo agregar el árbol." };
+  if (error) {
+    const cupo = await rechazoDeLaBase(supabase, error, "gf_arboles", parsed.especie);
+    return cupo ? { ...cupo, limite: true as const } : { error: "No se pudo agregar el árbol." };
+  }
 
   revalidatePath("/huerto");
   return { ok: true as const };

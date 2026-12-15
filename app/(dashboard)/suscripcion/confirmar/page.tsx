@@ -9,16 +9,12 @@ type Result =
   | { status: "loading" }
   | { status: "ok"; grantsAccess: boolean; message: string; plan?: string; interval?: string; monto?: number }
   | { status: "error"; message: string };
+import { NOMBRE_PLAN } from "@/lib/planes/logica";
 
 function formatCLP(n: number): string {
   return `$${n.toLocaleString("es-CL")}`;
 }
 
-const NOMBRE_PLAN: Record<string, string> = {
-  huertero: "Huertero",
-  cosecha: "Cosecha",
-  full: "Full",
-};
 
 export default function ConfirmPage() {
   const router = useRouter();

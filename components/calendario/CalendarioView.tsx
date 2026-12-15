@@ -2,7 +2,7 @@
 
 import { useEffect, useOptimistic, useRef, useState, useTransition } from "react";
 import Link from "next/link";
-import { CalendarPlus, Check, ChevronLeft, ChevronRight, Plus, Trash2 } from "lucide-react";
+import { CalendarPlus, Check, ChevronLeft, ChevronRight, Lock, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -49,6 +49,8 @@ interface Props {
   hoy: string;
   /** Es lunes y no hay nada agendado esta semana: se abre el aviso. */
   avisoLunes?: boolean;
+  /** Último día que el plan deja ver y agendar (AAAA-MM-DD); null = toda la temporada. */
+  agendaHasta?: string | null;
 }
 
 const ESTADOS = ["pendiente", "en_proceso", "completada"] as const;
@@ -72,7 +74,7 @@ const fechaLarga = (iso: string) =>
  * elegido decide qué tareas se ven y dónde cae una sugerencia al agendarla.
  * En pantallas angostas las dos mitades se apilan.
  */
-export function CalendarioView({ tareasMes, sugerencias, nombres, anio, mes, hoy, avisoLunes = false }: Props) {
+export function CalendarioView({ tareasMes, sugerencias, nombres, anio, mes, hoy, avisoLunes = false, agendaHasta = null }: Props) {
   const mesIdx = mes - 1;
   const [anioHoy, mesHoy, diaHoy] = hoy.split("-").map(Number);
   const esMesActual = anio === anioHoy && mes === mesHoy;
@@ -90,6 +92,10 @@ export function CalendarioView({ tareasMes, sugerencias, nombres, anio, mes, hoy
     if (anotarVistas) void registrarSugerenciasVistas({ anio, mes }).catch(() => {});
   }, [anio, mes, anotarVistas]);
 
+  const fuera = (fecha: string) => agendaHasta !== null && fecha > agendaHasta;
+  const sig = new Date(anio, mesIdx + 1, 1);
+  const siguienteFuera = fuera(fechaISO(sig.getFullYear(), sig.getMonth(), 1));
+  const hayDiasFuera = fuera(fechaISO(anio, mesIdx, new Date(anio, mesIdx + 1, 0).getDate()));
   const celdas = grillaDelMes(anio, mesIdx);
   const fechaSel = fechaISO(anio, mesIdx, dia);
   const delDia = tareas.filter((t) => t.fecha === fechaSel);
@@ -177,9 +183,15 @@ export function CalendarioView({ tareasMes, sugerencias, nombres, anio, mes, hoy
             <h2 className="font-heading text-lg font-semibold">
               {MESES[mesIdx]} {anio}
             </h2>
-            <Link href={enlaceMes(anio, mesIdx + 1)} scroll={false} aria-label="Mes siguiente" className={claseFlecha}>
-              <ChevronRight className="size-5" aria-hidden />
-            </Link>
+            {siguienteFuera ? (
+              <span aria-disabled className={cn(claseFlecha, "pointer-events-none opacity-35")}>
+                <ChevronRight className="size-5" aria-hidden />
+              </span>
+            ) : (
+              <Link href={enlaceMes(anio, mesIdx + 1)} scroll={false} aria-label="Mes siguiente" className={claseFlecha}>
+                <ChevronRight className="size-5" aria-hidden />
+              </Link>
+            )}
           </div>
 
           <div className="mt-2 grid grid-cols-7 gap-1">
@@ -193,6 +205,13 @@ export function CalendarioView({ tareasMes, sugerencias, nombres, anio, mes, hoy
               const suyas = tareas.filter((t) => t.fecha === fechaISO(anio, mesIdx, d));
               const esHoy = esMesActual && d === diaHoy;
               const esSel = d === dia;
+              if (fuera(fechaISO(anio, mesIdx, d))) {
+                return (
+                  <div key={d} aria-hidden className="flex h-12 items-center justify-center rounded-lg text-sm text-muted-foreground/45 lg:h-14">
+                    {d}
+                  </div>
+                );
+              }
               return (
                 <button
                   key={d}
@@ -222,6 +241,15 @@ export function CalendarioView({ tareasMes, sugerencias, nombres, anio, mes, hoy
             })}
           </div>
 
+          {hayDiasFuera && agendaHasta ? (
+            <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 border-t pt-3 text-[13px] text-muted-foreground">
+              <Lock className="size-3.5 shrink-0" aria-hidden />
+              <span>Tu plan muestra la agenda hasta el {fechaLarga(agendaHasta)}.</span>
+              <Link href="/pricing" className="font-medium text-foreground underline underline-offset-4">
+                Ver toda la temporada
+              </Link>
+            </p>
+          ) : null}
           <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t pt-3 text-[12px] text-muted-foreground">
             <span className="flex items-center gap-3">
               <span className="flex items-center gap-1.5">

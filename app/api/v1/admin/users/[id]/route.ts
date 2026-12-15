@@ -11,7 +11,7 @@ import { hoyLocal } from "@/lib/climate/alertas";
 export const dynamic = "force-dynamic";
 
 const PatchSchema = z.object({
-  plan: z.enum(["gratuito", "huertero", "cosecha", "full", "admin"]).optional(),
+  plan: z.enum(["gratuito", "basico", "intermedio", "full", "admin"]).optional(),
   subscription_status: z.enum(["inactive", "trialing", "pending", "active", "canceled"]).optional(),
 });
 

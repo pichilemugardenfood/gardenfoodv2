@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { CalendarioView } from "@/components/calendario/CalendarioView";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { getEspeciePorDbKey } from "@/lib/agronomy";
@@ -5,6 +6,8 @@ import { sugerenciasDelMes } from "@/lib/calendario/sugerencias";
 import { contarTareasEntre } from "@/lib/bitacora/lectura";
 import { esLunes, semanaDe, tocaAvisoDeLunes } from "@/lib/bitacora/logica";
 import { hoyLocal } from "@/lib/climate/alertas";
+import { leerAcceso } from "@/lib/planes/lectura";
+import { diaFueraDeAgenda, ultimoDiaDeAgenda } from "@/lib/planes/logica";
 import { getTareasDelMes } from "@/lib/huerto/data";
 import { createClient } from "@/lib/supabase/server";
 import { asegurarBaseAgro } from "@/lib/agronomy/base-servidor";
@@ -35,6 +38,12 @@ export default async function CalendarioPage({
   const pedido = (await searchParams).mes;
   const valido = typeof pedido === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(pedido);
   const [anio, mes] = (valido ? pedido : hoy).split("-").map(Number);
+
+  // El plan decide hasta qué día llega la agenda. Un mes que empieza después
+  // de ese día no se muestra: se vuelve al mes en curso.
+  const acceso = await leerAcceso(supabase);
+  const agendaHasta = ultimoDiaDeAgenda(hoy, acceso.diasCalendario);
+  if (diaFueraDeAgenda(`${anio}-${String(mes).padStart(2, "0")}-01`, agendaHasta)) redirect("/calendario");
 
   const [tareas, sugerencias] = await Promise.all([
     getTareasDelMes(user.id, String(mes).padStart(2, "0"), anio),
@@ -70,6 +79,7 @@ export default async function CalendarioPage({
         mes={mes}
         hoy={hoy}
         avisoLunes={avisoLunes}
+        agendaHasta={agendaHasta}
       />
     </div>
   );

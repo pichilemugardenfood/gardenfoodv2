@@ -21,7 +21,7 @@ import {
   terrenoCentro,
   type TerrenoFeature,
 } from "@/lib/huerto/terreno";
-import { FREE_LIMITS, limitesDe, type PlanAcceso } from "@/lib/payments/plans";
+import { LimiteArboles } from "@/components/planes/LimiteArboles";
 import type { Arbol } from "@/types";
 
 /** `comuna`: la que el usuario fijó para el huerto, o null (se usa el centroide). */
@@ -239,6 +239,7 @@ export function TerrenoSection({
   const [cargando, setCargando] = useState(!(huertosIniciales && arbolesIniciales));
   const [limiteHuertos, setLimiteHuertos] = useState<number | null>(null);
   const [limiteArboles, setLimiteArboles] = useState<number | null>(null);
+  const [avisoLimite, setAvisoLimite] = useState(false);
   // Controlado por el header del lienzo cuando se pasan las props; si no,
   // funciona standalone (asistente y otros usos).
   // Controlado por el header del lienzo cuando se pasan las props; si no,
@@ -282,16 +283,17 @@ export function TerrenoSection({
           // Ruta rápida: el server ya dio huertos+árboles; solo faltan
           // especies + plan (sin consultas pesadas a gf_huertos/gf_arboles).
           const [perfilRes, especiesRes] = await Promise.all([
-            supabase.from("perfiles").select("plan").eq("id", user.id).maybeSingle(),
+            supabase.rpc("gf_mi_acceso"),
             listarEspecies(),
           ]);
           if (active) {
             setEspecies(especiesRes);
             setEspecieActivaInterna((prev) => prev ?? especiesRes[0]?.dbKey ?? null);
-            const plan = (perfilRes.data?.plan as PlanAcceso | undefined) ?? "gratuito";
-            const limites = limitesDe(plan);
-            setLimiteHuertos(limites.huertos);
-            setLimiteArboles(limites.arboles);
+            // El cupo lo dice la base (plan + campaña vigente). Si no responde,
+            // se asume el mínimo: el servidor igual lo hace cumplir.
+            const acceso = perfilRes.data?.[0];
+            setLimiteHuertos(acceso ? acceso.limite_huertos : 1);
+            setLimiteArboles(acceso ? acceso.limite_arboles : 1);
           }
         } else {
           const [huertosRes, arbolesRes, perfilRes, especiesRes] = await Promise.all([
@@ -307,7 +309,7 @@ export function TerrenoSection({
               )
               .eq("user_id", user.id)
               .order("created_at", { ascending: true }),
-            supabase.from("perfiles").select("plan").eq("id", user.id).maybeSingle(),
+            supabase.rpc("gf_mi_acceso"),
             listarEspecies(),
           ]);
           if (active) {
@@ -339,10 +341,11 @@ export function TerrenoSection({
             setArboles(listaArboles);
             setEspecies(especiesRes);
             setEspecieActivaInterna(especiesRes[0]?.dbKey ?? null);
-            const plan = (perfilRes.data?.plan as PlanAcceso | undefined) ?? "gratuito";
-            const limites = limitesDe(plan);
-            setLimiteHuertos(limites.huertos);
-            setLimiteArboles(limites.arboles);
+            // El cupo lo dice la base (plan + campaña vigente). Si no responde,
+            // se asume el mínimo: el servidor igual lo hace cumplir.
+            const acceso = perfilRes.data?.[0];
+            setLimiteHuertos(acceso ? acceso.limite_huertos : 1);
+            setLimiteArboles(acceso ? acceso.limite_arboles : 1);
           }
         }
       }
@@ -396,14 +399,7 @@ export function TerrenoSection({
     if (huertoId) mapaRef.current?.encuadrarHuerto(huertoId);
   }, [huertoId]);
 
-  const mensajeUpsellArboles = useCallback(() => {
-    toast.error(
-      `Llegaste al límite de ${FREE_LIMITS.arboles} árbol del plan gratuito. Pásate a Huertero para agregar todos los árboles que ves.`,
-      {
-        action: { label: "Ver planes", onClick: () => router.push("/pricing") },
-      },
-    );
-  }, [router]);
+  const mensajeUpsellArboles = useCallback(() => setAvisoLimite(true), []);
 
   async function handleCrear(feature: TerrenoFeature): Promise<string | null> {
     const result = await crearHuerto({ feature });
@@ -463,7 +459,7 @@ export function TerrenoSection({
 
   function handleLimite() {
     toast.error(
-      `Llegaste al límite de ${FREE_LIMITS.huertos} huerto del plan gratuito. Pásate a Huertero para delimitar todos tus huertos.`,
+      limiteHuertos === 1 ? "Tu plan admite 1 huerto. Con un plan mayor delimitas más." : `Tu plan admite ${limiteHuertos ?? ""} huertos. Con un plan mayor delimitas más.`,
       {
         action: { label: "Ver planes", onClick: () => router.push("/pricing") },
       },
@@ -509,8 +505,10 @@ export function TerrenoSection({
     }
     const result = await agregarArbolEnMapa({ huertoId, lat, lng, especie: especieActiva });
     if (!result.ok) {
-      if (result.limite) {
+      if (result.limite && result.motivo !== "especie") {
         mensajeUpsellArboles();
+      } else if (result.limite) {
+        toast.error(result.error, { action: { label: "Ver planes", onClick: () => router.push("/pricing") } });
       } else {
         toast.error(result.error);
       }
@@ -711,6 +709,15 @@ export function TerrenoSection({
         ) : null}
       </Dialog>
       {dialogoConfirmar}
+      <LimiteArboles
+        abierto={avisoLimite}
+        limite={limiteArboles}
+        alCerrar={() => setAvisoLimite(false)}
+        alReemplazar={() => {
+          setAvisoLimite(false);
+          toast.info("Toca un árbol en el mapa para cambiar su especie o quitarlo.");
+        }}
+      />
     </div>
   );
 }

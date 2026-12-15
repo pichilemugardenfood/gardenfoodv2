@@ -1,5 +1,5 @@
 import { createAdminClient } from "@/lib/supabase/admin";
-import { planAmount } from "@/lib/payments/plans";
+import { leerPrecios } from "@/lib/planes/lectura";
 
 export interface SubRow {
   id: string;
@@ -25,16 +25,16 @@ export async function getSubscriptionsGrouped(status?: string, plan?: string, li
 export async function getMRRByTier() {
   const admin = createAdminClient();
   const { data } = await admin.from("gf_subscriptions").select("plan, interval").eq("status", "active");
+  const precio = await leerPrecios();
   const byTier: Record<string, { count: number; mrr: number }> = {};
   let total = 0;
   for (const r of (data ?? []) as { plan: string; interval: string }[]) {
-    try {
-      const amt = planAmount(r.plan as never, r.interval as never);
-      total += amt;
-      if (!byTier[r.plan]) byTier[r.plan] = { count: 0, mrr: 0 };
-      byTier[r.plan].count += 1;
-      byTier[r.plan].mrr += amt;
-    } catch {}
+    const amt = precio(r.plan, r.interval);
+    if (amt === null) continue;
+    total += amt;
+    if (!byTier[r.plan]) byTier[r.plan] = { count: 0, mrr: 0 };
+    byTier[r.plan].count += 1;
+    byTier[r.plan].mrr += amt;
   }
   return { total, byTier };
 }

@@ -37,3 +37,7 @@ export function calcularLogros(registros: RegistroCosecha[]): Logro[] {
     },
   ];
 }
+/** Los logros que deja ver el plan: los primeros `libres`, o todos si es null. */
+export function logrosVisibles(logros: Logro[], libres: number | null): Logro[] {
+  return libres === null ? logros : logros.slice(0, libres);
+}

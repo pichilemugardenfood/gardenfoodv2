@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
-import { planAmount, type PlanTier } from "@/lib/payments/plans";
+import { leerPrecios } from "@/lib/planes/lectura";
 
 export interface Funnel {
   pending: number;
@@ -53,7 +53,7 @@ interface RpcResult {
 }
 
 // Agregación en SQL (admin_overview_metrics, migración 0022): una ida, sin
-// descargas full-table a JS. Los precios MRR siguen definidos en TS (planAmount).
+// descargas full-table a JS. Los precios salen de gf_planes.
 export async function getOverview(): Promise<OverviewMetrics> {
   const vacio: OverviewMetrics = {
     total: 0,
@@ -80,16 +80,17 @@ export async function getOverview(): Promise<OverviewMetrics> {
       if (status in funnel) funnel[status as keyof Funnel] = total;
     }
 
+    const precio = await leerPrecios();
     const mrr = { total: 0, byTier: {} as Record<string, number> };
     for (const { plan, interval, total } of rpc.subs_activas_por_plan ?? []) {
-      try {
-        const monto = planAmount(plan as PlanTier, interval as "monthly" | "yearly") * total;
-        mrr.total += monto;
-        mrr.byTier[plan] = (mrr.byTier[plan] ?? 0) + monto;
-      } catch {
+      const unitario = precio(plan, interval);
+      if (unitario === null) {
         // plan/interval desconocido: no se suma al MRR, pero queda en logs
         console.warn("[admin/metrics] plan/interval sin precio:", plan, interval);
+        continue;
       }
+      mrr.total += unitario * total;
+      mrr.byTier[plan] = (mrr.byTier[plan] ?? 0) + unitario * total;
     }
 
     return {

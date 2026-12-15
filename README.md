@@ -7,28 +7,28 @@ Plataforma SaaS de agronomía doméstica para Chile: 346 comunas (fuente oficial
 | Capa | Acceso | Monetización |
 |---|---|---|
 | **Anónimo** | Landing, `/explorar` (30 especies visibles; solo `duraznero` desbloqueada como muestra, resto con candado + ficha bloqueada con SEO server-side), ficha del duraznero completa, pricing. `/calculadoras` y core → redirect a `/registro?next=` | Teaser → registro |
-| **Registrado gratuito** | Core completo con límites: máx 3 cultivos, 1 árbol, anuncios visibles, sin logros ni analítica de producción. Catálogo y calculadoras desbloqueados | Audiencia ad-tech → suscripción |
-| **Pagos (MP)** | Huertero: ilimitado + sin anuncios + logros · Cosecha: + analítica (comparativas y exportación pendientes) · Full: + equipo (pendiente) | `isPaidTier` en `lib/payments/plans.ts` (`FREE_LIMITS`) |
+| **Registrado gratuito** | Core con límites que define `gf_planes`: 1 árbol de una especie fácil (3 mientras haya una campaña vigente), 1 huerto, agenda de 14 días, 3 logros, semana 1 de Yema, anuncios solo en Explorar, sin analítica | Audiencia ad-tech → suscripción |
+| **Pagos (MP)** | Básico: 15 árboles fáciles, temporada completa, todos los logros · Intermedio: árboles ilimitados, 30 especies, 3 huertos, analítica, sin anuncios · Full: + Yema completo | Planes en `gf_planes`; qué puede hacer cada persona lo responde `gf_mi_acceso()` (plan + campaña) y lo hacen cumplir los triggers de la base |
 
 El detalle de qué ve cada rol y dónde se aplica cada regla está en [Roles y vistas](#roles-y-vistas).
 
 ## Roles y vistas
 
-Cada cuenta tiene un rol en `perfiles.plan`: `gratuito`, `huertero`, `cosecha`, `full` o `admin`. Sin sesión, la persona es **anónima**. Solo el servidor puede cambiar el plan: el trigger `guarda_columnas_plan_perfiles` rechaza cualquier cambio que venga del navegador.
+Cada cuenta tiene un rol en `perfiles.plan`: `gratuito`, `basico`, `intermedio`, `full` o `admin` (claves de `gf_planes`). Sin sesión, la persona es **anónima**. Solo el servidor puede cambiar el plan: el trigger `guarda_columnas_plan_perfiles` rechaza cualquier cambio que venga del navegador. Una campaña (`gf_campanas`, se prende y apaga en Panel admin › Campaña) puede subir temporalmente el cupo del plan gratuito y abrir la lista fundador.
 
 **Leyenda:** ✓ acceso completo · ◐ con límites · ✗ sin acceso (el mensaje entre paréntesis es lo que aparece en su lugar) · → redirige.
 
-| Vista | Ruta | Anónimo | Gratis | Huertero | Cosecha | Full | Admin |
+| Vista | Ruta | Anónimo | Gratis | Básico | Intermedio | Full | Admin |
 |---|---|---|---|---|---|---|---|
 | Inicio y widget de zona | `/` | ◐ 3 regiones | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Biblioteca de especies | `/explorar` | ✓ con anuncios | ✓ con anuncios | ✓ | ✓ | ✓ | ✓ con anuncios |
+| Biblioteca de especies | `/explorar` | ✓ con anuncios | ✓ con anuncios | ✓ con anuncios | ✓ | ✓ | ✓ con anuncios |
 | Ficha de especie | `/especies/[slug]` | ◐ solo duraznero | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Planes | `/pricing` | ✓ | ✓ «Estás aquí» en Gratis | ✓ «Estás aquí» | ✓ «Estás aquí» | ✓ «Estás aquí» | ✓ |
 | Calculadoras | `/calculadoras` | → `/registro` | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Mi huerto › Mapa | `/huerto` | → `/registro` | ◐ 1 huerto, 3 cultivos, 1 árbol; con anuncios | ✓ | ✓ | ✓ | ✓ con anuncios |
+| Mi huerto › Mapa | `/huerto` | → `/registro` | ◐ 1 huerto, 1 árbol fácil (3 en campaña) | ◐ 1 huerto, 15 árboles fáciles | ◐ 3 huertos | ✓ | ✓ |
 | Mi huerto › Bitácora de cosechas | `/cosechas` | → `/registro` | ◐ registro sin analítica | ◐ registro sin analítica | ✓ con analítica | ✓ con analítica | ✓ |
-| Mi huerto › Logros | `/cosechas/logros` | → `/registro` | ✗ (invitación a pagar) | ✓ | ✓ | ✓ | ✓ |
-| Agenda: calendario, tareas, clima | `/calendario/*` | → `/registro` | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Mi huerto › Logros | `/cosechas/logros` | → `/registro` | ◐ los 3 primeros | ✓ | ✓ | ✓ | ✓ |
+| Agenda: calendario, tareas, clima | `/calendario/*` | → `/registro` | ◐ 14 días | ✓ | ✓ | ✓ | ✓ |
 | Aprende: aptas para mi zona, fenología | `/recomendadas`, `/fenologia` | → `/registro` | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Perfil | `/perfil` | → `/registro` | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Panel de administración | `/admin/*` | → `/registro` | → `/` | → `/` | → `/` | → `/` | ✓ |

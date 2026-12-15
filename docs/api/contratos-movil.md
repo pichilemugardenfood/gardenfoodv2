@@ -70,7 +70,7 @@ Respuesta: `200 {"consent": {"userId": ..., "consentString": ..., "expiresAt": "
 Auth: **obligatoria** (Bearer del cliente supabase nativo).
 
 ```json
-{ "tier": "huertero", "interval": "monthly" }
+{ "tier": "basico", "interval": "monthly" }
 ```
 
 Respuesta: `{"init_point": "https://www.mercadopago.cl/..."}` → abrir en WebView/browser (flujo hosted, sin SDK nativo de pagos).

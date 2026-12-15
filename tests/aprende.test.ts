@@ -12,13 +12,13 @@ const indice: Indice = [
   {
     id: "raiz", nombre: "Raíz", bajada: "",
     modulos: [
-      { id: "R-S01", titulo: "Uno", tipo: "semana", semana: 1, lecciones: [res("R1.1"), res("R1.2")] },
-      { id: "R-S02", titulo: "Dos", tipo: "semana", semana: 2, lecciones: [res("R2.1")] },
+      { id: "R-S01", titulo: "Uno", tipo: "semana", semana: 1, libre: true, lecciones: [res("R1.1"), res("R1.2")] },
+      { id: "R-S02", titulo: "Dos", tipo: "semana", semana: 2, libre: false, lecciones: [res("R2.1")] },
     ],
   },
   {
     id: "caduca", nombre: "Hoja caduca", bajada: "",
-    modulos: [{ id: "C-S06", titulo: "Cerezo", tipo: "semana", semana: 6, lecciones: [res("C6.1", ["Cerezo"]), res("C6.2", ["Cerezo"])] }],
+    modulos: [{ id: "C-S06", titulo: "Cerezo", tipo: "semana", semana: 6, libre: false, lecciones: [res("C6.1", ["Cerezo"]), res("C6.2", ["Cerezo"])] }],
   },
 ];
 const hecha = (cuando: string, aciertos = 5) => ({ aciertos, semillas: 5 + 2 * aciertos, cuando });

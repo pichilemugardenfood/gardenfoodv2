@@ -2,7 +2,10 @@ import { BAJADA_YEMA, PantallaYema } from "@/components/aprende/PantallaYema";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { getEspeciePorDbKey } from "@/lib/agronomy";
 import { asegurarBaseAgro } from "@/lib/agronomy/base-servidor";
+import { UpsellCard } from "@/components/cosechas/UpsellCard";
 import { leerIndice, leerProgreso } from "@/lib/aprende/lectura";
+import { indiceAbierto, leccionesCerradas } from "@/lib/aprende/logica";
+import { leerAcceso } from "@/lib/planes/lectura";
 import { getArboles } from "@/lib/huerto/data";
 import { createClient } from "@/lib/supabase/server";
 
@@ -17,11 +20,12 @@ export default async function AprendePage({ searchParams }: { searchParams: Prom
   } = await supabase.auth.getUser();
   if (!user) return null;
 
-  const [params, indice, progreso, arboles] = await Promise.all([
+  const [params, indice, progreso, arboles, acceso] = await Promise.all([
     searchParams,
     leerIndice(),
     leerProgreso(user.id),
     getArboles(user.id),
+    leerAcceso(supabase),
   ]);
 
   if (!indice.length) {
@@ -36,5 +40,19 @@ export default async function AprendePage({ searchParams }: { searchParams: Prom
   }
 
   const especies = Object.fromEntries(arboles.map((a) => [a.especie, getEspeciePorDbKey(a.especie)?.nombre ?? a.especie]));
-  return <PantallaYema indice={indice} progreso={progreso} nivelPedido={params.nivel} especies={especies} />;
+  // La pantalla solo conoce las lecciones que el plan deja abrir; lo demás se
+  // anuncia abajo, sin enlaces.
+  const cerradas = leccionesCerradas(indice, acceso.yemaCompleto);
+  const total = cerradas.reduce((s, c) => s + c.lecciones, 0);
+  return (
+    <div className="flex flex-col gap-8">
+      <PantallaYema indice={indiceAbierto(indice, acceso.yemaCompleto)} progreso={progreso} nivelPedido={params.nivel} especies={especies} />
+      {total > 0 ? (
+        <UpsellCard
+          titulo={`${total} lecciones más en Yema completo`}
+          descripcion={`${cerradas.map((c) => `${c.nivel}: ${c.lecciones}`).join(" · ")}. Se abren con el plan Full.`}
+        />
+      ) : null}
+    </div>
+  );
 }

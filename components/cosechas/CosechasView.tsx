@@ -19,7 +19,7 @@ import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Pie, PieChart, XAxis, YAxis } from "recharts";
 import { cn } from "@/lib/utils";
 import { agregarRegistro, eliminarRegistro } from "@/lib/cosechas/actions";
-import { calcularLogros, type Logro } from "@/lib/cosechas/logros";
+import { calcularLogros, logrosVisibles, type Logro } from "@/lib/cosechas/logros";
 import { getEspeciePorDbKey } from "@/lib/agronomy";
 import type { RegistroCosecha } from "@/types";
 
@@ -62,11 +62,11 @@ export function nombreEspecie(especie: string): string {
 
 export function Estadisticas({
   registros,
-  conLogros,
+  logrosLibres,
 }: {
   registros: RegistroCosecha[];
-  /** Los logros son de los planes pagados; en Gratis no se muestra el contador. */
-  conLogros: boolean;
+  /** Cuántos logros ve el plan; null = todos. El contador solo cuenta esos. */
+  logrosLibres: number | null;
 }) {
   const totalKg = registros.reduce((acc, r) => acc + (r.produccionKg ?? 0), 0);
   const especies = new Set(registros.map((r) => r.especie)).size;
@@ -75,13 +75,11 @@ export function Estadisticas({
     { label: "Registros", valor: registros.length },
     { label: "Producción total", valor: `${Math.round(totalKg * 100) / 100} kg` },
     { label: "Especies", valor: especies },
-    ...(conLogros
-      ? [{ label: "Logros", valor: calcularLogros(registros).filter((l) => l.unlocked).length }]
-      : []),
+    { label: "Logros", valor: logrosVisibles(calcularLogros(registros), logrosLibres).filter((l) => l.unlocked).length },
   ];
 
   return (
-    <div className={`grid grid-cols-2 gap-3 ${conLogros ? "sm:grid-cols-4" : "sm:grid-cols-3"}`}>
+    <div className={`grid grid-cols-2 gap-3 sm:grid-cols-4`}>
       {stats.map((s) => (
         <div key={s.label} className="rounded-lg border bg-card px-4 py-3">
           <div className="text-xs text-muted-foreground">{s.label}</div>

@@ -1,0 +1,156 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+
+import { Button } from "@/components/ui/button";
+import { useConfirmar } from "@/components/ui/confirm-dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { guardarCampana } from "@/lib/admin/campana";
+
+export interface CampanaAdmin {
+  id: string;
+  nombre: string;
+  activa: boolean;
+  desde: string | null;
+  hasta: string | null;
+  arbolesGratis: number;
+  especiesTodas: boolean;
+  yemaCompleto: boolean;
+  descuentoPct: number;
+  descuentoMeses: number;
+}
+
+const enUnAnio = (hoy: string) => `${Number(hoy.slice(0, 4)) + 1}${hoy.slice(4)}`;
+
+/** Prende, apaga y ajusta la campaña. Cada cambio pide confirmación: afecta a todos los usuarios del plan Gratis. */
+export function CampanaForm({ campana, hoy }: { campana: CampanaAdmin; hoy: string }) {
+  const router = useRouter();
+  const [confirmar, dialogo] = useConfirmar();
+  const [guardando, startTransition] = useTransition();
+  const [activa, setActiva] = useState(campana.activa);
+  const [abierta, setAbierta] = useState(campana.activa && campana.hasta === null);
+  const [hasta, setHasta] = useState(campana.hasta ?? enUnAnio(hoy));
+  const [arboles, setArboles] = useState(String(campana.arbolesGratis));
+  const [especiesTodas, setEspeciesTodas] = useState(campana.especiesTodas);
+  const [yemaCompleto, setYemaCompleto] = useState(campana.yemaCompleto);
+  const [pct, setPct] = useState(String(campana.descuentoPct));
+  const [meses, setMeses] = useState(String(campana.descuentoMeses));
+
+  async function guardar() {
+    const prende = activa && !campana.activa;
+    const apaga = !activa && campana.activa;
+    const ok = await confirmar({
+      titulo: prende ? "¿Prender la campaña?" : apaga ? "¿Apagar la campaña?" : "¿Guardar los cambios?",
+      descripcion: prende
+        ? `Desde hoy el plan Gratis tendrá ${arboles} árboles y se abrirá la lista fundador con ${pct}% de descuento por ${meses} meses.`
+        : apaga
+          ? "El plan Gratis vuelve a su cupo normal y la lista fundador se cierra. Nadie pierde los árboles que ya agregó ni el descuento con que se anotó."
+          : "Los cambios rigen de inmediato. Quienes ya están en la lista fundador conservan el descuento con que se anotaron.",
+      confirmar: prende ? "Prender" : apaga ? "Apagar" : "Guardar",
+      destructiva: apaga,
+    });
+    if (!ok) return;
+    startTransition(async () => {
+      const r = await guardarCampana({
+        campanaId: campana.id,
+        activa,
+        hasta: abierta ? null : hasta,
+        arbolesGratis: Number(arboles),
+        especiesTodas,
+        yemaCompleto,
+        descuentoPct: Number(pct),
+        descuentoMeses: Number(meses),
+      });
+      if (!r.ok) {
+        toast.error(r.error);
+        return;
+      }
+      toast.success(activa ? "Campaña guardada y vigente." : "Campaña apagada.");
+      router.refresh();
+    });
+  }
+
+  const opcion = "flex min-h-11 items-start gap-3 text-sm";
+  return (
+    <form
+      className="flex max-w-xl flex-col gap-6"
+      onSubmit={(e) => {
+        e.preventDefault();
+        void guardar();
+      }}
+    >
+      {dialogo}
+      <div role="group" aria-label="Estado de la campaña" className="inline-flex gap-1 self-start rounded-full bg-muted p-1">
+        {[
+          { valor: true, texto: "Prendida" },
+          { valor: false, texto: "Apagada" },
+        ].map((o) => (
+          <button
+            key={o.texto}
+            type="button"
+            aria-pressed={activa === o.valor}
+            onClick={() => setActiva(o.valor)}
+            className={`press h-10 rounded-full px-5 text-[14px] font-medium transition-colors ${activa === o.valor ? "bg-ink text-ink-foreground" : "text-foreground/70 hover:text-foreground"}`}
+          >
+            {o.texto}
+          </button>
+        ))}
+      </div>
+
+      <fieldset className="flex flex-col gap-3">
+        <legend className="mb-2 text-[15px] font-semibold">Cuándo termina</legend>
+        <label className={opcion}>
+          <input type="radio" name="termino" checked={!abierta} onChange={() => setAbierta(false)} className="mt-0.5 size-4 shrink-0" />
+          <span className="flex flex-1 flex-col gap-2">
+            En una fecha (ese día incluido)
+            <Input type="date" value={hasta} min={hoy} disabled={abierta} onChange={(e) => setHasta(e.target.value)} className="min-h-11 max-w-56" aria-label="Último día de la campaña" />
+          </span>
+        </label>
+        <label className={opcion}>
+          <input type="radio" name="termino" checked={abierta} onChange={() => setAbierta(true)} className="mt-0.5 size-4 shrink-0" />
+          <span>Cuando la apague a mano</span>
+        </label>
+      </fieldset>
+
+      <fieldset className="flex flex-col gap-3">
+        <legend className="mb-2 text-[15px] font-semibold">Qué recibe el plan Gratis mientras dura</legend>
+        <div className="flex flex-col gap-1">
+          <Label htmlFor="c-arboles">Árboles</Label>
+          <Input id="c-arboles" type="number" inputMode="numeric" min={1} max={1000} value={arboles} onChange={(e) => setArboles(e.target.value)} className="min-h-11 max-w-32" />
+        </div>
+        <label className={opcion}>
+          <input type="checkbox" checked={especiesTodas} onChange={(e) => setEspeciesTodas(e.target.checked)} className="mt-0.5 size-4 shrink-0" />
+          <span>Las 30 especies (sin esto, solo las 16 fáciles)</span>
+        </label>
+        <label className={opcion}>
+          <input type="checkbox" checked={yemaCompleto} onChange={(e) => setYemaCompleto(e.target.checked)} className="mt-0.5 size-4 shrink-0" />
+          <span>Yema completo (sin esto, solo la semana 1 de Raíz)</span>
+        </label>
+      </fieldset>
+
+      <fieldset className="flex flex-col gap-3">
+        <legend className="mb-2 text-[15px] font-semibold">Descuento de la lista fundador</legend>
+        <div className="flex flex-wrap gap-4">
+          <div className="flex flex-col gap-1">
+            <Label htmlFor="c-pct">Porcentaje</Label>
+            <Input id="c-pct" type="number" inputMode="numeric" min={0} max={90} value={pct} onChange={(e) => setPct(e.target.value)} className="min-h-11 w-28" />
+          </div>
+          <div className="flex flex-col gap-1">
+            <Label htmlFor="c-meses">Meses que dura</Label>
+            <Input id="c-meses" type="number" inputMode="numeric" min={1} max={60} value={meses} onChange={(e) => setMeses(e.target.value)} className="min-h-11 w-28" />
+          </div>
+        </div>
+        <p className="max-w-[60ch] text-[13px] text-muted-foreground">
+          Vale para quien se anote desde ahora. Quienes ya están en la lista conservan el descuento con que se anotaron.
+        </p>
+      </fieldset>
+
+      <Button type="submit" className="min-h-11 self-start" disabled={guardando}>
+        Guardar
+      </Button>
+    </form>
+  );
+}
