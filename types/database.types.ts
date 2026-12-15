@@ -1886,6 +1886,7 @@ export type Database = {
         Row: {
           activa: boolean
           arboles_gratis: number
+          aviso: string | null
           campana_id: string
           clave: string
           created_at: string
@@ -1902,6 +1903,7 @@ export type Database = {
         Insert: {
           activa?: boolean
           arboles_gratis: number
+          aviso?: string | null
           campana_id?: string
           clave: string
           created_at?: string
@@ -1917,6 +1919,7 @@ export type Database = {
         Update: {
           activa?: boolean
           arboles_gratis?: number
+          aviso?: string | null
           campana_id?: string
           clave?: string
           created_at?: string
@@ -2587,6 +2590,7 @@ export type Database = {
         Row: {
           activa: boolean | null
           arboles_gratis: number | null
+          aviso: string | null
           campana_id: string | null
           clave: string | null
           created_at: string | null

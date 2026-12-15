@@ -36,6 +36,8 @@ export interface Campana {
   yemaCompleto: boolean;
   descuentoPct: number;
   descuentoMeses: number;
+  /** Texto del aviso en Planes escrito por el admin; null = el estándar. */
+  aviso: string | null;
 }
 
 /**

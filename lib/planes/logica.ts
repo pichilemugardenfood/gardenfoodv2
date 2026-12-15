@@ -136,3 +136,47 @@ export function cobroDe(
     descuentoHasta: sumarMesesAFecha(hoy, fundador.descuentoMeses),
   };
 }
+
+/** Lo que se puede escribir en el aviso de campaña y por qué se reemplaza. */
+export const VARIABLES_DEL_AVISO = [
+  { clave: "{arboles}", que: "árboles del plan Gratis durante la campaña" },
+  { clave: "{descuento}", que: "el descuento fundador, por ejemplo «15% de descuento durante el primer año»" },
+  { clave: "{hasta}", que: "hasta cuándo dura, por ejemplo «hasta el 31 de enero de 2027»" },
+] as const;
+
+/** El aviso que se usa cuando el admin no escribió uno. */
+export const AVISO_ESTANDAR =
+  "Es una oferta de lanzamiento, no parte fija del plan: mientras dura, el plan Gratis sube a {arboles} árboles. Al terminar conservas los que hayas agregado.";
+/** Lo que se agrega al aviso estándar mientras la lista fundador está abierta. */
+export const AVISO_ESTANDAR_FUNDADOR =
+  " Los planes pagados abren pronto: anótate en la lista fundador y tendrás {descuento}. No se te cobra nada ahora.";
+
+type DatosAviso = Pick<Campana, "hasta" | "arbolesGratis" | "descuentoPct" | "descuentoMeses" | "aviso">;
+
+/**
+ * El texto del aviso de campaña en Planes: el que escribió el admin o el
+ * estándar, con las variables reemplazadas por los datos vigentes.
+ */
+export function avisoDeCampana(campana: DatosAviso, listaAbierta: boolean): string {
+  const base = campana.aviso?.trim() || AVISO_ESTANDAR + (listaAbierta ? AVISO_ESTANDAR_FUNDADOR : "");
+  const hasta = campana.hasta ? `hasta el ${fechaEnPalabras(campana.hasta)}` : "por tiempo limitado";
+  return base
+    .replaceAll("{arboles}", String(campana.arbolesGratis))
+    .replaceAll("{descuento}", textoDescuento(campana.descuentoPct, campana.descuentoMeses))
+    .replaceAll("{hasta}", hasta);
+}
+
+/**
+ * Lo que la campaña le suma al plan Gratis, en frases. Va aparte de la lista
+ * del plan para que se vea qué es fijo y qué dura solo mientras hay campaña.
+ */
+export function mejorasDeCampana(plan: Plan, campana: Campana | null): string[] {
+  if (plan.clave !== "gratuito" || campana === null) return [];
+  const mejoras: string[] = [];
+  if (plan.limiteArboles !== null && campana.arbolesGratis > plan.limiteArboles) {
+    mejoras.push(`${campana.arbolesGratis} árboles en vez de ${plan.limiteArboles}`);
+  }
+  if (campana.especiesTodas && plan.especies !== "todas") mejoras.push("Las 30 especies, no solo las fáciles");
+  if (campana.yemaCompleto && !plan.yemaCompleto) mejoras.push("Yema completo: los 3 niveles");
+  return mejoras;
+}

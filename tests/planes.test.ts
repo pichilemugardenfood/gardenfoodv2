@@ -7,7 +7,11 @@ import { indiceAbierto, leccionAbierta, leccionesCerradas } from "@/lib/aprende/
 import type { Indice, LeccionResumen } from "@/lib/aprende/tipos";
 import { logrosVisibles, type Logro } from "@/lib/cosechas/logros";
 import {
+  AVISO_ESTANDAR,
+  VARIABLES_DEL_AVISO,
   ahorroAnualPct,
+  avisoDeCampana,
+  mejorasDeCampana,
   cabeOtro,
   cobroDe,
   sumarMesesAFecha,
@@ -178,5 +182,41 @@ describe("migración 0070: los orígenes de la lista fundador", () => {
     expect(esOrigen("yema")).toBe(true);
     expect(esOrigen("otro")).toBe(false);
     expect(esOrigen(undefined)).toBe(false);
+  });
+});
+
+describe('aviso de campaña', () => {
+  const c = { ...campana, hasta: '2027-01-31', aviso: null } as Campana;
+  it('sin texto propio usa el estándar, con los datos vigentes', () => {
+    const t = avisoDeCampana(c, true);
+    expect(t).toContain('sube a 3 árboles');
+    expect(t).toContain('15% de descuento durante el primer año');
+    expect(t).not.toMatch(/[{}]/);
+    expect(avisoDeCampana(c, false)).not.toContain('lista fundador');
+  });
+  it('el texto del admin reemplaza al estándar y sus claves siguen a la campaña', () => {
+    const propio = { ...c, aviso: 'Lanzamiento: {arboles} árboles {hasta}. Fundadores: {descuento}.' };
+    expect(avisoDeCampana(propio, true)).toBe('Lanzamiento: 3 árboles hasta el 31 de enero de 2027. Fundadores: 15% de descuento durante el primer año.');
+    expect(avisoDeCampana({ ...propio, arbolesGratis: 5, hasta: null }, true)).toContain('5 árboles por tiempo limitado');
+  });
+  it('un texto en blanco cuenta como sin texto', () => {
+    expect(avisoDeCampana({ ...c, aviso: '   ' }, false)).toBe(AVISO_ESTANDAR.replace('{arboles}', '3'));
+  });
+  it('todas las claves anunciadas se reemplazan', () => {
+    const todas = VARIABLES_DEL_AVISO.map((v) => v.clave).join(' ');
+    expect(avisoDeCampana({ ...c, aviso: todas }, true)).not.toMatch(/[{}]/);
+  });
+});
+
+describe('qué suma la campaña al plan Gratis', () => {
+  it('solo lo que de verdad cambia, y nada a los planes pagados', () => {
+    expect(mejorasDeCampana(plan({}), campana)).toEqual(['3 árboles en vez de 1']);
+    expect(mejorasDeCampana(plan({}), null)).toEqual([]);
+    expect(mejorasDeCampana(plan({ clave: 'basico', dePago: true, limiteArboles: 15 }), campana)).toEqual([]);
+    expect(mejorasDeCampana(plan({}), { ...campana, especiesTodas: true, yemaCompleto: true })).toHaveLength(3);
+    expect(mejorasDeCampana(plan({ limiteArboles: 3 }), campana)).toEqual([]);
+  });
+  it('la lista del plan no cambia con la campaña', () => {
+    expect(cuposDe(plan({}), null)[0]).toBe('1 árbol de una especie fácil');
   });
 });

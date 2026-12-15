@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Check, Clock, Minus } from "lucide-react";
+import { Check, Clock, Minus, Plus } from "lucide-react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -14,7 +14,7 @@ import { PAGOS_HABILITADOS, type BillingInterval, type PlanAcceso } from "@/lib/
 import { anotarseComoFundador, salirDeLaListaFundador } from "@/lib/planes/acciones";
 import { DialogoFundador } from "@/components/planes/DialogoFundador";
 import { SelloCampana, plazoDeCampana } from "@/components/planes/SelloCampana";
-import { ahorroAnualPct, cuposDe, esPlanDePago, diasQueQuedan, formatoCLP, precioDe, precioFundador, textoDescuento } from "@/lib/planes/logica";
+import { ahorroAnualPct, avisoDeCampana, cuposDe, esPlanDePago, mejorasDeCampana, diasQueQuedan, formatoCLP, precioDe, precioFundador, textoDescuento } from "@/lib/planes/logica";
 import type { OrigenFundador } from "@/lib/planes/origenes";
 import type { Campana, Fundador, Plan, PlanDePago } from "@/lib/planes/tipos";
 
@@ -167,19 +167,33 @@ export function PricingView({ planes, planActual, campana, fundador, hoy, abrirF
           </Button>
         </div>
       ) : campana ? (
-        <div role="status" className="flex flex-col gap-2.5 rounded-3xl border border-primary/35 bg-primary/5 p-5 sm:p-7">
+        <div role="status" className="flex flex-col gap-4 rounded-3xl border border-primary/35 bg-primary/5 p-5 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:p-7">
+          <div className="flex flex-col gap-2.5">
           <SelloCampana campana={campana} />
           <p className="text-[19px] leading-snug font-semibold">
             {campana.nombre}
             {quedan !== null ? <span className="font-normal text-foreground/70"> · {quedan === 1 ? "último día" : `quedan ${quedan} días`}</span> : null}
           </p>
           <p className="max-w-[62ch] text-[15px] leading-relaxed text-foreground/80">
-            Es una oferta de lanzamiento, no parte fija del plan: mientras dura, el plan Gratis sube a {campana.arbolesGratis} árboles. Al terminar
-            conservas los que hayas agregado.
-            {listaAbierta
-              ? ` Los planes pagados abren pronto: anótate en la lista fundador y tendrás ${textoDescuento(campana.descuentoPct, campana.descuentoMeses)}. No se te cobra nada ahora.`
-              : ""}
+            {avisoDeCampana(campana, listaAbierta)}
           </p>
+          </div>
+          {/* La acción del aviso: anotarse aquí mismo, sin tener que buscar el botón en cada plan. */}
+          {listaAbierta && dePago.length > 0 ? (
+            conSesion ? (
+              <Button size="lg" className="min-h-11 shrink-0 self-start sm:self-auto" onClick={() => setPlanFundador(dePago[0])}>
+                Quiero ser fundador
+              </Button>
+            ) : (
+              <Button
+                size="lg"
+                className="min-h-11 shrink-0 self-start sm:self-auto"
+                render={<Link href={`/registro?next=${encodeURIComponent(`/pricing?fundador=${dePago[0].clave}`)}`} />}
+              >
+                Quiero ser fundador
+              </Button>
+            )
+          ) : null}
         </div>
       ) : !PAGOS_HABILITADOS ? (
         <div role="status" className="flex flex-col gap-1.5 rounded-3xl border border-primary/30 bg-primary/5 p-5 sm:p-7">
@@ -272,23 +286,29 @@ export function PricingView({ planes, planActual, campana, fundador, hoy, abrirF
                 ) : null}
               </CardHeader>
               <CardContent className="flex-1">
+                {/* La lista es el plan tal como es siempre; lo que suma la campaña va aparte, abajo. */}
                 <ul className="space-y-2.5 text-[14px]">
-                  {[...cuposDe(plan, campana), ...plan.incluye].map((f, i) => (
+                  {[...cuposDe(plan, null), ...plan.incluye].map((f) => (
                     <li key={f} className="flex gap-2.5">
                       <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
-                      <span>
-                        {f}
-                        {/* El cupo de árboles subido por la campaña se marca: no es parte fija del plan. */}
-                        {i === 0 && campana && f !== cuposDe(plan, null)[0] ? (
-                          <span className="mt-1 block text-[13px] leading-snug text-muted-foreground">
-                            <span className="font-semibold text-primary">Por la campaña</span>, {plazoDeCampana(campana)}. Sin ella:{" "}
-                            {cuposDe(plan, null)[0].toLowerCase()}.
-                          </span>
-                        ) : null}
-                      </span>
+                      <span>{f}</span>
                     </li>
                   ))}
                 </ul>
+                {campana && mejorasDeCampana(plan, campana).length > 0 ? (
+                  <div className="mt-4 flex flex-col gap-2 border-t pt-4">
+                    <p className="text-[13px] font-semibold">Además, por la campaña ({plazoDeCampana(campana)})</p>
+                    <ul className="space-y-2 text-[14px]">
+                      {mejorasDeCampana(plan, campana).map((m) => (
+                        <li key={m} className="flex gap-2.5">
+                          <Plus className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+                          <span>{m}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    <p className="text-[13px] leading-snug text-muted-foreground">Lo demás del plan Gratis no cambia con la campaña.</p>
+                  </div>
+                ) : null}
                 {plan.proximamente.length > 0 ? (
                   <div className="mt-4 border-t pt-4">
                     <p className="text-[13px] font-semibold text-muted-foreground">Próximamente</p>
