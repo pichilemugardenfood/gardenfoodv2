@@ -13,7 +13,8 @@ import { useConfirmar } from "@/components/ui/confirm-dialog";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { PAGOS_HABILITADOS, type BillingInterval, type PlanAcceso } from "@/lib/payments/plans";
 import { anotarseComoFundador, salirDeLaListaFundador } from "@/lib/planes/acciones";
-import { cuposDe, diasQueQuedan, formatoCLP, mesesQuePagaElAnual, precioDe, precioFundador, textoDescuento } from "@/lib/planes/logica";
+import { SelloCampana, plazoDeCampana } from "@/components/planes/SelloCampana";
+import { ahorroAnualPct, cuposDe, diasQueQuedan, formatoCLP, precioDe, precioFundador, textoDescuento } from "@/lib/planes/logica";
 import type { Campana, Fundador, Plan } from "@/lib/planes/tipos";
 
 interface Props {
@@ -48,7 +49,7 @@ export function PricingView({ planes, planActual, campana, fundador, hoy }: Prop
 
   const listaAbierta = !PAGOS_HABILITADOS && campana !== null;
   const dePago = planes.filter((p) => p.dePago);
-  const mesesAnual = dePago[0] ? mesesQuePagaElAnual(dePago[0]) : 12;
+  const ahorroAnual = ahorroAnualPct(dePago);
   const quedan = campana ? diasQueQuedan(hoy, campana.hasta) : null;
   const nombreDe = (clave: string) => planes.find((p) => p.clave === clave)?.nombre ?? clave;
 
@@ -119,12 +120,12 @@ export function PricingView({ planes, planActual, campana, fundador, hoy }: Prop
             Empieza gratis. Pasa a un plan cuando tu huerto crezca. Cancela cuando quieras.
           </p>
         </div>
-        <div role="group" aria-label="Frecuencia de cobro" className="inline-flex shrink-0 gap-1 self-start rounded-full bg-muted p-1 sm:self-auto">
+        <div role="group" aria-label="Frecuencia de cobro" className="inline-flex shrink-0 gap-1 self-start rounded-full border border-foreground/15 bg-muted p-1 sm:self-auto">
           <button
             type="button"
             onClick={() => setInterval("monthly")}
             aria-pressed={interval === "monthly"}
-            className={`press h-10 rounded-full px-5 text-[14px] font-medium transition-colors ${interval === "monthly" ? "bg-ink text-ink-foreground" : "text-foreground/70 hover:text-foreground"}`}
+            className={`press h-10 rounded-full px-5 text-[14px] font-medium transition-colors ${interval === "monthly" ? "bg-ink text-ink-foreground" : "text-foreground hover:bg-foreground/5"}`}
           >
             Mensual
           </button>
@@ -132,20 +133,29 @@ export function PricingView({ planes, planActual, campana, fundador, hoy }: Prop
             type="button"
             onClick={() => setInterval("yearly")}
             aria-pressed={interval === "yearly"}
-            className={`press h-10 rounded-full px-5 text-[14px] font-medium transition-colors ${interval === "yearly" ? "bg-ink text-ink-foreground" : "text-foreground/70 hover:text-foreground"}`}
+            className={`press inline-flex h-10 items-center gap-2 rounded-full pr-1.5 pl-5 text-[14px] font-medium transition-colors ${interval === "yearly" ? "bg-ink text-ink-foreground" : "text-foreground hover:bg-foreground/5"}`}
           >
-            Anual{mesesAnual < 12 ? ` (pagas ${mesesAnual} meses)` : ""}
+            Anual
+            {ahorroAnual > 0 ? (
+              <span className="rounded-full bg-primary px-2.5 py-1.5 text-[13px] leading-none font-semibold text-primary-foreground">
+                Ahorra {ahorroAnual}%
+              </span>
+            ) : (
+              <span className="w-2" />
+            )}
           </button>
         </div>
       </div>
 
       {fundador ? (
-        <div role="status" className="flex flex-col gap-3 rounded-3xl bg-stage p-5 sm:flex-row sm:items-center sm:justify-between sm:p-7">
-          <div className="flex flex-col gap-1.5">
-            <p className="text-[17px] font-semibold">Estás en la lista fundador</p>
+        <div role="status" className="flex flex-col gap-3 rounded-3xl border border-primary/35 bg-primary/5 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-7">
+          <div className="flex flex-col gap-2.5">
+            {campana ? <SelloCampana campana={campana} /> : null}
+            <p className="text-[19px] leading-snug font-semibold">Estás en la lista fundador</p>
             <p className="max-w-[62ch] text-[15px] leading-relaxed text-foreground/80">
-              Te escribiremos cuando abra el plan {nombreDe(fundador.planInteres)}, con {textoDescuento(fundador.descuentoPct, fundador.descuentoMeses)}. No
-              se te cobra nada ahora.
+              {PAGOS_HABILITADOS
+                ? `Tu descuento ya se aplica: ${textoDescuento(fundador.descuentoPct, fundador.descuentoMeses)} de suscripción, en el plan que elijas. Después pagas el precio normal.`
+                : `Te escribiremos al correo de tu cuenta cuando abra el plan ${nombreDe(fundador.planInteres)}. Al suscribirte tendrás ${textoDescuento(fundador.descuentoPct, fundador.descuentoMeses)} y después el precio normal. No se te cobra nada ahora.`}
             </p>
           </div>
           <Button variant="outline" className="min-h-11 shrink-0 self-start sm:self-auto" disabled={guardando} onClick={salir}>
@@ -153,13 +163,15 @@ export function PricingView({ planes, planActual, campana, fundador, hoy }: Prop
           </Button>
         </div>
       ) : campana ? (
-        <div role="status" className="flex flex-col gap-1.5 rounded-3xl bg-stage p-5 sm:p-7">
-          <p className="text-[17px] font-semibold">
+        <div role="status" className="flex flex-col gap-2.5 rounded-3xl border border-primary/35 bg-primary/5 p-5 sm:p-7">
+          <SelloCampana campana={campana} />
+          <p className="text-[19px] leading-snug font-semibold">
             {campana.nombre}
-            {quedan !== null ? <span className="font-normal text-muted-foreground"> · {quedan === 1 ? "último día" : `quedan ${quedan} días`}</span> : null}
+            {quedan !== null ? <span className="font-normal text-foreground/70"> · {quedan === 1 ? "último día" : `quedan ${quedan} días`}</span> : null}
           </p>
           <p className="max-w-[62ch] text-[15px] leading-relaxed text-foreground/80">
-            Mientras dura, el plan Gratis incluye {campana.arbolesGratis} árboles.
+            Es una oferta de lanzamiento, no parte fija del plan: mientras dura, el plan Gratis sube a {campana.arbolesGratis} árboles. Al terminar
+            conservas los que hayas agregado.
             {listaAbierta
               ? ` Los planes pagados abren pronto: anótate en la lista fundador y tendrás ${textoDescuento(campana.descuentoPct, campana.descuentoMeses)}. No se te cobra nada ahora.`
               : ""}
@@ -251,16 +263,25 @@ export function PricingView({ planes, planActual, campana, fundador, hoy }: Prop
                 {plan.dePago && descuento ? (
                   <p className="mt-1 text-[13px] text-muted-foreground">
                     Fundador: <span className="font-semibold text-foreground tabular-nums">{formatoCLP(precioFundador(price, descuento.descuentoPct))}</span>
-                    {interval === "yearly" ? " el primer año" : ` al mes durante ${descuento.descuentoMeses} meses`}
+                    {interval === "yearly" ? " el primer año" : ` al mes durante ${descuento.descuentoMeses} meses`}, después {formatoCLP(price)}
                   </p>
                 ) : null}
               </CardHeader>
               <CardContent className="flex-1">
                 <ul className="space-y-2.5 text-[14px]">
-                  {[...cuposDe(plan, campana), ...plan.incluye].map((f) => (
+                  {[...cuposDe(plan, campana), ...plan.incluye].map((f, i) => (
                     <li key={f} className="flex gap-2.5">
                       <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
-                      <span>{f}</span>
+                      <span>
+                        {f}
+                        {/* El cupo de árboles subido por la campaña se marca: no es parte fija del plan. */}
+                        {i === 0 && campana && f !== cuposDe(plan, null)[0] ? (
+                          <span className="mt-1 block text-[13px] leading-snug text-muted-foreground">
+                            <span className="font-semibold text-primary">Por la campaña</span>, {plazoDeCampana(campana)}. Sin ella:{" "}
+                            {cuposDe(plan, null)[0].toLowerCase()}.
+                          </span>
+                        ) : null}
+                      </span>
                     </li>
                   ))}
                 </ul>

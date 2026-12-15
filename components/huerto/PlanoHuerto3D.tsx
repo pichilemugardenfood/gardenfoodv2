@@ -367,7 +367,7 @@ export function PlanoHuerto3D({
       </div>
       <button
         type="button"
-        className="absolute right-2 top-2 rounded-full border bg-white/90 px-2.5 py-1 text-[11px] hover:bg-white"
+        className="absolute right-2 top-2 min-h-9 rounded-full border bg-background/90 px-3.5 text-[13px] font-medium text-foreground transition-colors hover:bg-background"
         onClick={() => {
           const cont = ref.current as unknown as { __reset3D?: () => void } | null;
           cont?.__reset3D?.();

@@ -68,6 +68,7 @@ export function PlanoHuerto({
   arboles,
   especies,
   modoForzado,
+  sinLeyenda = false,
   huertoId: huertoIdProp,
   especieAgregar: especieAgregarProp,
   plantando: plantandoProp,
@@ -78,6 +79,8 @@ export function PlanoHuerto({
   especies: Especie[];
   /** Cuando el lienzo (tabs) controla el modo, se fuerza y se oculta el toggle interno. */
   modoForzado?: "2d" | "3d";
+  /** La leyenda de especies ya la muestra quien lo contiene. */
+  sinLeyenda?: boolean;
   /** Huerto activo global (lo controla el Workbench junto a los tabs). */
   huertoId?: string | null;
   /** Especie que se va a plantar (la elige el selector grande del header). */
@@ -583,7 +586,7 @@ export function PlanoHuerto({
         onPointerCancel={terminarPan2d}
       >
           {/* Controles de zoom */}
-          <div className="absolute left-2 top-2 z-30 flex items-center gap-1 rounded-full border bg-white/90 p-1 shadow-sm">
+          <div className="absolute left-2 top-2 z-30 flex items-center gap-1 rounded-full border bg-background/90 p-1 text-foreground">
             <Button
               type="button"
               size="sm"
@@ -732,7 +735,7 @@ export function PlanoHuerto({
         <span>{en3d ? "En 3D, arrastra para orbitar · rueda para zoom · clic en un árbol para editarlo · con «Agregar árboles» toca la tierra para plantar" : "Con «Agregar árboles» toca la tierra para plantar (sin arrastre mientras agregas) · arrastra un árbol para reubicarlo (se guarda al soltar) · clic corto para editarlo · sin agregar, arrastra el fondo para mover el plano"}</span>
       </div>
 
-      {leyenda.length > 0 ? (
+      {leyenda.length > 0 && !sinLeyenda ? (
         <div className="flex flex-wrap gap-1.5">
           {leyenda.map((item) => (
             <BotonFichaEspecie

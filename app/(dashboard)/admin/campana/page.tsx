@@ -1,9 +1,11 @@
 import { CampanaForm, type CampanaAdmin } from "@/components/admin/CampanaForm";
+import { CopiarCorreos } from "@/components/admin/CopiarCorreos";
+import { PAGOS_HABILITADOS } from "@/lib/payments/plans";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { isAdmin } from "@/lib/auth/admin";
 import { hoyLocal } from "@/lib/climate/alertas";
-import { NOMBRE_PLAN, diasQueQuedan } from "@/lib/planes/logica";
+import { NOMBRE_PLAN, diasQueQuedan, formatoCLP, textoDescuento } from "@/lib/planes/logica";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -27,8 +29,20 @@ export default async function AdminCampanaPage() {
   const admin = createAdminClient();
   const [campanas, lista] = await Promise.all([
     admin.from("gf_campanas").select("*").order("created_at").limit(1),
-    admin.from("gf_lista_fundador").select("plan_interes, descuento_pct, descuento_meses"),
+    admin.from("gf_lista_fundador").select("user_id, plan_interes, descuento_pct, descuento_meses, created_at").order("created_at"),
   ]);
+  // Quién es cada persona de la lista y qué suscripciones ya usaron el descuento.
+  const ids = (lista.data ?? []).map((r) => r.user_id);
+  const [personas, conDescuento] = await Promise.all([
+    ids.length ? admin.from("perfiles").select("id, nombre, email, plan").in("id", ids) : Promise.resolve({ data: [], error: null }),
+    admin
+      .from("gf_subscriptions")
+      .select("user_id, plan, interval, status, checkout_amount_clp, precio_lista_clp, descuento_pct, descuento_hasta")
+      .not("descuento_pct", "is", null)
+      .neq("status", "pending")
+      .order("descuento_hasta"),
+  ]);
+  const persona = new Map((personas.data ?? []).map((p) => [p.id, p]));
   const f = campanas.data?.[0];
   if (campanas.error || !f) {
     return (
@@ -76,19 +90,68 @@ export default async function AdminCampanaPage() {
         <h2 id="lista-fundador" className="font-heading text-lg font-semibold">
           Lista fundador <span className="font-normal text-muted-foreground tabular-nums">· {filas.length}</span>
         </h2>
+        <p className="max-w-[70ch] text-sm leading-relaxed text-muted-foreground">
+          {PAGOS_HABILITADOS
+            ? "Los pagos están abiertos: quien esté en esta lista ve su precio con descuento en Planes y se le cobra así al suscribirse, una sola vez."
+            : "Los pagos están cerrados. Cuando abran, avísales tú por correo (la app no envía el aviso sola): cada persona entra a Planes, ve su precio con descuento y se suscribe ahí."}
+        </p>
         {filas.length === 0 ? (
           <p className="text-sm text-muted-foreground">Todavía no se anota nadie.</p>
         ) : (
-          <ul className="max-w-md divide-y divide-border border-y border-border">
-            {[...porPlan.entries()].map(([plan, n]) => (
-              <li key={plan} className="flex justify-between py-2.5 text-[15px]">
-                <span>{NOMBRE_PLAN[plan] ?? plan}</span>
-                <span className="font-semibold tabular-nums">{n}</span>
+          <>
+            <p className="text-[15px]">
+              {[...porPlan.entries()].map(([plan, n]) => `${NOMBRE_PLAN[plan] ?? plan}: ${n}`).join(" · ")}
+            </p>
+            <ul className="divide-y divide-border border-y border-border">
+              {filas.map((r) => {
+                const p = persona.get(r.user_id);
+                return (
+                  <li key={r.user_id} className="flex flex-col gap-0.5 py-3 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
+                    <span className="min-w-0">
+                      <span className="block truncate text-[15px] font-medium">{p?.nombre || p?.email || "Cuenta sin perfil"}</span>
+                      {p?.nombre && p.email ? <span className="block truncate text-[13px] text-muted-foreground">{p.email}</span> : null}
+                    </span>
+                    <span className="shrink-0 text-[13px] text-muted-foreground sm:text-right">
+                      <span className="font-medium text-foreground">{NOMBRE_PLAN[r.plan_interes] ?? r.plan_interes}</span> ·{" "}
+                      {textoDescuento(r.descuento_pct, r.descuento_meses)} · se anotó el {fecha(r.created_at.slice(0, 10))}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+            <CopiarCorreos correos={filas.map((r) => persona.get(r.user_id)?.email).filter((e): e is string => !!e)} />
+          </>
+        )}
+        {lista.error || personas.error ? <p className="text-sm text-destructive">No se pudo leer la lista completa.</p> : null}
+      </section>
+
+      <section aria-labelledby="con-descuento" className="flex flex-col gap-2">
+        <h2 id="con-descuento" className="font-heading text-lg font-semibold">
+          Suscripciones con descuento fundador{" "}
+          <span className="font-normal text-muted-foreground tabular-nums">· {conDescuento.data?.length ?? 0}</span>
+        </h2>
+        <p className="max-w-[70ch] text-sm leading-relaxed text-muted-foreground">
+          Al vencer el descuento hay que pasar el cobro al precio de lista en Mercado Pago: la app todavía no lo hace sola.
+        </p>
+        {conDescuento.error ? (
+          <p className="text-sm text-destructive">No se pudieron leer las suscripciones. Si la migración 0069 aún no se aplicó, aplícala.</p>
+        ) : (conDescuento.data ?? []).length === 0 ? (
+          <p className="text-sm text-muted-foreground">Nadie ha usado el descuento todavía.</p>
+        ) : (
+          <ul className="divide-y divide-border border-y border-border">
+            {(conDescuento.data ?? []).map((s, i) => (
+              <li key={i} className="flex flex-col gap-0.5 py-3 text-[13px] sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
+                <span className="text-[15px] font-medium">
+                  {NOMBRE_PLAN[s.plan] ?? s.plan} {s.interval === "yearly" ? "anual" : "mensual"} · {s.status}
+                </span>
+                <span className="text-muted-foreground tabular-nums sm:text-right">
+                  paga {formatoCLP(s.checkout_amount_clp ?? 0)} en vez de {formatoCLP(s.precio_lista_clp ?? 0)} ({s.descuento_pct}%) hasta el{" "}
+                  {s.descuento_hasta ? fecha(s.descuento_hasta) : "—"}
+                </span>
               </li>
             ))}
           </ul>
         )}
-        {lista.error ? <p className="text-sm text-destructive">No se pudo leer la lista.</p> : null}
       </section>
     </div>
   );

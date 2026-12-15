@@ -134,11 +134,16 @@ export async function leerAcceso(supabase: SupabaseClient): Promise<Acceso> {
 export async function leerFundador(supabase: SupabaseClient, userId: string): Promise<Fundador | null> {
   const { data, error } = await supabase
     .from("gf_lista_fundador")
-    .select("plan_interes, descuento_pct, descuento_meses")
+    .select("plan_interes, descuento_pct, descuento_meses, created_at")
     .eq("user_id", userId)
     .maybeSingle();
   if (error || !data) return null;
-  return { planInteres: data.plan_interes as PlanDePago, descuentoPct: data.descuento_pct, descuentoMeses: data.descuento_meses };
+  return {
+    planInteres: data.plan_interes as PlanDePago,
+    descuentoPct: data.descuento_pct,
+    descuentoMeses: data.descuento_meses,
+    desde: data.created_at.slice(0, 10),
+  };
 }
 
 /** Precio de lista de un plan y periodo, según la base. null si el plan no existe. */

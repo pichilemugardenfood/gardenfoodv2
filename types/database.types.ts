@@ -2227,10 +2227,13 @@ export type Database = {
           created_at: string | null
           current_period_end: string | null
           current_period_start: string | null
+          descuento_hasta: string | null
+          descuento_pct: number | null
           id: string
           interval: string
           paid_via: string | null
           plan: string
+          precio_lista_clp: number | null
           provider_customer_id: string | null
           provider_subscription_id: string | null
           status: string
@@ -2247,10 +2250,13 @@ export type Database = {
           created_at?: string | null
           current_period_end?: string | null
           current_period_start?: string | null
+          descuento_hasta?: string | null
+          descuento_pct?: number | null
           id?: string
           interval?: string
           paid_via?: string | null
           plan: string
+          precio_lista_clp?: number | null
           provider_customer_id?: string | null
           provider_subscription_id?: string | null
           status?: string
@@ -2266,10 +2272,13 @@ export type Database = {
           created_at?: string | null
           current_period_end?: string | null
           current_period_start?: string | null
+          descuento_hasta?: string | null
+          descuento_pct?: number | null
           id?: string
           interval?: string
           paid_via?: string | null
           plan?: string
+          precio_lista_clp?: number | null
           provider_customer_id?: string | null
           provider_subscription_id?: string | null
           status?: string

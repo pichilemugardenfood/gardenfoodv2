@@ -2,6 +2,7 @@
 
 import { useConfirmar } from "@/components/ui/confirm-dialog";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Check, ChevronLeft, ChevronRight, Maximize, MousePointerClick, Pencil, X } from "lucide-react";
@@ -43,7 +44,10 @@ function CardHuertoActivo({
   onGuardarNombre,
   onCambiarHuerto,
   urlGoogleMaps,
+  enCabecera = false,
 }: {
+  /** Va dentro de la cabecera del lienzo: sin borde propio. */
+  enCabecera?: boolean;
   huertos: HuertoItem[];
   huertoId: string | null;
   renombrandoId: string | null;
@@ -68,125 +72,67 @@ function CardHuertoActivo({
     if (siguiente) onCambiarHuerto(siguiente.id);
   }
 
+  const flecha = "min-h-11 min-w-11 shrink-0 text-muted-foreground hover:text-foreground";
   return (
-    <div className="flex flex-col gap-2 rounded-lg border bg-card px-4 py-3">
-      <div className="flex items-center justify-between gap-2">
-        {renombrandoId === huerto.id ? (
-          <form
-            className="flex flex-1 items-center gap-2"
-            onSubmit={(e) => {
-              e.preventDefault();
-              onGuardarNombre(huerto.id);
-            }}
-          >
-            <Input
-              value={nombreBorrador}
-              onChange={(e) => onNombreBorrador(e.target.value)}
-              maxLength={60}
-              autoFocus
-              aria-label="Nombre del huerto"
-              className="min-h-9"
-            />
-            <Button type="submit" variant="outline" size="icon" className="min-h-9 min-w-9" aria-label="Guardar nombre">
-              <Check className="size-4" />
-            </Button>
-          </form>
-        ) : (
-          <>
-            <span className="text-sm font-medium">{huerto.nombre}</span>
-            <span className="ml-auto flex items-center gap-1">
-              {total > 1 ? (
-                <>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    className="min-h-9 min-w-9 shrink-0 text-muted-foreground hover:text-foreground"
-                    aria-label="Huerto anterior"
-                    onClick={() => paso(-1)}
-                  >
-                    <ChevronLeft className="size-4" />
-                  </Button>
-                  {/* Con pocos huertos, puntos de salto directo; con muchos, un
-                      contador: 18 puntos se apilaban en una columna en móvil. */}
-                  {total <= 6 ? (
-                    <span className="flex items-center justify-center" role="group" aria-label="Ir a un huerto">
-                      {huertos.map((h, i) => (
-                        <button
-                          key={h.id}
-                          type="button"
-                          onClick={() => onCambiarHuerto(h.id)}
-                          aria-label={`Ir a ${h.nombre} (huerto ${i + 1} de ${total})`}
-                          aria-current={i === indice ? "true" : undefined}
-                          title={`${h.nombre} (${i + 1} de ${total})`}
-                          className="flex p-1.5"
-                        >
-                          <span
-                            aria-hidden
-                            className={
-                              i === indice
-                                ? "size-2 rounded-full bg-primary"
-                                : "size-2 rounded-full bg-muted-foreground/30 transition-colors hover:bg-muted-foreground/60"
-                            }
-                          />
-                        </button>
-                      ))}
-                    </span>
-                  ) : (
-                    <span className="min-w-12 text-center text-[13px] text-muted-foreground tabular-nums" aria-hidden>
-                      {indice + 1} / {total}
-                    </span>
-                  )}
-                  <span className="sr-only" aria-live="polite">
-                    Huerto {indice + 1} de {total}
-                  </span>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    className="min-h-9 min-w-9 shrink-0 text-muted-foreground hover:text-foreground"
-                    aria-label="Huerto siguiente"
-                    onClick={() => paso(1)}
-                  >
-                    <ChevronRight className="size-4" />
-                  </Button>
-                </>
-              ) : null}
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                className="min-h-9 min-w-9 text-muted-foreground hover:text-foreground"
-                aria-label={`Renombrar ${huerto.nombre}`}
-                onClick={() => onIniciarRenombre(huerto)}
-              >
-                <Pencil className="size-4" />
-              </Button>
-            </span>
-          </>
-        )}
-      </div>
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-        <span className="font-medium text-foreground">
-          {formatAreaM2(huerto.superficieM2)}
-        </span>
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          className="min-h-7 gap-1 px-2 text-xs"
-          render={
-            <a
-              href={urlGoogleMaps(huerto)}
-              target="_blank"
-              rel="noopener noreferrer"
-            />
-          }
+    <div className={enCabecera ? "flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1" : "flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl border bg-card px-3 py-1.5"}>
+      {renombrandoId === huerto.id ? (
+        <form
+          className="flex min-w-0 flex-1 items-center gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            onGuardarNombre(huerto.id);
+          }}
         >
-          <Maximize className="size-3" />
-          Ver en grande
-        </Button>
-      </div>
+          <Input
+            value={nombreBorrador}
+            onChange={(e) => onNombreBorrador(e.target.value)}
+            maxLength={60}
+            autoFocus
+            aria-label="Nombre del huerto"
+            className="min-h-11 max-w-xs"
+          />
+          <Button type="submit" variant="outline" size="icon" className="min-h-11 min-w-11" aria-label="Guardar nombre">
+            <Check className="size-4" />
+          </Button>
+        </form>
+      ) : (
+        <>
+          <h3 className="flex min-w-0 items-baseline gap-2">
+            <span className="truncate text-[15px] font-semibold">{huerto.nombre}</span>
+            <span className="shrink-0 text-[13px] text-muted-foreground tabular-nums">{formatAreaM2(huerto.superficieM2)}</span>
+          </h3>
+          <Button type="button" variant="ghost" size="icon" className={flecha} aria-label={`Renombrar ${huerto.nombre}`} onClick={() => onIniciarRenombre(huerto)}>
+            <Pencil className="size-4" />
+          </Button>
+          <span className="ml-auto flex items-center">
+            {total > 1 ? (
+              <span className="flex items-center" role="group" aria-label="Cambiar de huerto">
+                <Button type="button" variant="ghost" size="icon" className={flecha} aria-label="Huerto anterior" onClick={() => paso(-1)}>
+                  <ChevronLeft className="size-4" />
+                </Button>
+                <span className="min-w-14 text-center text-[13px] text-muted-foreground tabular-nums" aria-live="polite">
+                  <span className="sr-only">Huerto </span>
+                  {indice + 1} de {total}
+                </span>
+                <Button type="button" variant="ghost" size="icon" className={flecha} aria-label="Huerto siguiente" onClick={() => paso(1)}>
+                  <ChevronRight className="size-4" />
+                </Button>
+              </span>
+            ) : null}
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className={flecha}
+              aria-label={`Ver ${huerto.nombre} en grande, en Google Maps`}
+              title="Ver en grande"
+              render={<a href={urlGoogleMaps(huerto)} target="_blank" rel="noopener noreferrer" />}
+            >
+              <Maximize className="size-4" />
+            </Button>
+          </span>
+        </>
+      )}
     </div>
   );
 }
@@ -200,7 +146,10 @@ export function TerrenoSection({
   especieAgregar,
   plantando,
   onPlantarChange,
+  cabecera,
 }: {
+  /** Dónde va el nombre y el cambio de huerto. Sin esto se dibujan bajo el mapa. */
+  cabecera?: HTMLElement | null;
   alto?: number;
   /** Huerto activo global (lo controla el Workbench junto a los tabs). */
   huertoId?: string | null;
@@ -589,6 +538,25 @@ export function TerrenoSection({
     );
   }
 
+  const tarjetaHuerto = (
+    <CardHuertoActivo
+          enCabecera={cabecera !== undefined}
+          huertos={huertos}
+          huertoId={huertoId ?? null}
+          renombrandoId={renombrandoId}
+          nombreBorrador={nombreBorrador}
+          onNombreBorrador={setNombreBorrador}
+          onIniciarRenombre={iniciarRenombre}
+          onGuardarNombre={guardarNombre}
+          onCambiarHuerto={(id) => {
+            // No arrastrar el borrador de renombre a otra card.
+            setRenombrandoId(null);
+            onHuertoChange?.(id);
+          }}
+          urlGoogleMaps={urlGoogleMaps}
+        />
+  );
+
   return (
     <div className="flex flex-col gap-3">
       {/* Sin barra de aviso acá. Cuando el lienzo controla el estado, la
@@ -664,23 +632,11 @@ export function TerrenoSection({
           Aún no delimitas ningún huerto. Activa el ícono de polígono en el mapa
           y toca las esquinas de tu terreno para calcular su superficie.
         </p>
-      ) : (
-        <CardHuertoActivo
-          huertos={huertos}
-          huertoId={huertoId ?? null}
-          renombrandoId={renombrandoId}
-          nombreBorrador={nombreBorrador}
-          onNombreBorrador={setNombreBorrador}
-          onIniciarRenombre={iniciarRenombre}
-          onGuardarNombre={guardarNombre}
-          onCambiarHuerto={(id) => {
-            // No arrastrar el borrador de renombre a otra card.
-            setRenombrandoId(null);
-            onHuertoChange?.(id);
-          }}
-          urlGoogleMaps={urlGoogleMaps}
-        />
-      )}
+      ) : cabecera === undefined ? (
+        tarjetaHuerto
+      ) : cabecera ? (
+        createPortal(tarjetaHuerto, cabecera)
+      ) : null}
       <Dialog
         open={!!arbolEditando}
         onOpenChange={(open) => !open && setArbolEditando(null)}
