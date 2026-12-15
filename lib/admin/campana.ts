@@ -10,6 +10,10 @@ import { createClient } from "@/lib/supabase/server";
 
 const ENTRADA = z.object({
   campanaId: z.string().uuid(),
+  /** Título del aviso en Planes. */
+  nombre: z.string().trim().min(1).max(60),
+  /** Texto del aviso; null = el estándar. */
+  aviso: z.string().trim().max(600).nullable(),
   activa: z.boolean(),
   /** Último día (AAAA-MM-DD) o null para dejarla abierta hasta apagarla. */
   hasta: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable(),
@@ -29,7 +33,12 @@ export type ResultadoCampana = { ok: true } | { ok: false; error: string };
  */
 export async function guardarCampana(input: z.input<typeof ENTRADA>): Promise<ResultadoCampana> {
   const parsed = ENTRADA.safeParse(input);
-  if (!parsed.success) return { ok: false, error: "Revisa los valores: hay alguno fuera de rango." };
+  if (!parsed.success) {
+    const campo = parsed.error.issues[0]?.path[0];
+    if (campo === "nombre") return { ok: false, error: "El título del aviso va entre 1 y 60 caracteres." };
+    if (campo === "aviso") return { ok: false, error: "El texto del aviso no puede pasar de 600 caracteres." };
+    return { ok: false, error: "Revisa los valores: hay alguno fuera de rango." };
+  }
 
   const supabase = await createClient();
   if (!(await isAdmin(supabase))) return { ok: false, error: "Solo administradores." };
@@ -50,6 +59,8 @@ export async function guardarCampana(input: z.input<typeof ENTRADA>): Promise<Re
   const { error } = await admin
     .from("gf_campanas")
     .update({
+      nombre: d.nombre,
+      aviso: d.aviso || null,
       activa: d.activa,
       desde,
       hasta: d.hasta,

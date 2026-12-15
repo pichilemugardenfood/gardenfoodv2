@@ -69,6 +69,7 @@ export default async function AdminCampanaPage() {
     yemaCompleto: f.yema_completo,
     descuentoPct: f.descuento_pct,
     descuentoMeses: f.descuento_meses,
+    aviso: f.aviso ?? null,
   };
   const vigente = campana.activa && campana.desde !== null && campana.desde <= hoy && (campana.hasta === null || campana.hasta >= hoy);
   const quedan = vigente ? diasQueQuedan(hoy, campana.hasta) : null;
@@ -95,7 +96,7 @@ export default async function AdminCampanaPage() {
     <div className="flex flex-col gap-8">
       <PageHeader titulo={campana.nombre} descripcion={estado} />
 
-      <CampanaForm key={`${campana.activa}-${campana.hasta}`} campana={campana} hoy={hoy} />
+      <CampanaForm key={`${campana.activa}-${campana.hasta}-${campana.nombre}-${campana.aviso}`} campana={campana} hoy={hoy} />
 
       <section aria-labelledby="lista-fundador" className="flex flex-col gap-2">
         <h2 id="lista-fundador" className="font-heading text-lg font-semibold">

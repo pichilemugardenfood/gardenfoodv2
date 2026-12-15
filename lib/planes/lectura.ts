@@ -63,7 +63,7 @@ export async function leerPlanes(): Promise<Plan[]> {
 
 type FilaCampana = {
   campana_id: string; nombre: string; desde: string; hasta: string | null; arboles_gratis: number;
-  especies_todas: boolean; yema_completo: boolean; descuento_pct: number; descuento_meses: number;
+  especies_todas: boolean; yema_completo: boolean; descuento_pct: number; descuento_meses: number; aviso?: string | null;
 };
 
 const leerCampanaCacheada = unstable_cache(
@@ -82,9 +82,10 @@ const leerCampanaCacheada = unstable_cache(
       yemaCompleto: f.yema_completo,
       descuentoPct: f.descuento_pct,
       descuentoMeses: f.descuento_meses,
+      aviso: f.aviso?.trim() || null,
     };
   },
-  ["campana-vigente-v1"],
+  ["campana-vigente-v2"],
   // Corta: la campaña también termina sola por fecha.
   { revalidate: 60, tags: ["planes"] },
 );
