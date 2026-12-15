@@ -62,4 +62,6 @@ export interface Fundador {
   planInteres: PlanDePago;
   descuentoPct: number;
   descuentoMeses: number;
+  /** Día en que se anotó (AAAA-MM-DD). */
+  desde: string;
 }

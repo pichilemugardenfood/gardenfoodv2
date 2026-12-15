@@ -7,7 +7,10 @@ import { indiceAbierto, leccionAbierta, leccionesCerradas } from "@/lib/aprende/
 import type { Indice, LeccionResumen } from "@/lib/aprende/tipos";
 import { logrosVisibles, type Logro } from "@/lib/cosechas/logros";
 import {
+  ahorroAnualPct,
   cabeOtro,
+  cobroDe,
+  sumarMesesAFecha,
   cuposDe,
   diaFueraDeAgenda,
   diasQueQuedan,
@@ -55,6 +58,28 @@ describe("planes: precios", () => {
   it("describe el descuento", () => {
     expect(textoDescuento(15, 12)).toBe("15% de descuento durante el primer año");
     expect(textoDescuento(15, 6)).toBe("15% de descuento durante los primeros 6 meses");
+  });
+});
+
+describe("planes: descuento fundador al contratar", () => {
+  const fundador = { descuentoPct: 15, descuentoMeses: 12 };
+  it("sin estar en la lista se cobra el precio de lista", () => {
+    expect(cobroDe(5990, null, "2026-12-15")).toEqual({ monto: 5990, precioLista: 5990, descuentoPct: null, descuentoHasta: null });
+  });
+  it("en la lista se cobra con descuento y se guarda hasta cuándo rige", () => {
+    expect(cobroDe(5990, fundador, "2026-12-15")).toEqual({ monto: 5090, precioLista: 5990, descuentoPct: 15, descuentoHasta: "2027-12-15" });
+    expect(cobroDe(87990, fundador, "2026-12-15").monto).toBe(74790);
+  });
+  it("suma meses sin saltarse el fin de mes", () => {
+    expect(sumarMesesAFecha("2026-12-15", 12)).toBe("2027-12-15");
+    expect(sumarMesesAFecha("2027-01-31", 1)).toBe("2027-02-28");
+    expect(sumarMesesAFecha("2026-11-30", 3)).toBe("2027-02-28");
+    expect(sumarMesesAFecha("2028-02-29", 12)).toBe("2029-02-28");
+  });
+  it("el ahorro anual que se anuncia es el menor de los planes", () => {
+    expect(ahorroAnualPct([{ precioMensual: 2990, precioAnual: 24990 }, { precioMensual: 5990, precioAnual: 47990 }, { precioMensual: 10990, precioAnual: 87990 }])).toBe(30);
+    expect(ahorroAnualPct([{ precioMensual: 0, precioAnual: 0 }])).toBe(0);
+    expect(ahorroAnualPct([{ precioMensual: 1000, precioAnual: 12000 }])).toBe(0);
   });
 });
 

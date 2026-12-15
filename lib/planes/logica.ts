@@ -1,4 +1,4 @@
-import type { Acceso, Campana, Periodo, Plan, PlanDePago } from "./tipos";
+import type { Acceso, Campana, Fundador, Periodo, Plan, PlanDePago } from "./tipos";
 
 /**
  * Lo mínimo, por si la base no responde: nunca se abre de más por un error.
@@ -97,3 +97,42 @@ export const NOMBRE_PLAN: Record<string, string> = {
   full: "Full",
   admin: "Administrador",
 };
+
+/** Cuánto menos se paga al año con el plan anual, en % (el menor entre los planes dados). */
+export function ahorroAnualPct(planes: Pick<Plan, "precioMensual" | "precioAnual">[]): number {
+  const ahorros = planes.filter((p) => p.precioMensual > 0).map((p) => Math.floor((1 - p.precioAnual / (p.precioMensual * 12)) * 100));
+  return ahorros.length ? Math.max(0, Math.min(...ahorros)) : 0;
+}
+
+/** AAAA-MM-DD más N meses (si el día no existe en ese mes, el último del mes). */
+export function sumarMesesAFecha(fecha: string, meses: number): string {
+  const [a, m, d] = fecha.split("-").map(Number);
+  const total = m - 1 + meses;
+  const anio = a + Math.floor(total / 12);
+  const mes = ((total % 12) + 12) % 12;
+  const dia = Math.min(d, new Date(Date.UTC(anio, mes + 1, 0)).getUTCDate());
+  return `${anio}-${String(mes + 1).padStart(2, "0")}-${String(dia).padStart(2, "0")}`;
+}
+
+/** «15 de diciembre de 2027». */
+export function fechaEnPalabras(fecha: string): string {
+  return new Date(`${fecha}T12:00:00Z`).toLocaleDateString("es-CL", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+}
+
+/**
+ * Lo que se cobra al contratar: precio de lista, o con el descuento fundador si
+ * la persona está en la lista y todavía no lo usó.
+ */
+export function cobroDe(
+  precioLista: number,
+  fundador: Pick<Fundador, "descuentoPct" | "descuentoMeses"> | null,
+  hoy: string,
+): { monto: number; precioLista: number; descuentoPct: number | null; descuentoHasta: string | null } {
+  if (!fundador || fundador.descuentoPct <= 0) return { monto: precioLista, precioLista, descuentoPct: null, descuentoHasta: null };
+  return {
+    monto: precioFundador(precioLista, fundador.descuentoPct),
+    precioLista,
+    descuentoPct: fundador.descuentoPct,
+    descuentoHasta: sumarMesesAFecha(hoy, fundador.descuentoMeses),
+  };
+}

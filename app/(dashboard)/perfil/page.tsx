@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { ConsentPreferences } from "@/components/cmp/ConsentPreferences";
 import { UbicacionForm } from "@/components/perfil/UbicacionForm";
 import { ThemeSelector } from "@/components/perfil/ThemeSelector";
+import { MiPlan } from "@/components/planes/MiPlan";
 import { eliminarMiCuenta } from "@/lib/privacy/actions";
 import { clearLocalConsent } from "@/lib/consent/token";
 import { getDeviceId } from "@/lib/telemetry/device";
@@ -48,9 +49,10 @@ export default function PerfilPage() {
 
   return (
     <div className="flex flex-col gap-5">
-      <PageHeader titulo="Perfil" descripcion="Tu cuenta, tu ubicación y tus preferencias de privacidad." />
+      <PageHeader titulo="Perfil" descripcion="Tu plan, tu ubicación y tus preferencias de privacidad." />
       <Card>
         <CardContent className="flex flex-col gap-4">
+          <MiPlan />
           {/* El tipo de suelo se movió a la ficha de cada especie
               (Riego › Tipo de suelo), donde se ve el efecto en litros y
               frecuencia al cambiarlo. Sigue siendo un dato del perfil. */}

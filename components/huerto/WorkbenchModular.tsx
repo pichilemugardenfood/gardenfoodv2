@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Box, LayoutGrid, MapPin, MousePointerClick, X } from "lucide-react";
 import { BotonFichaEspecie } from "@/components/huerto/FichaEspecieSheet";
-import { ComunaHuerto } from "@/components/huerto/ComunaHuerto";
 
 const CLAVE_HUERTO_ACTIVO = "gf-huerto-activo";
 
@@ -40,6 +39,7 @@ export function WorkbenchModular({
   asistente?: React.ReactNode;
 }) {
   const [tab, setTab] = useState<"satelite" | "matriz" | "tres-d">("satelite");
+  const [cabecera, setCabecera] = useState<HTMLElement | null>(null);
   // «Agregar árboles» global: null = apagado, dbKey = agregando esa especie.
   // Vive aquí para no duplicar el botón en cada tab y no confundirlo con el
   // asistente (terciario). La especie por defecto sale del catálogo.
@@ -115,16 +115,31 @@ export function WorkbenchModular({
 
   return (
     <Card className="overflow-hidden rounded-2xl">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b px-4 py-2.5">
-        <h3 className="flex items-center gap-2 text-sm font-semibold">
-          <MapPin className="size-4 text-primary" /> Lienzo del huerto
-        </h3>
-        {huertoActivoId && centroActivo ? (
-          <ComunaHuerto huertoId={huertoActivoId} centro={centroActivo} />
-        ) : null}
-        {asistente ? (
-          <div className="ml-auto [&_button]:h-7 [&_button]:px-2 [&_button]:text-xs [&_button]:text-muted-foreground">
-            {asistente}
+      {/* Cabecera del lienzo: qué huerto se está viendo (nombre, superficie,
+          cambio de huerto) y qué hay plantado en él. Es la misma en las tres
+          vistas, así que vive fuera de las tabs. El nombre y el cambio de
+          huerto los dibuja TerrenoSection aquí dentro, porque es quien
+          guarda el renombre. */}
+      <div className="flex flex-col gap-2 border-b px-4 py-2 sm:px-5">
+        <div className="flex items-start gap-2">
+          {huertos.length > 0 ? (
+            <div ref={setCabecera} className="min-w-0 flex-1" />
+          ) : (
+            <h3 className="flex min-h-11 flex-1 items-center gap-2 text-[15px] font-semibold">
+              <MapPin className="size-4 text-primary" aria-hidden /> Tu huerto
+            </h3>
+          )}
+          {asistente ? <div className="shrink-0 [&_button]:min-h-11 [&_button]:px-3 [&_button]:text-[13px] [&_button]:text-muted-foreground">{asistente}</div> : null}
+        </div>
+        {leyenda.length > 0 ? (
+          <div className="flex flex-wrap gap-1.5 pb-1.5">
+            {leyenda.map((item) => (
+              <BotonFichaEspecie key={item.especie} dbKey={item.especie} nombre={item.nombre} huertoId={huertoActivoId} variante="chip" className="min-h-9">
+                <span className="size-2.5 rounded-full" style={{ backgroundColor: item.color }} />
+                {item.nombre}
+                <span className="tabular-nums text-muted-foreground">×{item.total}</span>
+              </BotonFichaEspecie>
+            ))}
           </div>
         ) : null}
       </div>
@@ -240,24 +255,8 @@ export function WorkbenchModular({
                 especieAgregar={especie}
                 plantando={plantando}
                 onPlantarChange={setPlantando}
+                cabecera={cabecera}
               />
-              {leyenda.length > 0 ? (
-                <div className="flex flex-wrap gap-1.5">
-                  {leyenda.map((item) => (
-                    <BotonFichaEspecie
-                      key={item.especie}
-                      dbKey={item.especie}
-                      nombre={item.nombre}
-                      huertoId={huertoActivoId}
-                      variante="chip"
-                    >
-                      <span className="size-2.5 rounded-full" style={{ backgroundColor: item.color }} />
-                      {item.nombre}
-                      <span className="tabular-nums text-muted-foreground">×{item.total}</span>
-                    </BotonFichaEspecie>
-                  ))}
-                </div>
-              ) : null}
             </div>
           </TabsContent>
           <TabsContent value="matriz" keepMounted className="mt-0">
@@ -266,6 +265,7 @@ export function WorkbenchModular({
               arboles={arboles}
               especies={ESPECIES}
               modoForzado="2d"
+              sinLeyenda
               huertoId={huertoActivoId}
               especieAgregar={especie}
               plantando={plantando}
@@ -282,6 +282,7 @@ export function WorkbenchModular({
                 arboles={arboles}
                 especies={ESPECIES}
                 modoForzado="3d"
+                sinLeyenda
                 huertoId={huertoActivoId}
                 especieAgregar={especie}
                 plantando={plantando}

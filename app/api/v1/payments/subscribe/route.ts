@@ -10,8 +10,9 @@ import {
   isPaidTier,
   PAGOS_HABILITADOS,
 } from "@/lib/payments/plans";
-import { leerPlanes } from "@/lib/planes/lectura";
-import { precioDe } from "@/lib/planes/logica";
+import { hoyLocal } from "@/lib/climate/alertas";
+import { leerFundador, leerPlanes } from "@/lib/planes/lectura";
+import { cobroDe, precioDe } from "@/lib/planes/logica";
 import { TERMINOS_VERSION } from "@/lib/legal/terminos";
 
 export const dynamic = "force-dynamic";
@@ -84,7 +85,19 @@ export async function POST(request: Request) {
   if (!plan) {
     return NextResponse.json({ error: "Ese plan no está disponible." }, { status: 400 });
   }
-  const amount = precioDe(plan, interval);
+  // Descuento fundador: vale una vez. Si ya hubo una suscripción con descuento
+  // que llegó a cobrarse, la siguiente va a precio de lista.
+  const [fundador, usado] = await Promise.all([
+    leerFundador(supabase, user.id),
+    admin
+      .from("gf_subscriptions")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", user.id)
+      .not("descuento_pct", "is", null)
+      .neq("status", "pending"),
+  ]);
+  const cobro = cobroDe(precioDe(plan, interval), usado.error || (usado.count ?? 0) > 0 ? null : fundador, hoyLocal());
+  const amount = cobro.monto;
   const backUrl = `${SITE_URL}/suscripcion/confirmar`;
 
   // Draft subscription row; its id is the Mercado Pago external_reference.
@@ -94,6 +107,9 @@ export async function POST(request: Request) {
       user_id: user.id,
       plan: tier,
       checkout_amount_clp: amount,
+      precio_lista_clp: cobro.precioLista,
+      descuento_pct: cobro.descuentoPct,
+      descuento_hasta: cobro.descuentoHasta,
       interval,
       status: "pending",
       terminos_aceptados_at: new Date().toISOString(),
