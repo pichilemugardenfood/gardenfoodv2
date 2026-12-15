@@ -1,17 +1,31 @@
 {
-  "version": 1,
   "skills": {
+    "ai-seo": {
+      "commit": "e3c5fbbd53ff1d45fd9e868025a78f23064383e3",
+      "computedHash": "b7e123912c0dfd0b2b6b5fd7a2e862f161eeca7152c2764cb307eb82b1750e30",
+      "skillPath": "skills/ai-seo/SKILL.md",
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
+    },
+    "seo-audit": {
+      "commit": "e3c5fbbd53ff1d45fd9e868025a78f23064383e3",
+      "computedHash": "1fcd5ce59043593504eefc9c03033667891d663d8c7968fd5d7ced2d7f0d9e1b",
+      "skillPath": "skills/seo-audit/SKILL.md",
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
+    },
     "supabase": {
-      "source": "supabase/agent-skills",
-      "sourceType": "github",
+      "computedHash": "2fbff32fd63b7d31585cacf0ed43e5bf8d05dd20d6c0c751d256cb967a00eec1",
       "skillPath": "skills/supabase/SKILL.md",
-      "computedHash": "af1844ade632808fc0c15cf2db87daf3b2431c5262dc8a0c3ea7d70880fadf91"
+      "source": "supabase/agent-skills",
+      "sourceType": "github"
     },
     "supabase-postgres-best-practices": {
-      "source": "supabase/agent-skills",
-      "sourceType": "github",
+      "computedHash": "3eb972c2d7c818e544e35cc33ea8d7147d4d78ae08142ef40037b0fbac7a2505",
       "skillPath": "skills/supabase-postgres-best-practices/SKILL.md",
-      "computedHash": "128fac78002d916c8ca908245d398e634f540d8bcf20915b2b2359aeb18eba59"
+      "source": "supabase/agent-skills",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }

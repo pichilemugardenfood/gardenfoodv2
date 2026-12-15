@@ -95,6 +95,8 @@ export default async function CosechasPage({ searchParams }: { searchParams: Pro
         <UpsellCard
           titulo="Analítica de producción"
           descripcion="Kilos por especie y por temporada. Disponible desde el plan Intermedio."
+          plan="intermedio"
+          origen="analitica"
         />
       )}
     </div>

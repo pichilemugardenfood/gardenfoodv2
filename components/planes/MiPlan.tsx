@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 
+import { AnotarmeFundador } from "@/components/planes/AnotarmeFundador";
 import { SelloCampana } from "@/components/planes/SelloCampana";
 import { Button } from "@/components/ui/button";
 import { NOMBRE_PLAN, fechaEnPalabras, textoDescuento } from "@/lib/planes/logica";
@@ -74,9 +75,13 @@ export function MiPlan() {
             </>
           ) : null}
         </div>
-        <Button variant="outline" className="min-h-11" render={<Link href="/pricing" />}>
-          Ver planes
-        </Button>
+        {estado.campana && !estado.fundador ? (
+          <AnotarmeFundador plan="basico" origen="perfil" variante="outline" />
+        ) : (
+          <Button variant="outline" className="min-h-11" render={<Link href="/pricing" />}>
+            Ver planes
+          </Button>
+        )}
       </div>
       {estado.fundador ? (
         <div className="flex flex-col gap-1 rounded-2xl border border-primary/35 bg-primary/5 p-4">

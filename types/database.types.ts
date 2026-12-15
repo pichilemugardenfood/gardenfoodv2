@@ -1980,6 +1980,7 @@ export type Database = {
           created_at: string
           descuento_meses: number
           descuento_pct: number
+          origen: string
           plan_interes: string
           user_id: string
         }
@@ -1990,6 +1991,7 @@ export type Database = {
           created_at?: string
           descuento_meses?: number
           descuento_pct?: number
+          origen?: string
           plan_interes: string
           user_id: string
         }
@@ -1999,6 +2001,7 @@ export type Database = {
           created_at?: string
           descuento_meses?: number
           descuento_pct?: number
+          origen?: string
           plan_interes?: string
           user_id?: string
         }

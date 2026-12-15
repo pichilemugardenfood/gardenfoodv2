@@ -5,12 +5,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Check, ChevronLeft, ChevronRight, Maximize, MousePointerClick, Pencil, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Maximize, MousePointerClick, Pencil, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Dialog } from "@/components/ui/dialog";
 import { TerrenoMap, type HuertoMapa, type TerrenoMapHandle } from "@/components/mapa/TerrenoMap";
 import { EditarArbolDialog } from "@/components/huerto/EditarArbolDialog";
+import { EditarHuertoDialog } from "@/components/huerto/EditarHuertoDialog";
 import { actualizarHuerto, crearHuerto, eliminarHuerto } from "@/lib/huerto/huertos";
 import { agregarArbolEnMapa } from "@/lib/huerto/huertos";
 import { useAptitudZona } from "@/hooks/useAptitudZona";
@@ -37,11 +37,7 @@ type OpcionEspecie = { dbKey: string; nombre: string };
 function CardHuertoActivo({
   huertos,
   huertoId,
-  renombrandoId,
-  nombreBorrador,
-  onNombreBorrador,
-  onIniciarRenombre,
-  onGuardarNombre,
+  onEditar,
   onCambiarHuerto,
   urlGoogleMaps,
   enCabecera = false,
@@ -50,11 +46,7 @@ function CardHuertoActivo({
   enCabecera?: boolean;
   huertos: HuertoItem[];
   huertoId: string | null;
-  renombrandoId: string | null;
-  nombreBorrador: string;
-  onNombreBorrador: (nombre: string) => void;
-  onIniciarRenombre: (huerto: HuertoItem) => void;
-  onGuardarNombre: (id: string) => void;
+  onEditar: (huerto: HuertoItem) => void;
   onCambiarHuerto: (id: string) => void;
   urlGoogleMaps: (huerto: HuertoItem) => string;
 }) {
@@ -75,33 +67,12 @@ function CardHuertoActivo({
   const flecha = "min-h-11 min-w-11 shrink-0 text-muted-foreground hover:text-foreground";
   return (
     <div className={enCabecera ? "flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1" : "flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl border bg-card px-3 py-1.5"}>
-      {renombrandoId === huerto.id ? (
-        <form
-          className="flex min-w-0 flex-1 items-center gap-2"
-          onSubmit={(e) => {
-            e.preventDefault();
-            onGuardarNombre(huerto.id);
-          }}
-        >
-          <Input
-            value={nombreBorrador}
-            onChange={(e) => onNombreBorrador(e.target.value)}
-            maxLength={60}
-            autoFocus
-            aria-label="Nombre del huerto"
-            className="min-h-11 max-w-xs"
-          />
-          <Button type="submit" variant="outline" size="icon" className="min-h-11 min-w-11" aria-label="Guardar nombre">
-            <Check className="size-4" />
-          </Button>
-        </form>
-      ) : (
-        <>
+      <>
           <h3 className="flex min-w-0 items-baseline gap-2">
             <span className="truncate text-[15px] font-semibold">{huerto.nombre}</span>
             <span className="shrink-0 text-[13px] text-muted-foreground tabular-nums">{formatAreaM2(huerto.superficieM2)}</span>
           </h3>
-          <Button type="button" variant="ghost" size="icon" className={flecha} aria-label={`Renombrar ${huerto.nombre}`} onClick={() => onIniciarRenombre(huerto)}>
+          <Button type="button" variant="ghost" size="icon" className={flecha} aria-label={`Editar ${huerto.nombre}: nombre y comuna`} title="Editar huerto" onClick={() => onEditar(huerto)}>
             <Pencil className="size-4" />
           </Button>
           <span className="ml-auto flex items-center">
@@ -131,8 +102,7 @@ function CardHuertoActivo({
               <Maximize className="size-4" />
             </Button>
           </span>
-        </>
-      )}
+      </>
     </div>
   );
 }
@@ -215,8 +185,7 @@ export function TerrenoSection({
       : (especies.find((e) => !aptitud(e.dbKey).bloqueada)?.dbKey ?? null);
   const especieActiva = controlado ? (especieAgregar ?? null) : especieInternaApta;
   const mapaRef = useRef<TerrenoMapHandle>(null);
-  const [renombrandoId, setRenombrandoId] = useState<string | null>(null);
-  const [nombreBorrador, setNombreBorrador] = useState("");
+  const [editandoId, setEditandoId] = useState<string | null>(null);
   const [arbolEditando, setArbolEditando] = useState<Arbol | null>(null);
 
   const tieneIniciales = Boolean(huertosIniciales && arbolesIniciales);
@@ -487,28 +456,6 @@ export function TerrenoSection({
     toast.error("Agrega dentro de un huerto delimitado.");
   }
 
-  function iniciarRenombre(huerto: HuertoItem) {
-    setRenombrandoId(huerto.id);
-    setNombreBorrador(huerto.nombre);
-  }
-
-  function guardarNombre(id: string) {
-    const nombre = nombreBorrador.trim();
-    setRenombrandoId(null);
-    const actual = huertos.find((h) => h.id === id);
-    if (!nombre || !actual || nombre === actual.nombre) return;
-    void (async () => {
-      const result = await actualizarHuerto(id, { nombre });
-      if (!result.ok) {
-        toast.error(result.error);
-        return;
-      }
-      setHuertos((prev) => prev.map((h) => (h.id === id ? { ...h, nombre } : h)));
-      router.refresh();
-      toast.success("Nombre actualizado.");
-    })();
-  }
-
   /** Detalle del huerto en grande (pestaña nueva): pin sobre el centroide
    *  (q=lat,lng) + satelital directo (t=k) + zoom 18. El pin evita que el
    *  usuario se pierda; el nombre del botón es neutro a propósito. */
@@ -543,16 +490,8 @@ export function TerrenoSection({
           enCabecera={cabecera !== undefined}
           huertos={huertos}
           huertoId={huertoId ?? null}
-          renombrandoId={renombrandoId}
-          nombreBorrador={nombreBorrador}
-          onNombreBorrador={setNombreBorrador}
-          onIniciarRenombre={iniciarRenombre}
-          onGuardarNombre={guardarNombre}
-          onCambiarHuerto={(id) => {
-            // No arrastrar el borrador de renombre a otra card.
-            setRenombrandoId(null);
-            onHuertoChange?.(id);
-          }}
+          onEditar={(h) => setEditandoId(h.id)}
+          onCambiarHuerto={(id) => onHuertoChange?.(id)}
           urlGoogleMaps={urlGoogleMaps}
         />
   );
@@ -665,6 +604,20 @@ export function TerrenoSection({
         ) : null}
       </Dialog>
       {dialogoConfirmar}
+      <EditarHuertoDialog
+        huerto={(() => {
+          const h = huertos.find((x) => x.id === editandoId);
+          return h ? { id: h.id, nombre: h.nombre, centro: terrenoCentro(h.feature.geometry.coordinates), comuna: h.comuna ?? null } : null;
+        })()}
+        alCerrar={() => setEditandoId(null)}
+        alGuardar={(id, cambios) =>
+          setHuertos((prev) =>
+            prev.map((h) =>
+              h.id === id ? { ...h, ...(cambios.nombre ? { nombre: cambios.nombre } : {}), ...("comuna" in cambios ? { comuna: cambios.comuna } : {}) } : h,
+            ),
+          )
+        }
+      />
       <LimiteArboles
         abierto={avisoLimite}
         limite={limiteArboles}

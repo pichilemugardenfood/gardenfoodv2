@@ -44,6 +44,8 @@ export default async function LogrosPage() {
         <UpsellCard
           titulo={`${ocultos} logros más`}
           descripcion="Medallas por temporadas, especies y volumen cosechado. Se ven todos desde el plan Básico."
+          plan="basico"
+          origen="logros"
         />
       ) : null}
     </div>

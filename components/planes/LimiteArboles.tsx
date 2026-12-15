@@ -1,7 +1,6 @@
 "use client";
 
-import Link from "next/link";
-
+import { AnotarmeFundador } from "@/components/planes/AnotarmeFundador";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
@@ -35,9 +34,7 @@ export function LimiteArboles({
           <Button variant="outline" className="min-h-11" onClick={alReemplazar}>
             Cambiar un árbol
           </Button>
-          <Button className="min-h-11" render={<Link href="/pricing" />}>
-            Ver planes
-          </Button>
+          <AnotarmeFundador plan="basico" origen="limite_arboles" />
         </DialogFooter>
       </DialogContent>
     </Dialog>

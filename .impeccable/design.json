@@ -1,51 +1,230 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-07T00:00:00Z",
+  "generatedAt": "2026-12-15T19:32:26.583Z",
   "title": "Design System: GardenFood",
   "extensions": {
     "colorMeta": {
-      "primary": { "role": "primary", "displayName": "GardenFood Green", "canonical": "#0a7d3e", "tonalRamp": ["#04301a", "#064a27", "#086434", "#0a7d3e", "#2f9a5c", "#66b98a", "#a4d8b8", "#dcf1e4"] },
-      "ink": { "role": "neutral", "displayName": "Ink", "canonical": "#111111", "tonalRamp": ["#111111", "#2a2a2c", "#3f3f42", "#6b6b6d", "#929295", "#cacacb", "#e5e5e5", "#f5f5f5"] },
-      "background": { "role": "neutral", "displayName": "Paper", "canonical": "#ffffff", "tonalRamp": ["#111111", "#2a2a2c", "#6b6b6d", "#cacacb", "#e5e5e5", "#ededed", "#f5f5f5", "#ffffff"] },
-      "stage": { "role": "neutral", "displayName": "Photo Stage", "canonical": "#f5f5f5", "tonalRamp": ["#1d1d1f", "#3f3f42", "#6b6b6d", "#a1a1a6", "#cacacb", "#e5e5e5", "#ededed", "#f5f5f5"] },
-      "accent": { "role": "neutral", "displayName": "Pressed Grey", "canonical": "#ededed" },
-      "muted-foreground": { "role": "neutral", "displayName": "Quiet Ink", "canonical": "#6b6b6d" },
-      "border": { "role": "neutral", "displayName": "Hairline", "canonical": "#e5e5e5" },
-      "input": { "role": "neutral", "displayName": "Field Stroke", "canonical": "#cacacb" },
-      "destructive": { "role": "neutral", "displayName": "Alarm Red", "canonical": "#d30005" },
-      "cosecha": { "role": "tertiary", "displayName": "Cosecha Clay (data only)", "canonical": "oklch(0.58 0.12 45)", "tonalRamp": ["oklch(0.25 0.06 45)", "oklch(0.35 0.09 45)", "oklch(0.48 0.11 45)", "oklch(0.58 0.12 45)", "oklch(0.68 0.10 45)", "oklch(0.78 0.08 45)", "oklch(0.87 0.05 45)", "oklch(0.95 0.02 45)"] },
-      "momento-0": { "role": "tertiary", "displayName": "Momento Ochre (data only)", "canonical": "oklch(0.55 0.12 78)" },
-      "momento-2": { "role": "tertiary", "displayName": "Momento Rust (data only)", "canonical": "oklch(0.5 0.12 40)" },
-      "dark-background": { "role": "neutral", "displayName": "Night Paper", "canonical": "#0b0b0c" },
-      "dark-card": { "role": "neutral", "displayName": "Night Card", "canonical": "#161617" },
-      "dark-stage": { "role": "neutral", "displayName": "Night Stage", "canonical": "#1d1d1f" },
-      "dark-foreground": { "role": "neutral", "displayName": "Night Ink", "canonical": "#f5f5f7" },
-      "dark-primary": { "role": "primary", "displayName": "Night Green", "canonical": "#3ccf74" }
+      "primary": {
+        "role": "primary",
+        "displayName": "GardenFood Green",
+        "canonical": "#0a7d3e",
+        "tonalRamp": [
+          "#04301a",
+          "#064a27",
+          "#086434",
+          "#0a7d3e",
+          "#2f9a5c",
+          "#66b98a",
+          "#a4d8b8",
+          "#dcf1e4"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#111111",
+        "tonalRamp": [
+          "#111111",
+          "#2a2a2c",
+          "#3f3f42",
+          "#6b6b6d",
+          "#929295",
+          "#cacacb",
+          "#e5e5e5",
+          "#f5f5f5"
+        ]
+      },
+      "background": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#111111",
+          "#2a2a2c",
+          "#6b6b6d",
+          "#cacacb",
+          "#e5e5e5",
+          "#ededed",
+          "#f5f5f5",
+          "#ffffff"
+        ]
+      },
+      "stage": {
+        "role": "neutral",
+        "displayName": "Photo Stage",
+        "canonical": "#f5f5f5",
+        "tonalRamp": [
+          "#1d1d1f",
+          "#3f3f42",
+          "#6b6b6d",
+          "#a1a1a6",
+          "#cacacb",
+          "#e5e5e5",
+          "#ededed",
+          "#f5f5f5"
+        ]
+      },
+      "accent": {
+        "role": "neutral",
+        "displayName": "Pressed Grey",
+        "canonical": "#ededed"
+      },
+      "muted-foreground": {
+        "role": "neutral",
+        "displayName": "Quiet Ink",
+        "canonical": "#6b6b6d"
+      },
+      "border": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#e5e5e5"
+      },
+      "input": {
+        "role": "neutral",
+        "displayName": "Field Stroke",
+        "canonical": "#cacacb"
+      },
+      "destructive": {
+        "role": "neutral",
+        "displayName": "Alarm Red",
+        "canonical": "#d30005"
+      },
+      "cosecha": {
+        "role": "tertiary",
+        "displayName": "Cosecha Clay (data only)",
+        "canonical": "oklch(0.58 0.12 45)",
+        "tonalRamp": [
+          "oklch(0.25 0.06 45)",
+          "oklch(0.35 0.09 45)",
+          "oklch(0.48 0.11 45)",
+          "oklch(0.58 0.12 45)",
+          "oklch(0.68 0.10 45)",
+          "oklch(0.78 0.08 45)",
+          "oklch(0.87 0.05 45)",
+          "oklch(0.95 0.02 45)"
+        ]
+      },
+      "momento-0": {
+        "role": "tertiary",
+        "displayName": "Momento Ochre (data only)",
+        "canonical": "oklch(0.55 0.12 78)"
+      },
+      "momento-2": {
+        "role": "tertiary",
+        "displayName": "Momento Rust (data only)",
+        "canonical": "oklch(0.5 0.12 40)"
+      },
+      "dark-background": {
+        "role": "neutral",
+        "displayName": "Night Paper",
+        "canonical": "#0b0b0c"
+      },
+      "dark-card": {
+        "role": "neutral",
+        "displayName": "Night Card",
+        "canonical": "#161617"
+      },
+      "dark-stage": {
+        "role": "neutral",
+        "displayName": "Night Stage",
+        "canonical": "#1d1d1f"
+      },
+      "dark-foreground": {
+        "role": "neutral",
+        "displayName": "Night Ink",
+        "canonical": "#f5f5f7"
+      },
+      "dark-primary": {
+        "role": "primary",
+        "displayName": "Night Green",
+        "canonical": "#3ccf74"
+      }
     },
     "typographyMeta": {
-      "display": { "displayName": "Display", "purpose": "Public page H1s. Archivo at font-stretch 68%, 800, uppercase, line-height 0.88, via the display utility." },
-      "display-section": { "displayName": "Display section", "purpose": "Section H2s, proof bands, decision verbs, the result month and catalogue numbers." },
-      "headline": { "displayName": "Headline", "purpose": "App titles and the hero packet species name (font-heading, normal width)." },
-      "title": { "displayName": "Title", "purpose": "Packet names, result comuna, footer column heads." },
-      "lead": { "displayName": "Lead", "purpose": "Paragraph under a display heading, 17px to 19px, capped at 44-52ch." },
-      "body": { "displayName": "Body", "purpose": "Task rows, panels, auth copy." },
-      "label": { "displayName": "Label", "purpose": "Search segment labels and ticket chips, sentence case." },
-      "mono": { "displayName": "Mono", "purpose": "Code only." }
+      "display": {
+        "displayName": "Display",
+        "purpose": "Public page H1s. Archivo at font-stretch 68%, 800, uppercase, line-height 0.88, via the display utility."
+      },
+      "display-section": {
+        "displayName": "Display section",
+        "purpose": "Section H2s, proof bands, decision verbs, the result month and catalogue numbers."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "App titles and the hero packet species name (font-heading, normal width)."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Packet names, result comuna, footer column heads."
+      },
+      "lead": {
+        "displayName": "Lead",
+        "purpose": "Paragraph under a display heading, 17px to 19px, capped at 44-52ch."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Task rows, panels, auth copy."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Search segment labels and ticket chips, sentence case."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "Code only."
+      }
     },
     "shadows": [
-      { "name": "search-pill", "value": "0 0 0 1px rgb(0 0 0 / 0.02), 0 2px 6px rgb(0 0 0 / 0.04), 0 4px 8px rgb(0 0 0 / 0.08)", "purpose": "The only shadow in the system: the segmented Región · Comuna search pill. None in dark mode." }
+      {
+        "name": "search-pill",
+        "value": "0 0 0 1px rgb(0 0 0 / 0.02), 0 2px 6px rgb(0 0 0 / 0.04), 0 4px 8px rgb(0 0 0 / 0.08)",
+        "purpose": "The only shadow in the system: the segmented Región · Comuna search pill. None in dark mode."
+      }
     ],
     "motion": [
-      { "name": "ease-out-expo", "value": "cubic-bezier(0.22, 1, 0.36, 1)", "purpose": "Press, card and photo-zoom transitions." },
-      { "name": "press", "value": "transform scale(0.97) over 150-160ms", "purpose": "Buttons sink on press. Removed under prefers-reduced-motion." },
-      { "name": "card-press", "value": "transform scale(0.985) over 200ms, border to 35% ink on hover", "purpose": "Clickable cards." },
-      { "name": "photo-zoom", "value": "scale(1.03-1.04) over 500-700ms", "purpose": "Packet photo on hover." }
+      {
+        "name": "ease-out-expo",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "Press, card and photo-zoom transitions."
+      },
+      {
+        "name": "press",
+        "value": "transform scale(0.97) over 160ms",
+        "purpose": "Buttons sink on press. Removed under prefers-reduced-motion."
+      },
+      {
+        "name": "card-press",
+        "value": "transform scale(0.985) over 200ms, border to 35% ink on hover",
+        "purpose": "Clickable cards."
+      },
+      {
+        "name": "photo-zoom",
+        "value": "scale(1.03-1.04) over 500-700ms",
+        "purpose": "Packet photo on hover."
+      },
+      {
+        "name": "sheet-slide",
+        "value": "slide in from bottom over 300ms with ease-out-expo, out over 200ms; from sm a 150ms fade and 95% zoom",
+        "purpose": "Panel dialogs. No slide under prefers-reduced-motion."
+      }
     ],
     "breakpoints": [
-      { "name": "sm", "value": "640px" },
-      { "name": "md", "value": "768px" },
-      { "name": "lg", "value": "1024px" },
-      { "name": "xl", "value": "1280px" }
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      }
     ]
   },
   "components": [
@@ -119,6 +298,35 @@
       "description": "Stroked 24px pill naming a zone or status on a packet.",
       "html": "<span class=\"ds-ticket\">Zona central</span>",
       "css": ".ds-ticket { display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 9999px; border: 1px solid var(--input, #cacacb); color: var(--foreground, #111); font: 600 12px/1 var(--font-archivo, Archivo), sans-serif; }"
+    },
+    {
+      "name": "Page Header",
+      "kind": "custom",
+      "description": "One H1 per app screen: heading 600 at 24px (28px from sm), a muted lead capped at the reading measure, optional actions on the right.",
+      "html": "<header class=\"ds-page-header\"><div class=\"ds-page-header-row\"><h1>Bitácora</h1><button class=\"ds-page-header-action\">Registrar cosecha</button></div><p>Lo que agendaste, lo que hiciste y lo que dejaste pasar este mes.</p></header>",
+      "css": ".ds-page-header { display: flex; flex-direction: column; gap: 6px; font-family: var(--font-archivo, Archivo), sans-serif; } .ds-page-header-row { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 16px; } .ds-page-header h1 { margin: 0; color: var(--foreground, #111); font-size: 1.75rem; line-height: 1.25; font-weight: 600; letter-spacing: -0.025em; text-wrap: balance; } .ds-page-header p { margin: 0; max-width: 65ch; color: var(--muted-foreground, #6b6b6d); font-size: 15px; line-height: 1.45; text-wrap: pretty; } .ds-page-header-action { display: inline-flex; align-items: center; height: 44px; padding: 0 16px; border-radius: 9999px; border: 1px solid var(--input, #cacacb); background: var(--background, #fff); color: var(--foreground, #111); font: 500 14px/1 var(--font-archivo, Archivo), sans-serif; cursor: pointer; transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), border-color 160ms; } .ds-page-header-action:hover { border-color: var(--foreground, #111); } .ds-page-header-action:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring, #0a7d3e) 50%, transparent); } .ds-page-header-action:active { transform: scale(0.97); }"
+    },
+    {
+      "name": "Segmented Toggle",
+      "kind": "chip",
+      "refersTo": "tabs-list",
+      "description": "Pill track on stage; the selected segment is ink, never green. Used for view switches and billing period.",
+      "html": "<div class=\"ds-segmented\" role=\"group\"><button aria-pressed=\"true\">Mensual</button><button aria-pressed=\"false\">Anual</button></div>",
+      "css": ".ds-segmented { display: inline-flex; gap: 4px; padding: 4px; border-radius: 9999px; background: var(--muted, #f5f5f5); font-family: var(--font-archivo, Archivo), sans-serif; } .ds-segmented button { height: 40px; padding: 0 20px; border: 0; border-radius: 9999px; background: transparent; color: color-mix(in oklch, var(--foreground, #111) 70%, transparent); font: 500 14px/1 var(--font-archivo, Archivo), sans-serif; cursor: pointer; transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), background-color 160ms, color 160ms; } .ds-segmented button:hover { color: var(--foreground, #111); } .ds-segmented button[aria-pressed=\"true\"] { background: var(--ink, #111); color: var(--ink-foreground, #fff); } .ds-segmented button:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring, #0a7d3e) 50%, transparent); } .ds-segmented button:active { transform: scale(0.97); }"
+    },
+    {
+      "name": "Panel Dialog",
+      "kind": "custom",
+      "description": "Long or loading content. Bottom sheet on a phone (26px top radius, slides up); a centred window from sm. Fixed header with a hairline, scroll lives in the body.",
+      "html": "<div class=\"ds-sheet\"><div class=\"ds-sheet-header\"><h2>Ficha de Duraznero</h2><p>Cuidados de la especie. Cierra para volver a tu huerto.</p></div><div class=\"ds-sheet-body\"><p>Riego, poda y nutrición del mes.</p></div></div>",
+      "css": ".ds-sheet { display: flex; flex-direction: column; overflow: hidden; max-width: 42rem; border-radius: 1.65rem 1.65rem 0 0; background: var(--popover, #fff); color: var(--popover-foreground, #111); box-shadow: 0 0 0 1px color-mix(in oklch, var(--foreground, #111) 10%, transparent); font: 400 14px/1.5 var(--font-archivo, Archivo), sans-serif; } .ds-sheet-header { padding: 20px 56px 16px 20px; border-bottom: 1px solid var(--border, #e5e5e5); } .ds-sheet-header h2 { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: -0.015em; } .ds-sheet-header p { margin: 4px 0 0; color: var(--muted-foreground, #6b6b6d); } .ds-sheet-body { padding: 20px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: color-mix(in oklch, var(--foreground, #111) 22%, transparent) transparent; } .ds-sheet-body p { margin: 0; } @media (min-width: 640px) { .ds-sheet { border-radius: 1rem; } .ds-sheet-header { padding-left: 24px; } .ds-sheet-body { padding: 24px; } }"
+    },
+    {
+      "name": "App Card",
+      "kind": "card",
+      "description": "Base card inside the app: sobre radius, a 10% ink hairline instead of a shadow, no hover state when static.",
+      "html": "<div class=\"ds-card\"><strong>Tareas de hoy</strong><span>Riega el duraznero: 18 litros.</span></div>",
+      "css": ".ds-card { display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: 1rem; background: var(--card, #fff); color: var(--card-foreground, #111); box-shadow: 0 0 0 1px color-mix(in oklch, var(--foreground, #111) 10%, transparent); font: 400 14px/1.5 var(--font-archivo, Archivo), sans-serif; } .ds-card strong { font-size: 16px; font-weight: 600; letter-spacing: -0.015em; } .ds-card span { color: var(--muted-foreground, #6b6b6d); }"
     }
   ],
   "narrative": {
@@ -133,13 +341,41 @@
       "Full-bleed ink bands carry single proof statements."
     ],
     "rules": [
-      { "name": "The One Green Rule", "body": "Green is the single interface accent. It marks the one primary action in a view and the current month. Everything else is ink, grey or photo.", "section": "colors" },
-      { "name": "The Photo Colours the Page Rule", "body": "The interface adds no decorative colour: no tinted sections, no coloured icon tiles, no gradients. Warmth comes from the fruit photography on the grey stage.", "section": "colors" },
-      { "name": "The Shout Only in Public Rule", "body": "The `display` voice is for big moments on public pages: H1s, section heads, proof statements and catalogue numbers. App titles use normal-width `font-heading`.", "section": "typography" },
-      { "name": "The No Kicker Rule", "body": "No eyebrow or kicker label sits above a heading. The display heading opens the section by itself. Labels are sentence case, not tracked uppercase.", "section": "typography" },
-      { "name": "The Measure Rule", "body": "Paragraphs stay at or below about 62–75ch (observed caps 34–62ch). `p`, `li` and `dd` use `text-wrap: pretty`. `h1`–`h3` use `text-wrap: balance`.", "section": "typography" },
-      { "name": "The One Soft Shadow Rule", "body": "Exactly one element carries a shadow: the search pill. Cards, packets and panels are flat. Hard offset shadows are never used.", "section": "elevation" },
-      { "name": "The Press, Don't Lift Rule", "body": "Buttons scale to 0.97 on press. Clickable cards scale to 0.985 and darken their border to 35% ink. Packet photos zoom by 1.03–1.04 on hover over 500–700ms with `cubic-bezier(0.22, 1, 0.36, 1)`. Under `prefers-reduced-motion`, all of these are removed.", "section": "elevation" }
+      {
+        "name": "The One Green Rule",
+        "body": "Green is the single interface accent. It marks the one primary action in a view and the current month. Everything else is ink, grey or photo.",
+        "section": "colors"
+      },
+      {
+        "name": "The Photo Colours the Page Rule",
+        "body": "The interface adds no decorative colour: no tinted sections, no coloured icon tiles, no gradients. Warmth comes from the fruit photography on the grey stage.",
+        "section": "colors"
+      },
+      {
+        "name": "The Shout Only in Public Rule",
+        "body": "The `display` voice is for big moments on public pages: H1s, section heads, proof statements and catalogue numbers. App titles use normal-width `font-heading`.",
+        "section": "typography"
+      },
+      {
+        "name": "The No Kicker Rule",
+        "body": "No eyebrow or kicker label sits above a heading. The display heading opens the section by itself. Labels are sentence case, not tracked uppercase.",
+        "section": "typography"
+      },
+      {
+        "name": "The Measure Rule",
+        "body": "Paragraphs stay at or below about 62–75ch (observed caps 34–62ch). `p`, `li` and `dd` use `text-wrap: pretty`. `h1`–`h3` use `text-wrap: balance`.",
+        "section": "typography"
+      },
+      {
+        "name": "The One Soft Shadow Rule",
+        "body": "Exactly one element carries a shadow: the search pill. Cards, packets and panels are flat. Hard offset shadows are never used.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Press, Don't Lift Rule",
+        "body": "Buttons scale to 0.97 on press. Clickable cards scale to 0.985 and darken their border to 35% ink. Packet photos zoom by 1.03–1.04 on hover over 500–700ms with `cubic-bezier(0.22, 1, 0.36, 1)`. Under `prefers-reduced-motion`, all of these are removed.",
+        "section": "elevation"
+      }
     ],
     "dos": [
       "Do use green for exactly one primary action per view and for the current month. Make secondary actions ink pills and tertiary actions outline pills.",
