@@ -4,10 +4,10 @@ import {
   mercadoPagoProvider,
   getAuthorizedPayment,
 } from "@/lib/payments/mercadopago";
-import { verifyPreapproval } from "@/lib/payments/preapproval";
+import { COLUMNAS_BORRADOR, aplicarEstadoPreapproval } from "@/lib/payments/aplicar";
 import { verifyMercadoPagoSignature } from "@/lib/payments/signature";
 import type { PaymentStatus } from "@/lib/payments/types";
-import type { PatrocinioUpdate, PerfilUpdate } from "@/lib/supabase/tipos";
+import type { PatrocinioUpdate } from "@/lib/supabase/tipos";
 
 export const dynamic = "force-dynamic";
 
@@ -178,47 +178,14 @@ async function handleSubscription(
 
   const { data: draft } = await admin
     .from("gf_subscriptions")
-    .select("id, user_id, plan, interval, checkout_amount_clp, provider_subscription_id")
+    .select(COLUMNAS_BORRADOR)
     .eq("id", reference)
     .eq("provider_subscription_id", subscriptionId)
     .maybeSingle();
   if (!draft) return NextResponse.json({ ok: true });
 
-  const verified = verifyPreapproval(draft, result);
-  if (!verified) {
-    console.error("[payments/webhook] purchase verification failed", draft.id);
-    return NextResponse.json({ ok: true });
-  }
-  const { sub, grantsAccess, plan } = verified;
-
-  const { error: subError } = await admin
-    .from("gf_subscriptions")
-    .update({
-      status: sub,
-      current_period_end: result.periodEnd ?? null,
-      paid_via: "mercadopago",
-    })
-    .eq("id", draft.id);
-  if (subError) {
-    console.error("[payments/webhook] subscription update failed", subError);
-    return NextResponse.json({ ok: true });
-  }
-
-  const profileUpdate: PerfilUpdate = {
-    subscription_status: sub,
-    subscription_id: subscriptionId,
-    payment_provider: "mercadopago",
-  };
-  if (grantsAccess) profileUpdate.plan = plan;
-  else if (sub === "canceled") profileUpdate.plan = "gratuito";
-
-  const { error: profileError } = await admin
-    .from("perfiles")
-    .update(profileUpdate)
-    .eq("id", draft.user_id);
-  if (profileError) {
-    console.error("[payments/webhook] profile update failed", profileError);
-  }
+  const r = await aplicarEstadoPreapproval(admin, draft, result);
+  if (!r.ok) console.error("[payments/webhook] no se aplicó la suscripción", draft.id, r.error);
   return NextResponse.json({ ok: true });
 }
 

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import {
@@ -90,7 +91,20 @@ export async function POST(request: Request) {
   // recurrente (mensual o anual), así que no hay que tocarla después.
   // Si el descuento tiene plazo (campañas antiguas), vale una vez: con una
   // suscripción con descuento ya cobrada, la siguiente va a precio de lista.
-  const fundador = tier === PLAN_FUNDADOR ? await leerFundador(supabase, user.id) : null;
+  let fundador = tier === PLAN_FUNDADOR ? await leerFundador(supabase, user.id) : null;
+  // Con los pagos abiertos la lista fundador sigue: quien contrata Full y no
+  // está en la lista toma un cupo aquí mismo, si quedan (la base lo controla).
+  if (tier === PLAN_FUNDADOR && !fundador) {
+    const { error: cupoError } = await supabase
+      .from("gf_lista_fundador")
+      .insert({ user_id: user.id, plan_interes: PLAN_FUNDADOR, acepta_aviso: true, origen: "planes" });
+    if (!cupoError) {
+      fundador = await leerFundador(supabase, user.id);
+      revalidateTag("cupos-fundador", "max");
+    } else if (cupoError.code !== "GF003" && cupoError.code !== "GF004") {
+      console.error("[payments/subscribe] cupo fundador", cupoError.message);
+    }
+  }
   let usado = false;
   if (fundador && fundador.descuentoMeses !== null) {
     const r = await admin

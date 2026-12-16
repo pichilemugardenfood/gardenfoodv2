@@ -20,7 +20,6 @@ import { MundoHuerto, type ParadaMundo } from "@/components/landing/mundo/MundoH
 import { FraseRevelada } from "@/components/landing/mundo/FraseRevelada";
 import { asegurarBaseAgro } from "@/lib/agronomy/base-servidor";
 import { metadatosPagina } from "@/lib/sitio";
-import { PAGOS_HABILITADOS } from "@/lib/payments/plans";
 import { leerCampanaVigente } from "@/lib/planes/lectura";
 import { textoDescuento } from "@/lib/planes/logica";
 import { plazoDeCampana } from "@/components/planes/SelloCampana";
@@ -41,7 +40,8 @@ export default async function Home() {
   } = await supabase.auth.getUser();
   const isAuthenticated = !!user;
   // Lanzamiento: mientras hay campaña y los pagos no abren, el cierre invita a ser fundador.
-  const campana = PAGOS_HABILITADOS ? null : await leerCampanaVigente();
+  // La campaña y la lista fundador siguen aunque los pagos estén abiertos.
+  const campana = await leerCampanaVigente();
 
   const mesActual = new Date().getMonth();
   const durazno = ESPECIES.find((e) => e.slug === "duraznero") ?? ESPECIES[0];
