@@ -129,6 +129,10 @@ El registro y el reset de contraseña usan un callback PKCE server-side en `/aut
 2. **Redirect URLs** (allowlist): `https://<prod>/auth/confirm/**` y `http://localhost:3000/auth/confirm/**`. Sin el origin en la allowlist, Supabase **ignora** el `redirect_to` del email y cae al Site URL.
 3. Si activas "Confirm email" (recomendado), el registro muestra "Revisa tu correo" y el perfil se crea al confirmar el enlace.
 
+**Correos de auth (Resend):** Supabase envía por SMTP de Resend (`smtp.resend.com:465`, usuario `resend`, clave de Resend con permiso solo de envío y limitada al dominio `agrofrutal.cl`), remitente `AgroFrutal <hugo@agrofrutal.cl>`. Sin SMTP propio, Supabase manda a lo más 2 correos por hora y solo a miembros del equipo: los registros fallan con 429 o el correo nunca llega. El límite de envío quedó en 30/h (Authentication → Rate Limits). Los registros DNS de Resend (`resend._domainkey`, `send`, `rsend` sin proxy) están en Cloudflare y no tocan los de Zoho.
+
+Las plantillas (confirmación, recuperación, enlace mágico, cambio de correo, invitación, código) se generan con `node scripts/correos-auth.mjs` en `supabase/templates/` (asuntos en `asuntos.json`) y se suben a Authentication → Emails.
+
 ### Mercado Pago — flujo hosteado (sin Bricks/CSP)
 
 - `POST /api/v1/payments/subscribe {tier,interval}` crea draft `gf_subscriptions` + `POST /preapproval` con `auto_recurring` inline y devuelve `init_point` para `window.location.href`.

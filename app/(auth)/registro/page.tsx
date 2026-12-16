@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowRight, Mail, Lock, User, MapPinned } from "lucide-react";
@@ -31,24 +31,13 @@ import { nextSeguro } from "@/lib/auth/next";
 import { buscarComuna } from "@/lib/agronomy";
 import { comunasCatalogo } from "@/lib/agronomy/base";
 import { ordenRegion } from "@/lib/agronomy/comunas";
+import { ESPERA_REENVIO_S, mensajeRegistro, mensajeReenvio } from "@/lib/auth/errores";
 
 type GrupoComuna = {
   value: string;
   label: string;
   items: string[];
 };
-
-// Supabase responde en inglés; estos son los rechazos que puede ver quien se registra.
-function mensajeRegistro(raw: string): string {
-  const m = raw.toLowerCase();
-  if (m.includes("rate limit") || m.includes("security purposes")) {
-    return "Hicimos demasiados envíos seguidos. Espera unos minutos y vuelve a intentarlo.";
-  }
-  if (m.includes("password")) return "La contraseña debe tener al menos 6 caracteres.";
-  if (m.includes("email") && m.includes("invalid")) return "Ese correo no parece válido. Revisa la escritura.";
-  if (m.includes("already registered")) return "Ese correo ya tiene una cuenta. Inicia sesión o recupera tu contraseña.";
-  return "No se pudo completar el registro. Intenta de nuevo.";
-}
 
 export default function RegistroPage() {
   const router = useRouter();
@@ -63,6 +52,14 @@ export default function RegistroPage() {
   const [esperandoConfirmacion, setEsperandoConfirmacion] = useState(false);
   const [cuentaExistente, setCuentaExistente] = useState(false);
   const [reenvio, setReenvio] = useState<"idle" | "enviando" | "enviado" | "error">("idle");
+  const [errorReenvio, setErrorReenvio] = useState<string | null>(null);
+  const [espera, setEspera] = useState(0);
+
+  useEffect(() => {
+    if (espera <= 0) return;
+    const t = setTimeout(() => setEspera((s) => s - 1), 1000);
+    return () => clearTimeout(t);
+  }, [espera]);
 
   const grupos: GrupoComuna[] = useMemo(() => {
     const map = new Map<string, string[]>();
@@ -113,7 +110,7 @@ export default function RegistroPage() {
         },
       });
       if (signUpError) {
-        setError(mensajeRegistro(signUpError.message));
+        setError(mensajeRegistro(signUpError));
         return;
       }
       // Con la confirmación por correo activa, Supabase no dice si el correo ya
@@ -128,6 +125,7 @@ export default function RegistroPage() {
         // Confirmación por correo activa: falta abrir el enlace. El perfil ya
         // existe: lo crea la base al crearse la cuenta (migración 0063).
         setEsperandoConfirmacion(true);
+        setEspera(ESPERA_REENVIO_S);
         return;
       }
       if (data.user) setUserId(data.user.id);
@@ -150,6 +148,8 @@ export default function RegistroPage() {
       },
     });
     setReenvio(resendError ? "error" : "enviado");
+    setErrorReenvio(resendError ? mensajeReenvio(resendError) : null);
+    setEspera(ESPERA_REENVIO_S);
   }
 
   function handleConsentDone() {
@@ -220,30 +220,23 @@ export default function RegistroPage() {
               <Button
                 variant="ghost"
                 className="h-11 w-full rounded-full"
-                disabled={reenvio === "enviando" || reenvio === "enviado"}
+                disabled={reenvio === "enviando" || espera > 0}
                 onClick={reenviarConfirmacion}
               >
-                {reenvio === "enviado"
-                  ? "Correo reenviado"
-                  : reenvio === "enviando"
-                    ? "Reenviando…"
+                {reenvio === "enviando"
+                  ? "Reenviando…"
+                  : espera > 0
+                    ? `${reenvio === "enviado" ? "Correo reenviado · " : ""}Puedes reenviar en ${espera} s`
                     : "¿No llegó? Reenviar correo"}
               </Button>
-              {reenvio === "error" ? (
-                <p className="text-center text-[13px] text-destructive">
-                  No pudimos reenviarlo ahora. Espera unos minutos y vuelve a intentarlo.
+              {reenvio === "error" && errorReenvio ? (
+                <p className="text-center text-[13px] text-destructive" role="alert">
+                  {errorReenvio}
                 </p>
               ) : null}
             </>
           ) : (
           <>
-          {hasError ? (
-            <Alert variant="destructive" className="rounded-xl">
-              <AlertTitle>Revisa tus datos</AlertTitle>
-              <AlertDescription>{error}</AlertDescription>
-            </Alert>
-          ) : null}
-
           <form onSubmit={handleSubmit} className="flex flex-col gap-5">
             <FieldGroup>
               <Field>
@@ -341,19 +334,8 @@ export default function RegistroPage() {
                 ) : null}
               </Field>
 
-              {hasError ? <FieldError>{error}</FieldError> : null}
+              {hasError ? <FieldError role="alert">{error}</FieldError> : null}
             </FieldGroup>
-
-            <Button type="submit" className="h-11 w-full rounded-full text-[15px]" disabled={submitting}>
-              {submitting ? (
-                "Creando cuenta…"
-              ) : (
-                <>
-                  Crear cuenta
-                  <ArrowRight data-icon="inline-end" />
-                </>
-              )}
-            </Button>
 
             <div className="flex items-start gap-2.5">
               <Checkbox id="edad-confirmada" required className="mt-0.5" />
@@ -373,6 +355,17 @@ export default function RegistroPage() {
                 .
               </label>
             </div>
+            <Button type="submit" className="h-11 w-full rounded-full text-[15px]" disabled={submitting}>
+              {submitting ? (
+                "Creando cuenta…"
+              ) : (
+                <>
+                  Crear cuenta
+                  <ArrowRight data-icon="inline-end" />
+                </>
+              )}
+            </Button>
+
           </form>
 
           <div className="flex flex-col gap-3">

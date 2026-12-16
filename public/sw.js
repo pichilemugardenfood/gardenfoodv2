@@ -1,4 +1,4 @@
-const CACHE_VERSION = "v2";
+const CACHE_VERSION = "v3";
 const CACHE = `gardenfood-${CACHE_VERSION}`;
 const OFFLINE_URL = "/offline.html";
 const PRECACHE = ["/", OFFLINE_URL];
@@ -7,9 +7,16 @@ function cacheable(response) {
   return response && response.ok && response.type === "basic";
 }
 
+// El clon se saca antes de devolver la respuesta: si se clona dentro del
+// then de caches.open, el navegador ya leyó el cuerpo y clone() revienta
+// («Response body is already used»).
 function putInCache(request, response) {
   if (!cacheable(response)) return;
-  caches.open(CACHE).then((cache) => cache.put(request, response.clone()));
+  const copia = response.clone();
+  caches
+    .open(CACHE)
+    .then((cache) => cache.put(request, copia))
+    .catch(() => {});
 }
 
 self.addEventListener("install", (event) => {
