@@ -2,8 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { mercadoPagoProvider } from "@/lib/payments/mercadopago";
-import { verifyPreapproval } from "@/lib/payments/preapproval";
-import type { PerfilUpdate } from "@/lib/supabase/tipos";
+import { COLUMNAS_BORRADOR, aplicarEstadoPreapproval } from "@/lib/payments/aplicar";
 
 export const dynamic = "force-dynamic";
 
@@ -20,7 +19,7 @@ export async function POST() {
 
   const { data: draft, error: draftError } = await admin
     .from("gf_subscriptions")
-    .select("id, plan, interval, checkout_amount_clp, provider_subscription_id")
+    .select(COLUMNAS_BORRADOR)
     .eq("user_id", user.id)
     .not("provider_subscription_id", "is", null)
     .order("created_at", { ascending: false })
@@ -45,43 +44,12 @@ export async function POST() {
     return NextResponse.json({ error: "Could not verify subscription" }, { status: 502 });
   }
 
-  const verified = verifyPreapproval(draft, statusResult);
-  if (!verified) {
-    console.error("[payments/subscribe/status] purchase verification failed", draft.id);
-    return NextResponse.json({ error: "Could not verify subscription" }, { status: 409 });
+  const r = await aplicarEstadoPreapproval(admin, draft, statusResult);
+  if (!r.ok) {
+    console.error("[payments/subscribe/status] no se aplicó la suscripción", draft.id, r.error);
+    return NextResponse.json({ error: "No pudimos verificar la suscripción" }, { status: r.error === "verificación" ? 409 : 500 });
   }
-  const { sub, grantsAccess, plan, interval, amount } = verified;
-
-  const { error: updateError } = await admin
-    .from("gf_subscriptions")
-    .update({
-      status: sub,
-      current_period_end: statusResult.periodEnd ?? null,
-      cancel_at: statusResult.cancelAt ?? null,
-      paid_via: "mercadopago",
-    })
-    .eq("id", draft.id);
-  if (updateError) {
-    console.error("[payments/subscribe/status] update failed", updateError);
-    return NextResponse.json({ error: "Could not update subscription" }, { status: 500 });
-  }
-
-  const profileUpdate: PerfilUpdate = {
-    subscription_status: sub,
-    subscription_id: draft.provider_subscription_id,
-    payment_provider: "mercadopago",
-  };
-  if (grantsAccess) profileUpdate.plan = plan;
-  else if (sub === "canceled") profileUpdate.plan = "gratuito";
-
-  const { error: profileError } = await admin
-    .from("perfiles")
-    .update(profileUpdate)
-    .eq("id", user.id);
-  if (profileError) {
-    console.error("[payments/subscribe/status] profile update failed", profileError);
-    return NextResponse.json({ error: "Could not update subscription" }, { status: 500 });
-  }
+  const { sub, grantsAccess, plan, interval, amount } = r;
 
   return NextResponse.json({
     status: sub,

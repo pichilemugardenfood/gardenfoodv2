@@ -114,6 +114,14 @@ export async function createSubscription(
   };
 }
 
+/** Cancela una suscripción en Mercado Pago: no habrá más cobros. Es definitivo. */
+export async function cancelSubscription(preapprovalId: string): Promise<void> {
+  await mpFetch(`/preapproval/${encodeURIComponent(preapprovalId)}`, {
+    method: "PUT",
+    body: JSON.stringify({ status: "cancelled" }),
+  });
+}
+
 // Returns the preapproval id linked to an authorized (recurring) payment.
 export async function getAuthorizedPayment(
   authorizedPaymentId: string,

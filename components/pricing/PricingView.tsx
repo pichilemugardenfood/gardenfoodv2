@@ -62,9 +62,10 @@ export function PricingView({ planes, planActual, campana, cupos, fundador, hoy,
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [terminosAceptados, setTerminosAceptados] = useState(false);
-  const listaAbierta = !PAGOS_HABILITADOS && campana !== null;
+  // La lista fundador sigue abierta mientras haya campaña, aunque los pagos estén abiertos.
+  const listaAbierta = campana !== null;
   const hayCupos = cupos === null || cupos.quedan > 0;
-  const [dialogoFundador, setDialogoFundador] = useState(() => !!abrirFundador && conSesion && !fundador && listaAbierta && hayCupos);
+  const [dialogoFundador, setDialogoFundador] = useState(() => !PAGOS_HABILITADOS && !!abrirFundador && conSesion && !fundador && listaAbierta && hayCupos);
   const [guardando, startTransition] = useTransition();
   const [confirmar, dialogoConfirmar] = useConfirmar();
   const router = useRouter();
@@ -122,8 +123,30 @@ export function PricingView({ planes, planActual, campana, cupos, fundador, hoy,
     });
   }
 
+  /** Con pagos abiertos: suscribirse a Full con el precio fundador (pide aceptar las condiciones antes). */
+  function suscribirFundador() {
+    if (!conSesion) {
+      router.push(`/registro?next=${encodeURIComponent("/pricing")}`);
+      return;
+    }
+    if (!terminosAceptados) {
+      document.getElementById("terminos")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      toast.info("Acepta las condiciones para suscribirte.");
+      return;
+    }
+    setSelectedTier(PLAN_FUNDADOR);
+    void subscribe(PLAN_FUNDADOR);
+  }
+
   /** El botón «Quiero ser fundador», según haya sesión o no. */
   function botonFundador(className: string, texto = "Quiero ser fundador") {
+    if (PAGOS_HABILITADOS) {
+      return (
+        <Button size="lg" className={className} disabled={submitting} onClick={suscribirFundador}>
+          {submitting && selectedTier === PLAN_FUNDADOR ? "Redirigiendo a Mercado Pago…" : "Suscribirme como fundador"}
+        </Button>
+      );
+    }
     return conSesion ? (
       <Button size="lg" className={className} onClick={() => setDialogoFundador(true)}>
         {texto}
@@ -206,10 +229,12 @@ export function PricingView({ planes, planActual, campana, cupos, fundador, hoy,
                     ? "Tu precio fundador ya se aplica al suscribirte al plan Full."
                     : "Tu cupo está reservado. Te escribiremos al correo de tu cuenta cuando abra el plan Full. No se te cobra nada ahora."}
                 </p>
-              ) : listaAbierta && hayCupos ? (
+              ) : listaAbierta && hayCupos && planActual !== PLAN_FUNDADOR ? (
                 <div className="flex flex-col gap-2">
                   {botonFundador(`${botonDamasco} w-full`, "Reservar mi cupo fundador")}
-                  <p className="text-center text-[13px] text-bosque-foreground/70">Gratis. No se te cobra nada hasta que abra el plan.</p>
+                  <p className="text-center text-[13px] text-bosque-foreground/70">
+                    {PAGOS_HABILITADOS ? "El precio fundador queda fijo mientras mantengas tu suscripción." : "Gratis. No se te cobra nada hasta que abra el plan."}
+                  </p>
                 </div>
               ) : null}
             </div>
@@ -239,7 +264,7 @@ export function PricingView({ planes, planActual, campana, cupos, fundador, hoy,
             {campana.nombre}
             {quedan !== null ? <span className="font-normal text-foreground/70"> · {quedan === 1 ? "último día" : `quedan ${quedan} días`}</span> : null}
           </p>
-          <p className="max-w-[62ch] text-[15px] leading-relaxed text-foreground/80">{avisoDeCampana(campana, listaAbierta && hayCupos)}</p>
+          <p className="max-w-[62ch] text-[15px] leading-relaxed text-foreground/80">{avisoDeCampana(campana, listaAbierta && hayCupos && !PAGOS_HABILITADOS)}</p>
         </div>
       ) : !campana && !PAGOS_HABILITADOS ? (
         <div role="status" className="flex flex-col gap-1.5 rounded-3xl border border-primary/30 bg-primary/5 p-5 sm:p-7">

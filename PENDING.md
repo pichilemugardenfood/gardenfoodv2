@@ -64,7 +64,8 @@
   `pichilemugardenfood@gmail.com` (122 arboles, 18 huertos). Los otros perfiles son
   cuentas de prueba que quedaron: `admin-e2e-*`, `user-e2e-*`, `comprador.prueba@outlook.com`,
   `gardenfood.buyer.*`. Cualquier limpieza de datos debe dejar estos dos intactos.
-- **Mercado Pago queda jubilado.** La integracion quedo inconclusa y hay que reemplazarla
+- **2026-12-16: Mercado Pago vuelve** (decisión del usuario, reemplaza la de abajo). Suscripción por persona (preapproval sin plan, monto exacto con el precio fundador), app «Gardenfoodweb», webhook en `https://www.agrofrutal.cl/api/v1/payments/webhook`, cancelación desde el perfil con acceso hasta el fin del período (`gf_vencer_suscripciones`, pg_cron cada hora). La lista fundador sigue abierta con los pagos abiertos.
+- ~~**Mercado Pago queda jubilado.**~~ La integracion quedo inconclusa y hay que reemplazarla
   por **Flow** en el futuro: la API resulto confusa y el codigo quedo full de bugs. Las
   13 filas de `gf_subscriptions` (11 de ellas basura de prueba de un usuario inexistente,
   2 canceladas) son de ese intento. **Hoy no hay ninguna suscripcion activa en la base.**
