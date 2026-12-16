@@ -247,7 +247,7 @@ export function CalendarioView({ tareasMes, sugerencias, nombres, anio, mes, hoy
               <Lock className="size-3.5 shrink-0" aria-hidden />
               <span>Tu plan muestra la agenda hasta el {fechaLarga(agendaHasta)}.</span>
               <span>La temporada completa está desde el plan Básico.</span>
-              <AnotarmeFundador plan="basico" origen="agenda" variante="outline" />
+              <AnotarmeFundador origen="agenda" variante="outline" />
             </p>
           ) : null}
           <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t pt-3 text-[12px] text-muted-foreground">

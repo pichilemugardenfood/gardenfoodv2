@@ -21,7 +21,10 @@ const ENTRADA = z.object({
   especiesTodas: z.boolean(),
   yemaCompleto: z.boolean(),
   descuentoPct: z.number().int().min(0).max(90),
-  descuentoMeses: z.number().int().min(1).max(60),
+  /** null = el descuento fundador no vence. */
+  descuentoMeses: z.number().int().min(1).max(60).nullable(),
+  /** Cuántas personas pueden ser fundadoras en total. */
+  cuposFundador: z.number().int().min(1).max(10000),
 });
 
 export type ResultadoCampana = { ok: true } | { ok: false; error: string };
@@ -69,6 +72,7 @@ export async function guardarCampana(input: z.input<typeof ENTRADA>): Promise<Re
       yema_completo: d.yemaCompleto,
       descuento_pct: d.descuentoPct,
       descuento_meses: d.descuentoMeses,
+      cupos_fundador: d.cuposFundador,
     })
     .eq("campana_id", d.campanaId);
   if (error) {

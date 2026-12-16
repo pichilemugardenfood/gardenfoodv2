@@ -8,19 +8,18 @@ import type { PlanDePago } from "@/lib/planes/tipos";
 
 /**
  * Lo que aparece en lugar de una función que el plan no incluye. Mientras los
- * pagos no abren y hay campaña, el botón anota a la persona como fundadora del
- * plan que la destraba; si no, lleva a Planes.
+ * pagos no abren y hay campaña con cupos, el botón anota a la persona como
+ * fundadora del plan Full; si no, lleva a Planes.
  */
 export function UpsellCard({
   titulo,
   descripcion,
-  plan,
   origen,
 }: {
   titulo: string;
   descripcion: string;
-  /** El plan más bajo que incluye esto. */
-  plan: PlanDePago;
+  /** El plan más bajo que incluye esto (informativo: el precio fundador es solo de Full). */
+  plan?: PlanDePago;
   origen: OrigenFundador;
 }) {
   return (
@@ -30,7 +29,7 @@ export function UpsellCard({
       </span>
       <CardTitle className="text-base leading-tight">{titulo}</CardTitle>
       <CardDescription className="max-w-xs text-[13px] leading-relaxed">{descripcion}</CardDescription>
-      <AnotarmeFundador plan={plan} origen={origen} />
+      <AnotarmeFundador origen={origen} />
       <Link href="/pricing" className="inline-flex min-h-11 items-center text-[13px] text-muted-foreground underline underline-offset-4 hover:text-foreground">
         Comparar los planes
       </Link>

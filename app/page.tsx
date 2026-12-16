@@ -292,8 +292,9 @@ export default async function Home() {
                   </p>
                   {campana ? (
                     <p className="mt-4 max-w-[46ch] text-[15px] leading-relaxed text-ink-foreground/85">
-                      Estamos de lanzamiento: {plazoDeCampana(campana)} el plan gratis incluye {campana.arbolesGratis} árboles, y quienes se anoten como
-                      fundadores tendrán {textoDescuento(campana.descuentoPct, campana.descuentoMeses)} cuando abran los planes pagados.
+                      Estamos de lanzamiento: {plazoDeCampana(campana)} el plan gratis incluye {campana.arbolesGratis} árboles, y las primeras
+                      {" "}{campana.cuposFundador} personas que se anoten como fundadoras tendrán el plan Full con{" "}
+                      {textoDescuento(campana.descuentoPct, campana.descuentoMeses)}.
                     </p>
                   ) : null}
                   <div className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -306,7 +307,7 @@ export default async function Home() {
                       variant="outline"
                       className="border-ink-foreground/30 bg-transparent text-ink-foreground hover:border-ink-foreground hover:text-ink-foreground dark:bg-transparent"
                       render={
-                        <Link href={campana ? `/registro?next=${encodeURIComponent("/pricing?fundador=basico&origen=inicio")}` : "/pricing"} />
+                        <Link href={campana ? `/registro?next=${encodeURIComponent("/pricing?fundador=full&origen=inicio")}` : "/pricing"} />
                       }
                     >
                       {campana ? "Quiero ser fundador" : "Ver planes"}

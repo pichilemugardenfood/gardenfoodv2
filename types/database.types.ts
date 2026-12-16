@@ -1890,7 +1890,8 @@ export type Database = {
           campana_id: string
           clave: string
           created_at: string
-          descuento_meses: number
+          cupos_fundador: number
+          descuento_meses: number | null
           descuento_pct: number
           desde: string | null
           especies_todas: boolean
@@ -1907,7 +1908,8 @@ export type Database = {
           campana_id?: string
           clave: string
           created_at?: string
-          descuento_meses: number
+          cupos_fundador?: number
+          descuento_meses?: number | null
           descuento_pct: number
           desde?: string | null
           especies_todas?: boolean
@@ -1923,7 +1925,8 @@ export type Database = {
           campana_id?: string
           clave?: string
           created_at?: string
-          descuento_meses?: number
+          cupos_fundador?: number
+          descuento_meses?: number | null
           descuento_pct?: number
           desde?: string | null
           especies_todas?: boolean
@@ -1981,7 +1984,7 @@ export type Database = {
           acepta_aviso: boolean
           campana_id: string
           created_at: string
-          descuento_meses: number
+          descuento_meses: number | null
           descuento_pct: number
           origen: string
           plan_interes: string
@@ -1992,7 +1995,7 @@ export type Database = {
           acepta_aviso: boolean
           campana_id?: string
           created_at?: string
-          descuento_meses?: number
+          descuento_meses?: number | null
           descuento_pct?: number
           origen?: string
           plan_interes: string
@@ -2002,7 +2005,7 @@ export type Database = {
           acepta_aviso?: boolean
           campana_id?: string
           created_at?: string
-          descuento_meses?: number
+          descuento_meses?: number | null
           descuento_pct?: number
           origen?: string
           plan_interes?: string
@@ -2594,6 +2597,7 @@ export type Database = {
           campana_id: string | null
           clave: string | null
           created_at: string | null
+          cupos_fundador: number | null
           descuento_meses: number | null
           descuento_pct: number | null
           desde: string | null
@@ -2666,6 +2670,14 @@ export type Database = {
       admin_overview_metrics: {
         Args: Record<PropertyKey, never>
         Returns: Json
+      }
+      gf_cupos_fundador: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          total: number
+          ocupados: number
+          quedan: number
+        }[]
       }
       gf_mi_acceso: {
         Args: Record<PropertyKey, never>

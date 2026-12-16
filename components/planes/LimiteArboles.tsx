@@ -34,7 +34,7 @@ export function LimiteArboles({
           <Button variant="outline" className="min-h-11" onClick={alReemplazar}>
             Cambiar un árbol
           </Button>
-          <AnotarmeFundador plan="basico" origen="limite_arboles" />
+          <AnotarmeFundador origen="limite_arboles" />
         </DialogFooter>
       </DialogContent>
     </Dialog>

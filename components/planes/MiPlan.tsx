@@ -14,7 +14,7 @@ interface Estado {
   arboles: number | null;
   huertos: number | null;
   campana: { nombre: string; hasta: string | null } | null;
-  fundador: { plan: string; pct: number; meses: number; desde: string } | null;
+  fundador: { plan: string; pct: number; meses: number | null; desde: string } | null;
 }
 
 /**
@@ -76,7 +76,7 @@ export function MiPlan() {
           ) : null}
         </div>
         {estado.campana && !estado.fundador ? (
-          <AnotarmeFundador plan="basico" origen="perfil" variante="outline" />
+          <AnotarmeFundador origen="perfil" variante="outline" />
         ) : (
           <Button variant="outline" className="min-h-11" render={<Link href="/pricing" />}>
             Ver planes
@@ -87,9 +87,9 @@ export function MiPlan() {
         <div className="flex flex-col gap-1 rounded-2xl border border-primary/35 bg-primary/5 p-4">
           <p className="text-sm font-semibold">Estás en la lista fundador</p>
           <p className="max-w-[62ch] text-[13px] leading-relaxed text-foreground/80">
-            Te anotaste el {fechaEnPalabras(estado.fundador.desde)} para el plan {NOMBRE_PLAN[estado.fundador.plan] ?? estado.fundador.plan}. Cuando abran los
-            planes pagados te avisamos por correo y, al suscribirte, tendrás {textoDescuento(estado.fundador.pct, estado.fundador.meses)}. Puedes cambiar de
-            plan o salir de la lista en Planes.
+            Te anotaste el {fechaEnPalabras(estado.fundador.desde)} y tienes reservado un cupo del plan {NOMBRE_PLAN[estado.fundador.plan] ?? estado.fundador.plan}.
+            Cuando abra te avisamos por correo y, al suscribirte, tendrás {textoDescuento(estado.fundador.pct, estado.fundador.meses)}. Puedes salir de la
+            lista en Planes.
           </p>
         </div>
       ) : null}

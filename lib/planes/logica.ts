@@ -19,6 +19,9 @@ export const ACCESO_MINIMO: Acceso = {
 
 export const PLANES_DE_PAGO: PlanDePago[] = ["basico", "intermedio", "full"];
 
+/** El único plan con precio fundador. */
+export const PLAN_FUNDADOR: PlanDePago = "full";
+
 export function esPlanDePago(plan: string | null | undefined): plan is PlanDePago {
   return !!plan && (PLANES_DE_PAGO as string[]).includes(plan);
 }
@@ -31,6 +34,14 @@ export const precioDe = (plan: Pick<Plan, "precioMensual" | "precioAnual">, peri
 /** Precio con el descuento fundador, redondeado hacia abajo a la decena. */
 export function precioFundador(precio: number, descuentoPct: number): number {
   return Math.floor((precio * (100 - descuentoPct)) / 1000) * 10;
+}
+
+/**
+ * Lo que se muestra como precio «al mes»: en anual, el total repartido en 12
+ * meses (redondeado a la decena). El total real se ve al pagar.
+ */
+export function precioAlMes(plan: Pick<Plan, "precioMensual" | "precioAnual">, periodo: Periodo): number {
+  return periodo === "yearly" ? Math.round(plan.precioAnual / 120) * 10 : plan.precioMensual;
 }
 
 /** Cuántas mensualidades cuesta el plan anual (12 si no hay ahorro). */
@@ -83,8 +94,9 @@ export function diasQueQuedan(hoy: string, hasta: string | null): number | null 
   return Math.max(0, Math.round((aFecha(hasta) - aFecha(hoy)) / DIA) + 1);
 }
 
-/** «15% de descuento durante 12 meses». */
-export function textoDescuento(pct: number, meses: number): string {
+/** «15% de descuento durante el primer año», o «15% de descuento para siempre» si meses es null. */
+export function textoDescuento(pct: number, meses: number | null): string {
+  if (meses === null) return `${pct}% de descuento para siempre`;
   const plazo = meses % 12 === 0 ? (meses === 12 ? "el primer año" : `los primeros ${meses / 12} años`) : `los primeros ${meses} meses`;
   return `${pct}% de descuento durante ${plazo}`;
 }
@@ -97,6 +109,9 @@ export const NOMBRE_PLAN: Record<string, string> = {
   full: "Full",
   admin: "Administrador",
 };
+
+/** Cupos fundador si la base no dice otro número. */
+export const CUPOS_FUNDADOR = 50;
 
 /** Cuánto menos se paga al año con el plan anual, en % (el menor entre los planes dados). */
 export function ahorroAnualPct(planes: Pick<Plan, "precioMensual" | "precioAnual">[]): number {
@@ -121,7 +136,8 @@ export function fechaEnPalabras(fecha: string): string {
 
 /**
  * Lo que se cobra al contratar: precio de lista, o con el descuento fundador si
- * la persona está en la lista y todavía no lo usó.
+ * la persona está en la lista. Sin plazo (`descuentoMeses` null), el descuento
+ * no vence: `descuentoHasta` queda null.
  */
 export function cobroDe(
   precioLista: number,
@@ -133,14 +149,15 @@ export function cobroDe(
     monto: precioFundador(precioLista, fundador.descuentoPct),
     precioLista,
     descuentoPct: fundador.descuentoPct,
-    descuentoHasta: sumarMesesAFecha(hoy, fundador.descuentoMeses),
+    descuentoHasta: fundador.descuentoMeses === null ? null : sumarMesesAFecha(hoy, fundador.descuentoMeses),
   };
 }
 
 /** Lo que se puede escribir en el aviso de campaña y por qué se reemplaza. */
 export const VARIABLES_DEL_AVISO = [
   { clave: "{arboles}", que: "árboles del plan Gratis durante la campaña" },
-  { clave: "{descuento}", que: "el descuento fundador, por ejemplo «15% de descuento durante el primer año»" },
+  { clave: "{descuento}", que: "el descuento fundador, por ejemplo «15% de descuento para siempre»" },
+  { clave: "{cupos}", que: "cuántas personas pueden ser fundadoras, por ejemplo «50»" },
   { clave: "{hasta}", que: "hasta cuándo dura, por ejemplo «hasta el 31 de enero de 2027»" },
 ] as const;
 
@@ -149,9 +166,9 @@ export const AVISO_ESTANDAR =
   "Es una oferta de lanzamiento, no parte fija del plan: mientras dura, el plan Gratis sube a {arboles} árboles. Al terminar conservas los que hayas agregado.";
 /** Lo que se agrega al aviso estándar mientras la lista fundador está abierta. */
 export const AVISO_ESTANDAR_FUNDADOR =
-  " Los planes pagados abren pronto: anótate en la lista fundador y tendrás {descuento}. No se te cobra nada ahora.";
+  " Los planes pagados abren pronto: las primeras {cupos} personas que se anoten como fundadoras tendrán el plan Full con {descuento}. No se te cobra nada ahora.";
 
-type DatosAviso = Pick<Campana, "hasta" | "arbolesGratis" | "descuentoPct" | "descuentoMeses" | "aviso">;
+type DatosAviso = Pick<Campana, "hasta" | "arbolesGratis" | "descuentoPct" | "descuentoMeses" | "aviso"> & Partial<Pick<Campana, "cuposFundador">>;
 
 /**
  * El texto del aviso de campaña en Planes: el que escribió el admin o el
@@ -163,7 +180,8 @@ export function avisoDeCampana(campana: DatosAviso, listaAbierta: boolean): stri
   return base
     .replaceAll("{arboles}", String(campana.arbolesGratis))
     .replaceAll("{descuento}", textoDescuento(campana.descuentoPct, campana.descuentoMeses))
-    .replaceAll("{hasta}", hasta);
+    .replaceAll("{hasta}", hasta)
+    .replaceAll("{cupos}", String(campana.cuposFundador ?? CUPOS_FUNDADOR));
 }
 
 /**

@@ -21,6 +21,7 @@ import {
   esPlanDePago,
   formatoCLP,
   mesesQuePagaElAnual,
+  precioAlMes,
   precioDe,
   precioFundador,
   textoDescuento,
@@ -63,6 +64,14 @@ describe("planes: precios", () => {
   it("describe el descuento", () => {
     expect(textoDescuento(15, 12)).toBe("15% de descuento durante el primer año");
     expect(textoDescuento(15, 6)).toBe("15% de descuento durante los primeros 6 meses");
+    expect(textoDescuento(15, null)).toBe("15% de descuento para siempre");
+  });
+  it("el precio al mes del anual es el total repartido en 12, a la decena", () => {
+    const full = plan({ precioMensual: 10990, precioAnual: 87990 });
+    expect(precioAlMes(full, "monthly")).toBe(10990);
+    expect(precioAlMes(full, "yearly")).toBe(7330);
+    expect(precioAlMes(plan({ precioMensual: 2990, precioAnual: 24990 }), "yearly")).toBe(2080);
+    expect(precioAlMes(plan({}), "yearly")).toBe(0);
   });
 });
 
@@ -74,6 +83,14 @@ describe("planes: descuento fundador al contratar", () => {
   it("en la lista se cobra con descuento y se guarda hasta cuándo rige", () => {
     expect(cobroDe(5990, fundador, "2026-12-15")).toEqual({ monto: 5090, precioLista: 5990, descuentoPct: 15, descuentoHasta: "2027-12-15" });
     expect(cobroDe(87990, fundador, "2026-12-15").monto).toBe(74790);
+  });
+  it("el descuento fundador sin plazo no vence", () => {
+    expect(cobroDe(87990, { descuentoPct: 15, descuentoMeses: null }, "2026-12-16")).toEqual({
+      monto: 74790,
+      precioLista: 87990,
+      descuentoPct: 15,
+      descuentoHasta: null,
+    });
   });
   it("suma meses sin saltarse el fin de mes", () => {
     expect(sumarMesesAFecha("2026-12-15", 12)).toBe("2027-12-15");
@@ -196,6 +213,7 @@ describe('aviso de campaña', () => {
   });
   it('el texto del admin reemplaza al estándar y sus claves siguen a la campaña', () => {
     const propio = { ...c, aviso: 'Lanzamiento: {arboles} árboles {hasta}. Fundadores: {descuento}.' };
+    expect(avisoDeCampana({ ...c, aviso: 'Quedan {cupos} cupos' , cuposFundador: 50 }, true)).toBe('Quedan 50 cupos');
     expect(avisoDeCampana(propio, true)).toBe('Lanzamiento: 3 árboles hasta el 31 de enero de 2027. Fundadores: 15% de descuento durante el primer año.');
     expect(avisoDeCampana({ ...propio, arbolesGratis: 5, hasta: null }, true)).toContain('5 árboles por tiempo limitado');
   });
@@ -218,5 +236,23 @@ describe('qué suma la campaña al plan Gratis', () => {
   });
   it('la lista del plan no cambia con la campaña', () => {
     expect(cuposDe(plan({}), null)[0]).toBe('1 árbol de una especie fácil');
+  });
+});
+
+describe("migración 0072: fundador solo Full, 50 cupos y para siempre", () => {
+  const sql = readFileSync(join(process.cwd(), "supabase/migrations/0072_fundador_full_50_permanente.sql"), "utf8");
+  it("el cupo por defecto es 50 y el descuento queda sin plazo", () => {
+    expect(sql).toMatch(/cupos_fundador smallint not null default 50/);
+    expect(sql).toMatch(/update public\.gf_campanas set descuento_meses = null/);
+  });
+  it("la lista solo admite Full y la base frena al llenarse", () => {
+    expect(sql).toMatch(/check \(plan_interes = 'full'\)/);
+    expect(sql).toMatch(/new\.plan_interes := 'full'/);
+    expect(sql).toMatch(/errcode = 'GF004'/);
+    expect(sql).toMatch(/pg_advisory_xact_lock/);
+  });
+  it("el contador es público y la vista incluye el cupo", () => {
+    expect(sql).toMatch(/grant execute on function public\.gf_cupos_fundador\(\) to anon, authenticated/);
+    expect(sql).toMatch(/create or replace view public\.v_campana_vigente/);
   });
 });

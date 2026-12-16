@@ -12,7 +12,7 @@ import {
 } from "@/lib/payments/plans";
 import { hoyLocal } from "@/lib/climate/alertas";
 import { leerFundador, leerPlanes } from "@/lib/planes/lectura";
-import { cobroDe, precioDe } from "@/lib/planes/logica";
+import { PLAN_FUNDADOR, cobroDe, precioDe } from "@/lib/planes/logica";
 import { TERMINOS_VERSION } from "@/lib/legal/terminos";
 
 export const dynamic = "force-dynamic";
@@ -85,18 +85,23 @@ export async function POST(request: Request) {
   if (!plan) {
     return NextResponse.json({ error: "Ese plan no está disponible." }, { status: 400 });
   }
-  // Descuento fundador: vale una vez. Si ya hubo una suscripción con descuento
-  // que llegó a cobrarse, la siguiente va a precio de lista.
-  const [fundador, usado] = await Promise.all([
-    leerFundador(supabase, user.id),
-    admin
+  // Descuento fundador: solo en el plan Full y, sin plazo en la lista, para
+  // siempre. La suscripción de Mercado Pago queda con ese monto en cada cobro
+  // recurrente (mensual o anual), así que no hay que tocarla después.
+  // Si el descuento tiene plazo (campañas antiguas), vale una vez: con una
+  // suscripción con descuento ya cobrada, la siguiente va a precio de lista.
+  const fundador = tier === PLAN_FUNDADOR ? await leerFundador(supabase, user.id) : null;
+  let usado = false;
+  if (fundador && fundador.descuentoMeses !== null) {
+    const r = await admin
       .from("gf_subscriptions")
       .select("id", { count: "exact", head: true })
       .eq("user_id", user.id)
       .not("descuento_pct", "is", null)
-      .neq("status", "pending"),
-  ]);
-  const cobro = cobroDe(precioDe(plan, interval), usado.error || (usado.count ?? 0) > 0 ? null : fundador, hoyLocal());
+      .neq("status", "pending");
+    usado = !!r.error || (r.count ?? 0) > 0;
+  }
+  const cobro = cobroDe(precioDe(plan, interval), usado ? null : fundador, hoyLocal());
   const amount = cobro.monto;
   const backUrl = `${SITE_URL}/suscripcion/confirmar`;
 
