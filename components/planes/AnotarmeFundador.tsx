@@ -31,7 +31,7 @@ async function leer(): Promise<Estado> {
   const [{ data: sesion }, campana, planes, cupos] = await Promise.all([
     supabase.auth.getUser(),
     supabase.from("v_campana_vigente").select("nombre, hasta, descuento_pct, descuento_meses").maybeSingle(),
-    supabase.from("gf_planes").select("clave, nombre, precio_mensual").eq("de_pago", true).eq("publico", true).order("orden"),
+    supabase.from("gf_planes").select("clave, nombre, precio_mensual, precio_anual").eq("de_pago", true).eq("publico", true).order("orden"),
     supabase.rpc("gf_cupos_fundador"),
   ]);
   const filaCupos = (Array.isArray(cupos.data) ? cupos.data[0] : cupos.data) as CuposFundador | null | undefined;
@@ -47,7 +47,7 @@ async function leer(): Promise<Estado> {
           descuentoMeses: campana.data.descuento_meses ?? null,
         }
       : null,
-    planes: (planes.data ?? []).flatMap((p) => (esPlanDePago(p.clave) ? [{ clave: p.clave, nombre: p.nombre, precioMensual: p.precio_mensual }] : [])),
+    planes: (planes.data ?? []).flatMap((p) => (esPlanDePago(p.clave) ? [{ clave: p.clave, nombre: p.nombre, precioMensual: p.precio_mensual, precioAnual: p.precio_anual }] : [])),
     anotado: fila?.data && esPlanDePago(fila.data.plan_interes) ? fila.data.plan_interes : null,
     cupos: !cupos.error && filaCupos ? { total: filaCupos.total, ocupados: filaCupos.ocupados, quedan: filaCupos.quedan } : null,
   };

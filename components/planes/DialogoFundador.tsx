@@ -8,9 +8,9 @@ import { ContadorFundador } from "@/components/planes/ContadorFundador";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { anotarseComoFundador } from "@/lib/planes/acciones";
-import { PLAN_FUNDADOR, formatoCLP, precioFundador, textoDescuento } from "@/lib/planes/logica";
+import { PLAN_FUNDADOR, formatoCLP, precioAlMes, precioFundador, textoDescuento } from "@/lib/planes/logica";
 import type { OrigenFundador } from "@/lib/planes/origenes";
-import type { CuposFundador, PlanDePago } from "@/lib/planes/tipos";
+import type { CuposFundador, Periodo, PlanDePago } from "@/lib/planes/tipos";
 
 export interface PlanParaFundador {
   clave: PlanDePago;
@@ -39,6 +39,7 @@ export function DialogoFundador({
   planes,
   campana,
   cupos,
+  periodo = "yearly",
   origen,
   alAnotar,
 }: {
@@ -48,6 +49,8 @@ export function DialogoFundador({
   planes: PlanParaFundador[];
   campana: CampanaParaFundador;
   cupos: CuposFundador | null;
+  /** Período con que se muestra el precio al mes; por defecto anual, igual que Planes. */
+  periodo?: Periodo;
   origen: OrigenFundador;
   alAnotar?: (plan: PlanDePago) => void;
 }) {
@@ -77,7 +80,9 @@ export function DialogoFundador({
     });
   }
 
-  const alMes = full ? precioFundador(full.precioMensual, campana.descuentoPct) : null;
+  // Mismo precio que la tarjeta de Planes: en anual, el total repartido en 12 (si se conoce el anual).
+  const anual = periodo === "yearly" && full?.precioAnual ? full.precioAnual : null;
+  const alMes = full ? precioFundador(anual ? precioAlMes({ precioMensual: full.precioMensual, precioAnual: anual }, "yearly") : full.precioMensual, campana.descuentoPct) : null;
   return (
     <Dialog open={abierto} onOpenChange={(abrir) => (abrir ? null : cerrar())}>
       <DialogContent className="sm:max-w-md">
@@ -95,6 +100,7 @@ export function DialogoFundador({
               <span className="text-[15px]">al mes</span>
               <span className="text-[14px] tabular-nums line-through opacity-70">{formatoCLP(full.precioMensual)}</span>
             </p>
+            <p className="-mt-2 text-[13px] opacity-80">{anual ? "Facturado anualmente" : "Facturado cada mes"}</p>
             <p className="text-[13px] leading-snug">
               Plan {full.nombre} completo, con árboles ilimitados. El precio fundador queda fijo mientras mantengas tu suscripción.
             </p>
