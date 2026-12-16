@@ -1,7 +1,7 @@
 "use client";
 
 import { Skeleton } from "@/components/ui/skeleton";
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Lock, LogIn, Mail } from "lucide-react";
@@ -13,6 +13,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { createClient } from "@/lib/supabase/client";
 import { nextSeguro } from "@/lib/auth/next";
+import { ESPERA_REENVIO_S, mensajeReenvio } from "@/lib/auth/errores";
 
 const ERRORES: Record<string, string> = {
   "Invalid login credentials": "Correo o contraseña incorrectos.",
@@ -32,10 +33,38 @@ function LoginForm() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  // Cuenta creada pero sin confirmar: sin esto la persona solo lee «confirma
+  // tu correo» y no tiene cómo pedir otro enlace.
+  const [sinConfirmar, setSinConfirmar] = useState(false);
+  const [reenvio, setReenvio] = useState<"idle" | "enviando" | "enviado" | "error">("idle");
+  const [errorReenvio, setErrorReenvio] = useState<string | null>(null);
+  const [espera, setEspera] = useState(0);
+
+  useEffect(() => {
+    if (espera <= 0) return;
+    const t = setTimeout(() => setEspera((s) => s - 1), 1000);
+    return () => clearTimeout(t);
+  }, [espera]);
+
+  async function reenviarConfirmacion() {
+    setReenvio("enviando");
+    const supabase = createClient();
+    const { error: resendError } = await supabase.auth.resend({
+      type: "signup",
+      email,
+      options: {
+        emailRedirectTo: `${window.location.origin}/auth/confirm?next=${encodeURIComponent(nextSeguro(searchParams.get("next")))}`,
+      },
+    });
+    setReenvio(resendError ? "error" : "enviado");
+    setErrorReenvio(resendError ? mensajeReenvio(resendError) : null);
+    setEspera(ESPERA_REENVIO_S);
+  }
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     setError(null);
+    setSinConfirmar(false);
     setSubmitting(true);
     try {
       const supabase = createClient();
@@ -44,6 +73,7 @@ function LoginForm() {
         password,
       });
       if (signInError) {
+        setSinConfirmar(signInError.code === "email_not_confirmed" || signInError.message === "Email not confirmed");
         setError(mensajeError(signInError.message));
         return;
       }
@@ -123,6 +153,30 @@ function LoginForm() {
               <FieldError>{hasError ? error : null}</FieldError>
             </Field>
           </FieldGroup>
+
+          {sinConfirmar ? (
+            <div className="flex flex-col gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                className="h-11 w-full rounded-full"
+                disabled={reenvio === "enviando" || espera > 0}
+                onClick={reenviarConfirmacion}
+              >
+                <Mail data-icon="inline-start" />
+                {reenvio === "enviando"
+                  ? "Reenviando…"
+                  : espera > 0
+                    ? `${reenvio === "enviado" ? "Correo reenviado · " : ""}Puedes reenviar en ${espera} s`
+                    : "Reenviar correo de confirmación"}
+              </Button>
+              {reenvio === "error" && errorReenvio ? (
+                <p className="text-center text-[13px] text-destructive" role="alert">
+                  {errorReenvio}
+                </p>
+              ) : null}
+            </div>
+          ) : null}
 
           <Button type="submit" className="h-11 w-full rounded-full text-[15px]" disabled={submitting}>
             {submitting ? (

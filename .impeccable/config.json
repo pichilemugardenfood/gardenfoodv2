@@ -1,3 +1,15 @@
 {
-  "buildPath": "code"
+  "buildPath": "code",
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "geist mono",
+        "createdAt": "2026-12-16T12:26:03.019Z",
+        "reason": "Design system: DESIGN.md defines Geist Mono as the project's mono face; used only for the OTP code in the auth email"
+      }
+    ]
+  }
 }
