@@ -69,6 +69,7 @@ export default async function AdminCampanaPage() {
     yemaCompleto: f.yema_completo,
     descuentoPct: f.descuento_pct,
     descuentoMeses: f.descuento_meses,
+    cuposFundador: f.cupos_fundador ?? 50,
     aviso: f.aviso ?? null,
   };
   const vigente = campana.activa && campana.desde !== null && campana.desde <= hoy && (campana.hasta === null || campana.hasta >= hoy);
@@ -100,11 +101,11 @@ export default async function AdminCampanaPage() {
 
       <section aria-labelledby="lista-fundador" className="flex flex-col gap-2">
         <h2 id="lista-fundador" className="font-heading text-lg font-semibold">
-          Lista fundador <span className="font-normal text-muted-foreground tabular-nums">· {filas.length}</span>
+          Lista fundador <span className="font-normal text-muted-foreground tabular-nums">· {filas.length} de {campana.cuposFundador} cupos</span>
         </h2>
         <p className="max-w-[70ch] text-sm leading-relaxed text-muted-foreground">
           {PAGOS_HABILITADOS
-            ? "Los pagos están abiertos: quien esté en esta lista ve su precio con descuento en Planes y se le cobra así al suscribirse, una sola vez."
+            ? "Los pagos están abiertos: quien esté en esta lista ve su precio fundador en el plan Full y se le cobra así al suscribirse."
             : "Los pagos están cerrados. Cuando abran, avísales tú por correo (la app no envía el aviso sola): cada persona entra a Planes, ve su precio con descuento y se suscribe ahí."}
         </p>
         {filas.length === 0 ? (
@@ -163,7 +164,8 @@ export default async function AdminCampanaPage() {
           <span className="font-normal text-muted-foreground tabular-nums">· {conDescuento.data?.length ?? 0}</span>
         </h2>
         <p className="max-w-[70ch] text-sm leading-relaxed text-muted-foreground">
-          Al vencer el descuento hay que pasar el cobro al precio de lista en Mercado Pago: la app todavía no lo hace sola.
+          El descuento fundador es para siempre: Mercado Pago cobra el mismo monto en cada renovación. Solo las suscripciones con fecha de término
+          (campañas antiguas) necesitan pasar al precio de lista al vencer, y la app todavía no lo hace sola.
         </p>
         {conDescuento.error ? (
           <p className="text-sm text-destructive">No se pudieron leer las suscripciones. Si la migración 0069 aún no se aplicó, aplícala.</p>
@@ -177,8 +179,7 @@ export default async function AdminCampanaPage() {
                   {NOMBRE_PLAN[s.plan] ?? s.plan} {s.interval === "yearly" ? "anual" : "mensual"} · {s.status}
                 </span>
                 <span className="text-muted-foreground tabular-nums sm:text-right">
-                  paga {formatoCLP(s.checkout_amount_clp ?? 0)} en vez de {formatoCLP(s.precio_lista_clp ?? 0)} ({s.descuento_pct}%) hasta el{" "}
-                  {s.descuento_hasta ? fecha(s.descuento_hasta) : "—"}
+                  paga {formatoCLP(s.checkout_amount_clp ?? 0)} en vez de {formatoCLP(s.precio_lista_clp ?? 0)} ({s.descuento_pct}%) {s.descuento_hasta ? `hasta el ${fecha(s.descuento_hasta)}` : "para siempre"}
                 </span>
               </li>
             ))}

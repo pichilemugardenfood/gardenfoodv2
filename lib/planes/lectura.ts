@@ -2,8 +2,8 @@ import "server-only";
 import { unstable_cache } from "next/cache";
 import { createClient as crearClientePublico, type SupabaseClient } from "@supabase/supabase-js";
 
-import { ACCESO_MINIMO } from "./logica";
-import type { Acceso, Campana, ClavePlan, Fundador, Plan, PlanDePago } from "./tipos";
+import { ACCESO_MINIMO, CUPOS_FUNDADOR } from "./logica";
+import type { Acceso, Campana, ClavePlan, CuposFundador, Fundador, Plan, PlanDePago } from "./tipos";
 
 /**
  * Planes, campaña y acceso, leídos de la base. Los planes y la campaña son
@@ -63,7 +63,8 @@ export async function leerPlanes(): Promise<Plan[]> {
 
 type FilaCampana = {
   campana_id: string; nombre: string; desde: string; hasta: string | null; arboles_gratis: number;
-  especies_todas: boolean; yema_completo: boolean; descuento_pct: number; descuento_meses: number; aviso?: string | null;
+  especies_todas: boolean; yema_completo: boolean; descuento_pct: number; descuento_meses: number | null; aviso?: string | null;
+  cupos_fundador?: number;
 };
 
 const leerCampanaCacheada = unstable_cache(
@@ -82,10 +83,11 @@ const leerCampanaCacheada = unstable_cache(
       yemaCompleto: f.yema_completo,
       descuentoPct: f.descuento_pct,
       descuentoMeses: f.descuento_meses,
+      cuposFundador: f.cupos_fundador ?? CUPOS_FUNDADOR,
       aviso: f.aviso?.trim() || null,
     };
   },
-  ["campana-vigente-v2"],
+  ["campana-vigente-v3"],
   // Corta: la campaña también termina sola por fecha.
   { revalidate: 60, tags: ["planes"] },
 );
@@ -94,6 +96,28 @@ const leerCampanaCacheada = unstable_cache(
 export async function leerCampanaVigente(): Promise<Campana | null> {
   try {
     return await leerCampanaCacheada();
+  } catch (e) {
+    console.error("[planes]", e instanceof Error ? e.message : e);
+    return null;
+  }
+}
+
+const leerCuposCacheado = unstable_cache(
+  async (): Promise<CuposFundador | null> => {
+    const { data, error } = await publico().rpc("gf_cupos_fundador");
+    if (error) throw new Error(`cupos fundador: ${error.message}`);
+    const f = (Array.isArray(data) ? data[0] : data) as { total: number; ocupados: number; quedan: number } | null | undefined;
+    return f ? { total: f.total, ocupados: f.ocupados, quedan: f.quedan } : null;
+  },
+  ["cupos-fundador-v1"],
+  // Muy corta: es un contador que se mueve con cada persona que se anota.
+  { revalidate: 30, tags: ["planes", "cupos-fundador"] },
+);
+
+/** Cupos fundador de la campaña vigente, o null si no hay campaña o la base no responde. */
+export async function leerCuposFundador(): Promise<CuposFundador | null> {
+  try {
+    return await leerCuposCacheado();
   } catch (e) {
     console.error("[planes]", e instanceof Error ? e.message : e);
     return null;

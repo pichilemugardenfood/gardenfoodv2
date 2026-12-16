@@ -1,14 +1,15 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
 
 import { createClient } from "@/lib/supabase/server";
-import { PLANES_DE_PAGO } from "./logica";
+import { PLAN_FUNDADOR, PLANES_DE_PAGO } from "./logica";
 import { ORIGENES } from "./origenes";
 
 const ENTRADA = z.object({
-  plan: z.enum(PLANES_DE_PAGO as [string, ...string[]]),
+  /** Se acepta cualquier plan de pago por compatibilidad, pero la lista es solo de Full. */
+  plan: z.enum(PLANES_DE_PAGO as [string, ...string[]]).default(PLAN_FUNDADOR),
   aceptaAviso: z.literal(true),
   /** Pantalla desde la que se anota; solo se guarda la primera vez. */
   origen: z.enum(ORIGENES).default("planes"),
@@ -17,13 +18,13 @@ const ENTRADA = z.object({
 export type ResultadoFundador = { ok: true } | { ok: false; error: string };
 
 /**
- * Anota a la persona en la lista fundador con el plan que le interesa. El
- * descuento no viaja desde el navegador: lo pone la base según la campaña
- * vigente. Si ya estaba anotada, solo cambia el plan de interés.
+ * Anota a la persona en la lista fundador del plan Full. El descuento y el
+ * cupo no viajan desde el navegador: los pone y controla la base según la
+ * campaña vigente (GF004 si ya no quedan cupos). Si ya estaba anotada, no hace nada.
  */
-export async function anotarseComoFundador(input: { plan: string; aceptaAviso: boolean; origen?: string }): Promise<ResultadoFundador> {
+export async function anotarseComoFundador(input: { plan?: string; aceptaAviso: boolean; origen?: string }): Promise<ResultadoFundador> {
   const parsed = ENTRADA.safeParse(input);
-  if (!parsed.success) return { ok: false, error: "Elige un plan y acepta que te avisemos por correo." };
+  if (!parsed.success) return { ok: false, error: "Acepta que te avisemos por correo para anotarte." };
 
   const supabase = await createClient();
   const {
@@ -33,19 +34,24 @@ export async function anotarseComoFundador(input: { plan: string; aceptaAviso: b
 
   const existente = await supabase.from("gf_lista_fundador").select("user_id").eq("user_id", user.id).maybeSingle();
   const { error } = existente.data
-    ? await supabase.from("gf_lista_fundador").update({ plan_interes: parsed.data.plan }).eq("user_id", user.id)
-    : await supabase.from("gf_lista_fundador").insert({ user_id: user.id, plan_interes: parsed.data.plan, acepta_aviso: true, origen: parsed.data.origen });
+    ? { error: null }
+    : await supabase.from("gf_lista_fundador").insert({ user_id: user.id, plan_interes: PLAN_FUNDADOR, acepta_aviso: true, origen: parsed.data.origen });
 
   if (error) {
     if (error.code === "GF003") return { ok: false, error: "La lista fundador ya cerró." };
+    if (error.code === "GF004") {
+      updateTag("cupos-fundador");
+      return { ok: false, error: "Se acabaron los cupos fundador: ya se anotaron todas las personas que admitía." };
+    }
     console.error("[planes] lista fundador:", error.message);
     return { ok: false, error: "No pudimos anotarte. Revisa tu conexión y vuelve a intentar." };
   }
+  updateTag("cupos-fundador");
   for (const ruta of ["/pricing", "/huerto", "/perfil", "/admin/campana"]) revalidatePath(ruta);
   return { ok: true };
 }
 
-/** Saca a la persona de la lista fundador (deja de recibir el aviso y pierde el descuento). */
+/** Saca a la persona de la lista fundador (deja de recibir el aviso, pierde el descuento y libera su cupo). */
 export async function salirDeLaListaFundador(): Promise<ResultadoFundador> {
   const supabase = await createClient();
   const {
@@ -54,6 +60,7 @@ export async function salirDeLaListaFundador(): Promise<ResultadoFundador> {
   if (!user) return { ok: false, error: "Entra a tu cuenta." };
   const { error } = await supabase.from("gf_lista_fundador").delete().eq("user_id", user.id);
   if (error) return { ok: false, error: "No pudimos sacarte de la lista. Vuelve a intentar." };
+  updateTag("cupos-fundador");
   revalidatePath("/pricing");
   revalidatePath("/huerto");
   return { ok: true };

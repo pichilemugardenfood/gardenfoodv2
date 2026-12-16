@@ -35,7 +35,10 @@ export interface Campana {
   especiesTodas: boolean;
   yemaCompleto: boolean;
   descuentoPct: number;
-  descuentoMeses: number;
+  /** Meses que dura el descuento fundador; null = para siempre. */
+  descuentoMeses: number | null;
+  /** Personas que pueden ser fundadoras, en total. */
+  cuposFundador: number;
   /** Texto del aviso en Planes escrito por el admin; null = el estándar. */
   aviso: string | null;
 }
@@ -63,7 +66,15 @@ export interface Acceso {
 export interface Fundador {
   planInteres: PlanDePago;
   descuentoPct: number;
-  descuentoMeses: number;
+  /** null = para siempre. */
+  descuentoMeses: number | null;
   /** Día en que se anotó (AAAA-MM-DD). */
   desde: string;
+}
+
+/** El contador de la lista fundador (`gf_cupos_fundador`). */
+export interface CuposFundador {
+  total: number;
+  ocupados: number;
+  quedan: number;
 }

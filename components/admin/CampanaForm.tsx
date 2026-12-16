@@ -23,7 +23,9 @@ export interface CampanaAdmin {
   especiesTodas: boolean;
   yemaCompleto: boolean;
   descuentoPct: number;
-  descuentoMeses: number;
+  /** null = para siempre. */
+  descuentoMeses: number | null;
+  cuposFundador: number;
   /** Texto del aviso en Planes; null = el estándar. */
   aviso: string | null;
 }
@@ -42,7 +44,9 @@ export function CampanaForm({ campana, hoy }: { campana: CampanaAdmin; hoy: stri
   const [especiesTodas, setEspeciesTodas] = useState(campana.especiesTodas);
   const [yemaCompleto, setYemaCompleto] = useState(campana.yemaCompleto);
   const [pct, setPct] = useState(String(campana.descuentoPct));
-  const [meses, setMeses] = useState(String(campana.descuentoMeses));
+  const [permanente, setPermanente] = useState(campana.descuentoMeses === null);
+  const [meses, setMeses] = useState(String(campana.descuentoMeses ?? 12));
+  const [cupos, setCupos] = useState(String(campana.cuposFundador));
   const [nombre, setNombre] = useState(campana.nombre);
   const estandar = AVISO_ESTANDAR + (PAGOS_HABILITADOS ? "" : AVISO_ESTANDAR_FUNDADOR);
   // Se edita siempre un texto visible: el propio o, si no hay, el estándar.
@@ -53,7 +57,8 @@ export function CampanaForm({ campana, hoy }: { campana: CampanaAdmin; hoy: stri
       hasta: abierta ? null : hasta,
       arbolesGratis: Number(arboles) || 0,
       descuentoPct: Number(pct) || 0,
-      descuentoMeses: Number(meses) || 1,
+      descuentoMeses: permanente ? null : Number(meses) || 1,
+      cuposFundador: Number(cupos) || 1,
       aviso: esEstandar ? null : aviso,
     },
     !PAGOS_HABILITADOS,
@@ -65,7 +70,7 @@ export function CampanaForm({ campana, hoy }: { campana: CampanaAdmin; hoy: stri
     const ok = await confirmar({
       titulo: prende ? "¿Prender la campaña?" : apaga ? "¿Apagar la campaña?" : "¿Guardar los cambios?",
       descripcion: prende
-        ? `Desde hoy el plan Gratis tendrá ${arboles} árboles y se abrirá la lista fundador con ${pct}% de descuento por ${meses} meses.`
+        ? `Desde hoy el plan Gratis tendrá ${arboles} árboles y se abrirá la lista fundador del plan Full para ${cupos} personas, con ${pct}% de descuento ${permanente ? "para siempre" : `por ${meses} meses`}.`
         : apaga
           ? "El plan Gratis vuelve a su cupo normal y la lista fundador se cierra. Nadie pierde los árboles que ya agregó ni el descuento con que se anotó."
           : "Los cambios rigen de inmediato. Quienes ya están en la lista fundador conservan el descuento con que se anotaron.",
@@ -85,7 +90,8 @@ export function CampanaForm({ campana, hoy }: { campana: CampanaAdmin; hoy: stri
         especiesTodas,
         yemaCompleto,
         descuentoPct: Number(pct),
-        descuentoMeses: Number(meses),
+        descuentoMeses: permanente ? null : Number(meses),
+        cuposFundador: Number(cupos),
       });
       if (!r.ok) {
         toast.error(r.error);
@@ -155,19 +161,28 @@ export function CampanaForm({ campana, hoy }: { campana: CampanaAdmin; hoy: stri
       </fieldset>
 
       <fieldset className="flex flex-col gap-3">
-        <legend className="mb-2 text-[15px] font-semibold">Descuento de la lista fundador</legend>
+        <legend className="mb-2 text-[15px] font-semibold">Lista fundador (plan Full)</legend>
         <div className="flex flex-wrap gap-4">
           <div className="flex flex-col gap-1">
-            <Label htmlFor="c-pct">Porcentaje</Label>
+            <Label htmlFor="c-cupos">Cupos</Label>
+            <Input id="c-cupos" type="number" inputMode="numeric" min={1} max={10000} value={cupos} onChange={(e) => setCupos(e.target.value)} className="min-h-11 w-28" />
+          </div>
+          <div className="flex flex-col gap-1">
+            <Label htmlFor="c-pct">Descuento (%)</Label>
             <Input id="c-pct" type="number" inputMode="numeric" min={0} max={90} value={pct} onChange={(e) => setPct(e.target.value)} className="min-h-11 w-28" />
           </div>
           <div className="flex flex-col gap-1">
             <Label htmlFor="c-meses">Meses que dura</Label>
-            <Input id="c-meses" type="number" inputMode="numeric" min={1} max={60} value={meses} onChange={(e) => setMeses(e.target.value)} className="min-h-11 w-28" />
+            <Input id="c-meses" type="number" inputMode="numeric" min={1} max={60} value={meses} disabled={permanente} onChange={(e) => setMeses(e.target.value)} className="min-h-11 w-28" />
           </div>
         </div>
+        <label className={opcion}>
+          <input type="checkbox" checked={permanente} onChange={(e) => setPermanente(e.target.checked)} className="mt-0.5 size-4 shrink-0" />
+          <span>Descuento para siempre (mientras mantenga la suscripción)</span>
+        </label>
         <p className="max-w-[60ch] text-[13px] text-muted-foreground">
-          Vale para quien se anote desde ahora. Quienes ya están en la lista conservan el descuento con que se anotaron.
+          Los cupos se cuentan sobre toda la lista: al llenarse no se anota nadie más, y quien sale libera su cupo. El descuento vale para quien se anote desde
+          ahora; quienes ya están conservan el suyo.
         </p>
       </fieldset>
 

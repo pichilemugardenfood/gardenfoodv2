@@ -1,7 +1,7 @@
 import { PricingView } from "@/components/pricing/PricingView";
 import { hoyLocal } from "@/lib/climate/alertas";
 import type { PlanAcceso } from "@/lib/payments/plans";
-import { leerCampanaVigente, leerFundador, leerPlanes } from "@/lib/planes/lectura";
+import { leerCampanaVigente, leerCuposFundador, leerFundador, leerPlanes } from "@/lib/planes/lectura";
 import { esPlanDePago } from "@/lib/planes/logica";
 import { esOrigen } from "@/lib/planes/origenes";
 import type { Fundador } from "@/lib/planes/tipos";
@@ -28,7 +28,8 @@ export default async function PricingPage({ searchParams }: { searchParams: Prom
     },
     planes,
     campana,
-  ] = await Promise.all([supabase.auth.getUser(), leerPlanes(), leerCampanaVigente()]);
+    cupos,
+  ] = await Promise.all([supabase.auth.getUser(), leerPlanes(), leerCampanaVigente(), leerCuposFundador()]);
 
   let planActual: PlanAcceso | null = null;
   let fundador: Fundador | null = null;
@@ -46,6 +47,7 @@ export default async function PricingPage({ searchParams }: { searchParams: Prom
       planes={planes}
       planActual={planActual}
       campana={campana}
+      cupos={campana ? cupos : null}
       fundador={fundador}
       hoy={hoyLocal()}
       abrirFundador={esPlanDePago(params.fundador) ? params.fundador : null}
