@@ -470,9 +470,10 @@ export function PricingView({ planes, planActual, campana, cupos, fundador, hoy,
         <DialogoFundador
           abierto={dialogoFundador}
           alCerrar={() => setDialogoFundador(false)}
-          planes={dePago.flatMap((p) => (esPlanDePago(p.clave) ? [{ clave: p.clave, nombre: p.nombre, precioMensual: p.precioMensual }] : []))}
+          planes={dePago.flatMap((p) => (esPlanDePago(p.clave) ? [{ clave: p.clave, nombre: p.nombre, precioMensual: p.precioMensual, precioAnual: p.precioAnual }] : []))}
           campana={campana}
           cupos={cupos}
+          periodo={interval}
           origen={origenFundador}
         />
       ) : null}
