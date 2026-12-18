@@ -36,7 +36,8 @@ export default function PrivacidadPage() {
       <H2>1. Responsable del tratamiento</H2>
       <P>
         El responsable del tratamiento de tus datos es {EMPRESA.razonSocial}, RUT {EMPRESA.rut},
-        dueña del servicio AgroFrutal, con contacto en {EMPRESA.correo}.
+        dueña del servicio AgroFrutal, con domicilio en {EMPRESA.domicilio}. Su representante legal
+        es {EMPRESA.representante}. Correo de contacto: {EMPRESA.correo}.
         Toda consulta o ejercicio de derechos se atiende por ese correo y desde la sección
         &quot;Tus derechos&quot; de tu perfil.
       </P>

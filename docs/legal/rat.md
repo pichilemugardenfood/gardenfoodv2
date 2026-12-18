@@ -1,6 +1,6 @@
 # Registro de Actividades de Tratamiento (RAT)
 
-Proyecto: GardenFood v2 · Responsable: GardenFood Agro Servicios SpA · RUT 78.393.165-6 · Representante legal y domicilio: por completar · Desarrollo: Johan Gutierrez · Actualizado: 2026-12-18
+Proyecto: GardenFood v2 · Responsable: GardenFood Agro Servicios SpA · RUT 78.393.165-6 · Representante legal: Hugo Andrés Montenegro Lagos · Domicilio: Camino Lo Gallardo, Pichilemu · Desarrollo: Johan Gutierrez · Actualizado: 2026-12-18
 
 Inventario de tratamientos según la Ley 21.719. Se actualiza en cada change que agregue o modifique tratamientos.
 

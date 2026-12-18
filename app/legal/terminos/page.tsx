@@ -38,7 +38,8 @@ export default function TerminosPage() {
       <P>
         AgroFrutal, de la marca GardenFood, es una plataforma de agronomía doméstica para Chile: calendario y fichas de
         manejo (poda, riego, fertilización, sanidad) por especie y comuna, planificador de huerto
-        y calculadoras. Lo presta {EMPRESA.razonSocial}, RUT {EMPRESA.rut}, contacto{" "}
+        y calculadoras. Lo presta {EMPRESA.razonSocial}, RUT {EMPRESA.rut}, con
+        domicilio en {EMPRESA.domicilio}, representada por {EMPRESA.representante}. Contacto:{" "}
         {EMPRESA.correo}.
       </P>
 

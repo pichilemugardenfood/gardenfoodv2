@@ -2,5 +2,7 @@
 export const EMPRESA = {
   razonSocial: "GardenFood Agro Servicios SpA",
   rut: "78.393.165-6",
+  domicilio: "Camino Lo Gallardo, Pichilemu, Chile",
+  representante: "Hugo Andrés Montenegro Lagos",
   correo: "pichilemugardenfood@gmail.com",
 } as const;
