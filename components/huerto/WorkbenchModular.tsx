@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Box, LayoutGrid, MapPin, MousePointerClick, X } from "lucide-react";
+import Link from "next/link";
+import { Box, LayoutGrid, Lock, MapPin, MousePointerClick, X } from "lucide-react";
 import { BotonFichaEspecie } from "@/components/huerto/FichaEspecieSheet";
 
 const CLAVE_HUERTO_ACTIVO = "gf-huerto-activo";
@@ -12,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { useConfirmar } from "@/components/ui/confirm-dialog";
 import { LimiteEspecies } from "@/components/planes/LimiteEspecies";
 import { TutorialEspecies } from "@/components/planes/TutorialEspecies";
-import { NOMBRE_PLAN, puedeElegirEspecie } from "@/lib/planes/logica";
+import { NOMBRE_PLAN, SIN_TOPE_DE_ESPECIES, puedeElegirEspecie, type CupoEspecies } from "@/lib/planes/logica";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PlanoHuerto } from "@/components/huerto/PlanoHuerto";
 import { SelectorEspecie } from "@/components/huerto/SelectorEspecie";
@@ -36,12 +37,12 @@ export function WorkbenchModular({
   huertos,
   arboles,
   asistente,
-  cupoEspecies = { limite: null, elegidas: [], plan: "admin" },
+  cupoEspecies = { ...SIN_TOPE_DE_ESPECIES, plan: "admin" },
 }: {
   huertos: HuertoResumen[];
   arboles: Arbol[];
   /** Cupo de especies del plan y las que ya eligió (las da el server: se refrescan al plantar). */
-  cupoEspecies?: { limite: number | null; elegidas: string[]; plan: string };
+  cupoEspecies?: CupoEspecies & { plan: string };
   /** Botón «Abrir asistente» (lo entrega el server): vive junto a las tabs
    *  del lienzo, que es su contexto, en el hueco del antiguo selector. */
   asistente?: React.ReactNode;
@@ -79,9 +80,8 @@ export function WorkbenchModular({
   const { aptitud, comuna } = useAptitudZona(centroActivo);
   // Plantable = apta en la zona (recomendada o con riesgo) y dentro del cupo
   // de especies: ya elegida, o queda cupo para elegirla.
-  const { limite, elegidas } = cupoEspecies;
-  const sePuedePlantar = (dbKey: string) =>
-    !aptitud(dbKey).bloqueada && puedeElegirEspecie(dbKey, elegidas, limite);
+  const { limite, elegidas, soloFaciles } = cupoEspecies;
+  const sePuedePlantar = (dbKey: string) => !aptitud(dbKey).bloqueada && puedeElegirEspecie(dbKey, cupoEspecies);
   const especie = especieElegida && sePuedePlantar(especieElegida) ? especieElegida : null;
   // Por defecto, una que ya eligió; si no tiene, ninguna: elegir es decisión suya.
   const primeraApta =
@@ -294,7 +294,7 @@ export function WorkbenchModular({
                 <span className="font-semibold tabular-nums text-foreground">
                   {Math.min(elegidas.length, limite)} de {limite}
                 </span>{" "}
-                especies elegidas
+                {soloFaciles ? "especies fáciles elegidas" : "especies elegidas"}
                 {hayCupo
                   ? `: te ${limite - elegidas.length === 1 ? "queda 1" : `quedan ${limite - elegidas.length}`} por elegir.`
                   : ". Árboles de ellas, los que quieras."}
@@ -308,6 +308,18 @@ export function WorkbenchModular({
                   Quiero más especies
                 </button>
               )}
+            </p>
+          ) : null}
+          {agregando && soloFaciles ? (
+            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl bg-muted px-3 py-2 text-xs text-muted-foreground">
+              <Lock className="size-3.5 shrink-0" aria-hidden />
+              <span>
+                Tu plan {NOMBRE_PLAN[cupoEspecies.plan] ?? cupoEspecies.plan} incluye las especies fáciles. Cerezo, damasco,
+                manzano, palto y las demás moderadas o avanzadas se abren desde el plan Intermedio.
+              </span>
+              <Link href="/pricing" className="min-h-8 font-medium text-foreground underline underline-offset-4">
+                Ver planes
+              </Link>
             </p>
           ) : null}
           {agregando ? (
@@ -377,6 +389,7 @@ export function WorkbenchModular({
           <TutorialEspecies
             abierto={tutorialAbierto}
             limite={limite}
+            soloFaciles={soloFaciles}
             elegidas={elegidas.map(nombreDeEspecie)}
             plan={NOMBRE_PLAN[cupoEspecies.plan] ?? cupoEspecies.plan}
             alCerrar={() => setTutorialAbierto(false)}

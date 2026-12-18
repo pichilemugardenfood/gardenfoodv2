@@ -25,7 +25,7 @@ import { getArboles, getPerfil } from "@/lib/huerto/data";
 import { asegurarBaseAgro } from "@/lib/agronomy/base-servidor";
 import { UpsellCard } from "@/components/cosechas/UpsellCard";
 import { leerCupoEspecies } from "@/lib/planes/lectura";
-import { fichaAbierta } from "@/lib/planes/logica";
+import { bloqueoDeEspecie } from "@/lib/planes/logica";
 
 export const dynamic = "force-dynamic";
 
@@ -74,7 +74,8 @@ export default async function FichaEspecie(props: {
     leerCupoEspecies(supabase),
   ]);
 
-  if (cupo && !fichaAbierta(especie, cupo.elegidas, cupo.limite)) {
+  const bloqueo = cupo ? bloqueoDeEspecie(especie, cupo) : null;
+  if (cupo && bloqueo) {
     return (
       <div className="flex flex-col gap-5">
         <Button variant="ghost" size="sm" className="-ml-2.5 w-fit text-muted-foreground" render={<Link href="/especie/especies" />}>
@@ -83,8 +84,16 @@ export default async function FichaEspecie(props: {
         <h1 className={claseTituloPagina}>{base.nombre}</h1>
         <div className="max-w-md">
           <UpsellCard
-            titulo={`${base.nombre} no está entre tus ${cupo.limite} especies`}
-            descripcion="Tu plan abre los cuidados de las especies que elegiste en tu huerto. Para sumar otras, pasa a un plan mayor."
+            titulo={
+              bloqueo === "dificultad"
+                ? `${base.nombre} se abre desde el plan Intermedio`
+                : `${base.nombre} no está entre tus ${cupo.limite ?? ""} especies`
+            }
+            descripcion={
+              bloqueo === "dificultad"
+                ? `Es una especie de cuidado ${base.dificultad.toLowerCase()}. Tu plan incluye las especies fáciles; las moderadas y avanzadas están desde Intermedio.`
+                : "Tu plan abre los cuidados de las especies que elegiste en tu huerto. Para sumar otras, pasa a un plan mayor."
+            }
             origen="limite_especies"
           />
         </div>

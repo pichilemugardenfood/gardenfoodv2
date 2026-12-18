@@ -21,7 +21,7 @@ import { createClient } from "@/lib/supabase/server";
 import { hoyLocal } from "@/lib/climate/alertas";
 import { climaDePerfil } from "@/lib/climate/pronostico";
 import { Bienvenida } from "@/components/huerto/Bienvenida";
-import { leerAcceso, leerEspeciesElegidas } from "@/lib/planes/lectura";
+import { cupoDeEspecies, leerAcceso, leerEspeciesElegidas } from "@/lib/planes/lectura";
 
 /**
  * Fecha de hoy para consultar las tareas del día.
@@ -209,7 +209,7 @@ export default async function HuertoPage() {
       <WorkbenchModular
         huertos={huertos}
         arboles={arboles}
-        cupoEspecies={{ limite: acceso.limiteEspecies, elegidas, plan: acceso.plan }}
+        cupoEspecies={cupoDeEspecies(acceso, elegidas)}
         asistente={
           <AsistenteFlotante
             pasos={pasos}

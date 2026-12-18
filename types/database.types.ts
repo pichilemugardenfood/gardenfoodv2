@@ -2060,6 +2060,7 @@ export type Database = {
           clave: string
           de_pago: boolean
           dias_calendario: number | null
+          especies: string
           incluye: string[]
           limite_especies: number | null
           limite_huertos: number | null
@@ -2081,6 +2082,7 @@ export type Database = {
           clave: string
           de_pago: boolean
           dias_calendario?: number | null
+          especies?: string
           incluye?: string[]
           limite_especies?: number | null
           limite_huertos?: number | null
@@ -2101,6 +2103,7 @@ export type Database = {
           clave?: string
           de_pago?: boolean
           dias_calendario?: number | null
+          especies?: string
           incluye?: string[]
           limite_especies?: number | null
           limite_huertos?: number | null
@@ -2708,6 +2711,7 @@ export type Database = {
           plan: string
           limite_especies: number | null
           limite_huertos: number | null
+          especies: string
           dias_calendario: number | null
           logros_libres: number | null
           analitica: boolean

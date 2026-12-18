@@ -3,7 +3,7 @@ import { ESPECIES } from "@/lib/agronomy";
 import type { AptitudEspecie } from "@/lib/agronomy/aptitud";
 import { EtiquetaEspecieAptitud } from "@/components/huerto/AptitudEspecie";
 import { Check, Lock } from "lucide-react";
-import { puedeElegirEspecie } from "@/lib/planes/logica";
+import { bloqueoDeEspecie, type CupoEspecies } from "@/lib/planes/logica";
 import { cn } from "@/lib/utils";
 
 /**
@@ -40,7 +40,7 @@ export function SelectorEspecie({
    * Cupo de especies del plan. Las ya elegidas van primero; con el cupo
    * completo, el resto sale deshabilitado.
    */
-  cupo?: { limite: number | null; elegidas: string[] };
+  cupo?: CupoEspecies;
   /** `dbKey` de la especie activa. */
   valor: string | null;
   onChange: (dbKey: string | null) => void;
@@ -48,13 +48,11 @@ export function SelectorEspecie({
   deshabilitado?: boolean;
   className?: string;
 }) {
-  const conCupo = cupo && cupo.limite !== null ? { limite: cupo.limite, elegidas: cupo.elegidas } : null;
-  const especies = conCupo
-    ? [
-        ...ESPECIES.filter((e) => conCupo.elegidas.includes(e.dbKey)),
-        ...ESPECIES.filter((e) => !conCupo.elegidas.includes(e.dbKey)),
-      ]
-    : ESPECIES;
+  const conCupo = cupo && (cupo.limite !== null || cupo.soloFaciles) ? cupo : null;
+  // Primero las suyas, luego las que puede elegir y al final las cerradas.
+  const orden = (dbKey: string) =>
+    !conCupo ? 0 : conCupo.elegidas.includes(dbKey) ? 0 : bloqueoDeEspecie(dbKey, conCupo) === null ? 1 : 2;
+  const especies = [...ESPECIES].sort((a, b) => orden(a.dbKey) - orden(b.dbKey));
   const nombreDe = (key: string | null) =>
     especies.find((e) => e.dbKey === key)?.nombre ?? "Elige especie…";
 
@@ -80,7 +78,8 @@ export function SelectorEspecie({
         {especies.map((e) => {
           const a = aptitud?.(e.dbKey);
           const elegida = conCupo?.elegidas.includes(e.dbKey) ?? false;
-          const fueraDeCupo = conCupo ? !puedeElegirEspecie(e.dbKey, conCupo.elegidas, conCupo.limite) : false;
+          const bloqueo = conCupo ? bloqueoDeEspecie(e.dbKey, conCupo) : null;
+          const fueraDeCupo = bloqueo !== null;
           return (
             <SelectItem key={e.dbKey} value={e.dbKey} disabled={a?.bloqueada || fueraDeCupo}>
               <span className="flex min-w-0 flex-1 items-start justify-between gap-2">
@@ -91,7 +90,7 @@ export function SelectorEspecie({
                   </span>
                 ) : fueraDeCupo && !a?.bloqueada ? (
                   <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground">
-                    <Lock className="size-3" aria-hidden /> Plan mayor
+                    <Lock className="size-3" aria-hidden /> {bloqueo === "dificultad" ? "Desde Intermedio" : "Plan mayor"}
                   </span>
                 ) : null}
               </span>

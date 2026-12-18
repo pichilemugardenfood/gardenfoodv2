@@ -14,6 +14,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 export function TutorialEspecies({
   abierto,
   limite,
+  soloFaciles = false,
   elegidas,
   plan,
   alCerrar,
@@ -21,6 +22,8 @@ export function TutorialEspecies({
 }: {
   abierto: boolean;
   limite: number;
+  /** Su plan solo admite especies de dificultad «Fácil». */
+  soloFaciles?: boolean;
   /** Nombres de las especies que ya eligió. */
   elegidas: string[];
   /** Nombre visible del plan. */
@@ -43,8 +46,9 @@ export function TutorialEspecies({
       icono: Sprout,
       texto: (
         <>
-          Solo puedes elegir especies <strong>recomendadas</strong> o <strong>con riesgo</strong> para tu zona. Las no
-          recomendadas no se pueden plantar.
+          Solo puedes elegir especies {soloFaciles ? <strong>fáciles</strong> : null}{soloFaciles ? " que sean " : ""}
+          <strong>recomendadas</strong> o <strong>con riesgo</strong> para tu zona. Las no recomendadas no se pueden plantar.
+          {soloFaciles ? " Las moderadas y avanzadas (cerezo, damasco, manzano, palto…) se abren desde el plan Intermedio." : ""}
         </>
       ),
     },
@@ -68,7 +72,8 @@ export function TutorialEspecies({
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="text-lg leading-tight">
-            Tu plan {plan} incluye {limite} {limite === 1 ? "especie" : "especies"} a elección
+            Tu plan {plan} incluye {limite} {limite === 1 ? "especie" : "especies"}
+            {soloFaciles ? (limite === 1 ? " fácil" : " fáciles") : ""} a elección
           </DialogTitle>
           <DialogDescription className="pt-1 text-[15px] leading-relaxed text-foreground/80">
             {elegidas.length === 0
@@ -88,7 +93,7 @@ export function TutorialEspecies({
         </ol>
         <p className="flex items-start gap-2 rounded-xl bg-muted px-3 py-2 text-[13px] leading-relaxed text-muted-foreground">
           <BookOpen className="mt-0.5 size-3.5 shrink-0" aria-hidden />
-          Antes de completar tu cupo puedes leer las fichas de todas las especies para decidir.
+          Antes de completar tu cupo puedes leer las fichas de todas las especies {soloFaciles ? "fáciles " : ""}para decidir.
         </p>
         <DialogFooter>
           <Button variant="outline" className="min-h-11" render={<Link href="/pricing" />}>

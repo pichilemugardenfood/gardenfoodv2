@@ -36,7 +36,7 @@ export default async function EspeciesIndex() {
     leerCupoEspecies(supabase),
   ]);
   // Con el cupo de especies completo, solo las suyas.
-  const abierta = (dbKey: string) => !cupo || fichaAbierta(dbKey, cupo.elegidas, cupo.limite);
+  const abierta = (dbKey: string) => !cupo || fichaAbierta(dbKey, cupo);
   const ocultas = ESPECIES.filter((e) => !abierta(e.dbKey)).length;
 
   const zonaId = getZonaIdDeComuna(perfil?.comuna ?? undefined);
@@ -85,7 +85,9 @@ export default async function EspeciesIndex() {
       />
       {ocultas > 0 ? (
         <p className="text-sm text-muted-foreground">
-          Ves los cuidados de tus {cupo?.limite} especies. Las otras {ocultas} se abren con un plan mayor.{" "}
+          {cupo?.soloFaciles && !(cupo.limite !== null && cupo.elegidas.length >= cupo.limite)
+            ? `Ves los cuidados de las especies fáciles de tu plan. Las otras ${ocultas}, moderadas y avanzadas, se abren desde el plan Intermedio.`
+            : `Ves los cuidados de tus ${cupo?.limite ?? ""} especies. Las otras ${ocultas} se abren con un plan mayor.`}{" "}
           <Link href="/pricing" className="font-medium text-primary underline-offset-4 hover:underline">
             Ver planes
           </Link>

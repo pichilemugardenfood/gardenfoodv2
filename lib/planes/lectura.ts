@@ -2,7 +2,7 @@ import "server-only";
 import { unstable_cache } from "next/cache";
 import { createClient as crearClientePublico, type SupabaseClient } from "@supabase/supabase-js";
 
-import { ACCESO_MINIMO, CUPOS_FUNDADOR } from "./logica";
+import { ACCESO_MINIMO, CUPOS_FUNDADOR, type CupoEspecies } from "./logica";
 import type { Acceso, Campana, ClavePlan, CuposFundador, Fundador, Plan, PlanDePago } from "./tipos";
 
 /**
@@ -16,7 +16,7 @@ function publico() {
 
 type FilaPlan = {
   clave: string; orden: number; nombre: string; para_quien: string; de_pago: boolean;
-  precio_mensual: number; precio_anual: number; limite_especies: number | null; limite_huertos: number | null;
+  precio_mensual: number; precio_anual: number; limite_especies: number | null; limite_huertos: number | null; especies: string;
   dias_calendario: number | null; logros_libres: number | null;
   analitica: boolean; anuncios: boolean; yema_completo: boolean; clima: boolean; incluye: string[] | null; proximamente: string[] | null;
 };
@@ -31,6 +31,7 @@ const aPlan = (f: FilaPlan): Plan => ({
   precioAnual: f.precio_anual,
   limiteEspecies: f.limite_especies,
   limiteHuertos: f.limite_huertos,
+  especies: f.especies === "faciles" ? "faciles" : "todas",
   diasCalendario: f.dias_calendario,
   logrosLibres: f.logros_libres,
   analitica: f.analitica,
@@ -47,7 +48,7 @@ const leerPlanesCacheado = unstable_cache(
     if (error) throw new Error(`planes: ${error.message}`);
     return ((data ?? []) as FilaPlan[]).map(aPlan);
   },
-  ["planes-v2"],
+  ["planes-v3"],
   { revalidate: 300, tags: ["planes"] },
 );
 
@@ -124,7 +125,7 @@ export async function leerCuposFundador(): Promise<CuposFundador | null> {
 }
 
 type FilaAcceso = {
-  plan: string; limite_especies: number | null; limite_huertos: number | null;
+  plan: string; limite_especies: number | null; limite_huertos: number | null; especies: string;
   dias_calendario: number | null; logros_libres: number | null; analitica: boolean; anuncios: boolean;
   yema_completo: boolean; clima: boolean; campana_id: string | null;
 };
@@ -144,6 +145,8 @@ export async function leerAcceso(supabase: SupabaseClient): Promise<Acceso> {
     plan: f.plan as ClavePlan,
     limiteEspecies: f.limite_especies,
     limiteHuertos: f.limite_huertos,
+    // Si la base no lo dice, lo prudente: solo fáciles.
+    especies: f.especies === "todas" ? "todas" : "faciles",
     diasCalendario: f.dias_calendario,
     logrosLibres: f.logros_libres,
     analitica: f.analitica,
@@ -168,19 +171,26 @@ export async function leerEspeciesElegidas(supabase: SupabaseClient, userId: str
   return (data ?? []).map((f) => f.especie as string);
 }
 
+/** El cupo de especies a partir del acceso y las ya elegidas. */
+export const cupoDeEspecies = (acceso: Acceso, elegidas: string[]): CupoEspecies & { plan: ClavePlan } => ({
+  limite: acceso.limiteEspecies,
+  elegidas,
+  soloFaciles: acceso.especies === "faciles",
+  plan: acceso.plan,
+});
+
 /**
- * Lo que decide qué fichas y especies se abren: el cupo del plan y las ya
- * elegidas. Sin sesión devuelve null (lo público tiene su propia regla).
+ * Lo que decide qué fichas y especies se abren: el cupo del plan, si es solo
+ * de especies fáciles y las ya elegidas. Sin sesión devuelve null (lo público
+ * tiene su propia regla).
  */
-export async function leerCupoEspecies(
-  supabase: SupabaseClient,
-): Promise<{ limite: number | null; elegidas: string[] } | null> {
+export async function leerCupoEspecies(supabase: SupabaseClient): Promise<(CupoEspecies & { plan: ClavePlan }) | null> {
   const {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return null;
   const [acceso, elegidas] = await Promise.all([leerAcceso(supabase), leerEspeciesElegidas(supabase, user.id)]);
-  return { limite: acceso.limiteEspecies, elegidas };
+  return cupoDeEspecies(acceso, elegidas);
 }
 
 /** Si la persona ya está en la lista fundador, lo que se le prometió. */

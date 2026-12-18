@@ -15,6 +15,8 @@ export interface Plan {
   /** Especies distintas que se pueden elegir; los árboles no tienen tope. */
   limiteEspecies: number | null;
   limiteHuertos: number | null;
+  /** faciles: solo especies de dificultad «Fácil». */
+  especies: "faciles" | "todas";
   diasCalendario: number | null;
   logrosLibres: number | null;
   analitica: boolean;
@@ -53,6 +55,8 @@ export interface Acceso {
   plan: ClavePlan;
   limiteEspecies: number | null;
   limiteHuertos: number | null;
+  /** faciles: solo especies de dificultad «Fácil». */
+  especies: "faciles" | "todas";
   diasCalendario: number | null;
   logrosLibres: number | null;
   analitica: boolean;
