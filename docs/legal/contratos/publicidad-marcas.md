@@ -4,7 +4,7 @@
 
 En [ciudad], a [fecha], entre:
 
-**GardenFood Agro Servicios SpA**, RUT 78.393.165-6, representada por Hugo Andrés Montenegro Lagos, RUT [●], ambos con domicilio en Camino Lo Gallardo [número], comuna de Pichilemu, en adelante **«GardenFood»**; y
+**GardenFood Agro Servicios SpA**, RUT 78.393.165-6, representada por Hugo Andrés Montenegro Lagos, RUT [●], ambos con domicilio en Camino Lo Gallardo S/N, comuna de Pichilemu, en adelante **«GardenFood»**; y
 
 **[Razón social de la marca]**, RUT [●], representada por [nombre], RUT [●], ambos con domicilio en [domicilio], en adelante **«el Anunciante»**;
 
