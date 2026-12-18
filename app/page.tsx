@@ -72,7 +72,7 @@ export default async function Home() {
             {isAuthenticated ? "Ir a mi huerto" : "Crear mi huerto gratis"}
             <ArrowRight data-icon="inline-end" />
           </Button>
-          {!isAuthenticated ? <p className="mt-4 text-[13px] text-foreground/65">Gratis con 1 árbol · Sin tarjeta</p> : null}
+          {!isAuthenticated ? <p className="mt-4 text-[13px] text-foreground/65">Gratis con 3 especies · Sin tarjeta</p> : null}
         </>
       ),
     },
@@ -180,7 +180,7 @@ export default async function Home() {
                 </Button>
                 {!isAuthenticated ? (
                   <p className="text-[13px] text-muted-foreground">
-                    Gratis con 1 árbol · Sin tarjeta · Desde $9.990/mes si necesitas más
+                    Gratis con 3 especies · Sin tarjeta · Desde $9.990/mes si necesitas más
                   </p>
                 ) : null}
               </div>
@@ -292,7 +292,7 @@ export default async function Home() {
                   </p>
                   {campana ? (
                     <p className="mt-4 max-w-[46ch] text-[15px] leading-relaxed text-ink-foreground/85">
-                      Estamos de lanzamiento: {plazoDeCampana(campana)} el plan gratis incluye {campana.arbolesGratis} árboles, y las primeras
+                      Estamos de lanzamiento: {plazoDeCampana(campana)} el plan gratis incluye {campana.especiesGratis} especies a elección, y las primeras
                       {" "}{campana.cuposFundador} personas que se anoten como fundadoras tendrán el plan Full con{" "}
                       {textoDescuento(campana.descuentoPct, campana.descuentoMeses)}.
                     </p>

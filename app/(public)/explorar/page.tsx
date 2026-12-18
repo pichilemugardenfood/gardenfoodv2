@@ -10,6 +10,8 @@ import { CATALOGO, GRUPO_ORDEN } from "@/lib/landing/catalogo";
 import { createClient } from "@/lib/supabase/server";
 import { asegurarBaseAgro } from "@/lib/agronomy/base-servidor";
 import { metadatosPagina } from "@/lib/sitio";
+import { leerCupoEspecies } from "@/lib/planes/lectura";
+import { fichaAbierta } from "@/lib/planes/logica";
 
 export const metadata = metadatosPagina({
   titulo: "30 frutales para cultivar en Chile",
@@ -24,8 +26,13 @@ export default async function ExplorarPage() {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  const sponsorships = await getActiveSponsorships("explorar", user?.id);
+  const [sponsorships, cupo] = await Promise.all([
+    getActiveSponsorships("explorar", user?.id),
+    user ? leerCupoEspecies(supabase) : Promise.resolve(null),
+  ]);
   const esAnonimo = !user;
+  const cupoCompleto = !!cupo && cupo.limite !== null && cupo.elegidas.length >= cupo.limite;
+  const bloqueadaPorPlan = (dbKey: string) => !!cupo && !fichaAbierta(dbKey, cupo.elegidas, cupo.limite);
   const mesActual = new Date().getMonth();
 
   // CATALOGO ya viene ordenado por grupo: los números 01–30 corren seguidos.
@@ -42,7 +49,11 @@ export default async function ExplorarPage() {
           <p className="mt-4 max-w-[52ch] text-[17px] leading-relaxed text-foreground/75">
             {esAnonimo
               ? `${ESPECIES.length} frutales con ficha técnica y calendario. El duraznero está abierto como muestra; con una cuenta gratis se abren todos.`
-              : `${ESPECIES.length} frutales con ficha técnica y calendario agronómico.`}
+              : cupoCompleto
+                ? `${ESPECIES.length} frutales con ficha técnica y calendario agronómico. Tu plan abre las fichas de tus ${cupo.limite} especies; las demás, con un plan mayor.`
+                : cupo && cupo.limite !== null
+                  ? `${ESPECIES.length} frutales con ficha técnica y calendario agronómico. Léelas para decidir: tu plan incluye ${cupo.limite} especies a elección, y al completarlas solo quedan abiertas las tuyas.`
+                  : `${ESPECIES.length} frutales con ficha técnica y calendario agronómico.`}
           </p>
         </div>
         {esAnonimo ? (
@@ -83,7 +94,8 @@ export default async function ExplorarPage() {
                   especie={especie}
                   mesActual={mesActual}
                   prioridad={gi === 0 && ei < 5}
-                  bloqueada={esAnonimo && !esMuestraGratuis(especie.slug)}
+                  bloqueada={(esAnonimo && !esMuestraGratuis(especie.slug)) || bloqueadaPorPlan(especie.dbKey)}
+                  etiquetaBloqueo={esAnonimo ? "Con cuenta" : "Plan mayor"}
                   sizes="(min-width: 1280px) 18vw, (min-width: 1024px) 22vw, (min-width: 640px) 30vw, 46vw"
                 />
               </li>

@@ -19,6 +19,9 @@ import {
   diaFueraDeAgenda,
   diasQueQuedan,
   esPlanDePago,
+  especiesDelPlan,
+  fichaAbierta,
+  puedeElegirEspecie,
   formatoCLP,
   mesesQuePagaElAnual,
   precioAlMes,
@@ -32,10 +35,10 @@ import type { Campana, Plan } from "@/lib/planes/tipos";
 
 const plan = (p: Partial<Plan>): Plan => ({
   clave: "gratuito", orden: 1, nombre: "Gratis", paraQuien: "", dePago: false, precioMensual: 0, precioAnual: 0,
-  limiteArboles: 1, limiteHuertos: 1, especies: "faciles", diasCalendario: 14, logrosLibres: 3,
-  analitica: false, anuncios: true, yemaCompleto: false, incluye: [], proximamente: [], ...p,
+  limiteEspecies: 3, limiteHuertos: 1, diasCalendario: 14, logrosLibres: 3,
+  analitica: false, anuncios: true, yemaCompleto: false, clima: false, incluye: [], proximamente: [], ...p,
 });
-const campana = { arbolesGratis: 3, especiesTodas: false, yemaCompleto: false, descuentoPct: 15, descuentoMeses: 12 } as Campana;
+const campana = { especiesGratis: 5, yemaCompleto: false, descuentoPct: 15, descuentoMeses: 12 } as Campana;
 
 describe("planes: precios", () => {
   it("solo los tres planes pagados son de pago", () => {
@@ -106,25 +109,49 @@ describe("planes: descuento fundador al contratar", () => {
 });
 
 describe("planes: cupos", () => {
-  it("el gratuito tiene 1 árbol y la campaña lo sube a 3, solo a él", () => {
-    expect(cuposDe(plan({}), null)[0]).toBe("1 árbol de una especie fácil");
-    expect(cuposDe(plan({}), campana)[0]).toBe("3 árboles de especies fáciles");
-    const basico = plan({ clave: "basico", dePago: true, limiteArboles: 15 });
+  it("el cupo es de especies, sin tope de árboles; la campaña solo sube el gratuito", () => {
+    expect(cuposDe(plan({}), null)[0]).toBe("3 especies a elección, sin tope de árboles");
+    expect(cuposDe(plan({}), campana)[0]).toBe("5 especies a elección, sin tope de árboles");
+    const basico = plan({ clave: "basico", dePago: true, limiteEspecies: 15 });
     expect(cuposDe(basico, campana)).toEqual(cuposDe(basico, null));
-    expect(cuposDe(basico, null)[0]).toBe("Hasta 15 árboles de especies fáciles");
+    expect(cuposDe(basico, null)[0]).toBe("Hasta 15 especies a elección, sin tope de árboles");
   });
-  it("la campaña nunca baja el cupo ni abre especies si no se pide", () => {
-    expect(cuposDe(plan({ limiteArboles: 5 }), campana)[0]).toContain("5 árboles");
-    expect(cuposDe(plan({}), { ...campana, especiesTodas: true })[0]).toBe("3 árboles");
+  it("la campaña nunca baja el cupo", () => {
+    expect(especiesDelPlan(plan({ limiteEspecies: 8 }), campana)).toBe(8);
+    expect(especiesDelPlan(plan({}), campana)).toBe(5);
+    expect(especiesDelPlan(plan({ clave: "full", limiteEspecies: null }), campana)).toBeNull();
   });
   it("sin límite", () => {
-    expect(cuposDe(plan({ clave: "intermedio", dePago: true, limiteArboles: null, limiteHuertos: 3, especies: "todas" }), null)).toEqual([
-      "Árboles ilimitados",
+    expect(cuposDe(plan({ clave: "intermedio", dePago: true, limiteEspecies: null, limiteHuertos: 3 }), null)).toEqual([
+      "Todas las especies, sin tope de árboles",
       "Hasta 3 huertos",
     ]);
     expect(cabeOtro(100, null)).toBe(true);
     expect(cabeOtro(2, 3)).toBe(true);
     expect(cabeOtro(3, 3)).toBe(false);
+  });
+});
+
+describe("planes: especies elegidas", () => {
+  it("mientras queda cupo se puede elegir cualquiera y leer todas las fichas", () => {
+    expect(puedeElegirEspecie("Damasco", ["Ciruelo"], 3)).toBe(true);
+    expect(fichaAbierta("Palto", ["Ciruelo", "Duraznero"], 3)).toBe(true);
+  });
+  it("con el cupo completo solo las elegidas", () => {
+    const elegidas = ["Ciruelo", "Duraznero", "Damasco"];
+    expect(puedeElegirEspecie("Damasco", elegidas, 3)).toBe(true);
+    expect(puedeElegirEspecie("Palto", elegidas, 3)).toBe(false);
+    expect(fichaAbierta("Damasco", elegidas, 3)).toBe(true);
+    expect(fichaAbierta("Palto", elegidas, 3)).toBe(false);
+  });
+  it("quien tiene más especies que su cupo las conserva, pero no suma otras", () => {
+    const elegidas = ["Ciruelo", "Duraznero", "Damasco", "Peral"];
+    expect(puedeElegirEspecie("Peral", elegidas, 3)).toBe(true);
+    expect(puedeElegirEspecie("Palto", elegidas, 3)).toBe(false);
+  });
+  it("sin tope, todo abierto", () => {
+    expect(puedeElegirEspecie("Palto", ["a", "b", "c", "d"], null)).toBe(true);
+    expect(fichaAbierta("Palto", [], null)).toBe(true);
   });
 });
 
@@ -188,8 +215,8 @@ describe("migración 0068: la dificultad de la base es la del catálogo", () => 
   });
 });
 
-describe("migración 0070: los orígenes de la lista fundador", () => {
-  const sql = readFileSync(join(process.cwd(), "supabase/migrations/0070_origen_lista_fundador.sql"), "utf8");
+describe("migración 0074: los orígenes de la lista fundador", () => {
+  const sql = readFileSync(join(process.cwd(), "supabase/migrations/0074_cupo_de_especies.sql"), "utf8");
   it("la base acepta exactamente los orígenes que usa la app", () => {
     const enSql = [...(sql.match(/origen in \(([^)]+)\)/)?.[1] ?? "").matchAll(/'([a-z_]+)'/g)].map((m) => m[1]);
     expect(enSql.sort()).toEqual([...ORIGENES].sort());
@@ -206,19 +233,19 @@ describe('aviso de campaña', () => {
   const c = { ...campana, hasta: '2027-01-31', aviso: null } as Campana;
   it('sin texto propio usa el estándar, con los datos vigentes', () => {
     const t = avisoDeCampana(c, true);
-    expect(t).toContain('sube a 3 árboles');
+    expect(t).toContain('sube a 5 especies');
     expect(t).toContain('15% de descuento durante el primer año');
     expect(t).not.toMatch(/[{}]/);
     expect(avisoDeCampana(c, false)).not.toContain('lista fundador');
   });
   it('el texto del admin reemplaza al estándar y sus claves siguen a la campaña', () => {
-    const propio = { ...c, aviso: 'Lanzamiento: {arboles} árboles {hasta}. Fundadores: {descuento}.' };
+    const propio = { ...c, aviso: 'Lanzamiento: {especies} especies {hasta}. Fundadores: {descuento}.' };
     expect(avisoDeCampana({ ...c, aviso: 'Quedan {cupos} cupos' , cuposFundador: 50 }, true)).toBe('Quedan 50 cupos');
-    expect(avisoDeCampana(propio, true)).toBe('Lanzamiento: 3 árboles hasta el 31 de enero de 2027. Fundadores: 15% de descuento durante el primer año.');
-    expect(avisoDeCampana({ ...propio, arbolesGratis: 5, hasta: null }, true)).toContain('5 árboles por tiempo limitado');
+    expect(avisoDeCampana(propio, true)).toBe('Lanzamiento: 5 especies hasta el 31 de enero de 2027. Fundadores: 15% de descuento durante el primer año.');
+    expect(avisoDeCampana({ ...propio, especiesGratis: 7, hasta: null }, true)).toContain('7 especies por tiempo limitado');
   });
   it('un texto en blanco cuenta como sin texto', () => {
-    expect(avisoDeCampana({ ...c, aviso: '   ' }, false)).toBe(AVISO_ESTANDAR.replace('{arboles}', '3'));
+    expect(avisoDeCampana({ ...c, aviso: '   ' }, false)).toBe(AVISO_ESTANDAR.replace('{especies}', '5'));
   });
   it('todas las claves anunciadas se reemplazan', () => {
     const todas = VARIABLES_DEL_AVISO.map((v) => v.clave).join(' ');
@@ -228,14 +255,33 @@ describe('aviso de campaña', () => {
 
 describe('qué suma la campaña al plan Gratis', () => {
   it('solo lo que de verdad cambia, y nada a los planes pagados', () => {
-    expect(mejorasDeCampana(plan({}), campana)).toEqual(['3 árboles en vez de 1']);
+    expect(mejorasDeCampana(plan({}), campana)).toEqual(['5 especies en vez de 3']);
     expect(mejorasDeCampana(plan({}), null)).toEqual([]);
-    expect(mejorasDeCampana(plan({ clave: 'basico', dePago: true, limiteArboles: 15 }), campana)).toEqual([]);
-    expect(mejorasDeCampana(plan({}), { ...campana, especiesTodas: true, yemaCompleto: true })).toHaveLength(3);
-    expect(mejorasDeCampana(plan({ limiteArboles: 3 }), campana)).toEqual([]);
+    expect(mejorasDeCampana(plan({ clave: 'basico', dePago: true, limiteEspecies: 15 }), campana)).toEqual([]);
+    expect(mejorasDeCampana(plan({}), { ...campana, yemaCompleto: true })).toHaveLength(2);
+    expect(mejorasDeCampana(plan({}), { ...campana, especiesGratis: 3 })).toEqual([]);
   });
   it('la lista del plan no cambia con la campaña', () => {
-    expect(cuposDe(plan({}), null)[0]).toBe('1 árbol de una especie fácil');
+    expect(cuposDe(plan({}), null)[0]).toBe('3 especies a elección, sin tope de árboles');
+  });
+});
+
+describe("migración 0074: cupo de especies", () => {
+  const sql = readFileSync(join(process.cwd(), "supabase/migrations/0074_cupo_de_especies.sql"), "utf8");
+  it("Gratis 3, Básico 15, el resto sin tope; Gratis sin clima", () => {
+    expect(sql).toMatch(/set limite_especies = 3, clima = false where clave = 'gratuito'/);
+    expect(sql).toMatch(/set limite_especies = 15 where clave = 'basico'/);
+    expect(sql).toMatch(/set limite_especies = null where clave in \('intermedio', 'full', 'admin'\)/);
+  });
+  it("los árboles ya no tienen tope ni regla de dificultad", () => {
+    expect(sql).toMatch(/drop trigger gf_arboles_verificar_capacidad/);
+    expect(sql).toMatch(/drop trigger gf_arboles_verificar_especie/);
+    expect(sql).toMatch(/alter table public\.gf_planes drop column especies/);
+  });
+  it("la especie nueva ocupa cupo, con el mismo bloqueo que el plano y el error que traduce la app", () => {
+    expect(sql).toMatch(/hashtextextended\('gf_capacidad_huerto:' \|\| new\.user_id::text, 0\)/);
+    expect(sql).toMatch(/errcode = 'GF002'/);
+    expect(sql).toMatch(/insert into public\.gf_especies_elegidas \(user_id, especie, created_at\)\s+select user_id, especie, min\(created_at\)/);
   });
 });
 

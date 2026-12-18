@@ -5,6 +5,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { Pie, PieChart } from "recharts";
+import { Lock } from "lucide-react";
+import { AnotarmeFundador } from "@/components/planes/AnotarmeFundador";
+import { fichaAbierta } from "@/lib/planes/logica";
 import type { EspeciePorZona } from "@/lib/agronomy";
 import type { ClimaComuna } from "@/lib/agronomy/aptitud-comuna-tipos";
 
@@ -19,15 +22,19 @@ function ViabBadge({ v }: { v: string }) {
  * ver riego, poda y nutrición de un palto en Pichilemu invita a plantarlo. Se
  * muestra la razón y, para verla, hay que elegir otra zona.
  */
-function Section({ title, items, sinFicha = false, zonaNombre, sufijoFicha = "" }: { title: string; items: EspeciePorZona[]; sinFicha?: boolean; zonaNombre?: string; sufijoFicha?: string }) {
+function Section({ title, items, sinFicha = false, zonaNombre, sufijoFicha = "", cupo }: { title: string; items: EspeciePorZona[]; sinFicha?: boolean; zonaNombre?: string; sufijoFicha?: string; cupo?: CupoEspecies | null }) {
   return (
     <div className="flex flex-col gap-2">
       <h3 className="text-sm font-semibold">{title} — {items.length}</h3>
       {items.length === 0 ? <p className="text-xs text-muted-foreground">—</p> : (
         <ul className="grid gap-2 sm:grid-cols-2">
-          {items.map((e) => (
-            <li key={e.slug} className={sinFicha ? "overflow-hidden rounded-lg border border-dashed bg-muted/30" : "row-click overflow-hidden rounded-lg border bg-card"}>
-              <FilaEspecie href={sinFicha ? null : `/especies/${e.slug}${sufijoFicha}`}>
+          {items.map((e) => {
+            const bloqueadaPorPlan = !sinFicha && !!cupo && !fichaAbierta(e.dbKey, cupo.elegidas, cupo.limite);
+            const elegida = !!cupo && cupo.limite !== null && cupo.elegidas.includes(e.dbKey);
+            const cerrada = sinFicha || bloqueadaPorPlan;
+            return (
+            <li key={e.slug} className={cerrada ? "overflow-hidden rounded-lg border border-dashed bg-muted/30" : "row-click overflow-hidden rounded-lg border bg-card"}>
+              <FilaEspecie href={cerrada ? null : `/especies/${e.slug}${sufijoFicha}`}>
                 <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded bg-muted">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={e.imagen} alt={e.nombre} width={48} height={48} className="h-12 w-12 object-cover" />
@@ -35,7 +42,10 @@ function Section({ title, items, sinFicha = false, zonaNombre, sufijoFicha = "" 
                 <div className="flex min-w-0 flex-1 flex-col gap-1">
                   <div className="flex items-center justify-between gap-2">
                     <span className="truncate text-sm font-medium">{e.nombre}</span>
-                    <ViabBadge v={e.viabilidad} />
+                    <span className="flex shrink-0 items-center gap-1.5">
+                      {elegida ? <Badge variant="outline" className="border-primary/40 text-primary">Tuya</Badge> : null}
+                      <ViabBadge v={e.viabilidad} />
+                    </span>
                   </div>
                   <span className="text-xs text-muted-foreground line-clamp-2">{e.descripcion}</span>
                   {e.viabRazon ? <span className="text-[11px] text-muted-foreground italic">{e.viabRazon}</span> : null}
@@ -43,11 +53,16 @@ function Section({ title, items, sinFicha = false, zonaNombre, sufijoFicha = "" 
                     <span className="text-[11px] font-medium text-muted-foreground">
                       No apta en {zonaNombre ?? "esta zona"}: no se puede plantar aquí. Elige otra zona para ver su ficha.
                     </span>
+                  ) : bloqueadaPorPlan ? (
+                    <span className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
+                      <Lock className="size-3" aria-hidden /> Fuera de tus {cupo?.limite} especies: su ficha se abre con un plan mayor.
+                    </span>
                   ) : null}
                 </div>
               </FilaEspecie>
             </li>
-          ))}
+            );
+          })}
         </ul>
       )}
     </div>
@@ -79,7 +94,33 @@ type Props = {
   /** Comuna del perfil y cada huerto, cada uno con su zona. */
   ubicaciones?: UbicacionRecomendacion[];
   ubicacionActiva?: string | null;
+  /** Cupo de especies del plan: con el cupo completo, solo se abren las fichas elegidas. */
+  cupo?: CupoEspecies | null;
 };
+
+type CupoEspecies = { limite: number | null; elegidas: string[] };
+
+/** Cuántas lleva elegidas y qué pasa al completar el cupo. */
+function AvisoCupo({ cupo }: { cupo: CupoEspecies }) {
+  if (cupo.limite === null) return null;
+  const completo = cupo.elegidas.length >= cupo.limite;
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card px-4 py-3">
+      <p className="max-w-[62ch] text-sm leading-relaxed">
+        <span className="font-semibold tabular-nums">
+          {Math.min(cupo.elegidas.length, cupo.limite)} de {cupo.limite}
+        </span>{" "}
+        especies elegidas.{" "}
+        <span className="text-muted-foreground">
+          {completo
+            ? "Puedes ver la clasificación completa, pero solo abrir las fichas de tus especies."
+            : "Mientras no completes tu cupo puedes abrir todas las fichas. Las eliges al plantar en tu huerto."}
+        </span>
+      </p>
+      {completo ? <AnotarmeFundador origen="limite_especies" variante="outline" /> : null}
+    </div>
+  );
+}
 
 const es = (n: number, decimales = 0) => n.toLocaleString("es-CL", { minimumFractionDigits: decimales, maximumFractionDigits: decimales });
 
@@ -124,7 +165,7 @@ function ClimaDeComuna({ comuna, clima }: { comuna: string; clima: ClimaComuna }
   );
 }
 
-export function RecomendacionesView({ si, riesgo, no, zonaNombre, comuna, clima, porComuna, isFallback, ubicaciones = [], ubicacionActiva }: Props) {
+export function RecomendacionesView({ si, riesgo, no, zonaNombre, comuna, clima, porComuna, isFallback, ubicaciones = [], ubicacionActiva, cupo = null }: Props) {
   const sufijo = ubicacionActiva && ubicacionActiva !== "perfil" ? `?huerto=${encodeURIComponent(ubicacionActiva)}` : "";
   if (!comuna) {
     return (
@@ -203,8 +244,9 @@ export function RecomendacionesView({ si, riesgo, no, zonaNombre, comuna, clima,
       </Card>
       {clima ? <ClimaDeComuna comuna={comuna} clima={clima} /> : null}
       {/* La ficha se abre evaluada en el mismo huerto que se está mirando. */}
-      <Section title="Recomendadas" items={si} sufijoFicha={sufijo} />
-      <Section title="Con riesgo" items={riesgo} sufijoFicha={sufijo} />
+      {cupo ? <AvisoCupo cupo={cupo} /> : null}
+      <Section title="Recomendadas" items={si} sufijoFicha={sufijo} cupo={cupo} />
+      <Section title="Con riesgo" items={riesgo} sufijoFicha={sufijo} cupo={cupo} />
       <Section title={porComuna ? `No aptas en ${comuna}` : "No aptas en esta zona"} items={no} sinFicha zonaNombre={porComuna ? comuna : zonaNombre} />
     </div>
   );

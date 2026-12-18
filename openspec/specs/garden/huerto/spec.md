@@ -224,19 +224,19 @@ The system SHALL inject sponsored content into the huerto feed when active spons
 - **WHEN** there is an active sponsorship for the huerto screen
 - **THEN** the system renders it as a native card within the huerto feed
 
-### Requirement: Free tier crop limits
-The system SHALL limit the free tier (`perfiles.plan = "gratuito"`) to 3 active crops (`gf_cultivos`) and 1 tree (`gf_arboles`), enforced in the server actions (`agregarCultivo`, `agregarArbol`) via pure helpers `puedeAgregarCultivo` / `puedeAgregarArbol` from `lib/payments/plans.ts`. Paid tiers and `admin` are unlimited. When the limit is reached the action SHALL reject with an upsell message and the huerto UI SHALL show usage counters and an upsell CTA to `/pricing`.
+### Requirement: Cupo de especies por plan
+The system SHALL limit how many distinct species each person can choose, not how many trees: Gratis 3, Básico 15, Intermedio/Full/admin unlimited (`gf_planes.limite_especies`, raised for Gratis by an active campaign via `gf_campanas.especies_gratis`). A species is chosen when its first tree is planted and SHALL be stored in `gf_especies_elegidas`; deleting its trees SHALL NOT free the slot. The trigger `elegir_especie_del_arbol` on `gf_arboles` SHALL reject a new species beyond the cupo with `GF002`; the server actions re-check via `rechazoPorPlan`. Only species apt for the zone (recomendada or con riesgo) can be planted. The huerto species selector SHALL explain the cupo the first time, confirm each new species, list chosen ones first and disable the rest once the cupo is full.
 
-#### Scenario: Free user reaches the crop limit
-- **WHEN** a free user with 3 active crops tries to add a fourth
-- **THEN** the action rejects with an upsell message and the UI shows the `3/3` counter with a CTA to `/pricing`
+#### Scenario: Free user chooses a fourth species
+- **WHEN** a free user with Ciruelo, Duraznero and Damasco chosen tries to plant a Peral
+- **THEN** the selector shows Peral disabled and the server rejects it with an upsell message
 
-#### Scenario: Free user within limits
-- **WHEN** a free user with 1 crop adds a second
-- **THEN** the crop is created normally and the counter shows `2/3`
+#### Scenario: Trees of chosen species are unlimited
+- **WHEN** a free user plants a 40th Duraznero
+- **THEN** the tree is created normally
 
 #### Scenario: Paid user is unlimited
-- **WHEN** a Huertero (or higher) user adds crops beyond the free limit
+- **WHEN** an Intermedio (or higher) user plants any apt species
 - **THEN** the action accepts without restriction
 
 ### Requirement: Vista única Mi Huerto con asistente modal

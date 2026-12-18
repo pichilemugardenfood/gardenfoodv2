@@ -2,6 +2,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { ESPECIES } from "@/lib/agronomy";
 import type { AptitudEspecie } from "@/lib/agronomy/aptitud";
 import { EtiquetaEspecieAptitud } from "@/components/huerto/AptitudEspecie";
+import { Check, Lock } from "lucide-react";
+import { puedeElegirEspecie } from "@/lib/planes/logica";
+import { cn } from "@/lib/utils";
 
 /**
  * Selector de especie para plantar, fuera del mapa.
@@ -29,9 +32,15 @@ export function SelectorEspecie({
   deshabilitado = false,
   className = "",
   aptitud,
+  cupo,
 }: {
   /** Aptitud por zona: las «no» salen deshabilitadas con su razón. */
   aptitud?: (dbKey: string) => AptitudEspecie;
+  /**
+   * Cupo de especies del plan. Las ya elegidas van primero; con el cupo
+   * completo, el resto sale deshabilitado.
+   */
+  cupo?: { limite: number | null; elegidas: string[] };
   /** `dbKey` de la especie activa. */
   valor: string | null;
   onChange: (dbKey: string | null) => void;
@@ -39,7 +48,13 @@ export function SelectorEspecie({
   deshabilitado?: boolean;
   className?: string;
 }) {
-  const especies = ESPECIES;
+  const conCupo = cupo && cupo.limite !== null ? { limite: cupo.limite, elegidas: cupo.elegidas } : null;
+  const especies = conCupo
+    ? [
+        ...ESPECIES.filter((e) => conCupo.elegidas.includes(e.dbKey)),
+        ...ESPECIES.filter((e) => !conCupo.elegidas.includes(e.dbKey)),
+      ]
+    : ESPECIES;
   const nombreDe = (key: string | null) =>
     especies.find((e) => e.dbKey === key)?.nombre ?? "Elige especie…";
 
@@ -64,9 +79,22 @@ export function SelectorEspecie({
       <SelectContent className="max-h-72">
         {especies.map((e) => {
           const a = aptitud?.(e.dbKey);
+          const elegida = conCupo?.elegidas.includes(e.dbKey) ?? false;
+          const fueraDeCupo = conCupo ? !puedeElegirEspecie(e.dbKey, conCupo.elegidas, conCupo.limite) : false;
           return (
-            <SelectItem key={e.dbKey} value={e.dbKey} disabled={a?.bloqueada}>
-              {a ? <EtiquetaEspecieAptitud nombre={e.nombre} aptitud={a} /> : e.nombre}
+            <SelectItem key={e.dbKey} value={e.dbKey} disabled={a?.bloqueada || fueraDeCupo}>
+              <span className="flex min-w-0 flex-1 items-start justify-between gap-2">
+                {a ? <EtiquetaEspecieAptitud nombre={e.nombre} aptitud={a} /> : <span className={cn(fueraDeCupo && "text-muted-foreground")}>{e.nombre}</span>}
+                {elegida ? (
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary">
+                    <Check className="size-3" aria-hidden /> Tuya
+                  </span>
+                ) : fueraDeCupo && !a?.bloqueada ? (
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground">
+                    <Lock className="size-3" aria-hidden /> Plan mayor
+                  </span>
+                ) : null}
+              </span>
             </SelectItem>
           );
         })}

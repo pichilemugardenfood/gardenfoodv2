@@ -372,7 +372,7 @@ export async function sincronizarPlanoHuerto(
       p_anteriores: aReemplazar.map(({ id, updated_at }) => ({ id, updated_at })),
       p_nuevos: aInsertar,
     });
-    const cupo = await rechazoDeLaBase(supabase, error, "gf_arboles");
+    const cupo = await rechazoDeLaBase(supabase, error);
     if (cupo) return { ok: false, error: cupo.error };
     if (error) {
       return { ok: false, error: "No se pudo completar la matriz. Tu inventario sigue intacto." };
@@ -461,7 +461,7 @@ export async function agregarArbolEnMapa(
     .single();
 
   if (error || !data) {
-    const cupo = await rechazoDeLaBase(supabase, error, "gf_arboles", especie);
+    const cupo = await rechazoDeLaBase(supabase, error, especie);
     return cupo ? { ok: false, error: cupo.error, limite: true, motivo: cupo.motivo } : { ok: false, error: "No se pudo agregar el árbol." };
   }
 

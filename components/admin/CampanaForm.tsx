@@ -19,8 +19,7 @@ export interface CampanaAdmin {
   activa: boolean;
   desde: string | null;
   hasta: string | null;
-  arbolesGratis: number;
-  especiesTodas: boolean;
+  especiesGratis: number;
   yemaCompleto: boolean;
   descuentoPct: number;
   /** null = para siempre. */
@@ -40,8 +39,7 @@ export function CampanaForm({ campana, hoy }: { campana: CampanaAdmin; hoy: stri
   const [activa, setActiva] = useState(campana.activa);
   const [abierta, setAbierta] = useState(campana.activa && campana.hasta === null);
   const [hasta, setHasta] = useState(campana.hasta ?? enUnAnio(hoy));
-  const [arboles, setArboles] = useState(String(campana.arbolesGratis));
-  const [especiesTodas, setEspeciesTodas] = useState(campana.especiesTodas);
+  const [especies, setEspecies] = useState(String(campana.especiesGratis));
   const [yemaCompleto, setYemaCompleto] = useState(campana.yemaCompleto);
   const [pct, setPct] = useState(String(campana.descuentoPct));
   const [permanente, setPermanente] = useState(campana.descuentoMeses === null);
@@ -55,7 +53,7 @@ export function CampanaForm({ campana, hoy }: { campana: CampanaAdmin; hoy: stri
   const vistaPrevia = avisoDeCampana(
     {
       hasta: abierta ? null : hasta,
-      arbolesGratis: Number(arboles) || 0,
+      especiesGratis: Number(especies) || 0,
       descuentoPct: Number(pct) || 0,
       descuentoMeses: permanente ? null : Number(meses) || 1,
       cuposFundador: Number(cupos) || 1,
@@ -70,9 +68,9 @@ export function CampanaForm({ campana, hoy }: { campana: CampanaAdmin; hoy: stri
     const ok = await confirmar({
       titulo: prende ? "¿Prender la campaña?" : apaga ? "¿Apagar la campaña?" : "¿Guardar los cambios?",
       descripcion: prende
-        ? `Desde hoy el plan Gratis tendrá ${arboles} árboles y se abrirá la lista fundador del plan Full para ${cupos} personas, con ${pct}% de descuento ${permanente ? "para siempre" : `por ${meses} meses`}.`
+        ? `Desde hoy el plan Gratis tendrá ${especies} especies y se abrirá la lista fundador del plan Full para ${cupos} personas, con ${pct}% de descuento ${permanente ? "para siempre" : `por ${meses} meses`}.`
         : apaga
-          ? "El plan Gratis vuelve a su cupo normal y la lista fundador se cierra. Nadie pierde los árboles que ya agregó ni el descuento con que se anotó."
+          ? "El plan Gratis vuelve a su cupo normal y la lista fundador se cierra. Nadie pierde las especies que ya eligió ni el descuento con que se anotó."
           : "Los cambios rigen de inmediato. Quienes ya están en la lista fundador conservan el descuento con que se anotaron.",
       confirmar: prende ? "Prender" : apaga ? "Apagar" : "Guardar",
       destructiva: apaga,
@@ -86,8 +84,7 @@ export function CampanaForm({ campana, hoy }: { campana: CampanaAdmin; hoy: stri
         aviso: esEstandar ? null : aviso,
         activa,
         hasta: abierta ? null : hasta,
-        arbolesGratis: Number(arboles),
-        especiesTodas,
+        especiesGratis: Number(especies),
         yemaCompleto,
         descuentoPct: Number(pct),
         descuentoMeses: permanente ? null : Number(meses),
@@ -147,13 +144,10 @@ export function CampanaForm({ campana, hoy }: { campana: CampanaAdmin; hoy: stri
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-2 text-[15px] font-semibold">Qué recibe el plan Gratis mientras dura</legend>
         <div className="flex flex-col gap-1">
-          <Label htmlFor="c-arboles">Árboles</Label>
-          <Input id="c-arboles" type="number" inputMode="numeric" min={1} max={1000} value={arboles} onChange={(e) => setArboles(e.target.value)} className="min-h-11 max-w-32" />
+          <Label htmlFor="c-especies">Especies a elección</Label>
+          <Input id="c-especies" type="number" inputMode="numeric" min={1} max={30} value={especies} onChange={(e) => setEspecies(e.target.value)} className="min-h-11 max-w-32" />
+          <p className="text-[13px] text-muted-foreground">Sin campaña son 3. Los árboles no tienen tope.</p>
         </div>
-        <label className={opcion}>
-          <input type="checkbox" checked={especiesTodas} onChange={(e) => setEspeciesTodas(e.target.checked)} className="mt-0.5 size-4 shrink-0" />
-          <span>Las 30 especies (sin esto, solo las 16 fáciles)</span>
-        </label>
         <label className={opcion}>
           <input type="checkbox" checked={yemaCompleto} onChange={(e) => setYemaCompleto(e.target.checked)} className="mt-0.5 size-4 shrink-0" />
           <span>Yema completo (sin esto, solo la semana 1 de Raíz)</span>

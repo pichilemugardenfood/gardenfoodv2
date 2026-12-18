@@ -223,8 +223,8 @@ function armarPasos({
     : "Todo lo que ves se calcula según tu comuna: qué plantar, cuándo regar y qué heladas vienen. Elígela en Perfil para empezar.";
   const limites =
     plan === "gratuito" || plan === "basico"
-      ? `Tu plan ${NOMBRE_PLAN[plan]} tiene un cupo de árboles y huertos; lo ves arriba del mapa. Si necesitas más, revisa Planes.`
-      : `Tu plan ${NOMBRE_PLAN[plan] ?? plan} no tiene límite de árboles.`;
+      ? `Tu plan ${NOMBRE_PLAN[plan]} incluye un cupo de especies a elección (lo ves al elegir qué plantar): se eligen al plantar el primer árbol de cada una y quedan fijas. Árboles, los que quieras. Si necesitas más especies, revisa Planes.`
+      : `Tu plan ${NOMBRE_PLAN[plan] ?? plan} incluye todas las especies, sin límite de árboles.`;
 
   return [
     {
@@ -272,7 +272,10 @@ function armarPasos({
         {
           icono: CloudSun,
           titulo: "Clima del huerto",
-          texto: "Pronóstico de tu comuna con alertas de heladas, calor y lluvia.",
+          texto:
+            plan === "gratuito"
+              ? "Pronóstico de tu comuna con alertas de heladas, calor y lluvia. Se abre desde el plan Básico."
+              : "Pronóstico de tu comuna con alertas de heladas, calor y lluvia.",
         },
       ],
     },

@@ -1,7 +1,7 @@
 "use client";
 
 import { useConfirmar } from "@/components/ui/confirm-dialog";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -15,6 +15,7 @@ import { actualizarHuerto, crearHuerto, eliminarHuerto } from "@/lib/huerto/huer
 import { agregarArbolEnMapa } from "@/lib/huerto/huertos";
 import { useAptitudZona } from "@/hooks/useAptitudZona";
 import { listarEspecies } from "@/lib/huerto/actions";
+import { puedeElegirEspecie } from "@/lib/planes/logica";
 import {
   formatAreaM2,
   parseTerrenoFeature,
@@ -22,7 +23,6 @@ import {
   terrenoCentro,
   type TerrenoFeature,
 } from "@/lib/huerto/terreno";
-import { LimiteArboles } from "@/components/planes/LimiteArboles";
 import type { Arbol } from "@/types";
 
 /** `comuna`: la que el usuario fijó para el huerto, o null (se usa el centroide). */
@@ -157,10 +157,6 @@ export function TerrenoSection({
   // solo falta el catálogo de especies + límites (rápido).
   const [cargando, setCargando] = useState(!(huertosIniciales && arbolesIniciales));
   const [limiteHuertos, setLimiteHuertos] = useState<number | null>(null);
-  const [limiteArboles, setLimiteArboles] = useState<number | null>(null);
-  const [avisoLimite, setAvisoLimite] = useState(false);
-  // Controlado por el header del lienzo cuando se pasan las props; si no,
-  // funciona standalone (asistente y otros usos).
   // Controlado por el header del lienzo cuando se pasan las props; si no,
   // funciona standalone (asistente y otros usos).
   const controlado = onPlantarChange !== undefined;
@@ -179,10 +175,14 @@ export function TerrenoSection({
     [huertoParaZona],
   );
   const { aptitud, aptitudEn } = useAptitudZona(centroParaZona);
+  // Y, con el cupo de especies completo, una de las que ya eligió.
+  const [cupoEspecies, setCupoEspecies] = useState<{ limite: number | null; elegidas: string[] }>({ limite: null, elegidas: [] });
+  const sePuedePlantar = (dbKey: string) =>
+    !aptitud(dbKey).bloqueada && puedeElegirEspecie(dbKey, cupoEspecies.elegidas, cupoEspecies.limite);
   const especieInternaApta =
-    especieActivaInterna && !aptitud(especieActivaInterna).bloqueada
+    especieActivaInterna && sePuedePlantar(especieActivaInterna)
       ? especieActivaInterna
-      : (especies.find((e) => !aptitud(e.dbKey).bloqueada)?.dbKey ?? null);
+      : (especies.find((e) => sePuedePlantar(e.dbKey))?.dbKey ?? null);
   const especieActiva = controlado ? (especieAgregar ?? null) : especieInternaApta;
   const mapaRef = useRef<TerrenoMapHandle>(null);
   const [editandoId, setEditandoId] = useState<string | null>(null);
@@ -200,9 +200,10 @@ export function TerrenoSection({
         if (tieneIniciales) {
           // Ruta rápida: el server ya dio huertos+árboles; solo faltan
           // especies + plan (sin consultas pesadas a gf_huertos/gf_arboles).
-          const [perfilRes, especiesRes] = await Promise.all([
+          const [perfilRes, especiesRes, elegidasRes] = await Promise.all([
             supabase.rpc("gf_mi_acceso"),
             listarEspecies(),
+            supabase.from("gf_especies_elegidas").select("especie").eq("user_id", user.id),
           ]);
           if (active) {
             setEspecies(especiesRes);
@@ -211,10 +212,13 @@ export function TerrenoSection({
             // se asume el mínimo: el servidor igual lo hace cumplir.
             const acceso = perfilRes.data?.[0];
             setLimiteHuertos(acceso ? acceso.limite_huertos : 1);
-            setLimiteArboles(acceso ? acceso.limite_arboles : 1);
+            setCupoEspecies({
+              limite: acceso ? acceso.limite_especies : 3,
+              elegidas: (elegidasRes.data ?? []).map((f) => f.especie),
+            });
           }
         } else {
-          const [huertosRes, arbolesRes, perfilRes, especiesRes] = await Promise.all([
+          const [huertosRes, arbolesRes, perfilRes, especiesRes, elegidasRes] = await Promise.all([
             supabase
               .from("gf_huertos")
               .select("id, nombre, terreno_geojson, superficie_m2, comuna, created_at")
@@ -229,6 +233,7 @@ export function TerrenoSection({
               .order("created_at", { ascending: true }),
             supabase.rpc("gf_mi_acceso"),
             listarEspecies(),
+            supabase.from("gf_especies_elegidas").select("especie").eq("user_id", user.id),
           ]);
           if (active) {
             const listaHuertos = (huertosRes.data ?? []).flatMap((row) => {
@@ -263,7 +268,10 @@ export function TerrenoSection({
             // se asume el mínimo: el servidor igual lo hace cumplir.
             const acceso = perfilRes.data?.[0];
             setLimiteHuertos(acceso ? acceso.limite_huertos : 1);
-            setLimiteArboles(acceso ? acceso.limite_arboles : 1);
+            setCupoEspecies({
+              limite: acceso ? acceso.limite_especies : 3,
+              elegidas: (elegidasRes.data ?? []).map((f) => f.especie),
+            });
           }
         }
       }
@@ -276,7 +284,6 @@ export function TerrenoSection({
   }, []);
 
   const puedeDibujar = limiteHuertos === null || huertos.length < limiteHuertos;
-  const puedeMarcar = limiteArboles === null || arboles.length < limiteArboles;
 
   const huertosRef = useRef(huertos);
   useEffect(() => {
@@ -316,8 +323,6 @@ export function TerrenoSection({
     huertoIdPrevioRef.current = huertoId ?? null;
     if (huertoId) mapaRef.current?.encuadrarHuerto(huertoId);
   }, [huertoId]);
-
-  const mensajeUpsellArboles = useCallback(() => setAvisoLimite(true), []);
 
   async function handleCrear(feature: TerrenoFeature): Promise<string | null> {
     const result = await crearHuerto({ feature });
@@ -394,10 +399,6 @@ export function TerrenoSection({
    * árboles seguidos sin re-elegirla.
    */
   function alternarModoMarca() {
-    if (!modoMarca && !puedeMarcar) {
-      mensajeUpsellArboles();
-      return;
-    }
     if (controlado) {
       onPlantarChange?.(!modoMarca);
     } else {
@@ -423,9 +424,7 @@ export function TerrenoSection({
     }
     const result = await agregarArbolEnMapa({ huertoId, lat, lng, especie: especieActiva });
     if (!result.ok) {
-      if (result.limite && result.motivo !== "especie") {
-        mensajeUpsellArboles();
-      } else if (result.limite) {
+      if (result.limite) {
         toast.error(result.error, { action: { label: "Ver planes", onClick: () => router.push("/pricing") } });
       } else {
         toast.error(result.error);
@@ -448,6 +447,9 @@ export function TerrenoSection({
       caudalLH: null,
     };
     setArboles((prev) => [...prev, nuevo]);
+    setCupoEspecies((prev) =>
+      prev.elegidas.includes(nuevo.especie) ? prev : { ...prev, elegidas: [...prev.elegidas, nuevo.especie] },
+    );
     router.refresh();
     return nuevo.id;
   }
@@ -617,15 +619,6 @@ export function TerrenoSection({
             ),
           )
         }
-      />
-      <LimiteArboles
-        abierto={avisoLimite}
-        limite={limiteArboles}
-        alCerrar={() => setAvisoLimite(false)}
-        alReemplazar={() => {
-          setAvisoLimite(false);
-          toast.info("Toca un árbol en el mapa para cambiar su especie o quitarlo.");
-        }}
       />
     </div>
   );

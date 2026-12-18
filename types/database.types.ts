@@ -1885,7 +1885,7 @@ export type Database = {
       gf_campanas: {
         Row: {
           activa: boolean
-          arboles_gratis: number
+          especies_gratis: number
           aviso: string | null
           campana_id: string
           clave: string
@@ -1894,7 +1894,6 @@ export type Database = {
           descuento_meses: number | null
           descuento_pct: number
           desde: string | null
-          especies_todas: boolean
           hasta: string | null
           nombre: string
           updated_at: string
@@ -1903,7 +1902,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           activa?: boolean
-          arboles_gratis: number
+          especies_gratis: number
           aviso?: string | null
           campana_id?: string
           clave: string
@@ -1912,7 +1911,6 @@ export type Database = {
           descuento_meses?: number | null
           descuento_pct: number
           desde?: string | null
-          especies_todas?: boolean
           hasta?: string | null
           nombre: string
           updated_at?: string
@@ -1920,7 +1918,7 @@ export type Database = {
         }
         Update: {
           activa?: boolean
-          arboles_gratis?: number
+          especies_gratis?: number
           aviso?: string | null
           campana_id?: string
           clave?: string
@@ -1929,13 +1927,39 @@ export type Database = {
           descuento_meses?: number | null
           descuento_pct?: number
           desde?: string | null
-          especies_todas?: boolean
           hasta?: string | null
           nombre?: string
           updated_at?: string
           yema_completo?: boolean
         }
         Relationships: []
+      }
+      gf_especies_elegidas: {
+        Row: {
+          created_at: string
+          especie: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          especie: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          especie?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gf_especies_elegidas_especie_fkey"
+            columns: ["especie"]
+            isOneToOne: false
+            referencedRelation: "dim_especies"
+            referencedColumns: ["alias_riego"]
+          },
+        ]
       }
       gf_huertos: {
         Row: {
@@ -2032,12 +2056,12 @@ export type Database = {
         Row: {
           analitica: boolean
           anuncios: boolean
+          clima: boolean
           clave: string
           de_pago: boolean
           dias_calendario: number | null
-          especies: string
           incluye: string[]
-          limite_arboles: number | null
+          limite_especies: number | null
           limite_huertos: number | null
           logros_libres: number | null
           nombre: string
@@ -2053,12 +2077,12 @@ export type Database = {
         Insert: {
           analitica: boolean
           anuncios: boolean
+          clima?: boolean
           clave: string
           de_pago: boolean
           dias_calendario?: number | null
-          especies: string
           incluye?: string[]
-          limite_arboles?: number | null
+          limite_especies?: number | null
           limite_huertos?: number | null
           logros_libres?: number | null
           nombre: string
@@ -2073,12 +2097,12 @@ export type Database = {
         Update: {
           analitica?: boolean
           anuncios?: boolean
+          clima?: boolean
           clave?: string
           de_pago?: boolean
           dias_calendario?: number | null
-          especies?: string
           incluye?: string[]
-          limite_arboles?: number | null
+          limite_especies?: number | null
           limite_huertos?: number | null
           logros_libres?: number | null
           nombre?: string
@@ -2592,7 +2616,7 @@ export type Database = {
       v_campana_vigente: {
         Row: {
           activa: boolean | null
-          arboles_gratis: number | null
+          especies_gratis: number | null
           aviso: string | null
           campana_id: string | null
           clave: string | null
@@ -2601,7 +2625,6 @@ export type Database = {
           descuento_meses: number | null
           descuento_pct: number | null
           desde: string | null
-          especies_todas: boolean | null
           hasta: string | null
           nombre: string | null
           updated_at: string | null
@@ -2683,14 +2706,14 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: {
           plan: string
-          limite_arboles: number | null
+          limite_especies: number | null
           limite_huertos: number | null
-          especies: string
           dias_calendario: number | null
           logros_libres: number | null
           analitica: boolean
           anuncios: boolean
           yema_completo: boolean
+          clima: boolean
           campana_id: string | null
         }[]
       }

@@ -8,6 +8,8 @@ import { getComunas, getZonas } from "@/lib/agronomy/catalogos";
 import { createClient } from "@/lib/supabase/server";
 import { asegurarBaseAgro } from "@/lib/agronomy/base-servidor";
 import { SITE_URL, metadatosPagina } from "@/lib/sitio";
+import { leerCupoEspecies } from "@/lib/planes/lectura";
+import { fichaAbierta } from "@/lib/planes/logica";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   await asegurarBaseAgro();
@@ -41,7 +43,10 @@ export default async function EspeciePage({
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  const locked = !user && !esMuestraGratuis(slug);
+  // Con sesión, la ficha se cierra si quedó fuera de su cupo de especies.
+  const cupo = user ? await leerCupoEspecies(supabase) : null;
+  const fueraDelCupo = !!cupo && cupo.limite !== null && !fichaAbierta(especie.dbKey, cupo.elegidas, cupo.limite);
+  const locked = (!user && !esMuestraGratuis(slug)) || fueraDelCupo;
 
   // El catálogo lo carga el servidor y viaja por props: son 346 filas con
   // lectura pública, y bajarlas desde el navegador en cada ficha sería un
@@ -82,7 +87,15 @@ export default async function EspeciePage({
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={enJson(migas)} />
       {preguntas.length ? <script type="application/ld+json" dangerouslySetInnerHTML={enJson(faq)} /> : null}
-      <FichaEspecieView enPagina especie={especie} ficha={ficha} locked={locked} comunas={comunas} zonas={zonas} />
+      <FichaEspecieView
+        enPagina
+        especie={especie}
+        ficha={ficha}
+        locked={locked}
+        bloqueoPorPlan={fueraDelCupo && cupo?.limite ? { limite: cupo.limite } : null}
+        comunas={comunas}
+        zonas={zonas}
+      />
       <ResumenEspecie nombre={especie.nombre} slug={especie.slug} preguntas={preguntas} bloqueada={locked} />
     </>
   );
