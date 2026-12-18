@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { EMPRESA } from "@/lib/legal/empresa";
 
 export const metadata: Metadata = {
   title: "Política de Privacidad",
@@ -28,20 +29,15 @@ export default function PrivacidadPage() {
     <article className="prose-sm max-w-none">
       <h1 className="mb-1 text-2xl font-semibold">Política de Privacidad</h1>
       <p className="mb-6 text-xs text-muted-foreground">
-        Actualizada el 18 de diciembre de 2026 · Preparada conforme a la Ley 21.719 sobre Protección
+        Versión 2026-12, del 18 de diciembre de 2026 · Preparada conforme a la Ley 21.719 sobre Protección
         de Datos Personales, que entra en vigencia el 15 de octubre de 2027 (Ley 21.855)
       </p>
 
-      <div className="mb-6 rounded-xl border border-amber-300/60 bg-amber-50 px-4 py-3 text-xs text-amber-900 dark:border-amber-700/50 dark:bg-amber-950/40 dark:text-amber-200">
-        Responsable: Hugo Montenegro (GardenFood), emprendedor individual · RUT por completar al
-        formalizar. Contacto: pichilemugardenfood@gmail.com. Desarrollo: Johan Gutierrez. Texto
-        plantilla pendiente de validación por abogado antes de monetizar.
-      </div>
-
       <H2>1. Responsable del tratamiento</H2>
       <P>
-        El responsable del tratamiento de tus datos es Hugo Montenegro (GardenFood), emprendedor
-        individual, RUT [completar al formalizar], con contacto en pichilemugardenfood@gmail.com.
+        El responsable del tratamiento de tus datos es {EMPRESA.razonSocial}, RUT {EMPRESA.rut},
+        dueña del servicio AgroFrutal, con domicilio en {EMPRESA.domicilio}. Su representante legal
+        es {EMPRESA.representante}. Correo de contacto: {EMPRESA.correo}.
         Toda consulta o ejercicio de derechos se atiende por ese correo y desde la sección
         &quot;Tus derechos&quot; de tu perfil.
       </P>
@@ -57,6 +53,12 @@ export default function PrivacidadPage() {
           "Pagos: gestionados íntegramente por Mercado Pago; nosotros solo recibimos referencias del plan y su estado.",
         ]}
       />
+
+      <P>
+        Estos datos son de quienes tienen una cuenta y de quienes visitan el sitio. Los obtenemos de
+        lo que tú nos entregas y de tu uso de la app; del estado de tus pagos nos informa Mercado
+        Pago. No compramos datos ni los sacamos de otras fuentes.
+      </P>
 
       <H2>Con qué finalidades y con qué base legal</H2>
       <Ul
@@ -82,12 +84,32 @@ export default function PrivacidadPage() {
 
       <H2>Encargados y transferencias internacionales</H2>
       <P>
-        Prestamos el servicio con proveedores que actúan como encargados del tratamiento:
-        Supabase (base de datos y autenticación, con los datos alojados en São Paulo, Brasil),
-        Vercel (hosting web) y Mercado Pago (pagos). Tus datos pueden tratarse fuera de Chile según
-        las condiciones de tratamiento de datos de cada proveedor. Si quieres saber más sobre estas
-        transferencias, escríbenos.
+        Prestamos el servicio con proveedores que tratan datos por encargo nuestro: Supabase (base
+        de datos y cuentas, alojadas en São Paulo, Brasil), Vercel (hosting web) y Resend (envío de
+        los correos de tu cuenta, como la confirmación del registro).
       </P>
+      <P>
+        Otros reciben datos y responden por su propio tratamiento: Mercado Pago, cuando contratas un
+        plan, y los servicios de mapas Esri, EOX y OpenStreetMap, que al abrir el mapa de tu terreno
+        reciben tu dirección IP y la zona que estás mirando, pero no tu nombre ni tu cuenta.
+      </P>
+      <P>
+        Por eso tus datos pueden tratarse fuera de Chile, principalmente en Brasil y Estados Unidos.
+        La Agencia de Protección de Datos Personales todavía no ha publicado qué países considera
+        adecuados. Supabase, Vercel y Resend ofrecen acuerdos de tratamiento de datos que los
+        limitan a nuestras instrucciones y les exigen medidas de seguridad. Si quieres saber más
+        sobre estas transferencias, escríbenos.
+      </P>
+
+      <H2>Seguridad</H2>
+      <Ul
+        items={[
+          "La conexión con el sitio va siempre cifrada.",
+          "La base de datos solo deja que cada cuenta lea y cambie sus propios datos.",
+          "El acceso de administración está restringido y los datos de tu tarjeta nunca pasan por nuestros servidores.",
+          "Si una falla de seguridad pone en riesgo tus datos, avisamos a la autoridad y, cuando corresponda, a ti, sin dilaciones indebidas.",
+        ]}
+      />
 
       <H2>Decisiones automatizadas</H2>
       <P>
@@ -120,7 +142,9 @@ export default function PrivacidadPage() {
         items={[
           "Portabilidad y supresión: sección “Tus derechos sobre tus datos” en tu perfil. Son inmediatas. Si tienes una suscripción, al eliminar la cuenta la cancelamos en Mercado Pago.",
           "Oposición y consentimientos: Ajustes de privacidad en tu perfil, o el banner de la primera visita.",
-          "Cualquier otra petición: “Solicitudes sobre tus datos” en tu perfil, donde ves su estado y la respuesta, o por correo a pichilemugardenfood@gmail.com si no tienes cuenta.",
+          "Cualquier otra petición: “Solicitudes sobre tus datos” en tu perfil, donde ves su estado y la respuesta, o por correo si no tienes cuenta.",
+          `Correo para solicitudes: ${EMPRESA.correo}.`,
+          "Puedes retirar un consentimiento cuando quieras. No afecta lo que se hizo antes de retirarlo.",
           "Plazos: respondemos en un máximo de 30 días corridos, que podemos prorrogar una sola vez por hasta 30 días más. Un bloqueo temporal lo respondemos en 2 días hábiles.",
           "Mientras revisamos un bloqueo dejamos de usar tus datos para analítica, segmentos y publicidad.",
           "Si rechazamos tu solicitud, te decimos por qué. Si no quedas conforme, puedes reclamar ante la Agencia de Protección de Datos Personales cuando entre en funciones.",
