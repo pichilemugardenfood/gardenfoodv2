@@ -1,7 +1,7 @@
 # Contrato clean-room GardenFood — venta de publicidad B2B
 
-> Material de referencia comercial y legal. Responsable de tratamiento: **Hugo Montenegro**
-> (contacto: pichilemugardenfood@gmail.com). Marco legal: Ley 21.719 (LPDP, Chile).
+> Material de referencia comercial y legal. Responsable de tratamiento: **GardenFood Agro Servicios SpA**,
+> RUT 78.393.165-6 (contacto: pichilemugardenfood@gmail.com). Marco legal: Ley 21.719 (LPDP, Chile).
 > Trazabilidad: RAT §finalidades (publicidad), `docs/legal/dpas-checklist.md` (encargados).
 
 ## Qué compra la marca
@@ -65,7 +65,7 @@ Tipos de activo disponibles:
 
 1. **Solicitud estándar**: "La entrega se hace contra el segmento; no entregamos listas
    ni datos de titulares. Los reportes son agregados (k≥50)."
-2. Si la marca insiste: escalar a **Hugo Montenegro** (responsable de tratamiento), que
+2. Si la marca insiste: escalar a la **administración de GardenFood**, que
    rechaza formalmente por imposibilidad legal sin consentimiento individual
    (art. 15 LPDP) y deja constancia.
 3. Cualquier excepción requiere consentimiento explícito e individual de cada titular
@@ -73,7 +73,7 @@ Tipos de activo disponibles:
 
 ## Al firmar con una marca
 
-- Adjuntar este documento al contrato comercial como cláusula de minimización.
+- Usar el contrato tipo `docs/legal/contratos/publicidad-marcas.md` y adjuntar este documento como anexo.
 - Verificar en el media kit que el segmento contratado cumple k≥50 al cierre.
 - Registrar la relación en `docs/legal/dpas-checklist.md` (§ no-hay-DPA: la marca no
   procesa datos personales — clean-room, no encargo ni cesión).

@@ -1,6 +1,6 @@
 # Registro de Actividades de Tratamiento (RAT)
 
-Proyecto: GardenFood v2 · Responsable: Hugo Montenegro (GardenFood) · RUT: por completar al formalizar · Desarrollo: Johan Gutierrez · Actualizado: 2026-12-18
+Proyecto: GardenFood v2 · Responsable: GardenFood Agro Servicios SpA · RUT 78.393.165-6 · Representante legal y domicilio: por completar · Desarrollo: Johan Gutierrez · Actualizado: 2026-12-18
 
 Inventario de tratamientos según la Ley 21.719. Se actualiza en cada change que agregue o modifique tratamientos.
 
@@ -13,7 +13,7 @@ Inventario de tratamientos según la Ley 21.719. Se actualiza en cada change que
 | Base de licitud | Ejecución de contrato (art. 13) |
 | Titulares | Usuarios registrados |
 | Conservación | Mientras exista la cuenta; supresión a pedido (ARSOP) |
-| Encargados | Supabase (auth.users + Postgres), Vercel (hosting) |
+| Encargados | Supabase (auth.users + Postgres), Vercel (hosting), Resend (correos de la cuenta) |
 
 ## 2. Huerto del titular
 
@@ -23,7 +23,7 @@ Inventario de tratamientos según la Ley 21.719. Se actualiza en cada change que
 | Finalidad | Funcionalidad principal del servicio (planificador, calendario, cosechas) |
 | Base de licitud | Ejecución de contrato |
 | Conservación | Mientras exista la cuenta; borrado con la cuenta (cascade) |
-| Nota | Los datos de terreno pueden revelar ubicación precisa del domicilio → RLS estricta por usuario, sin acceso admin salvo soporte documentado |
+| Nota | Los datos de terreno pueden revelar ubicación precisa del domicilio → RLS estricta por usuario, sin acceso admin salvo soporte documentado. El navegador pide los mapas a Esri, EOX y OpenStreetMap, que ven la IP y la zona del mapa |
 
 ## 3. Telemetría de producto
 
@@ -55,7 +55,7 @@ Inventario de tratamientos según la Ley 21.719. Se actualiza en cada change que
 | Finalidad | Gestionar suscripciones Mercado Pago, estados, webhook |
 | Base de licitud | Ejecución de contrato + obligación legal (boletas) |
 | Nota | Datos de tarjeta NO tocan nuestra infraestructura (hosted `init_point`) |
-| Encargados | Mercado Pago |
+| Destinatario | Mercado Pago, que responde por su propio tratamiento (no es encargado) |
 
 ## 6. Audiencias comerciales (ad-tech)
 

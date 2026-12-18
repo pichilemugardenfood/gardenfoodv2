@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { EMPRESA } from "@/lib/legal/empresa";
 import { TERMINOS_VERSION } from "@/lib/legal/terminos";
 
 export const metadata: Metadata = {
@@ -29,22 +30,16 @@ export default function TerminosPage() {
     <article className="prose-sm max-w-none">
       <h1 className="mb-1 text-2xl font-semibold">Términos y Condiciones</h1>
       <p className="mb-6 text-xs text-muted-foreground">
-        Vigente desde el 9 de septiembre de 2026 · Ley 19.496 del Consumidor y Ley 21.719 de
+        Vigente desde el 18 de diciembre de 2026 · Ley 19.496 del Consumidor y Ley 21.719 de
         Protección de Datos Personales
       </p>
-
-      <div className="mb-6 rounded-xl border border-amber-300/60 bg-amber-50 px-4 py-3 text-xs text-amber-900 dark:border-amber-700/50 dark:bg-amber-950/40 dark:text-amber-200">
-        Responsable: Hugo Montenegro (GardenFood), emprendedor individual · RUT por completar al
-        formalizar. Contacto: pichilemugardenfood@gmail.com. Desarrollo: Johan Gutierrez. Texto
-        plantilla pendiente de validación por abogado antes de monetizar.
-      </div>
 
       <H2>1. El servicio</H2>
       <P>
         AgroFrutal, de la marca GardenFood, es una plataforma de agronomía doméstica para Chile: calendario y fichas de
         manejo (poda, riego, fertilización, sanidad) por especie y comuna, planificador de huerto
-        y calculadoras. El responsable es Hugo Montenegro (GardenFood), emprendedor individual,
-        RUT [completar al formalizar], contacto pichilemugardenfood@gmail.com.
+        y calculadoras. Lo presta {EMPRESA.razonSocial}, RUT {EMPRESA.rut}, contacto{" "}
+        {EMPRESA.correo}.
       </P>
 
       <H2>2. Cuenta y edad</H2>
@@ -59,9 +54,10 @@ export default function TerminosPage() {
       <H2>3. Planes y pagos</H2>
       <Ul
         items={[
-          "El plan gratuito tiene límites (máximo de árboles y huertos) y muestra publicidad.",
-          "Los planes de pago (Básico, Intermedio, Full) se cobran por suscripción recurrente a través de Mercado Pago, con previsualización de 14 días de prueba según el plan elegido.",
-          "La suscripción se renueva automáticamente al final de cada período (mensual o anual) hasta que la canceles. Puedes cancelar cuando quieras desde Mercado Pago; el servicio sigue activo hasta el fin del período ya pagado.",
+          "El plan gratuito tiene límites (máximo de especies y huertos) y muestra publicidad.",
+          "Los planes de pago (Básico, Intermedio, Full) se cobran por suscripción recurrente a través de Mercado Pago. No incluyen período de prueba: para probar la app está el plan Gratis.",
+          "La suscripción se renueva automáticamente al final de cada período (mensual o anual) hasta que la canceles. Puedes cancelar cuando quieras desde tu perfil; el servicio sigue activo hasta el fin del período ya pagado.",
+          "Si eliminas tu cuenta, cancelamos la suscripción y pierdes lo que quede del período pagado.",
           "El precio, la moneda, la frecuencia y el total a pagar se informan de forma destacada en la pantalla de compra antes de aceptar.",
           "Emitiremos boleta o comprobante por cada cobro conforme a la normativa tributaria chilena.",
         ]}
@@ -69,11 +65,10 @@ export default function TerminosPage() {
 
       <H2>4. Desistimiento y cancelación</H2>
       <P>
-        Puedes poner término a la suscripción en cualquier momento desde tu cuenta de Mercado Pago.
-        Durante el período de prueba no se generan cobros, por lo que no hay monto que devolver. Si
+        Puedes poner término a la suscripción en cualquier momento desde tu perfil. Si
         contrataste un plan y te arrepientes dentro de los 10 días siguientes a la contratación
         sin haber usado el servicio de pago, puedes ejercer el derecho de retracto escribiendo a
-        pichilemugardenfood@gmail.com; devolveremos las sumas abonadas que correspondan a servicios no prestados.
+        {EMPRESA.correo}; devolveremos las sumas abonadas que correspondan a servicios no prestados.
       </P>
 
       <H2>5. Contenido agronómico</H2>
@@ -94,7 +89,7 @@ export default function TerminosPage() {
 
       <H2>7. Propiedad intelectual</H2>
       <P>
-        El catálogo, fichas, software y marcas pertenecen a Hugo Montenegro (GardenFood) o a sus licenciantes. Tu
+        El catálogo, fichas, software y marcas pertenecen a {EMPRESA.razonSocial} o a sus licenciantes. Tu
         huerto y tus datos son tuyos; puedes exportarlos cuando quieras (sección &quot;Tus
         derechos&quot; de tu perfil).
       </P>
@@ -108,7 +103,7 @@ export default function TerminosPage() {
       </P>
 
       <P>
-        Versión {TERMINOS_VERSION} · AgroFrutal by GardenFood · pichilemugardenfood@gmail.com
+        Versión {TERMINOS_VERSION} · {EMPRESA.razonSocial} · {EMPRESA.correo}
       </P>
     </article>
   );
