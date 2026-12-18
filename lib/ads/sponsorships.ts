@@ -41,20 +41,33 @@ export function mapSponsorship(row: SponsorshipRow): Sponsorship {
   };
 }
 
-// Resuelve si el usuario consintió personalización (consentimiento no expirado).
+// Resuelve si el usuario consintió personalización: manda su última elección
+// vigente (retirarla en un dispositivo vale para todos) y ningún bloqueo de
+// datos en curso. Ante un error de lectura, no se personaliza.
 async function hasPersonalizationConsent(
   supabase: Awaited<ReturnType<typeof createClient>>,
   userId: string,
 ): Promise<boolean> {
-  const { data } = await supabase
-    .from("gf_user_consents")
-    .select("consent_personalized_ads")
-    .eq("user_id", userId)
-    .eq("consent_personalized_ads", true)
-    .gt("expires_at", new Date().toISOString())
-    .limit(1)
-    .maybeSingle();
-  return !!data;
+  const [eleccion, bloqueo] = await Promise.all([
+    supabase
+      .from("gf_user_consents")
+      .select("consent_personalized_ads")
+      .eq("user_id", userId)
+      .gt("expires_at", new Date().toISOString())
+      .order("consent_timestamp", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+    supabase
+      .from("gf_solicitudes_datos")
+      .select("id")
+      .eq("user_id", userId)
+      .eq("tipo", "bloqueo")
+      .neq("estado", "rechazada")
+      .is("levantado_at", null)
+      .limit(1),
+  ]);
+  if (eleccion.error || bloqueo.error) return false;
+  return eleccion.data?.consent_personalized_ads === true && bloqueo.data.length === 0;
 }
 
 // Devuelve los patrocinios activos de la pantalla, filtrados por la audiencia

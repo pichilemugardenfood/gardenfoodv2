@@ -1,6 +1,6 @@
 # Checklist de DPAs — Encargados del Tratamiento
 
-Ley 21.719 exige contratos de tratamiento con todo proveedor que acceda a datos personales. Estado al 2026-09-09.
+Ley 21.719 exige contratos de tratamiento con todo proveedor que acceda a datos personales. Estado al 2026-12-18: los puntos marcados **Pendiente** siguen abiertos y los confirma el responsable.
 
 ## 1. Supabase (base de datos, auth, storage)
 

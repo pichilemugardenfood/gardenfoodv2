@@ -71,11 +71,15 @@ La selección de sponsorships SHALL distinguir inventario contextual (coincidenc
 
 ### Requirement: Portabilidad de datos (ARSOP)
 
-El sistema SHALL permitir al titular autenticado descargar todos sus datos personales en formato JSON legible (perfil, huertos, cultivos, árboles, tareas, registro, suscripciones, consentimientos y eventos de telemetría propios) desde `/perfil`, vía endpoint autenticado que responde como attachment.
+El sistema SHALL permitir al titular autenticado descargar todos sus datos personales en formato JSON legible (toda tabla con filas de la cuenta, incluidos historial de consentimientos, solicitudes, perfil comercial y eventos de telemetría) desde `/perfil`, vía endpoint autenticado que responde como attachment.
 
 #### Scenario: Exportación exitosa
 - **WHEN** el titular autenticado solicita la exportación en `/perfil`
 - **THEN** recibe un archivo JSON con las secciones de datos propias y ninguna fila de otros usuarios
+
+#### Scenario: Una sección no se puede leer
+- **WHEN** falla la lectura de cualquier tabla
+- **THEN** la exportación responde error y no entrega un archivo incompleto
 
 #### Scenario: Anónimo no puede exportar
 - **WHEN** un visitante sin sesión llama al endpoint de exportación
@@ -83,15 +87,43 @@ El sistema SHALL permitir al titular autenticado descargar todos sus datos perso
 
 ### Requirement: Supresión de cuenta (ARSOP)
 
-El sistema SHALL permitir al titular autenticado eliminar su cuenta y datos personales desde `/perfil` con confirmación explícita. La supresión SHALL: (a) bloquearse mientras exista suscripción activa o en trial (orientando a cancelarla primero), (b) eliminar las filas propias de huertos, cultivos, árboles, tareas, registro, consentimientos, eventos de telemetría y audiencias, (c) eliminar el usuario de auth (cascada al perfil), y (d) cerrar la sesión local.
+El sistema SHALL permitir al titular autenticado eliminar su cuenta y datos personales desde `/perfil` con confirmación explícita. La supresión SHALL: (a) cancelar primero en Mercado Pago toda suscripción que pueda cobrar, (b) eliminar los eventos de telemetría de la cuenta y los anónimos de sus dispositivos, (c) eliminar el usuario de auth (cascada al resto de las tablas), y (d) cerrar la sesión local.
 
 #### Scenario: Supresión con suscripción activa
 - **WHEN** el titular con suscripción activa solicita supresión
-- **THEN** la operación se rechaza con un mensaje que indica cancelar primero la suscripción en Mercado Pago
+- **THEN** la suscripción se cancela en Mercado Pago y luego se elimina la cuenta
+
+#### Scenario: Mercado Pago no permite cancelar
+- **WHEN** una suscripción activa no se puede cancelar
+- **THEN** no se borra nada y el titular recibe un mensaje para reintentar
 
 #### Scenario: Supresión exitosa
 - **WHEN** el titular sin suscripción activa confirma la supresión
 - **THEN** sus filas de datos y su usuario de auth se eliminan, la sesión se cierra y es redirigido a la landing
+
+### Requirement: Solicitudes de derechos con plazo
+
+El sistema SHALL permitir al titular registrar desde `/perfil` solicitudes de acceso, rectificación, supresión, oposición, portabilidad y bloqueo temporal, y ver su estado, plazo y respuesta. El plazo SHALL ser de 30 días corridos, prorrogable una sola vez por 30; el del bloqueo, 2 días hábiles sin prórroga. Los administradores SHALL responderlas en `/admin/solicitudes` y registrar las que llegan por correo. Cerrar una solicitud SHALL exigir una respuesta escrita.
+
+#### Scenario: Bloqueo temporal
+- **WHEN** el titular pide un bloqueo
+- **THEN** desde ese momento, y hasta que se rechace o se levante, el servidor no guarda su telemetría, no lo perfila y no le muestra publicidad personalizada
+
+### Requirement: Oposición efectiva en el servidor
+
+La ingesta de telemetría SHALL descartar los eventos cuando la última elección del dispositivo o la última de la cuenta se opone al interés legítimo. Si no puede comprobarlo SHALL responder error sin guardar.
+
+#### Scenario: Oposición hecha en otro dispositivo
+- **WHEN** la cuenta se opuso desde el teléfono y envía eventos desde el computador
+- **THEN** no se guardan
+
+### Requirement: Historial de consentimientos
+
+El sistema SHALL conservar una fila por cada elección de privacidad durante 390 días y eliminarla después con un job diario. El titular SHALL NOT poder modificar ni borrar sus elecciones directamente en la base.
+
+#### Scenario: Cambio de elección
+- **WHEN** el titular cambia sus consentimientos
+- **THEN** la elección anterior sigue en el historial con su fecha
 
 ### Requirement: Gate de edad en el registro
 

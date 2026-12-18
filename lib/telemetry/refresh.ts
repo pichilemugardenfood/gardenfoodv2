@@ -1,6 +1,8 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { ubicacionDeComuna } from "@/lib/agronomy/comunas";
 import { computeAudienceProfile, hasValidCommerceFields, type AudienceSignals } from "@/lib/telemetry/audiences";
+import { cuentasBloqueadas } from "@/lib/privacy/oposicion";
+import { leerTodo } from "@/lib/supabase/paginar";
 import { asegurarBaseAgro } from "@/lib/agronomy/base-servidor";
 
 const LOOKBACK_DAYS = 30;
@@ -21,7 +23,29 @@ interface EventRow {
 
 interface ConsentRow {
   user_id: string | null;
-  expires_at: string;
+  consent_personalized_ads: boolean | null;
+  consent_third_party_sharing: boolean | null;
+  legitimate_interest_opposed: boolean | null;
+  consent_timestamp: string;
+}
+
+/**
+ * Cuentas de las que se puede armar un perfil comercial: su última elección
+ * vigente acepta publicidad personalizada o compartir con socios, no se opuso a
+ * la analítica (de ahí salen las señales) y no pidió bloquear sus datos.
+ */
+export function cuentasPerfilables(consents: ConsentRow[], bloqueadas: ReadonlySet<string>): Set<string> {
+  const ultima = new Map<string, ConsentRow>();
+  for (const c of consents) {
+    if (!c.user_id) continue;
+    const previa = ultima.get(c.user_id);
+    if (!previa || Date.parse(c.consent_timestamp) > Date.parse(previa.consent_timestamp)) ultima.set(c.user_id, c);
+  }
+  return new Set(
+    [...ultima]
+      .filter(([id, c]) => (c.consent_personalized_ads || c.consent_third_party_sharing) && !c.legitimate_interest_opposed && !bloqueadas.has(id))
+      .map(([id]) => id),
+  );
 }
 
 export async function refreshAudiences(): Promise<{ processed: number; errors: string[] }> {
@@ -43,14 +67,31 @@ export async function refreshAudiences(): Promise<{ processed: number; errors: s
     });
   }
 
-  const { data: consents } = await supabase
-    .from("gf_user_consents")
-    .select("user_id, expires_at")
-    .gt("expires_at", new Date().toISOString());
-
-  const consented = new Set<string>();
-  for (const consent of (consents ?? []) as ConsentRow[]) {
-    if (consent.user_id) consented.add(consent.user_id);
+  let consented: Set<string>;
+  try {
+    const [consents, bloqueadas, perfilados] = await Promise.all([
+      leerTodo<ConsentRow>((desde, hasta) =>
+        supabase
+          .from("gf_user_consents")
+          .select("user_id, consent_personalized_ads, consent_third_party_sharing, legitimate_interest_opposed, consent_timestamp")
+          .not("user_id", "is", null)
+          .gt("expires_at", new Date().toISOString())
+          .order("id")
+          .range(desde, hasta),
+      ),
+      cuentasBloqueadas(supabase),
+      leerTodo<{ user_id: string | null }>((desde, hasta) => supabase.from("gf_user_audiences").select("user_id").order("user_id").range(desde, hasta)),
+    ]);
+    consented = cuentasPerfilables(consents, bloqueadas);
+    // Quien retiró el permiso (o nunca lo dio) no conserva un perfil comercial.
+    const sobran = perfilados.flatMap((p) => (p.user_id && !consented.has(p.user_id) ? [p.user_id] : []));
+    for (let i = 0; i < sobran.length; i += 100) {
+      const { error } = await supabase.from("gf_user_audiences").delete().in("user_id", sobran.slice(i, i + 100));
+      if (error) errors.push(error.message);
+    }
+  } catch (err) {
+    // Sin saber quién consintió no se perfila a nadie ni se borra nada.
+    return { processed: 0, errors: [err instanceof Error ? err.message : String(err)] };
   }
 
   let processed = 0;

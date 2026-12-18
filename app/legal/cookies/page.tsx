@@ -28,7 +28,7 @@ export default function CookiesPage() {
     <article className="prose-sm max-w-none">
       <h1 className="mb-1 text-2xl font-semibold">Cookies y Almacenamiento Local</h1>
       <p className="mb-6 text-xs text-muted-foreground">
-        Vigente desde el 9 de septiembre de 2026
+        Actualizada el 18 de diciembre de 2026
       </p>
 
       <H2>Qué usamos y para qué</H2>
@@ -52,7 +52,8 @@ export default function CookiesPage() {
       <P>
         Puedes borrar estos datos desde tu navegador en cualquier momento, y revocar tu elección de
         privacidad desde Ajustes de privacidad en tu perfil. Si opones el interés legítimo, dejamos
-        de registrar analítica de producto de inmediato en ese dispositivo.
+        de registrar analítica de producto de inmediato en ese dispositivo y, si tienes la sesión
+        iniciada, en todos los que uses con tu cuenta.
       </P>
     </article>
   );

@@ -1,6 +1,6 @@
 # Registro de Actividades de Tratamiento (RAT)
 
-Proyecto: GardenFood v2 · Responsable: Hugo Montenegro (GardenFood) · RUT: por completar al formalizar · Desarrollo: Johan Gutierrez · Actualizado: 2026-09-09
+Proyecto: GardenFood v2 · Responsable: Hugo Montenegro (GardenFood) · RUT: por completar al formalizar · Desarrollo: Johan Gutierrez · Actualizado: 2026-12-18
 
 Inventario de tratamientos según la Ley 21.719. Se actualiza en cada change que agregue o modifique tratamientos.
 
@@ -33,18 +33,19 @@ Inventario de tratamientos según la Ley 21.719. Se actualiza en cada change que
 | Finalidad | Medición y mejora del producto, contenidos por zona |
 | Base de licitud | **Interés legítimo** (art. 13 letra d) con oposición disponible (banner + Ajustes de privacidad). `legitimateInterestOpposed` detiene la captura |
 | Identificación | Anónimos: `user_id null` + deviceId; logueados: `user_id` |
-| Conservación | Máximo 24 meses → **pendiente implementar purge job** (ver PENDING.md) |
+| Oposición y bloqueo | Se comprueban en el navegador y otra vez en el servidor, por dispositivo y por cuenta; si no se pueden comprobar, el evento no se guarda |
+| Conservación | Máximo 24 meses: job diario `purga-telemetria-24m` (0027, repuesto en 0076). Al eliminar la cuenta se borran también los eventos anónimos de sus dispositivos |
 | Encargados | Supabase |
 
 ## 4. Consentimiento (CMP)
 
 | Campo | Valor |
 |---|---|
-| Tabla | `gf_user_consents` (5 propósitos + oposición, granted/expira, consentString, IP, user_agent) |
+| Tablas | `gf_user_consents` (elección vigente por dispositivo) y `gf_consentimientos_historial` (una fila por cada elección): propósitos + oposición, fecha/expira, consentString, IP, user_agent |
 | Finalidad | Evidencia de la elección del titular (accountability) |
 | Base de licitud | Obligación legal (acreditar licitud) |
-| Conservación | 390 días por registro (vigencia del consentimiento) |
-| Acceso | Solo service-role (escritura vía `/api/v1/cmp/consent`), admin lectura |
+| Conservación | 390 días por elección: job diario `purga-privacidad` (0076) |
+| Acceso | Solo service-role (escritura vía `/api/v1/cmp/consent`), admin lectura, titular lee lo suyo |
 
 ## 5. Pagos y suscripciones
 
@@ -62,6 +63,7 @@ Inventario de tratamientos según la Ley 21.719. Se actualiza en cada change que
 |---|---|
 | Tabla | `gf_user_audiences` (segmentos, tier, cultivo de interés) |
 | Finalidad | Selección de publicidad personalizada y estadísticas agregadas B2B |
+| Quiénes | Solo cuentas cuya última elección vigente acepta `personalizedAds` o `thirdPartySharing`, sin oposición ni bloqueo. Si lo retiran, el perfil se borra en el siguiente refresco |
 | Base de licitud | Consentimiento `personalizedAds` para publicidad; **cesión/exportación** solo si aplica `thirdPartySharing` y siempre **agregada** (k≥50) |
 | Conservación | Recalculada cada 6h (pg_cron); se borra al suprimir cuenta |
 | EIPD | Ver `eipd-audiencias.md` |
@@ -73,6 +75,17 @@ Inventario de tratamientos según la Ley 21.719. Se actualiza en cada change que
 | Tabla | `gf_sponsorships` (+ eventos AD_VIEW/AD_CLICK en telemetría) |
 | Finalidad | Inventario publicitario propio, sin terceros en el camino crítico |
 | Base de licitud | Ejecución de contrato; mediciones de ads corren bajo la base de la telemetría (LI/oposición o consentimiento) |
+
+## 8. Solicitudes de derechos
+
+| Campo | Valor |
+|---|---|
+| Tabla | `gf_solicitudes_datos` (correo, tipo, detalle, estado, plazos, respuesta) |
+| Finalidad | Recibir, responder y acreditar el ejercicio de derechos |
+| Base de licitud | Obligación legal |
+| Plazos | 30 días corridos, una prórroga de 30; bloqueo, 2 días hábiles. Se gestionan en `/admin/solicitudes` |
+| Conservación | 24 meses desde el cierre (un bloqueo aceptado, desde que se levanta); se borra con la cuenta |
+| Encargados | Supabase |
 
 ## Checklist de tratamientos nuevos
 

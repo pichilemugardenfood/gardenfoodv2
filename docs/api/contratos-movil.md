@@ -44,6 +44,8 @@ Auth: opcional (con sesión asocia `user_id`; sin sesión, evento anónimo con `
 
 Respuesta: `200 {"ok":true,"ingested":N}` · `400` payload inválido (ver `issues`) · `500` error de DB (reintentar silenciosamente o descartar).
 
+El servidor descarta los eventos de quien se opuso al interés legítimo (en el dispositivo o en su cuenta) o tiene un bloqueo de datos: responde `200` con `ingested` menor a lo enviado, incluso `0`. Si no puede comprobarlo responde `503` y no guarda nada; no hace falta reintentar.
+
 ## 2. POST /api/v1/cmp/consent — Elección de privacidad
 
 Auth: opcional. Mismo schema que web (`lib/consent/schemas.ts`).

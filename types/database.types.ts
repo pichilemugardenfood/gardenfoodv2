@@ -1854,6 +1854,55 @@ export type Database = {
           },
         ]
       }
+      gf_consentimientos_historial: {
+        Row: {
+          consent_device_linking: boolean
+          consent_personalized_ads: boolean
+          consent_precise_geo: boolean
+          consent_string: string | null
+          consent_third_party_sharing: boolean
+          consent_timestamp: string
+          device_id: string
+          expires_at: string
+          id: string
+          ip_address: string | null
+          legitimate_interest_opposed: boolean
+          user_agent: string | null
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          consent_device_linking: boolean
+          consent_personalized_ads: boolean
+          consent_precise_geo: boolean
+          consent_string?: string | null
+          consent_third_party_sharing: boolean
+          consent_timestamp: string
+          device_id: string
+          expires_at: string
+          id?: string
+          ip_address?: string | null
+          legitimate_interest_opposed: boolean
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          consent_device_linking?: boolean
+          consent_personalized_ads?: boolean
+          consent_precise_geo?: boolean
+          consent_string?: string | null
+          consent_third_party_sharing?: boolean
+          consent_timestamp?: string
+          device_id?: string
+          expires_at?: string
+          id?: string
+          ip_address?: string | null
+          legitimate_interest_opposed?: boolean
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       gf_cron_config: {
         Row: {
           app_base_url: string
@@ -2154,6 +2203,52 @@ export type Database = {
             referencedColumns: ["alias_riego"]
           },
         ]
+      }
+      gf_solicitudes_datos: {
+        Row: {
+          cerrada_at: string | null
+          correo: string
+          detalle: string
+          estado: string
+          id: string
+          levantado_at: string | null
+          prorrogada_at: string | null
+          recibida_at: string
+          respuesta: string | null
+          tipo: string
+          user_id: string | null
+          vence_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          cerrada_at?: string | null
+          correo: string
+          detalle?: string
+          estado?: string
+          id?: string
+          levantado_at?: string | null
+          prorrogada_at?: string | null
+          recibida_at?: string
+          respuesta?: string | null
+          tipo: string
+          user_id?: string | null
+          vence_at: string
+        }
+        Update: {
+          cerrada_at?: string | null
+          correo?: string
+          detalle?: string
+          estado?: string
+          id?: string
+          levantado_at?: string | null
+          prorrogada_at?: string | null
+          recibida_at?: string
+          respuesta?: string | null
+          tipo?: string
+          user_id?: string | null
+          vence_at?: string
+        }
+        Relationships: []
       }
       gf_sponsorships: {
         Row: {
@@ -2685,6 +2780,8 @@ export type Database = {
       }
     }
     Functions: {
+      gf_borrar_rastro: { Args: { p_user: string }; Returns: undefined }
+      gf_purgar_privacidad: { Args: never; Returns: number }
       admin_insights_metrics: {
         Args: Record<PropertyKey, never>
         Returns: Json

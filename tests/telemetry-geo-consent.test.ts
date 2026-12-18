@@ -18,61 +18,101 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-it.each(["signed-in", "anonymous", "lookup error"] as const)(
-  "checks saved consent per user and device at ingestion (%s)",
-  async (scenario) => {
-    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-10-01T12:00:00Z") });
-    const userId = scenario === "signed-in" ? "signed-in-user" : null;
-    const insert = vi.fn().mockResolvedValue({ error: null });
-    serverClient.mockResolvedValue({
-      auth: { getUser: async () => ({ data: { user: userId ? { id: userId } : null } }) },
-      from: () => ({ insert }),
-    });
+type Fila = { user_id: string | null; device_id: string; legitimate_interest_opposed?: boolean; consent_precise_geo?: boolean; consent_timestamp?: string };
 
-    // Exercise the installed PostgREST client's actual query serialization.
-    const lookup = vi.fn<typeof fetch>(async () => (
-      scenario === "lookup error"
-        ? Response.json({ message: "lookup failed" }, { status: 403 })
-        : Response.json([{ device_id: "allowed" }])
-    ));
-    adminClient.mockReturnValue(createClient("https://supabase.example", "test-key", {
-      auth: { persistSession: false },
-      global: { fetch: lookup },
-    }));
-
-    const { POST } = await import("@/app/api/v1/telemetry/route");
-    const response = await POST(new Request("https://gardenfood.example/api/v1/telemetry", {
-      method: "POST",
-      headers: { cookie: "gf_did=allowed" },
-      body: JSON.stringify({
-        events: [undefined, "withdrawn", "unknown"].map((deviceId) => ({
-          ...event, deviceId, geo, sessionId: "session", clientTimestamp: new Date().toISOString(),
-        })),
-      }),
-    }));
-    expect(lookup).toHaveBeenCalledOnce();
-    const input = lookup.mock.lastCall?.[0];
+/** Envía eventos de estos dispositivos (undefined = sin id, toma la cookie `cookie`) y devuelve lo que se insertó. */
+async function ingerir(opts: { userId?: string; consents?: Fila[]; bloqueos?: string[]; falla?: string; deviceIds: (string | undefined)[] }) {
+  const insert = vi.fn().mockResolvedValue({ error: null });
+  serverClient.mockResolvedValue({
+    auth: { getUser: async () => ({ data: { user: opts.userId ? { id: opts.userId } : null } }) },
+    from: () => ({ insert }),
+  });
+  const consultas: URL[] = [];
+  // Cliente PostgREST real: se filtra aquí igual que lo haría la base con lo que la ruta pidió.
+  const lookup = vi.fn<typeof fetch>(async (input) => {
     const url = new URL(input instanceof Request ? input.url : String(input));
-    expect(url.pathname).toBe("/rest/v1/gf_user_consents");
-    expect(Object.fromEntries(url.searchParams)).toEqual({
-      select: "device_id",
-      device_id: "in.(allowed,withdrawn,unknown)",
-      user_id: userId ? `eq.${userId}` : "is.null",
-      consent_precise_geo: "eq.true",
-      expires_at: "gt.2026-10-01T12:00:00.000Z",
-    });
-    expect(response.status).toBe(200);
-    const denied = { gps_lat: null, gps_lng: null, gps_accuracy_meters: null };
-    expect(insert).toHaveBeenCalledWith([
-      expect.objectContaining({
-        user_id: userId, device_id: "allowed", comuna: coarse.comuna,
-        ...(scenario === "lookup error" ? denied : { gps_lat: 0, gps_lng: -72, gps_accuracy_meters: 10 }),
-      }),
-      expect.objectContaining({ device_id: "withdrawn", comuna: coarse.comuna, ...denied }),
-      expect.objectContaining({ device_id: "unknown", comuna: coarse.comuna, ...denied }),
-    ]);
-  },
-);
+    consultas.push(url);
+    const tabla = url.pathname.split("/").pop()!;
+    if (opts.falla === tabla) return Response.json({ message: "lookup failed" }, { status: 403 });
+    const usuario = url.searchParams.getAll("user_id");
+    const pasa = (u: string | null) => usuario.every((f) => (f === "is.null" ? u === null : f === "not.is.null" ? u !== null : f === `eq.${u}`));
+    if (tabla === "gf_solicitudes_datos") return Response.json((opts.bloqueos ?? []).filter(pasa).map((user_id) => ({ user_id })));
+    const dispositivos = url.searchParams.get("device_id")?.slice(4, -1).split(",");
+    return Response.json(
+      (opts.consents ?? [])
+        .filter((c) => pasa(c.user_id) && (!dispositivos || dispositivos.includes(c.device_id)))
+        .map((c) => ({ legitimate_interest_opposed: false, consent_precise_geo: false, consent_timestamp: "2026-09-01T00:00:00Z", ...c })),
+    );
+  });
+  adminClient.mockReturnValue(createClient("https://supabase.example", "test-key", {
+    auth: { persistSession: false },
+    global: { fetch: lookup },
+  }));
+  const { POST } = await import("@/app/api/v1/telemetry/route");
+  const response = await POST(new Request("https://gardenfood.example/api/v1/telemetry", {
+    method: "POST",
+    headers: { cookie: "gf_did=cookie" },
+    body: JSON.stringify({
+      events: opts.deviceIds.map((deviceId) => ({ ...event, deviceId, geo, sessionId: "session", clientTimestamp: new Date().toISOString() })),
+    }),
+  }));
+  return { status: response.status, filas: (insert.mock.lastCall?.[0] ?? []) as Record<string, unknown>[], consultas };
+}
+const dispositivos = (filas: Record<string, unknown>[]) => filas.map((f) => f.device_id);
+
+it.each([undefined, "u1"])("guarda GPS solo con permiso de la misma identidad en ese dispositivo (%s)", async (userId) => {
+  const yo = userId ?? null;
+  const { filas, consultas } = await ingerir({
+    userId,
+    consents: [
+      { user_id: yo, device_id: "cookie", consent_precise_geo: true },
+      { user_id: yo, device_id: "retirado" },
+      { user_id: "otra", device_id: "ajeno", consent_precise_geo: true },
+    ],
+    deviceIds: [undefined, "retirado", "ajeno", "desconocido"],
+  });
+  expect(filas.map((f) => [f.user_id, f.device_id, f.comuna, f.gps_lat])).toEqual([
+    [yo, "cookie", "Pichilemu", 0],
+    [yo, "retirado", "Pichilemu", null],
+    [yo, "ajeno", "Pichilemu", null],
+    [yo, "desconocido", "Pichilemu", null],
+  ]);
+  // Una elección vencida ya no cuenta.
+  for (const c of consultas.filter((u) => u.pathname.endsWith("gf_user_consents"))) expect(c.searchParams.get("expires_at")).toMatch(/^gt\./);
+});
+
+it("descarta los eventos de un dispositivo anónimo que se opuso y guarda los demás", async () => {
+  const { status, filas } = await ingerir({
+    consents: [{ user_id: null, device_id: "opuesto", legitimate_interest_opposed: true }],
+    deviceIds: ["opuesto", "libre"],
+  });
+  expect(status).toBe(200);
+  expect(dispositivos(filas)).toEqual(["libre"]);
+});
+
+it("la oposición de la cuenta vale en todos sus dispositivos, hasta que la cambia", async () => {
+  const opuesta: Fila = { user_id: "u1", device_id: "telefono", legitimate_interest_opposed: true };
+  expect((await ingerir({ userId: "u1", consents: [opuesta], deviceIds: ["computador"] })).filas).toEqual([]);
+  const despues: Fila = { user_id: "u1", device_id: "telefono", consent_timestamp: "2026-09-20T00:00:00Z" };
+  const vieja: Fila = { ...opuesta, device_id: "tablet" };
+  expect(dispositivos((await ingerir({ userId: "u1", consents: [vieja, despues], deviceIds: ["computador"] })).filas)).toEqual(["computador"]);
+});
+
+it("respeta la oposición que el dispositivo hizo antes de entrar a la cuenta", async () => {
+  const anonima: Fila = { user_id: null, device_id: "pc", legitimate_interest_opposed: true };
+  expect((await ingerir({ userId: "u1", consents: [anonima], deviceIds: ["pc"] })).filas).toEqual([]);
+});
+
+it("no guarda eventos de una cuenta con sus datos bloqueados", async () => {
+  expect((await ingerir({ userId: "u1", bloqueos: ["u1"], deviceIds: ["pc"] })).filas).toEqual([]);
+  expect((await ingerir({ userId: "u2", bloqueos: ["u1"], deviceIds: ["pc"] })).filas).toHaveLength(1);
+});
+
+it.each(["gf_user_consents", "gf_solicitudes_datos"])("si no puede leer %s, no guarda nada", async (falla) => {
+  const r = await ingerir({ userId: "u1", falla, deviceIds: ["pc"] });
+  expect(r.status).toBe(503);
+  expect(r.filas).toEqual([]);
+});
 
 function storage() {
   const data = new Map<string, string>();
