@@ -136,7 +136,7 @@ export async function agregarArbol(input: z.input<typeof AGREGAR_ARBOL>) {
   });
 
   if (error) {
-    const cupo = await rechazoDeLaBase(supabase, error, "gf_arboles", parsed.especie);
+    const cupo = await rechazoDeLaBase(supabase, error, parsed.especie);
     return cupo ? { ...cupo, limite: true as const } : { error: "No se pudo agregar el árbol." };
   }
 
@@ -196,6 +196,10 @@ export async function actualizarArbol(
       if (cambia) {
         const noApta = await rechazoPorZona(supabase, user.id, especieFinal, { huertoId: huertoFinal });
         if (noApta) return { error: noApta };
+      }
+      if (especieFinal !== actual.especie) {
+        const fueraDePlan = await rechazoPorPlan(supabase, user.id, { tabla: "gf_arboles", especie: especieFinal });
+        if (fueraDePlan) return { error: fueraDePlan.error, limite: true as const };
       }
     }
   }
@@ -274,7 +278,10 @@ export async function actualizarArbol(
     .eq("id", id)
     .eq("user_id", user.id);
 
-  if (error) return { error: "No se pudo actualizar el árbol." };
+  if (error) {
+    const cupo = await rechazoDeLaBase(supabase, error, parsed.especie);
+    return cupo ? { error: cupo.error, limite: true as const } : { error: "No se pudo actualizar el árbol." };
+  }
 
   revalidatePath("/huerto");
   return { ok: true as const };

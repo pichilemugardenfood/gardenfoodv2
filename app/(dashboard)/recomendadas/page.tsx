@@ -8,6 +8,7 @@ import { getZonaDeComuna } from "@/lib/agronomy/catalogos";
 import { getHuertos, getPerfil } from "@/lib/huerto/data";
 import { createClient } from "@/lib/supabase/server";
 import { asegurarBaseAgro, asegurarComuna } from "@/lib/agronomy/base-servidor";
+import { leerCupoEspecies } from "@/lib/planes/lectura";
 
 /**
  * Aprende › Aptas para mi zona.
@@ -28,7 +29,12 @@ export default async function RecomendadasPage({
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return null;
-  const [perfil, huertos, params] = await Promise.all([getPerfil(user.id), getHuertos(user.id), searchParams]);
+  const [perfil, huertos, params, cupo] = await Promise.all([
+    getPerfil(user.id),
+    getHuertos(user.id),
+    searchParams,
+    leerCupoEspecies(supabase),
+  ]);
   const comunaPerfil = perfil?.comuna ?? null;
 
   const ubicaciones: UbicacionRecomendacion[] = [];
@@ -69,6 +75,7 @@ export default async function RecomendadasPage({
         isFallback={fallback}
         ubicaciones={ubicaciones}
         ubicacionActiva={activa?.id ?? null}
+        cupo={cupo}
       />
     </div>
   );

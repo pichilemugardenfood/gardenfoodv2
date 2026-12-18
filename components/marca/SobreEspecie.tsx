@@ -59,6 +59,7 @@ export function SobreEspecie({
   especie,
   mesActual,
   bloqueada = false,
+  etiquetaBloqueo = "Con cuenta",
   prioridad = false,
   className,
   sizes = "(min-width: 1024px) 22vw, (min-width: 640px) 33vw, 50vw",
@@ -66,6 +67,8 @@ export function SobreEspecie({
   especie: Especie;
   mesActual: number;
   bloqueada?: boolean;
+  /** Qué abre la ficha: una cuenta (sin sesión) o un plan mayor (cupo de especies completo). */
+  etiquetaBloqueo?: string;
   prioridad?: boolean;
   className?: string;
   sizes?: string;
@@ -90,7 +93,7 @@ export function SobreEspecie({
         {bloqueada ? (
           <span className="absolute top-3 right-3 inline-flex items-center gap-1 rounded-full bg-background px-2.5 py-1 text-[11px] font-medium">
             <Lock className="size-3" aria-hidden />
-            Con cuenta
+            {etiquetaBloqueo}
           </span>
         ) : null}
       </div>

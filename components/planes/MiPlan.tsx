@@ -8,12 +8,15 @@ import { AnotarmeFundador } from "@/components/planes/AnotarmeFundador";
 import { SelloCampana } from "@/components/planes/SelloCampana";
 import { Button } from "@/components/ui/button";
 import { useConfirmar } from "@/components/ui/confirm-dialog";
+import { getEspeciePorDbKey } from "@/lib/agronomy";
 import { NOMBRE_PLAN, fechaEnPalabras, formatoCLP, textoDescuento } from "@/lib/planes/logica";
 import { createClient } from "@/lib/supabase/client";
 
 interface Estado {
   plan: string;
-  arboles: number | null;
+  especies: number | null;
+  /** Nombres (dbKey) de las especies que ya eligió. */
+  elegidas: string[];
   huertos: number | null;
   campana: { nombre: string; hasta: string | null } | null;
   fundador: { plan: string; pct: number; meses: number | null; desde: string } | null;
@@ -62,11 +65,12 @@ export function MiPlan() {
         data: { user },
       } = await supabase.auth.getUser();
       if (!user) return;
-      const [acceso, campana, fundador, perfil] = await Promise.all([
+      const [acceso, campana, fundador, perfil, elegidas] = await Promise.all([
         supabase.rpc("gf_mi_acceso"),
         supabase.from("v_campana_vigente").select("campana_id, nombre, hasta").maybeSingle(),
         supabase.from("gf_lista_fundador").select("plan_interes, descuento_pct, descuento_meses, created_at").eq("user_id", user.id).maybeSingle(),
         supabase.from("perfiles").select("subscription_id").eq("id", user.id).maybeSingle(),
+        supabase.from("gf_especies_elegidas").select("especie").eq("user_id", user.id).order("created_at"),
       ]);
       const subId = perfil.data?.subscription_id;
       const sub = subId
@@ -83,7 +87,8 @@ export function MiPlan() {
       if (!vivo || !a) return;
       setEstado({
         plan: a.plan,
-        arboles: a.limite_arboles,
+        especies: a.limite_especies,
+        elegidas: (elegidas.data ?? []).map((f) => f.especie),
         huertos: a.limite_huertos,
         campana: campana.data && a.campana_id === campana.data.campana_id ? { nombre: campana.data.nombre ?? "Campaña", hasta: campana.data.hasta } : null,
         fundador: fundador.data
@@ -108,9 +113,10 @@ export function MiPlan() {
 
   if (!estado) return null;
   const cupo = [
-    estado.arboles === null ? "árboles ilimitados" : `${estado.arboles} ${estado.arboles === 1 ? "árbol" : "árboles"}`,
+    estado.especies === null ? "todas las especies" : `${estado.especies} ${estado.especies === 1 ? "especie" : "especies"} a elección`,
     estado.huertos === null ? "huertos ilimitados" : `${estado.huertos} ${estado.huertos === 1 ? "huerto" : "huertos"}`,
   ].join(" y ");
+  const nombres = estado.elegidas.map((k) => getEspeciePorDbKey(k)?.nombre ?? k);
 
   return (
     <div className="flex flex-col gap-3 border-b pb-4">
@@ -118,12 +124,19 @@ export function MiPlan() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex min-w-0 flex-col gap-1.5">
           <p className="text-sm font-medium">Tu plan: {NOMBRE_PLAN[estado.plan] ?? estado.plan}</p>
-          <p className="text-xs text-muted-foreground">Incluye {cupo}.</p>
+          <p className="text-xs text-muted-foreground">Incluye {cupo}, con los árboles que quieras.</p>
+          {estado.especies !== null ? (
+            <p className="max-w-[60ch] text-xs text-muted-foreground">
+              {nombres.length === 0
+                ? "Todavía no eliges especies: se eligen al plantar el primer árbol de cada una en tu huerto."
+                : `Tus especies (${Math.min(nombres.length, estado.especies)} de ${estado.especies}): ${nombres.join(", ")}.`}
+            </p>
+          ) : null}
           {estado.campana ? (
             <>
               <SelloCampana campana={estado.campana} className="mt-1" />
               <p className="max-w-[60ch] text-xs text-muted-foreground">
-                {estado.campana.nombre} te sube el cupo de árboles mientras dure. Al terminar conservas los que hayas agregado.
+                {estado.campana.nombre} te sube el cupo de especies mientras dure. Al terminar conservas las que hayas elegido.
               </p>
             </>
           ) : null}

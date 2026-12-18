@@ -17,8 +17,7 @@ const ENTRADA = z.object({
   activa: z.boolean(),
   /** Último día (AAAA-MM-DD) o null para dejarla abierta hasta apagarla. */
   hasta: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable(),
-  arbolesGratis: z.number().int().min(1).max(1000),
-  especiesTodas: z.boolean(),
+  especiesGratis: z.number().int().min(1).max(30),
   yemaCompleto: z.boolean(),
   descuentoPct: z.number().int().min(0).max(90),
   /** null = el descuento fundador no vence. */
@@ -67,8 +66,7 @@ export async function guardarCampana(input: z.input<typeof ENTRADA>): Promise<Re
       activa: d.activa,
       desde,
       hasta: d.hasta,
-      arboles_gratis: d.arbolesGratis,
-      especies_todas: d.especiesTodas,
+      especies_gratis: d.especiesGratis,
       yema_completo: d.yemaCompleto,
       descuento_pct: d.descuentoPct,
       descuento_meses: d.descuentoMeses,

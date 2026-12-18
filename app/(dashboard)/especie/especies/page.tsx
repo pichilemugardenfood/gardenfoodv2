@@ -1,5 +1,7 @@
-
+import Link from "next/link";
 import { claseBajadaPagina, claseTituloPagina } from "@/components/layout/PageHeader";
+import { leerCupoEspecies } from "@/lib/planes/lectura";
+import { fichaAbierta } from "@/lib/planes/logica";
 import { Badge } from "@/components/ui/badge";
 import {
   ESPECIES,
@@ -28,10 +30,14 @@ export default async function EspeciesIndex() {
   const user = data.user;
   if (!user) return null;
 
-  const [perfil, arboles] = await Promise.all([
+  const [perfil, arboles, cupo] = await Promise.all([
     getPerfil(user.id),
     getArboles(user.id),
+    leerCupoEspecies(supabase),
   ]);
+  // Con el cupo de especies completo, solo las suyas.
+  const abierta = (dbKey: string) => !cupo || fichaAbierta(dbKey, cupo.elegidas, cupo.limite);
+  const ocultas = ESPECIES.filter((e) => !abierta(e.dbKey)).length;
 
   const zonaId = getZonaIdDeComuna(perfil?.comuna ?? undefined);
   const region = zonaId != null ? (await getZonaDeComuna(perfil?.comuna))?.region ?? null : null;
@@ -41,8 +47,8 @@ export default async function EspeciesIndex() {
     porEspecie.set(a.especie, (porEspecie.get(a.especie) ?? 0) + a.cantidad);
   }
 
-  const fichas = ESPECIES.filter((e) => tieneFertilizacion(e.dbKey));
-  const otras = ESPECIES.filter((e) => !tieneFertilizacion(e.dbKey));
+  const fichas = ESPECIES.filter((e) => abierta(e.dbKey) && tieneFertilizacion(e.dbKey));
+  const otras = ESPECIES.filter((e) => abierta(e.dbKey) && !tieneFertilizacion(e.dbKey));
   const enUso = [...porEspecie.keys()];
 
   return (
@@ -77,6 +83,14 @@ export default async function EspeciesIndex() {
         otras={otras.map((e) => ({ especie: e, cantidad: porEspecie.get(e.dbKey) ?? 0 }))}
         enUso={enUso}
       />
+      {ocultas > 0 ? (
+        <p className="text-sm text-muted-foreground">
+          Ves los cuidados de tus {cupo?.limite} especies. Las otras {ocultas} se abren con un plan mayor.{" "}
+          <Link href="/pricing" className="font-medium text-primary underline-offset-4 hover:underline">
+            Ver planes
+          </Link>
+        </p>
+      ) : null}
     </div>
   );
 }

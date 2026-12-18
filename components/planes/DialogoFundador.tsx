@@ -102,7 +102,7 @@ export function DialogoFundador({
             </p>
             <p className="-mt-2 text-[13px] opacity-80">{anual ? "Facturado anualmente" : "Facturado cada mes"}</p>
             <p className="text-[13px] leading-snug">
-              Plan {full.nombre} completo, con árboles ilimitados. El precio fundador queda fijo mientras mantengas tu suscripción.
+              Plan {full.nombre} completo, con todas las especies y árboles ilimitados. El precio fundador queda fijo mientras mantengas tu suscripción.
             </p>
             {cupos ? <ContadorFundador cupos={cupos} /> : null}
           </div>

@@ -16,9 +16,9 @@ function publico() {
 
 type FilaPlan = {
   clave: string; orden: number; nombre: string; para_quien: string; de_pago: boolean;
-  precio_mensual: number; precio_anual: number; limite_arboles: number | null; limite_huertos: number | null;
-  especies: string; dias_calendario: number | null; logros_libres: number | null;
-  analitica: boolean; anuncios: boolean; yema_completo: boolean; incluye: string[] | null; proximamente: string[] | null;
+  precio_mensual: number; precio_anual: number; limite_especies: number | null; limite_huertos: number | null;
+  dias_calendario: number | null; logros_libres: number | null;
+  analitica: boolean; anuncios: boolean; yema_completo: boolean; clima: boolean; incluye: string[] | null; proximamente: string[] | null;
 };
 
 const aPlan = (f: FilaPlan): Plan => ({
@@ -29,14 +29,14 @@ const aPlan = (f: FilaPlan): Plan => ({
   dePago: f.de_pago,
   precioMensual: f.precio_mensual,
   precioAnual: f.precio_anual,
-  limiteArboles: f.limite_arboles,
+  limiteEspecies: f.limite_especies,
   limiteHuertos: f.limite_huertos,
-  especies: f.especies === "todas" ? "todas" : "faciles",
   diasCalendario: f.dias_calendario,
   logrosLibres: f.logros_libres,
   analitica: f.analitica,
   anuncios: f.anuncios,
   yemaCompleto: f.yema_completo,
+  clima: f.clima,
   incluye: f.incluye ?? [],
   proximamente: f.proximamente ?? [],
 });
@@ -47,7 +47,7 @@ const leerPlanesCacheado = unstable_cache(
     if (error) throw new Error(`planes: ${error.message}`);
     return ((data ?? []) as FilaPlan[]).map(aPlan);
   },
-  ["planes-v1"],
+  ["planes-v2"],
   { revalidate: 300, tags: ["planes"] },
 );
 
@@ -62,8 +62,8 @@ export async function leerPlanes(): Promise<Plan[]> {
 }
 
 type FilaCampana = {
-  campana_id: string; nombre: string; desde: string; hasta: string | null; arboles_gratis: number;
-  especies_todas: boolean; yema_completo: boolean; descuento_pct: number; descuento_meses: number | null; aviso?: string | null;
+  campana_id: string; nombre: string; desde: string; hasta: string | null; especies_gratis: number;
+  yema_completo: boolean; descuento_pct: number; descuento_meses: number | null; aviso?: string | null;
   cupos_fundador?: number;
 };
 
@@ -78,8 +78,7 @@ const leerCampanaCacheada = unstable_cache(
       nombre: f.nombre,
       desde: f.desde,
       hasta: f.hasta,
-      arbolesGratis: f.arboles_gratis,
-      especiesTodas: f.especies_todas,
+      especiesGratis: f.especies_gratis,
       yemaCompleto: f.yema_completo,
       descuentoPct: f.descuento_pct,
       descuentoMeses: f.descuento_meses,
@@ -87,7 +86,7 @@ const leerCampanaCacheada = unstable_cache(
       aviso: f.aviso?.trim() || null,
     };
   },
-  ["campana-vigente-v3"],
+  ["campana-vigente-v4"],
   // Corta: la campaña también termina sola por fecha.
   { revalidate: 60, tags: ["planes"] },
 );
@@ -125,9 +124,9 @@ export async function leerCuposFundador(): Promise<CuposFundador | null> {
 }
 
 type FilaAcceso = {
-  plan: string; limite_arboles: number | null; limite_huertos: number | null; especies: string;
+  plan: string; limite_especies: number | null; limite_huertos: number | null;
   dias_calendario: number | null; logros_libres: number | null; analitica: boolean; anuncios: boolean;
-  yema_completo: boolean; campana_id: string | null;
+  yema_completo: boolean; clima: boolean; campana_id: string | null;
 };
 
 /**
@@ -143,16 +142,45 @@ export async function leerAcceso(supabase: SupabaseClient): Promise<Acceso> {
   }
   return {
     plan: f.plan as ClavePlan,
-    limiteArboles: f.limite_arboles,
+    limiteEspecies: f.limite_especies,
     limiteHuertos: f.limite_huertos,
-    especies: f.especies === "todas" ? "todas" : "faciles",
     diasCalendario: f.dias_calendario,
     logrosLibres: f.logros_libres,
     analitica: f.analitica,
     anuncios: f.anuncios,
     yemaCompleto: f.yema_completo,
+    clima: f.clima,
     campanaId: f.campana_id,
   };
+}
+
+/** Especies que la persona ya eligió (`gf_especies_elegidas`), en el orden en que las eligió. */
+export async function leerEspeciesElegidas(supabase: SupabaseClient, userId: string): Promise<string[]> {
+  const { data, error } = await supabase
+    .from("gf_especies_elegidas")
+    .select("especie")
+    .eq("user_id", userId)
+    .order("created_at");
+  if (error) {
+    console.error("[planes] especies elegidas:", error.message);
+    return [];
+  }
+  return (data ?? []).map((f) => f.especie as string);
+}
+
+/**
+ * Lo que decide qué fichas y especies se abren: el cupo del plan y las ya
+ * elegidas. Sin sesión devuelve null (lo público tiene su propia regla).
+ */
+export async function leerCupoEspecies(
+  supabase: SupabaseClient,
+): Promise<{ limite: number | null; elegidas: string[] } | null> {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return null;
+  const [acceso, elegidas] = await Promise.all([leerAcceso(supabase), leerEspeciesElegidas(supabase, user.id)]);
+  return { limite: acceso.limiteEspecies, elegidas };
 }
 
 /** Si la persona ya está en la lista fundador, lo que se le prometió. */

@@ -12,14 +12,15 @@ export interface Plan {
   dePago: boolean;
   precioMensual: number;
   precioAnual: number;
-  limiteArboles: number | null;
+  /** Especies distintas que se pueden elegir; los árboles no tienen tope. */
+  limiteEspecies: number | null;
   limiteHuertos: number | null;
-  especies: "faciles" | "todas";
   diasCalendario: number | null;
   logrosLibres: number | null;
   analitica: boolean;
   anuncios: boolean;
   yemaCompleto: boolean;
+  clima: boolean;
   incluye: string[];
   proximamente: string[];
 }
@@ -31,8 +32,8 @@ export interface Campana {
   desde: string;
   /** Último día; null si dura hasta que se apague a mano. */
   hasta: string | null;
-  arbolesGratis: number;
-  especiesTodas: boolean;
+  /** Especies del plan Gratis mientras dura. */
+  especiesGratis: number;
   yemaCompleto: boolean;
   descuentoPct: number;
   /** Meses que dura el descuento fundador; null = para siempre. */
@@ -50,14 +51,14 @@ export interface Campana {
  */
 export interface Acceso {
   plan: ClavePlan;
-  limiteArboles: number | null;
+  limiteEspecies: number | null;
   limiteHuertos: number | null;
-  especies: "faciles" | "todas";
   diasCalendario: number | null;
   logrosLibres: number | null;
   analitica: boolean;
   anuncios: boolean;
   yemaCompleto: boolean;
+  clima: boolean;
   /** La campaña que le está subiendo el cupo, si hay. */
   campanaId: string | null;
 }

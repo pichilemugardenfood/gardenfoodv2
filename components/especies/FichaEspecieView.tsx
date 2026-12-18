@@ -4,6 +4,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { Droplets, Leaf, Bug, Scissors, CalendarDays, Sprout, Info, Lightbulb, Flower2, MapPinned, ChevronDown, ChevronUp, Eye, Lock, Layers, Ban } from "lucide-react";
 import { SueloForm } from "@/components/perfil/SueloForm";
+import { AnotarmeFundador } from "@/components/planes/AnotarmeFundador";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -584,7 +585,13 @@ export function FichaEspecieView({
   zonas,
   enPagina = false,
   huertoId = null,
+  bloqueoPorPlan = null,
 }: {
+  /**
+   * Con sesión: la ficha está fuera del cupo de especies de su plan. Con esto
+   * `locked` invita a subir de plan en vez de a crear la cuenta.
+   */
+  bloqueoPorPlan?: { limite: number } | null;
   /** En la página pública el nombre es el h1; dentro del sheet del huerto, h2. */
   enPagina?: boolean;
   /**
@@ -818,18 +825,33 @@ export function FichaEspecieView({
                   <Lock className="size-6" aria-hidden />
                 </span>
                 <CardTitle className="text-lg leading-tight">Ficha técnica bloqueada</CardTitle>
-                <CardDescription className="text-sm leading-relaxed">
-                  Calendario mensual, riego por etapa, nutrición, plagas y poda para {especie.nombre}. Crea tu cuenta gratis para verla completa.
-                </CardDescription>
-                <Button className="w-full" render={<Link href={`/registro?next=/especies/${especie.slug}`} />}>
-                  Regístrate gratis
-                </Button>
-                <p className="text-xs text-muted-foreground">
-                  ¿Ya tienes cuenta?{" "}
-                  <Link href="/login" className="font-medium underline underline-offset-2">
-                    Inicia sesión
-                  </Link>
-                </p>
+                {bloqueoPorPlan ? (
+                  <>
+                    <CardDescription className="text-sm leading-relaxed">
+                      {especie.nombre} no está entre tus {bloqueoPorPlan.limite} especies. Tu plan abre la ficha completa de las especies que
+                      elegiste; para sumar otras, pasa a un plan mayor.
+                    </CardDescription>
+                    <AnotarmeFundador origen="limite_especies" className="w-full" />
+                    <Link href="/pricing" className="inline-flex min-h-11 items-center text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground">
+                      Comparar los planes
+                    </Link>
+                  </>
+                ) : (
+                  <>
+                    <CardDescription className="text-sm leading-relaxed">
+                      Calendario mensual, riego por etapa, nutrición, plagas y poda para {especie.nombre}. Crea tu cuenta gratis para verla completa.
+                    </CardDescription>
+                    <Button className="w-full" render={<Link href={`/registro?next=/especies/${especie.slug}`} />}>
+                      Regístrate gratis
+                    </Button>
+                    <p className="text-xs text-muted-foreground">
+                      ¿Ya tienes cuenta?{" "}
+                      <Link href="/login" className="font-medium underline underline-offset-2">
+                        Inicia sesión
+                      </Link>
+                    </p>
+                  </>
+                )}
               </div>
             </div>
           </Card>

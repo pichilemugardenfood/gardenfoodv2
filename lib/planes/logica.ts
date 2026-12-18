@@ -6,14 +6,14 @@ import type { Acceso, Campana, Fundador, Periodo, Plan, PlanDePago } from "./tip
  */
 export const ACCESO_MINIMO: Acceso = {
   plan: "gratuito",
-  limiteArboles: 1,
+  limiteEspecies: 3,
   limiteHuertos: 1,
-  especies: "faciles",
   diasCalendario: 14,
   logrosLibres: 3,
   analitica: false,
   anuncios: true,
   yemaCompleto: false,
+  clima: false,
   campanaId: null,
 };
 
@@ -53,22 +53,41 @@ export function mesesQuePagaElAnual(plan: Pick<Plan, "precioMensual" | "precioAn
 /** Cabe uno más: `null` es sin límite. */
 export const cabeOtro = (actuales: number, limite: number | null) => limite === null || actuales < limite;
 
-/** «1 árbol», «3 árboles», «Árboles ilimitados». */
+/** «1 huerto», «3 huertos», «Huertos ilimitados». */
 export function textoCupo(limite: number | null, singular: string, plural: string): string {
   if (limite === null) return `${plural[0].toUpperCase()}${plural.slice(1)} ilimitados`;
   return `${limite} ${limite === 1 ? singular : plural}`;
 }
 
-/** La primera línea de lo que incluye un plan: sus cupos y especies, tal como rigen hoy. */
+/** Cupo de especies del plan Gratis con la campaña aplicada; el de los demás planes, tal cual. */
+export function especiesDelPlan(plan: Pick<Plan, "clave" | "limiteEspecies">, campana: Pick<Campana, "especiesGratis"> | null): number | null {
+  if (plan.clave === "gratuito" && campana !== null && plan.limiteEspecies !== null) {
+    return Math.max(plan.limiteEspecies, campana.especiesGratis);
+  }
+  return plan.limiteEspecies;
+}
+
+/** La primera línea de lo que incluye un plan: sus cupos, tal como rigen hoy. */
 export function cuposDe(plan: Plan, campana: Campana | null): string[] {
-  const conCampana = plan.clave === "gratuito" && campana !== null;
-  const arboles = conCampana && plan.limiteArboles !== null ? Math.max(plan.limiteArboles, campana.arbolesGratis) : plan.limiteArboles;
-  const todas = plan.especies === "todas" || (conCampana && campana.especiesTodas);
-  const lineaArboles =
-    arboles === null
-      ? "Árboles ilimitados"
-      : `${arboles === 1 ? "1 árbol" : `${plan.dePago ? "Hasta " : ""}${arboles} árboles`}${todas ? "" : arboles === 1 ? " de una especie fácil" : " de especies fáciles"}`;
-  return [lineaArboles, plan.limiteHuertos === null ? "Huertos ilimitados" : plan.limiteHuertos === 1 ? "1 huerto" : `Hasta ${plan.limiteHuertos} huertos`];
+  const especies = especiesDelPlan(plan, campana);
+  const lineaEspecies =
+    especies === null
+      ? "Todas las especies, sin tope de árboles"
+      : `${plan.dePago ? "Hasta " : ""}${especies} ${especies === 1 ? "especie" : "especies"} a elección, sin tope de árboles`;
+  return [lineaEspecies, plan.limiteHuertos === null ? "Huertos ilimitados" : plan.limiteHuertos === 1 ? "1 huerto" : `Hasta ${plan.limiteHuertos} huertos`];
+}
+
+/**
+ * Si la persona puede abrir la ficha de una especie. Mientras no completa su
+ * cupo puede leerlas todas para decidir; al completarlo, solo las que eligió.
+ */
+export function fichaAbierta(dbKey: string, elegidas: readonly string[], limite: number | null): boolean {
+  return limite === null || elegidas.length < limite || elegidas.includes(dbKey);
+}
+
+/** Si puede plantar esa especie: ya la eligió o le queda cupo para elegirla. */
+export function puedeElegirEspecie(dbKey: string, elegidas: readonly string[], limite: number | null): boolean {
+  return limite === null || elegidas.includes(dbKey) || elegidas.length < limite;
 }
 
 const DIA = 86_400_000;
@@ -155,7 +174,7 @@ export function cobroDe(
 
 /** Lo que se puede escribir en el aviso de campaña y por qué se reemplaza. */
 export const VARIABLES_DEL_AVISO = [
-  { clave: "{arboles}", que: "árboles del plan Gratis durante la campaña" },
+  { clave: "{especies}", que: "especies del plan Gratis durante la campaña" },
   { clave: "{descuento}", que: "el descuento fundador, por ejemplo «15% de descuento para siempre»" },
   { clave: "{cupos}", que: "cuántas personas pueden ser fundadoras, por ejemplo «50»" },
   { clave: "{hasta}", que: "hasta cuándo dura, por ejemplo «hasta el 31 de enero de 2027»" },
@@ -163,12 +182,12 @@ export const VARIABLES_DEL_AVISO = [
 
 /** El aviso que se usa cuando el admin no escribió uno. */
 export const AVISO_ESTANDAR =
-  "Es una oferta de lanzamiento, no parte fija del plan: mientras dura, el plan Gratis sube a {arboles} árboles. Al terminar conservas los que hayas agregado.";
+  "Es una oferta de lanzamiento, no parte fija del plan: mientras dura, el plan Gratis sube a {especies} especies. Al terminar conservas las que hayas elegido.";
 /** Lo que se agrega al aviso estándar mientras la lista fundador está abierta. */
 export const AVISO_ESTANDAR_FUNDADOR =
   " Los planes pagados abren pronto: las primeras {cupos} personas que se anoten como fundadoras tendrán el plan Full con {descuento}. No se te cobra nada ahora.";
 
-type DatosAviso = Pick<Campana, "hasta" | "arbolesGratis" | "descuentoPct" | "descuentoMeses" | "aviso"> & Partial<Pick<Campana, "cuposFundador">>;
+type DatosAviso = Pick<Campana, "hasta" | "especiesGratis" | "descuentoPct" | "descuentoMeses" | "aviso"> & Partial<Pick<Campana, "cuposFundador">>;
 
 /**
  * El texto del aviso de campaña en Planes: el que escribió el admin o el
@@ -178,7 +197,7 @@ export function avisoDeCampana(campana: DatosAviso, listaAbierta: boolean): stri
   const base = campana.aviso?.trim() || AVISO_ESTANDAR + (listaAbierta ? AVISO_ESTANDAR_FUNDADOR : "");
   const hasta = campana.hasta ? `hasta el ${fechaEnPalabras(campana.hasta)}` : "por tiempo limitado";
   return base
-    .replaceAll("{arboles}", String(campana.arbolesGratis))
+    .replaceAll("{especies}", String(campana.especiesGratis))
     .replaceAll("{descuento}", textoDescuento(campana.descuentoPct, campana.descuentoMeses))
     .replaceAll("{hasta}", hasta)
     .replaceAll("{cupos}", String(campana.cuposFundador ?? CUPOS_FUNDADOR));
@@ -191,10 +210,9 @@ export function avisoDeCampana(campana: DatosAviso, listaAbierta: boolean): stri
 export function mejorasDeCampana(plan: Plan, campana: Campana | null): string[] {
   if (plan.clave !== "gratuito" || campana === null) return [];
   const mejoras: string[] = [];
-  if (plan.limiteArboles !== null && campana.arbolesGratis > plan.limiteArboles) {
-    mejoras.push(`${campana.arbolesGratis} árboles en vez de ${plan.limiteArboles}`);
+  if (plan.limiteEspecies !== null && campana.especiesGratis > plan.limiteEspecies) {
+    mejoras.push(`${campana.especiesGratis} especies en vez de ${plan.limiteEspecies}`);
   }
-  if (campana.especiesTodas && plan.especies !== "todas") mejoras.push("Las 30 especies, no solo las fáciles");
   if (campana.yemaCompleto && !plan.yemaCompleto) mejoras.push("Yema completo: los 3 niveles");
   return mejoras;
 }

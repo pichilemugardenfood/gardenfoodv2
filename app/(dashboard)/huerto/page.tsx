@@ -21,6 +21,7 @@ import { createClient } from "@/lib/supabase/server";
 import { hoyLocal } from "@/lib/climate/alertas";
 import { climaDePerfil } from "@/lib/climate/pronostico";
 import { Bienvenida } from "@/components/huerto/Bienvenida";
+import { leerAcceso, leerEspeciesElegidas } from "@/lib/planes/lectura";
 
 /**
  * Fecha de hoy para consultar las tareas del día.
@@ -42,12 +43,14 @@ export default async function HuertoPage() {
   } = await supabase.auth.getUser();
   if (!user) return null;
 
-  const [tareas, perfil, arboles, huertos, sponsorships] = await Promise.all([
+  const [tareas, perfil, arboles, huertos, sponsorships, acceso, elegidas] = await Promise.all([
     getTareasDelDia(user.id, hoyISO()),
     getPerfil(user.id),
     getArboles(user.id),
     getHuertos(user.id),
     getActiveSponsorships("huerto", user.id),
+    leerAcceso(supabase),
+    leerEspeciesElegidas(supabase, user.id),
   ]);
 
   // Sin comuna no hay zona: getZonaDeComuna caería en la zona neutra (Santiago
@@ -206,6 +209,7 @@ export default async function HuertoPage() {
       <WorkbenchModular
         huertos={huertos}
         arboles={arboles}
+        cupoEspecies={{ limite: acceso.limiteEspecies, elegidas, plan: acceso.plan }}
         asistente={
           <AsistenteFlotante
             pasos={pasos}

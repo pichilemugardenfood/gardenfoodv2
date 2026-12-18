@@ -5,9 +5,14 @@ import { Box, LayoutGrid, MapPin, MousePointerClick, X } from "lucide-react";
 import { BotonFichaEspecie } from "@/components/huerto/FichaEspecieSheet";
 
 const CLAVE_HUERTO_ACTIVO = "gf-huerto-activo";
+const CLAVE_TUTORIAL_ESPECIES = "gf-tutorial-especies-v1";
 
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { useConfirmar } from "@/components/ui/confirm-dialog";
+import { LimiteEspecies } from "@/components/planes/LimiteEspecies";
+import { TutorialEspecies } from "@/components/planes/TutorialEspecies";
+import { NOMBRE_PLAN, puedeElegirEspecie } from "@/lib/planes/logica";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PlanoHuerto } from "@/components/huerto/PlanoHuerto";
 import { SelectorEspecie } from "@/components/huerto/SelectorEspecie";
@@ -31,9 +36,12 @@ export function WorkbenchModular({
   huertos,
   arboles,
   asistente,
+  cupoEspecies = { limite: null, elegidas: [], plan: "admin" },
 }: {
   huertos: HuertoResumen[];
   arboles: Arbol[];
+  /** Cupo de especies del plan y las que ya eligió (las da el server: se refrescan al plantar). */
+  cupoEspecies?: { limite: number | null; elegidas: string[]; plan: string };
   /** Botón «Abrir asistente» (lo entrega el server): vive junto a las tabs
    *  del lienzo, que es su contexto, en el hueco del antiguo selector. */
   asistente?: React.ReactNode;
@@ -69,8 +77,57 @@ export function WorkbenchModular({
   // ser apta, se descarta.
   const centroActivo = huertos.find((h) => h.id === huertoActivoId)?.centro ?? null;
   const { aptitud, comuna } = useAptitudZona(centroActivo);
-  const especie = especieElegida && !aptitud(especieElegida).bloqueada ? especieElegida : null;
-  const primeraApta = ESPECIES.find((e) => !aptitud(e.dbKey).bloqueada)?.dbKey ?? null;
+  // Plantable = apta en la zona (recomendada o con riesgo) y dentro del cupo
+  // de especies: ya elegida, o queda cupo para elegirla.
+  const { limite, elegidas } = cupoEspecies;
+  const sePuedePlantar = (dbKey: string) =>
+    !aptitud(dbKey).bloqueada && puedeElegirEspecie(dbKey, elegidas, limite);
+  const especie = especieElegida && sePuedePlantar(especieElegida) ? especieElegida : null;
+  // Por defecto, una que ya eligió; si no tiene, ninguna: elegir es decisión suya.
+  const primeraApta =
+    limite === null
+      ? (ESPECIES.find((e) => sePuedePlantar(e.dbKey))?.dbKey ?? null)
+      : (elegidas.find((k) => sePuedePlantar(k)) ?? null);
+  const hayCupo = limite !== null && elegidas.length < limite;
+  const [confirmar, dialogoConfirmar] = useConfirmar();
+  const [tutorialAbierto, setTutorialAbierto] = useState(false);
+  const [avisoLimite, setAvisoLimite] = useState(false);
+
+  /** Elegir en el selector una especie nueva ocupa un cupo: se confirma antes. */
+  async function cambiarEspecie(dbKey: string | null) {
+    if (!dbKey || limite === null || elegidas.includes(dbKey)) {
+      setEspecie(dbKey);
+      return;
+    }
+    const nombre = nombreDeEspecie(dbKey);
+    const numero = elegidas.length + 1;
+    const ok = await confirmar({
+      titulo: `¿Elegir ${nombre}?`,
+      descripcion:
+        numero >= limite
+          ? `Será tu última especie (${numero} de ${limite}). Al plantar el primer árbol queda fija y las demás se bloquean hasta que subas de plan. De tus especies puedes plantar todos los árboles que quieras.`
+          : `Será tu especie ${numero} de ${limite}. Al plantar el primer árbol queda fija hasta que subas de plan. De ella puedes plantar todos los árboles que quieras.`,
+      confirmar: `Elegir ${nombre}`,
+    });
+    if (ok) setEspecie(dbKey);
+  }
+
+  function empezarAPlantar() {
+    if (hayCupo) {
+      let visto = false;
+      try {
+        visto = localStorage.getItem(CLAVE_TUTORIAL_ESPECIES) === "1";
+      } catch {
+        // Sin localStorage se muestra cada vez: mejor de más que de menos.
+      }
+      if (!visto) {
+        setTutorialAbierto(true);
+        return;
+      }
+    }
+    if (!especie) setEspecie(primeraApta);
+    setPlantando(true);
+  }
   useEffect(() => {
     try {
       if (huertoActivoId) sessionStorage.setItem(CLAVE_HUERTO_ACTIVO, huertoActivoId);
@@ -174,14 +231,13 @@ export function WorkbenchModular({
                   type="button"
                   size="sm"
                   className="min-h-9 rounded-full"
-                  // Sin especie elegida se usa la primera del catálogo, para que
-                  // el botón nunca sea un no-op: el usuario igual ve en el
-                  // selector qué se va a plantar.
-                  onClick={() => {
-                    if (!especie) setEspecie(primeraApta);
-                    setPlantando(true);
-                  }}
-                  disabled={huertos.length === 0 || primeraApta === null}
+                  // Sin especie elegida se usa una de las suyas (o la primera
+                  // apta si su plan no tiene tope), para que el botón nunca sea
+                  // un no-op: el usuario igual ve en el selector qué se va a
+                  // plantar. Si todavía puede elegir especies, primero se le
+                  // explica cómo funciona el cupo.
+                  onClick={empezarAPlantar}
+                  disabled={huertos.length === 0 || !ESPECIES.some((e) => sePuedePlantar(e.dbKey))}
                   title={
                     huertos.length === 0
                       ? "Dibuja un huerto en el mapa para poder agregar árboles"
@@ -217,19 +273,42 @@ export function WorkbenchModular({
                 </span>
                 <SelectorEspecie
                   valor={especie}
-                  onChange={setEspecie}
+                  onChange={(v) => void cambiarEspecie(v)}
                   deshabilitado={huertos.length === 0}
                   className="flex-1 sm:max-w-xs"
                   aptitud={aptitud}
+                  cupo={cupoEspecies}
                 />
                 <span className="shrink-0 tabular-nums text-xs text-muted-foreground">
                   {arboles.length} en el mapa
                 </span>
               </div>
               <span className="text-xs text-muted-foreground sm:flex-1">
-                Toca tu terreno para plantar
+                {especie ? "Toca tu terreno para plantar" : "Elige qué plantar en el selector"}
               </span>
             </div>
+          ) : null}
+          {agregando && limite !== null ? (
+            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+              <span>
+                <span className="font-semibold tabular-nums text-foreground">
+                  {Math.min(elegidas.length, limite)} de {limite}
+                </span>{" "}
+                especies elegidas
+                {hayCupo
+                  ? `: te ${limite - elegidas.length === 1 ? "queda 1" : `quedan ${limite - elegidas.length}`} por elegir.`
+                  : ". Árboles de ellas, los que quieras."}
+              </span>
+              {hayCupo ? (
+                <button type="button" className="min-h-8 underline underline-offset-4 hover:text-foreground" onClick={() => setTutorialAbierto(true)}>
+                  ¿Cómo funciona?
+                </button>
+              ) : (
+                <button type="button" className="min-h-8 underline underline-offset-4 hover:text-foreground" onClick={() => setAvisoLimite(true)}>
+                  Quiero más especies
+                </button>
+              )}
+            </p>
           ) : null}
           {agregando ? (
             <AvisoRiesgoEspecie dbKey={especie} aptitud={especie ? aptitud(especie) : null} />
@@ -292,6 +371,34 @@ export function WorkbenchModular({
           </TabsContent>
         </Tabs>
       </CardContent>
+      {dialogoConfirmar}
+      {limite !== null ? (
+        <>
+          <TutorialEspecies
+            abierto={tutorialAbierto}
+            limite={limite}
+            elegidas={elegidas.map(nombreDeEspecie)}
+            plan={NOMBRE_PLAN[cupoEspecies.plan] ?? cupoEspecies.plan}
+            alCerrar={() => setTutorialAbierto(false)}
+            alEntender={() => {
+              try {
+                localStorage.setItem(CLAVE_TUTORIAL_ESPECIES, "1");
+              } catch {
+                // Best-effort: si no se guarda, se vuelve a mostrar.
+              }
+              setTutorialAbierto(false);
+              if (!especie) setEspecie(primeraApta);
+              setPlantando(true);
+            }}
+          />
+          <LimiteEspecies
+            abierto={avisoLimite}
+            limite={limite}
+            elegidas={elegidas.map(nombreDeEspecie)}
+            alCerrar={() => setAvisoLimite(false)}
+          />
+        </>
+      ) : null}
     </Card>
   );
 }

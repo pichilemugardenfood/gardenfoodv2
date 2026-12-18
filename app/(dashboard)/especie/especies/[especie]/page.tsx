@@ -23,6 +23,9 @@ import {
 import { createClient } from "@/lib/supabase/server";
 import { getArboles, getPerfil } from "@/lib/huerto/data";
 import { asegurarBaseAgro } from "@/lib/agronomy/base-servidor";
+import { UpsellCard } from "@/components/cosechas/UpsellCard";
+import { leerCupoEspecies } from "@/lib/planes/lectura";
+import { fichaAbierta } from "@/lib/planes/logica";
 
 export const dynamic = "force-dynamic";
 
@@ -65,10 +68,29 @@ export default async function FichaEspecie(props: {
   const user = data.user;
   if (!user) return null;
 
-  const [perfil, arboles] = await Promise.all([
+  const [perfil, arboles, cupo] = await Promise.all([
     getPerfil(user.id),
     getArboles(user.id),
+    leerCupoEspecies(supabase),
   ]);
+
+  if (cupo && !fichaAbierta(especie, cupo.elegidas, cupo.limite)) {
+    return (
+      <div className="flex flex-col gap-5">
+        <Button variant="ghost" size="sm" className="-ml-2.5 w-fit text-muted-foreground" render={<Link href="/especie/especies" />}>
+          <ChevronLeft data-icon="inline-start" /> Todas las fichas
+        </Button>
+        <h1 className={claseTituloPagina}>{base.nombre}</h1>
+        <div className="max-w-md">
+          <UpsellCard
+            titulo={`${base.nombre} no está entre tus ${cupo.limite} especies`}
+            descripcion="Tu plan abre los cuidados de las especies que elegiste en tu huerto. Para sumar otras, pasa a un plan mayor."
+            origen="limite_especies"
+          />
+        </div>
+      </div>
+    );
+  }
 
   const zonaId = getZonaIdDeComuna(perfil?.comuna ?? undefined);
   const region = zonaId != null ? (await getZonaDeComuna(perfil?.comuna))?.region ?? null : null;
