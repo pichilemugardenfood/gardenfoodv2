@@ -7,7 +7,7 @@ import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/
 import { Pie, PieChart } from "recharts";
 import { Lock } from "lucide-react";
 import { AnotarmeFundador } from "@/components/planes/AnotarmeFundador";
-import { fichaAbierta } from "@/lib/planes/logica";
+import { bloqueoDeEspecie, type CupoEspecies } from "@/lib/planes/logica";
 import type { EspeciePorZona } from "@/lib/agronomy";
 import type { ClimaComuna } from "@/lib/agronomy/aptitud-comuna-tipos";
 
@@ -29,8 +29,9 @@ function Section({ title, items, sinFicha = false, zonaNombre, sufijoFicha = "",
       {items.length === 0 ? <p className="text-xs text-muted-foreground">—</p> : (
         <ul className="grid gap-2 sm:grid-cols-2">
           {items.map((e) => {
-            const bloqueadaPorPlan = !sinFicha && !!cupo && !fichaAbierta(e.dbKey, cupo.elegidas, cupo.limite);
-            const elegida = !!cupo && cupo.limite !== null && cupo.elegidas.includes(e.dbKey);
+            const bloqueo = !sinFicha && cupo ? bloqueoDeEspecie(e.dbKey, cupo) : null;
+            const bloqueadaPorPlan = bloqueo !== null;
+            const elegida = !!cupo && (cupo.limite !== null || cupo.soloFaciles) && cupo.elegidas.includes(e.dbKey);
             const cerrada = sinFicha || bloqueadaPorPlan;
             return (
             <li key={e.slug} className={cerrada ? "overflow-hidden rounded-lg border border-dashed bg-muted/30" : "row-click overflow-hidden rounded-lg border bg-card"}>
@@ -55,7 +56,10 @@ function Section({ title, items, sinFicha = false, zonaNombre, sufijoFicha = "",
                     </span>
                   ) : bloqueadaPorPlan ? (
                     <span className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
-                      <Lock className="size-3" aria-hidden /> Fuera de tus {cupo?.limite} especies: su ficha se abre con un plan mayor.
+                      <Lock className="size-3" aria-hidden />
+                      {bloqueo === "dificultad"
+                        ? `Especie ${e.dificultad.toLowerCase()}: su ficha se abre desde el plan Intermedio.`
+                        : `Fuera de tus ${cupo?.limite} especies: su ficha se abre con un plan mayor.`}
                     </span>
                   ) : null}
                 </div>
@@ -98,26 +102,29 @@ type Props = {
   cupo?: CupoEspecies | null;
 };
 
-type CupoEspecies = { limite: number | null; elegidas: string[] };
-
-/** Cuántas lleva elegidas y qué pasa al completar el cupo. */
+/** Cuántas lleva elegidas, qué pasa al completar el cupo y qué especies abre un plan mayor. */
 function AvisoCupo({ cupo }: { cupo: CupoEspecies }) {
-  if (cupo.limite === null) return null;
-  const completo = cupo.elegidas.length >= cupo.limite;
+  if (cupo.limite === null && !cupo.soloFaciles) return null;
+  const completo = cupo.limite !== null && cupo.elegidas.length >= cupo.limite;
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card px-4 py-3">
       <p className="max-w-[62ch] text-sm leading-relaxed">
-        <span className="font-semibold tabular-nums">
-          {Math.min(cupo.elegidas.length, cupo.limite)} de {cupo.limite}
-        </span>{" "}
-        especies elegidas.{" "}
+        {cupo.limite !== null ? (
+          <>
+            <span className="font-semibold tabular-nums">
+              {Math.min(cupo.elegidas.length, cupo.limite)} de {cupo.limite}
+            </span>{" "}
+            especies elegidas.{" "}
+          </>
+        ) : null}
         <span className="text-muted-foreground">
           {completo
             ? "Puedes ver la clasificación completa, pero solo abrir las fichas de tus especies."
-            : "Mientras no completes tu cupo puedes abrir todas las fichas. Las eliges al plantar en tu huerto."}
+            : `Mientras no completes tu cupo puedes abrir todas las fichas${cupo.soloFaciles ? " de especies fáciles" : ""}. Las eliges al plantar en tu huerto.`}
+          {cupo.soloFaciles ? " Las especies moderadas y avanzadas se abren desde el plan Intermedio." : ""}
         </span>
       </p>
-      {completo ? <AnotarmeFundador origen="limite_especies" variante="outline" /> : null}
+      {completo || cupo.soloFaciles ? <AnotarmeFundador origen="limite_especies" variante="outline" /> : null}
     </div>
   );
 }

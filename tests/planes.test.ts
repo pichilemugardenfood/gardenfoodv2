@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
+import { ESPECIES } from "@/lib/agronomy/especies";
 import { EDITORIAL } from "@/lib/agronomy/especies.editorial";
 import { indiceAbierto, leccionAbierta, leccionesCerradas } from "@/lib/aprende/logica";
 import type { Indice, LeccionResumen } from "@/lib/aprende/tipos";
@@ -11,6 +12,7 @@ import {
   VARIABLES_DEL_AVISO,
   ahorroAnualPct,
   avisoDeCampana,
+  bloqueoDeEspecie,
   mejorasDeCampana,
   cabeOtro,
   cobroDe,
@@ -35,7 +37,7 @@ import type { Campana, Plan } from "@/lib/planes/tipos";
 
 const plan = (p: Partial<Plan>): Plan => ({
   clave: "gratuito", orden: 1, nombre: "Gratis", paraQuien: "", dePago: false, precioMensual: 0, precioAnual: 0,
-  limiteEspecies: 3, limiteHuertos: 1, diasCalendario: 14, logrosLibres: 3,
+  limiteEspecies: 3, limiteHuertos: 1, especies: "todas", diasCalendario: 14, logrosLibres: 3,
   analitica: false, anuncios: true, yemaCompleto: false, clima: false, incluye: [], proximamente: [], ...p,
 });
 const campana = { especiesGratis: 5, yemaCompleto: false, descuentoPct: 15, descuentoMeses: 12 } as Campana;
@@ -133,25 +135,46 @@ describe("planes: cupos", () => {
 });
 
 describe("planes: especies elegidas", () => {
+  const cupo = (elegidas: string[], limite: number | null, soloFaciles = false) => ({ elegidas, limite, soloFaciles });
   it("mientras queda cupo se puede elegir cualquiera y leer todas las fichas", () => {
-    expect(puedeElegirEspecie("Damasco", ["Ciruelo"], 3)).toBe(true);
-    expect(fichaAbierta("Palto", ["Ciruelo", "Duraznero"], 3)).toBe(true);
+    expect(puedeElegirEspecie("Damasco", cupo(["Ciruelo"], 3))).toBe(true);
+    expect(fichaAbierta("Palto", cupo(["Ciruelo", "Duraznero"], 3))).toBe(true);
   });
   it("con el cupo completo solo las elegidas", () => {
     const elegidas = ["Ciruelo", "Duraznero", "Damasco"];
-    expect(puedeElegirEspecie("Damasco", elegidas, 3)).toBe(true);
-    expect(puedeElegirEspecie("Palto", elegidas, 3)).toBe(false);
-    expect(fichaAbierta("Damasco", elegidas, 3)).toBe(true);
-    expect(fichaAbierta("Palto", elegidas, 3)).toBe(false);
+    expect(puedeElegirEspecie("Damasco", cupo(elegidas, 3))).toBe(true);
+    expect(puedeElegirEspecie("Palto", cupo(elegidas, 3))).toBe(false);
+    expect(fichaAbierta("Damasco", cupo(elegidas, 3))).toBe(true);
+    expect(fichaAbierta("Palto", cupo(elegidas, 3))).toBe(false);
+    expect(bloqueoDeEspecie("Palto", cupo(elegidas, 3))).toBe("cupo");
   });
   it("quien tiene más especies que su cupo las conserva, pero no suma otras", () => {
     const elegidas = ["Ciruelo", "Duraznero", "Damasco", "Peral"];
-    expect(puedeElegirEspecie("Peral", elegidas, 3)).toBe(true);
-    expect(puedeElegirEspecie("Palto", elegidas, 3)).toBe(false);
+    expect(puedeElegirEspecie("Peral", cupo(elegidas, 3))).toBe(true);
+    expect(puedeElegirEspecie("Palto", cupo(elegidas, 3))).toBe(false);
   });
   it("sin tope, todo abierto", () => {
-    expect(puedeElegirEspecie("Palto", ["a", "b", "c", "d"], null)).toBe(true);
-    expect(fichaAbierta("Palto", [], null)).toBe(true);
+    expect(puedeElegirEspecie("Palto", cupo(["a", "b", "c", "d"], null))).toBe(true);
+    expect(fichaAbierta("Palto", cupo([], null))).toBe(true);
+  });
+  it("un plan de especies fáciles cierra las moderadas y avanzadas aunque quede cupo", () => {
+    expect(bloqueoDeEspecie("Duraznero", cupo([], 15, true))).toBeNull();
+    expect(bloqueoDeEspecie("Damasco", cupo([], 15, true))).toBe("dificultad");
+    expect(bloqueoDeEspecie("Palto", cupo([], 15, true))).toBe("dificultad");
+    expect(fichaAbierta("Cerezo", cupo([], 15, true))).toBe(false);
+  });
+  it("una especie no fácil ya elegida sigue abierta", () => {
+    expect(puedeElegirEspecie("Damasco", cupo(["Damasco"], 15, true))).toBe(true);
+  });
+  it("las fáciles del catálogo existen y las moderadas no lo son", () => {
+    const faciles = ESPECIES.filter((e) => e.dificultad === "Fácil");
+    expect(faciles.length).toBeGreaterThan(0);
+    expect(ESPECIES.find((e) => e.dbKey === "Cerezo")?.dificultad).not.toBe("Fácil");
+  });
+  it("el texto de cupos dice «fáciles» cuando el plan lo pide", () => {
+    expect(cuposDe(plan({ clave: "basico", dePago: true, limiteEspecies: 15, especies: "faciles" }), null)[0]).toBe(
+      "Hasta 15 especies fáciles a elección, sin tope de árboles",
+    );
   });
 });
 
@@ -300,5 +323,22 @@ describe("migración 0072: fundador solo Full, 50 cupos y para siempre", () => {
   it("el contador es público y la vista incluye el cupo", () => {
     expect(sql).toMatch(/grant execute on function public\.gf_cupos_fundador\(\) to anon, authenticated/);
     expect(sql).toMatch(/create or replace view public\.v_campana_vigente/);
+  });
+});
+
+describe("migración 0075: Gratis y Básico, solo especies fáciles", () => {
+  const sql = readFileSync(join(process.cwd(), "supabase/migrations/0075_especies_faciles_hasta_basico.sql"), "utf8");
+  it("marca Gratis y Básico como de especies fáciles", () => {
+    expect(sql).toMatch(/set especies = 'faciles' where clave in \('gratuito', 'basico'\)/);
+  });
+  it("la base rechaza una especie nueva que no es fácil, antes de mirar el cupo", () => {
+    expect(sql.indexOf("errcode = 'GF005'")).toBeGreaterThan(0);
+    expect(sql.indexOf("errcode = 'GF005'")).toBeLessThan(sql.indexOf("errcode = 'GF002'"));
+    expect(sql).toMatch(/d\.dificultad <> 'Fácil'/);
+  });
+  it("una especie ya elegida no se vuelve a revisar", () => {
+    expect(sql.indexOf("from public.gf_especies_elegidas e where e.user_id = new.user_id and e.especie = new.especie")).toBeLessThan(
+      sql.indexOf("errcode = 'GF005'"),
+    );
   });
 });

@@ -591,7 +591,7 @@ export function FichaEspecieView({
    * Con sesión: la ficha está fuera del cupo de especies de su plan. Con esto
    * `locked` invita a subir de plan en vez de a crear la cuenta.
    */
-  bloqueoPorPlan?: { limite: number } | null;
+  bloqueoPorPlan?: { motivo: "dificultad" | "cupo"; limite: number | null } | null;
   /** En la página pública el nombre es el h1; dentro del sheet del huerto, h2. */
   enPagina?: boolean;
   /**
@@ -828,8 +828,9 @@ export function FichaEspecieView({
                 {bloqueoPorPlan ? (
                   <>
                     <CardDescription className="text-sm leading-relaxed">
-                      {especie.nombre} no está entre tus {bloqueoPorPlan.limite} especies. Tu plan abre la ficha completa de las especies que
-                      elegiste; para sumar otras, pasa a un plan mayor.
+                      {bloqueoPorPlan.motivo === "dificultad"
+                        ? `${especie.nombre} es una especie de cuidado ${especie.dificultad.toLowerCase()}. Tu plan incluye las especies fáciles; las moderadas y avanzadas se abren desde el plan Intermedio.`
+                        : `${especie.nombre} no está entre tus ${bloqueoPorPlan.limite ?? ""} especies. Tu plan abre la ficha completa de las especies que elegiste; para sumar otras, pasa a un plan mayor.`}
                     </CardDescription>
                     <AnotarmeFundador origen="limite_especies" className="w-full" />
                     <Link href="/pricing" className="inline-flex min-h-11 items-center text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground">

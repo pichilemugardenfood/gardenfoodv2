@@ -1,3 +1,4 @@
+import { ESPECIES } from "@/lib/agronomy/especies";
 import type { Acceso, Campana, Fundador, Periodo, Plan, PlanDePago } from "./tipos";
 
 /**
@@ -8,6 +9,7 @@ export const ACCESO_MINIMO: Acceso = {
   plan: "gratuito",
   limiteEspecies: 3,
   limiteHuertos: 1,
+  especies: "faciles",
   diasCalendario: 14,
   logrosLibres: 3,
   analitica: false,
@@ -70,25 +72,50 @@ export function especiesDelPlan(plan: Pick<Plan, "clave" | "limiteEspecies">, ca
 /** La primera línea de lo que incluye un plan: sus cupos, tal como rigen hoy. */
 export function cuposDe(plan: Plan, campana: Campana | null): string[] {
   const especies = especiesDelPlan(plan, campana);
+  const faciles = plan.especies === "faciles" ? (especies === 1 ? " fácil" : " fáciles") : "";
   const lineaEspecies =
     especies === null
-      ? "Todas las especies, sin tope de árboles"
-      : `${plan.dePago ? "Hasta " : ""}${especies} ${especies === 1 ? "especie" : "especies"} a elección, sin tope de árboles`;
+      ? `Todas las especies${faciles}, sin tope de árboles`
+      : `${plan.dePago ? "Hasta " : ""}${especies} ${especies === 1 ? "especie" : "especies"}${faciles} a elección, sin tope de árboles`;
   return [lineaEspecies, plan.limiteHuertos === null ? "Huertos ilimitados" : plan.limiteHuertos === 1 ? "1 huerto" : `Hasta ${plan.limiteHuertos} huertos`];
 }
 
-/**
- * Si la persona puede abrir la ficha de una especie. Mientras no completa su
- * cupo puede leerlas todas para decidir; al completarlo, solo las que eligió.
- */
-export function fichaAbierta(dbKey: string, elegidas: readonly string[], limite: number | null): boolean {
-  return limite === null || elegidas.length < limite || elegidas.includes(dbKey);
+/** Lo que decide qué especies puede elegir y abrir una persona. */
+export interface CupoEspecies {
+  /** Especies distintas que puede elegir; null = sin tope. */
+  limite: number | null;
+  /** Las que ya eligió (dbKey). */
+  elegidas: readonly string[];
+  /** Su plan solo admite especies de dificultad «Fácil». */
+  soloFaciles: boolean;
 }
 
-/** Si puede plantar esa especie: ya la eligió o le queda cupo para elegirla. */
-export function puedeElegirEspecie(dbKey: string, elegidas: readonly string[], limite: number | null): boolean {
-  return limite === null || elegidas.includes(dbKey) || elegidas.length < limite;
+export const SIN_TOPE_DE_ESPECIES: CupoEspecies = { limite: null, elegidas: [], soloFaciles: false };
+
+/**
+ * Por qué una especie está cerrada para la persona, o null si está abierta.
+ * Una ya elegida siempre está abierta (también si su plan bajó). Si no:
+ * «dificultad» si su plan es de especies fáciles y esta no lo es; «cupo» si ya
+ * eligió todas las que permite su plan.
+ */
+export function bloqueoDeEspecie(dbKey: string, cupo: CupoEspecies): "dificultad" | "cupo" | null {
+  if (cupo.elegidas.includes(dbKey)) return null;
+  if (cupo.soloFaciles && ESPECIES.find((e) => e.dbKey === dbKey)?.dificultad !== "Fácil") return "dificultad";
+  if (cupo.limite !== null && cupo.elegidas.length >= cupo.limite) return "cupo";
+  return null;
 }
+
+/** Si puede plantar esa especie: ya la eligió, o es de su plan y le queda cupo. */
+export const puedeElegirEspecie = (dbKey: string, cupo: CupoEspecies) => bloqueoDeEspecie(dbKey, cupo) === null;
+
+/**
+ * Si puede abrir la ficha de una especie: la misma regla que para elegirla.
+ * Mientras no completa su cupo lee todas las de su plan, para decidir.
+ */
+export const fichaAbierta = puedeElegirEspecie;
+
+/** Desde qué plan se abre una especie cerrada, para el aviso. */
+export const planQueAbre = (bloqueo: "dificultad" | "cupo") => (bloqueo === "dificultad" ? "Intermedio" : "un plan mayor");
 
 const DIA = 86_400_000;
 const aFecha = (iso: string) => {

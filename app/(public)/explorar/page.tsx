@@ -11,7 +11,7 @@ import { createClient } from "@/lib/supabase/server";
 import { asegurarBaseAgro } from "@/lib/agronomy/base-servidor";
 import { metadatosPagina } from "@/lib/sitio";
 import { leerCupoEspecies } from "@/lib/planes/lectura";
-import { fichaAbierta } from "@/lib/planes/logica";
+import { bloqueoDeEspecie } from "@/lib/planes/logica";
 
 export const metadata = metadatosPagina({
   titulo: "30 frutales para cultivar en Chile",
@@ -32,7 +32,8 @@ export default async function ExplorarPage() {
   ]);
   const esAnonimo = !user;
   const cupoCompleto = !!cupo && cupo.limite !== null && cupo.elegidas.length >= cupo.limite;
-  const bloqueadaPorPlan = (dbKey: string) => !!cupo && !fichaAbierta(dbKey, cupo.elegidas, cupo.limite);
+  const bloqueo = (dbKey: string) => (cupo ? bloqueoDeEspecie(dbKey, cupo) : null);
+  const textoPlan = (texto: string) => (cupo?.soloFaciles ? `${texto} Las especies moderadas y avanzadas se abren desde el plan Intermedio.` : texto);
   const mesActual = new Date().getMonth();
 
   // CATALOGO ya viene ordenado por grupo: los números 01–30 corren seguidos.
@@ -48,17 +49,17 @@ export default async function ExplorarPage() {
           <h1 className="display text-[3.25rem] sm:text-7xl lg:text-[5.5rem]">Especies</h1>
           <p className="mt-4 max-w-[52ch] text-[17px] leading-relaxed text-foreground/75">
             {esAnonimo
-              ? `${ESPECIES.length} frutales con ficha técnica y calendario. El duraznero está abierto como muestra; con una cuenta gratis se abren todos.`
+              ? `${ESPECIES.length} frutales con ficha técnica y calendario. El duraznero está abierto como muestra; con una cuenta gratis eliges tus primeras especies.`
               : cupoCompleto
-                ? `${ESPECIES.length} frutales con ficha técnica y calendario agronómico. Tu plan abre las fichas de tus ${cupo.limite} especies; las demás, con un plan mayor.`
+                ? textoPlan(`${ESPECIES.length} frutales con ficha técnica y calendario agronómico. Tu plan abre las fichas de tus ${cupo.limite} especies; las demás, con un plan mayor.`)
                 : cupo && cupo.limite !== null
-                  ? `${ESPECIES.length} frutales con ficha técnica y calendario agronómico. Léelas para decidir: tu plan incluye ${cupo.limite} especies a elección, y al completarlas solo quedan abiertas las tuyas.`
+                  ? textoPlan(`${ESPECIES.length} frutales con ficha técnica y calendario agronómico. Léelas para decidir: tu plan incluye ${cupo.limite} especies${cupo.soloFaciles ? " fáciles" : ""} a elección, y al completarlas solo quedan abiertas las tuyas.`)
                   : `${ESPECIES.length} frutales con ficha técnica y calendario agronómico.`}
           </p>
         </div>
         {esAnonimo ? (
           <Button size="lg" className="shrink-0 self-start sm:self-auto" render={<Link href="/registro?next=/explorar" />}>
-            Abrir las {ESPECIES.length} gratis
+            Crear mi cuenta gratis
             <ArrowRight data-icon="inline-end" />
           </Button>
         ) : null}
@@ -94,8 +95,8 @@ export default async function ExplorarPage() {
                   especie={especie}
                   mesActual={mesActual}
                   prioridad={gi === 0 && ei < 5}
-                  bloqueada={(esAnonimo && !esMuestraGratuis(especie.slug)) || bloqueadaPorPlan(especie.dbKey)}
-                  etiquetaBloqueo={esAnonimo ? "Con cuenta" : "Plan mayor"}
+                  bloqueada={(esAnonimo && !esMuestraGratuis(especie.slug)) || bloqueo(especie.dbKey) !== null}
+                  etiquetaBloqueo={esAnonimo ? "Con cuenta" : bloqueo(especie.dbKey) === "dificultad" ? "Desde Intermedio" : "Plan mayor"}
                   sizes="(min-width: 1280px) 18vw, (min-width: 1024px) 22vw, (min-width: 640px) 30vw, 46vw"
                 />
               </li>

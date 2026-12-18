@@ -15,7 +15,7 @@ import { actualizarHuerto, crearHuerto, eliminarHuerto } from "@/lib/huerto/huer
 import { agregarArbolEnMapa } from "@/lib/huerto/huertos";
 import { useAptitudZona } from "@/hooks/useAptitudZona";
 import { listarEspecies } from "@/lib/huerto/actions";
-import { puedeElegirEspecie } from "@/lib/planes/logica";
+import { SIN_TOPE_DE_ESPECIES, puedeElegirEspecie, type CupoEspecies } from "@/lib/planes/logica";
 import {
   formatAreaM2,
   parseTerrenoFeature,
@@ -176,9 +176,8 @@ export function TerrenoSection({
   );
   const { aptitud, aptitudEn } = useAptitudZona(centroParaZona);
   // Y, con el cupo de especies completo, una de las que ya eligió.
-  const [cupoEspecies, setCupoEspecies] = useState<{ limite: number | null; elegidas: string[] }>({ limite: null, elegidas: [] });
-  const sePuedePlantar = (dbKey: string) =>
-    !aptitud(dbKey).bloqueada && puedeElegirEspecie(dbKey, cupoEspecies.elegidas, cupoEspecies.limite);
+  const [cupoEspecies, setCupoEspecies] = useState<CupoEspecies>(SIN_TOPE_DE_ESPECIES);
+  const sePuedePlantar = (dbKey: string) => !aptitud(dbKey).bloqueada && puedeElegirEspecie(dbKey, cupoEspecies);
   const especieInternaApta =
     especieActivaInterna && sePuedePlantar(especieActivaInterna)
       ? especieActivaInterna
@@ -215,6 +214,7 @@ export function TerrenoSection({
             setCupoEspecies({
               limite: acceso ? acceso.limite_especies : 3,
               elegidas: (elegidasRes.data ?? []).map((f) => f.especie),
+              soloFaciles: acceso ? acceso.especies !== "todas" : true,
             });
           }
         } else {
@@ -271,6 +271,7 @@ export function TerrenoSection({
             setCupoEspecies({
               limite: acceso ? acceso.limite_especies : 3,
               elegidas: (elegidasRes.data ?? []).map((f) => f.especie),
+              soloFaciles: acceso ? acceso.especies !== "todas" : true,
             });
           }
         }
