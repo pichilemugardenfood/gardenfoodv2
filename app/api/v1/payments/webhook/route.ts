@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { avisar } from "@/lib/alertas";
 import { createAdminClient } from "@/lib/supabase/admin";
 import {
   mercadoPagoProvider,
@@ -61,12 +62,14 @@ async function handle(request: Request): Promise<NextResponse> {
       !verifyMercadoPagoSignature(xSignature, xRequestId, candidates, secret)
     ) {
       console.error("[payments/webhook] rejected: invalid signature");
+      await avisar("firma", "webhook de Mercado Pago");
       return NextResponse.json({ error: "invalid signature" }, { status: 401 });
     }
   } else if (process.env.NODE_ENV === "production") {
     console.error(
       "[payments/webhook] rejected: MP_WEBHOOK_SECRET not set in production",
     );
+    await avisar("pagos", "webhook: falta MP_WEBHOOK_SECRET");
     return NextResponse.json(
       { error: "webhook secret not configured" },
       { status: 500 },
@@ -108,6 +111,7 @@ async function handlePayment(
     reference = raw.external_reference;
   } catch (err) {
     console.error("[payments/webhook] getStatus failed", err);
+    await avisar("pagos", "webhook: no se pudo leer un pago");
     return NextResponse.json({ ok: true });
   }
 
@@ -139,6 +143,7 @@ async function handlePayment(
     .eq("id", reference);
   if (updateError) {
     console.error("[payments/webhook] sponsorship update failed", updateError);
+    await avisar("pagos", "webhook: no se guardó el pago de un patrocinio");
   }
   return NextResponse.json({ ok: true });
 }
@@ -153,6 +158,7 @@ async function handleAuthorizedPayment(
     preapprovalId = ap.preapprovalId;
   } catch (err) {
     console.error("[payments/webhook] getAuthorizedPayment failed", err);
+    await avisar("pagos", "webhook: no se pudo leer un cobro de suscripción");
     return NextResponse.json({ ok: true });
   }
   if (!preapprovalId) return NextResponse.json({ ok: true });
@@ -168,6 +174,7 @@ async function handleSubscription(
     result = await mercadoPagoProvider.getSubscriptionStatus(subscriptionId);
   } catch (err) {
     console.error("[payments/webhook] getSubscriptionStatus failed", err);
+    await avisar("pagos", "webhook: no se pudo leer una suscripción");
     return NextResponse.json({ ok: true });
   }
 
@@ -185,7 +192,10 @@ async function handleSubscription(
   if (!draft) return NextResponse.json({ ok: true });
 
   const r = await aplicarEstadoPreapproval(admin, draft, result);
-  if (!r.ok) console.error("[payments/webhook] no se aplicó la suscripción", draft.id, r.error);
+  if (!r.ok) {
+    console.error("[payments/webhook] no se aplicó la suscripción", draft.id, r.error);
+    await avisar("pagos", "webhook: no se aplicó una suscripción a su cuenta");
+  }
   return NextResponse.json({ ok: true });
 }
 

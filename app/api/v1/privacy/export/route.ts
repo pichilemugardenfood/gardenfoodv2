@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { avisar } from "@/lib/alertas";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { leerTodo } from "@/lib/supabase/paginar";
@@ -62,6 +63,7 @@ export async function GET() {
     );
   } catch (err) {
     console.error("[privacidad] exportación", err);
+    await avisar("datos", "descargar mis datos");
     return NextResponse.json({ error: "No pudimos reunir todos tus datos. Vuelve a intentar en unos minutos." }, { status: 500 });
   }
 

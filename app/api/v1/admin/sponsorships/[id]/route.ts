@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { rechazarAdmin } from "@/lib/alertas";
 import { isAdmin } from "@/lib/auth/admin";
 import { sponsorshipUpdateSchema } from "@/lib/ads/schemas";
 
@@ -25,7 +26,7 @@ export async function PATCH(
 
   const supabase = await createClient();
   if (!(await isAdmin(supabase))) {
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    return rechazarAdmin("/api/v1/admin/sponsorships/[id]");
   }
 
   const { id } = await params;
@@ -61,7 +62,7 @@ export async function DELETE(
 ) {
   const supabase = await createClient();
   if (!(await isAdmin(supabase))) {
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    return rechazarAdmin("/api/v1/admin/sponsorships/[id]");
   }
   const { id } = await params;
   const { error } = await supabase.from("gf_sponsorships").delete().eq("id", id);

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { avisar } from "@/lib/alertas";
 import { revalidateTag } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -138,6 +139,7 @@ export async function POST(request: Request) {
     .single();
   if (insertError || !draft) {
     console.error("[payments/subscribe] draft insert failed", insertError);
+    await avisar("pagos", "suscribirse: no se creó la suscripción");
     return NextResponse.json(
       { error: "Could not start subscription" },
       { status: 500 },
@@ -185,6 +187,7 @@ export async function POST(request: Request) {
         { status: 400 },
       );
     }
+    await avisar("pagos", "suscribirse: Mercado Pago no creó el cobro");
     return NextResponse.json(
       { error: "Could not create subscription" },
       { status: 502 },
@@ -202,6 +205,7 @@ export async function POST(request: Request) {
     .single();
   if (updateError) {
     console.error("[payments/subscribe] update failed", updateError);
+    await avisar("pagos", "suscribirse: no se enlazó con Mercado Pago");
     return NextResponse.json({ error: "Could not link subscription" }, { status: 500 });
   }
 

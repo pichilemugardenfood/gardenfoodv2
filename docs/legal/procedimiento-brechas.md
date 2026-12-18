@@ -5,7 +5,7 @@ Proyecto: GardenFood v2 · Obligación: Ley 21.719 (notificación a la Agencia d
 ## 1. Detección
 
 - Monitoreo manual hoy (proyecto temprano): logs de Vercel (runtime errors), logs de Supabase (postgres/auth), advisors del MCP Supabase (revisar tras cada DDL).
-- Alarmas automáticas **pendientes**: ver sección 5.
+- Alertas por correo (`lib/alertas.ts`): fallas de pagos, errores repetidos del servidor, intentos repetidos de entrar a la administración y fallas al descargar datos o eliminar la cuenta.
 
 ## 2. Evaluación (dentro de las primeras 24h)
 
@@ -29,9 +29,9 @@ Preguntas mínimas:
 
 ## 5. Hardening pendiente (alarmas)
 
-- [ ] Alerta automática en errores 5xx y tasas de error del webhook MP (Vercel).
-- [ ] Alerta en intentos de acceso admin fallidos repetidos.
-- [ ] Backup/restauración verificado (Supabase PITR) — probar una restauración completa antes de cobrar.
+- [x] Alerta en errores del servidor y en fallas del webhook de Mercado Pago (0077).
+- [x] Alerta en intentos repetidos de entrar a la administración (0077).
+- [ ] Respaldo: **no existe ninguno** al 2026-12-18. El plan Free de Supabase no incluye copias. Pasar a Pro (copia diaria, 7 días) y probar una restauración completa en un proyecto aparte.
 - [ ] Revisión semestral del inventario de accesos (service role, claves MP, secretos Vercel).
 
 ## 6. Registro interno

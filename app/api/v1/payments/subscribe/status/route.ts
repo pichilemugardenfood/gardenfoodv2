@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { avisar } from "@/lib/alertas";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { mercadoPagoProvider } from "@/lib/payments/mercadopago";
@@ -41,12 +42,14 @@ export async function POST() {
     );
   } catch (err) {
     console.error("[payments/subscribe/status] getStatus failed", err);
+    await avisar("pagos", "confirmación: no se pudo leer la suscripción");
     return NextResponse.json({ error: "Could not verify subscription" }, { status: 502 });
   }
 
   const r = await aplicarEstadoPreapproval(admin, draft, statusResult);
   if (!r.ok) {
     console.error("[payments/subscribe/status] no se aplicó la suscripción", draft.id, r.error);
+    await avisar("pagos", "confirmación: no se aplicó una suscripción a su cuenta");
     return NextResponse.json({ error: "No pudimos verificar la suscripción" }, { status: r.error === "verificación" ? 409 : 500 });
   }
   const { sub, grantsAccess, plan, interval, amount } = r;

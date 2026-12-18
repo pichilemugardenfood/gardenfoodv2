@@ -1614,6 +1614,31 @@ export type Database = {
           },
         ]
       }
+      gf_alertas: {
+        Row: {
+          avisada_at: string | null
+          creada_at: string
+          detalle: string
+          id: number
+          tipo: string
+        }
+        ComputedFields: never
+        Insert: {
+          avisada_at?: string | null
+          creada_at?: string
+          detalle: string
+          id?: never
+          tipo: string
+        }
+        Update: {
+          avisada_at?: string | null
+          creada_at?: string
+          detalle?: string
+          id?: never
+          tipo?: string
+        }
+        Relationships: []
+      }
       gf_analytics_events: {
         Row: {
           ad_partner_id: string | null
@@ -2783,6 +2808,10 @@ export type Database = {
       }
     }
     Functions: {
+      gf_anotar_alerta: {
+        Args: { p_detalle: string; p_tipo: string; p_umbral: number; p_ventana: string }
+        Returns: { alerta_id: number; total: number }[]
+      }
       gf_borrar_rastro: { Args: { p_user: string }; Returns: undefined }
       gf_purgar_privacidad: { Args: never; Returns: number }
       admin_insights_metrics: {

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import { COLUMNAS_BORRADOR, aplicarEstadoPreapproval } from "@/lib/payments/aplicar";
 import { cancelSubscription, mercadoPagoProvider } from "@/lib/payments/mercadopago";
+import { avisar } from "@/lib/alertas";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -35,6 +36,7 @@ export async function POST() {
     await cancelSubscription(perfil.subscription_id);
   } catch (err) {
     console.error("[payments/cancel] MP", err);
+    await avisar("pagos", "cancelar: Mercado Pago no canceló la suscripción");
     return NextResponse.json({ error: "Mercado Pago no respondió. Vuelve a intentar en unos minutos." }, { status: 502 });
   }
 
@@ -42,7 +44,10 @@ export async function POST() {
   try {
     const result = await mercadoPagoProvider.getSubscriptionStatus(perfil.subscription_id);
     const r = await aplicarEstadoPreapproval(admin, draft, result);
-    if (!r.ok) console.error("[payments/cancel] no se aplicó", draft.id, r.error);
+    if (!r.ok) {
+      console.error("[payments/cancel] no se aplicó", draft.id, r.error);
+      await avisar("pagos", "cancelar: se canceló en Mercado Pago pero no en la app");
+    }
     return NextResponse.json({ ok: true, hasta: r.ok ? r.vigenteHasta : null });
   } catch (err) {
     console.error("[payments/cancel] lectura", err);
