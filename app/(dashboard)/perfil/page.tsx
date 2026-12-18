@@ -11,6 +11,8 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Input } from "@/components/ui/input";
 import { ConsentPreferences } from "@/components/cmp/ConsentPreferences";
 import { UbicacionForm } from "@/components/perfil/UbicacionForm";
+import { DescargarDatos } from "@/components/perfil/DescargarDatos";
+import { SolicitudesDatos } from "@/components/perfil/SolicitudesDatos";
 import { ThemeSelector } from "@/components/perfil/ThemeSelector";
 import { MiPlan } from "@/components/planes/MiPlan";
 import { eliminarMiCuenta } from "@/lib/privacy/actions";
@@ -111,14 +113,13 @@ export default function PerfilPage() {
               </p>
             </div>
             <div className="flex gap-2">
-              <Button variant="outline" className="min-h-11" render={<a href="/api/v1/privacy/export" download />}>
-                Descargar mis datos
-              </Button>
+              <DescargarDatos />
               <Button variant="ghost" className="min-h-11 text-destructive" onClick={() => setBorrarOpen(true)}>
                 Eliminar mi cuenta
               </Button>
             </div>
           </div>
+          <SolicitudesDatos />
         </CardContent>
       </Card>
       <Dialog open={open} onOpenChange={setOpen}>
@@ -134,8 +135,9 @@ export default function PerfilPage() {
             <DialogTitle>Eliminar mi cuenta</DialogTitle>
             <DialogDescription>
               Se borrarán tu huerto, árboles, tareas, cosechas, historial de
-              telemetría y tu cuenta, de forma definitiva. Esta acción no se
-              puede deshacer.
+              telemetría y tu cuenta, de forma definitiva. Si tienes una
+              suscripción, la cancelamos en Mercado Pago y pierdes lo que quede
+              del período pagado. Esta acción no se puede deshacer.
             </DialogDescription>
           </DialogHeader>
           <div className="flex flex-col gap-3">

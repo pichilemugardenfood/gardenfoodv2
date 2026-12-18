@@ -18,7 +18,7 @@ Preguntas mínimas:
 ## 3. Notificación a la Agencia
 
 - **Qué**: descripción de la brecha, categorías y volumen aprox. de datos/titulares, medidas de contención, contacto del responsable.
-- **Cuándo**: lo antes posible desde la confirmación (sin demora injustificada; el estándar internacional es ≤72h — adoptar 72h como meta interna mientras la Agencia emita su procedimiento).
+- **Cuándo**: por los medios más expeditos posibles y **sin dilaciones indebidas**, que es lo que exige la ley. La ley no fija un número de horas: 72 h es nuestra meta interna máxima, no un plazo legal que autorice a esperar.
 - **Dónde**: canal que habilite la APDP (a su constitución); en su defecto, documento formal enviado al contacto regulatorio disponible + registro interno en `docs/legal/incidencias/`.
 
 ## 4. Comunicación a los titulares

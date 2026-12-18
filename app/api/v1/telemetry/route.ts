@@ -4,33 +4,18 @@ import { resolveIpGeo } from "@/lib/telemetry/ipgeo";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import {
+  cuentasBloqueadas,
+  hayOposicion,
+  leerElecciones,
+  permiteGps,
+  type EleccionGuardada,
+} from "@/lib/privacy/oposicion";
+import {
   extraerCookieDeviceId,
   resolverDeviceIdServidor,
 } from "@/lib/telemetry/resolucion";
 
 export const dynamic = "force-dynamic";
-
-async function devicesWithPreciseGeo(
-  deviceIds: string[],
-  userId: string | null,
-): Promise<Set<string>> {
-  if (deviceIds.length === 0) return new Set();
-
-  try {
-    // Anonymous consent rows are only visible to the service role.
-    const query = createAdminClient()
-      .from("gf_user_consents")
-      .select("device_id")
-      .in("device_id", deviceIds)
-      .eq("consent_precise_geo", true)
-      .gt("expires_at", new Date().toISOString());
-    const { data, error } = await (userId ? query.eq("user_id", userId) : query.is("user_id", null));
-    if (!error) return new Set(data?.map((row) => row.device_id));
-  } catch {
-    // A failed lookup must not authorize GPS or block ordinary telemetry.
-  }
-  return new Set();
-}
 
 export async function POST(request: Request) {
   let body: unknown;
@@ -69,28 +54,43 @@ export async function POST(request: Request) {
       })
     : { deviceId: "", setCookie: null };
 
+  const userId = user?.id ?? null;
+  const idDe = (event: { deviceId?: string | null }) => event.deviceId ?? resolucion.deviceId;
+
+  // La oposición se respeta también aquí, no solo en el navegador. Si no se
+  // puede comprobar, no se guarda nada: es preferible perder eventos.
+  let elecciones: EleccionGuardada[];
+  let bloqueada: boolean;
+  try {
+    const admin = createAdminClient();
+    const ids = [...new Set(parsed.data.events.map(idDe))];
+    const [filas, bloqueadas] = await Promise.all([
+      leerElecciones(admin, ids, userId),
+      userId ? cuentasBloqueadas(admin, userId) : new Set<string>(),
+    ]);
+    elecciones = filas;
+    bloqueada = bloqueadas.size > 0;
+  } catch (err) {
+    console.error("[telemetry] no se pudo comprobar la oposición", err);
+    return NextResponse.json({ error: "Consent lookup failed" }, { status: 503 });
+  }
+  const events = bloqueada
+    ? []
+    : parsed.data.events.filter((event) => !hayOposicion(elecciones, idDe(event), userId));
+  if (events.length === 0) return NextResponse.json({ ok: true, ingested: 0 });
+
   const ipAddress =
     request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
   const ipGeo =
-    ipAddress &&
-    parsed.data.events.some((event) => !event.geo?.comuna && !event.geo?.region)
+    ipAddress && events.some((event) => !event.geo?.comuna && !event.geo?.region)
       ? await resolveIpGeo(ipAddress)
       : null;
 
-  const gpsDeviceIds = new Set<string>();
-  for (const { deviceId, geo } of parsed.data.events) {
-    const id = deviceId ?? cookieDid;
-    if (id && (geo?.gpsLat != null || geo?.gpsLng != null || geo?.gpsAccuracyMeters != null)) {
-      gpsDeviceIds.add(id);
-    }
-  }
-  const gpsAllowed = await devicesWithPreciseGeo([...gpsDeviceIds], user?.id ?? null);
-
-  const rows = parsed.data.events.map((event) => {
-    const id = event.deviceId ?? resolucion.deviceId;
-    const gps = gpsAllowed.has(id) ? event.geo : null;
+  const rows = events.map((event) => {
+    const id = idDe(event);
+    const gps = permiteGps(elecciones, id, userId) ? event.geo : null;
     return {
-      user_id: user?.id ?? null,
+      user_id: userId,
       session_id: event.sessionId,
       device_id: id,
       event_category: event.category,
