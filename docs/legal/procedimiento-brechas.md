@@ -31,7 +31,7 @@ Preguntas mínimas:
 
 - [x] Alerta en errores del servidor y en fallas del webhook de Mercado Pago (0077).
 - [x] Alerta en intentos repetidos de entrar a la administración (0077).
-- [ ] Respaldo: **no existe ninguno** al 2026-12-18. El plan Free de Supabase no incluye copias. Pasar a Pro (copia diaria, 7 días) y probar una restauración completa en un proyecto aparte.
+- [ ] Respaldo automático: el plan Free de Supabase no incluye copias. Pasar a Pro (copia diaria, 7 días) y probar una restauración en un proyecto aparte. Mientras tanto hay una copia manual del 2026-12-18 fuera del repo, restaurada en una base temporal con las 71 tablas completas.
 - [ ] Revisión semestral del inventario de accesos (service role, claves MP, secretos Vercel).
 
 ## 6. Registro interno
