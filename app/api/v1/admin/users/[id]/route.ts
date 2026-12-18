@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { rechazarAdmin } from "@/lib/alertas";
 import { isAdmin } from "@/lib/auth/admin";
 import { z } from "zod";
 import type { PerfilUpdate } from "@/lib/supabase/tipos";
@@ -18,7 +19,7 @@ const PatchSchema = z.object({
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const supabase = await createClient();
-  if (!(await isAdmin(supabase))) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  if (!(await isAdmin(supabase))) return rechazarAdmin("/api/v1/admin/users/[id]");
   const admin = createAdminClient();
   // Bitácora de los últimos tres meses, para preparar una asesoría.
   const mesActual = hoyLocal().slice(0, 7);
@@ -44,7 +45,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   const { id } = await params;
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!(await isAdmin(supabase)) || !user) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  if (!(await isAdmin(supabase)) || !user) return rechazarAdmin("/api/v1/admin/users/[id]");
   let body: unknown;
   try { body = await req.json(); } catch { return NextResponse.json({ error: "Invalid JSON" }, { status: 400 }); }
   const parsed = PatchSchema.safeParse(body);

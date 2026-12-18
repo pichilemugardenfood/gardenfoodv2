@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { rechazarAdmin } from "@/lib/alertas";
 import { isAdmin } from "@/lib/auth/admin";
 
 export const dynamic = "force-dynamic";
@@ -7,7 +8,7 @@ export const dynamic = "force-dynamic";
 export async function GET(request: Request) {
   const supabase = await createClient();
   if (!(await isAdmin(supabase))) {
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    return rechazarAdmin("/api/v1/admin/audiences");
   }
 
   const url = new URL(request.url);

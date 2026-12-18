@@ -1,5 +1,6 @@
 "use server";
 
+import { avisar } from "@/lib/alertas";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { cancelarSuscripciones } from "./cancelar-suscripciones";
@@ -32,6 +33,7 @@ export async function eliminarMiCuenta(
     await cancelarSuscripciones(admin, uid);
   } catch (err) {
     console.error("[privacidad] cancelar suscripción antes de borrar", err);
+    await avisar("datos", "eliminar cuenta: no se canceló la suscripción");
     return {
       ok: false,
       error: "No pudimos cancelar tu suscripción en Mercado Pago, así que no borramos nada. Vuelve a intentar en unos minutos.",
@@ -42,6 +44,7 @@ export async function eliminarMiCuenta(
   const { error: rastroError } = await admin.rpc("gf_borrar_rastro", { p_user: uid });
   if (rastroError) {
     console.error("[privacidad] borrar rastro", rastroError.message);
+    await avisar("datos", "eliminar cuenta: no se borró la telemetría");
     return { ok: false, error: NO_BORRADA };
   }
 
@@ -49,6 +52,7 @@ export async function eliminarMiCuenta(
   const { error: deleteError } = await admin.auth.admin.deleteUser(uid);
   if (deleteError) {
     console.error("[privacidad] borrar usuario", deleteError.message);
+    await avisar("datos", "eliminar cuenta: no se borró el usuario");
     return { ok: false, error: NO_BORRADA };
   }
   return { ok: true };

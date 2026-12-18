@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { rechazarAdmin } from "@/lib/alertas";
 import { isAdmin } from "@/lib/auth/admin";
 import { sponsorshipSchema } from "@/lib/ads/schemas";
 
@@ -8,7 +9,7 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   const supabase = await createClient();
   if (!(await isAdmin(supabase))) {
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    return rechazarAdmin("/api/v1/admin/sponsorships");
   }
   const { data, error } = await supabase
     .from("gf_sponsorships")
@@ -23,7 +24,7 @@ export async function GET() {
 export async function POST(request: Request) {
   const supabase = await createClient();
   if (!(await isAdmin(supabase))) {
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    return rechazarAdmin("/api/v1/admin/sponsorships");
   }
 
   let body: unknown;

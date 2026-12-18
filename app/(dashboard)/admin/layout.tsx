@@ -1,6 +1,7 @@
 import { ShieldCheck } from "lucide-react";
 
 import { AdminTabs } from "./AdminTabs";
+import { avisar } from "@/lib/alertas";
 import { isAdmin } from "@/lib/auth/admin";
 import { createClient } from "@/lib/supabase/server";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -9,6 +10,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const supabase = await createClient();
   const ok = await isAdmin(supabase);
   if (!ok) {
+    await avisar("admin", "panel /admin");
     return (
       <Card>
         <CardHeader>

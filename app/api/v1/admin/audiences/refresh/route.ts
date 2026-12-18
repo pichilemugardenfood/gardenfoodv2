@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { timingSafeEqual } from "crypto";
 import { createClient } from "@/lib/supabase/server";
+import { rechazarAdmin } from "@/lib/alertas";
 import { isAdmin } from "@/lib/auth/admin";
 import { refreshAudiences } from "@/lib/telemetry/refresh";
 
@@ -25,7 +26,7 @@ export async function POST(request: Request) {
   const authorizedByCron = esCronSecretValido(cronSecret);
 
   if (!authorizedByCron && !(await isAdmin(supabase))) {
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    return rechazarAdmin("/api/v1/admin/audiences/refresh");
   }
 
   try {

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { rechazarAdmin } from "@/lib/alertas";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isAdmin } from "@/lib/auth/admin";
@@ -18,7 +19,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   if (!(await isAdmin(supabase))) {
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    return rechazarAdmin("/api/v1/payments/checkout");
   }
   const email = user.email;
   if (!email) {
