@@ -4,9 +4,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { Lock, LogIn, Mail } from "lucide-react";
+import { LogIn, Mail } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { PasswordInput } from "@/components/ui/password-input";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -121,7 +122,7 @@ function LoginForm() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
-                  autoComplete="email"
+                  autoComplete="username"
                   aria-invalid={hasError}
                 />
               </InputGroup>
@@ -135,21 +136,15 @@ function LoginForm() {
                   ¿Olvidaste tu clave?
                 </Link>
               </div>
-              <InputGroup>
-                <InputGroupAddon align="inline-start">
-                  <Lock aria-hidden />
-                </InputGroupAddon>
-                <InputGroupInput
-                  id="password"
-                  type="password"
-                  placeholder="••••••••"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                  autoComplete="current-password"
-                  aria-invalid={hasError}
-                />
-              </InputGroup>
+              <PasswordInput
+                id="password"
+                placeholder="••••••••"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                autoComplete="current-password"
+                aria-invalid={hasError}
+              />
               <FieldError>{hasError ? error : null}</FieldError>
             </Field>
           </FieldGroup>

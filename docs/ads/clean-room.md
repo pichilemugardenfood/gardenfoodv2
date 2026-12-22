@@ -1,7 +1,7 @@
 # Contrato clean-room GardenFood — venta de publicidad B2B
 
 > Material de referencia comercial y legal. Responsable de tratamiento: **GardenFood Agro Servicios SpA**,
-> RUT 78.393.165-6 (contacto: pichilemugardenfood@gmail.com). Marco legal: Ley 21.719 (LPDP, Chile).
+> RUT 78.393.165-6 (contacto: hugo@agrofrutal.cl). Marco legal: Ley 21.719 (LPDP, Chile).
 > Trazabilidad: RAT §finalidades (publicidad), `docs/legal/dpas-checklist.md` (encargados).
 
 ## Qué compra la marca

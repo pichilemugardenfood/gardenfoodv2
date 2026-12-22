@@ -231,6 +231,19 @@
   textarea {
     caret-color: var(--primary);
   }
+  /* Lo que rellena el gestor de contraseñas: Chrome pinta el campo de celeste
+     con !important. Recortar ese fondo al texto lo quita en cualquier tema. */
+  input:autofill,
+  input:autofill:hover,
+  input:autofill:focus {
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: var(--foreground);
+  }
+  /* Edge trae su propio ojito: ya está el de la app. */
+  input::-ms-reveal {
+    display: none;
+  }
   a {
     text-underline-offset: 0.2em;
   }

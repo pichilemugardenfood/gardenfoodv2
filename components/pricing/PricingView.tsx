@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Check, Clock, Minus, Plus, Sparkles } from "lucide-react";
@@ -11,6 +11,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { useConfirmar } from "@/components/ui/confirm-dialog";
 import { PAGOS_HABILITADOS, type BillingInterval, type PlanAcceso } from "@/lib/payments/plans";
 import { salirDeLaListaFundador } from "@/lib/planes/acciones";
+import { DialogoContratar } from "@/components/pricing/DialogoContratar";
 import { ContadorFundador } from "@/components/planes/ContadorFundador";
 import { DialogoFundador } from "@/components/planes/DialogoFundador";
 import { SelloCampana, plazoDeCampana } from "@/components/planes/SelloCampana";
@@ -24,6 +25,7 @@ import {
   formatoCLP,
   mejorasDeCampana,
   precioAlMes,
+  precioDe,
   precioFundador,
   textoDescuento,
 } from "@/lib/planes/logica";
@@ -58,10 +60,10 @@ interface Props {
 export function PricingView({ planes, planActual, campana, cupos, fundador, hoy, abrirFundador = null, origenFundador = "planes" }: Props) {
   const conSesion = planActual !== null;
   const [interval, setInterval] = useState<BillingInterval>("yearly");
-  const [selectedTier, setSelectedTier] = useState<string | null>(null);
+  // El plan que se está contratando: abre el paso de condiciones y pago.
+  const [contratar, setContratar] = useState<{ plan: Plan; abierto: boolean } | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [terminosAceptados, setTerminosAceptados] = useState(false);
   // La lista fundador sigue abierta mientras haya campaña, aunque los pagos estén abiertos.
   const listaAbierta = campana !== null;
   const hayCupos = cupos === null || cupos.quedan > 0;
@@ -78,7 +80,17 @@ export function PricingView({ planes, planActual, campana, cupos, fundador, hoy,
   // no, el de la campaña mientras la lista esté abierta y queden cupos.
   const descuento = fundador ?? (listaAbierta && campana && hayCupos ? { descuentoPct: campana.descuentoPct, descuentoMeses: campana.descuentoMeses } : null);
   const ofertaFundador = full && descuento && descuento.descuentoPct > 0 ? descuento : null;
+  const descuentoContratar = contratar?.plan.clave === PLAN_FUNDADOR ? ofertaFundador : null;
   const linkRegistroFundador = `/registro?next=${encodeURIComponent(`/pricing?fundador=${PLAN_FUNDADOR}&origen=${origenFundador}`)}`;
+
+  // Volver con «atrás» desde Mercado Pago restaura la página tal como quedó.
+  useEffect(() => {
+    const alVolver = (e: PageTransitionEvent) => {
+      if (e.persisted) setSubmitting(false);
+    };
+    window.addEventListener("pageshow", alVolver);
+    return () => window.removeEventListener("pageshow", alVolver);
+  }, []);
 
   async function subscribe(tier: string) {
     setSubmitting(true);
@@ -87,7 +99,7 @@ export function PricingView({ planes, planActual, campana, cupos, fundador, hoy,
       const res = await fetch("/api/v1/payments/subscribe", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ tier, interval, aceptoTerminos: terminosAceptados }),
+        body: JSON.stringify({ tier, interval, aceptoTerminos: true }),
       });
       const data = await res.json();
       if (res.status === 401) {
@@ -100,7 +112,6 @@ export function PricingView({ planes, planActual, campana, cupos, fundador, hoy,
         return;
       }
       // Redirect to Mercado Pago's hosted checkout where the card is entered.
-      // eslint-disable-next-line react-hooks/immutability -- external redirect to Mercado Pago
       window.location.href = data.url;
     } catch {
       setError("Error de red. Intenta nuevamente.");
@@ -123,27 +134,22 @@ export function PricingView({ planes, planActual, campana, cupos, fundador, hoy,
     });
   }
 
-  /** Con pagos abiertos: suscribirse a Full con el precio fundador (pide aceptar las condiciones antes). */
-  function suscribirFundador() {
+  /** Abre el paso previo a pagar, con el monto y las condiciones. */
+  function pedirContratar(plan: Plan) {
     if (!conSesion) {
       router.push(`/registro?next=${encodeURIComponent("/pricing")}`);
       return;
     }
-    if (!terminosAceptados) {
-      document.getElementById("terminos")?.scrollIntoView({ behavior: "smooth", block: "center" });
-      toast.info("Acepta las condiciones para suscribirte.");
-      return;
-    }
-    setSelectedTier(PLAN_FUNDADOR);
-    void subscribe(PLAN_FUNDADOR);
+    setError(null);
+    setContratar({ plan, abierto: true });
   }
 
   /** El botón «Quiero ser fundador», según haya sesión o no. */
   function botonFundador(className: string, texto = "Quiero ser fundador") {
     if (PAGOS_HABILITADOS) {
       return (
-        <Button size="lg" className={className} disabled={submitting} onClick={suscribirFundador}>
-          {submitting && selectedTier === PLAN_FUNDADOR ? "Redirigiendo a Mercado Pago…" : "Suscribirme como fundador"}
+        <Button size="lg" className={className} disabled={submitting || !full} onClick={() => full && pedirContratar(full)}>
+          Suscribirme como fundador
         </Button>
       );
     }
@@ -278,38 +284,6 @@ export function PricingView({ planes, planActual, campana, cupos, fundador, hoy,
         </div>
       ) : null}
 
-      {/* Aviso Ley del Consumidor: retracto, débito automático, cancelación.
-          Solo cuando se puede contratar: sin pagos no hay nada que aceptar. */}
-      {PAGOS_HABILITADOS ? (
-      <div id="terminos" className="scroll-mt-24 rounded-3xl bg-stage p-5 sm:p-7">
-        <h2 className="mb-2 text-sm font-semibold">Condiciones de la contratación electrónica</h2>
-        <p className="max-w-[62ch] text-sm leading-relaxed text-muted-foreground">
-          Al suscribirte contratas un servicio digital con <strong>débito automático
-          recurrente</strong> vía Mercado Pago, con el monto e intervalo del plan elegido. Tienes{" "}
-          <strong>derecho de retracto dentro de los 10 días corridos</strong> siguientes a la
-          contratación (art. 3 bis, Ley 19.496): escríbenos a{" "}
-          <a className="underline" href="mailto:pichilemugardenfood@gmail.com">pichilemugardenfood@gmail.com</a>{" "}
-          para ejercerlo. Además puedes <strong>cancelar la suscripción cuando quieras</strong>{" "}
-          desde tu perfil. Revisa los{" "}
-          <Link className="underline" href="/legal/terminos">Términos y Condiciones</Link> y la{" "}
-          <Link className="underline" href="/legal/privacidad">Política de privacidad</Link>.
-        </p>
-        <label className="mt-3 flex items-start gap-3 text-sm">
-          <input
-            type="checkbox"
-            checked={terminosAceptados}
-            onChange={(e) => setTerminosAceptados(e.target.checked)}
-            className="mt-0.5 size-4 shrink-0"
-          />
-          <span>
-            He leído y acepto los{" "}
-            <Link className="underline" href="/legal/terminos">Términos y Condiciones</Link> y la{" "}
-            <Link className="underline" href="/legal/privacidad">Política de privacidad</Link>.
-          </span>
-        </label>
-      </div>
-      ) : null}
-
       {planes.length === 0 ? (
         <p className="rounded-2xl border border-dashed px-4 py-6 text-[15px] text-muted-foreground">
           No pudimos cargar los planes. Revisa tu conexión y vuelve a entrar en unos minutos.
@@ -320,7 +294,7 @@ export function PricingView({ planes, planActual, campana, cupos, fundador, hoy,
         {planes.map((plan) => {
           const alMes = precioAlMes(plan, interval);
           const alMesSinAnual = precioAlMes(plan, "monthly");
-          const active = selectedTier === plan.clave;
+          const active = contratar?.abierto === true && contratar.plan.clave === plan.clave;
           const esElActual = planActual === plan.clave;
           const esFull = plan.clave === PLAN_FUNDADOR;
           const conFundador = esFull && ofertaFundador !== null;
@@ -454,27 +428,9 @@ export function PricingView({ planes, planActual, campana, cupos, fundador, hoy,
                     </Button>
                   )
                 ) : (
-                <>
-                <Button
-                  className={`min-h-11 w-full ${destacado ? botonDamasco : ""}`}
-                  disabled={submitting || !terminosAceptados}
-                  title={terminosAceptados ? undefined : "Acepta los Términos y Condiciones para continuar"}
-                  onClick={() => {
-                    setSelectedTier(plan.clave);
-                    subscribe(plan.clave);
-                  }}
-                >
-                  {submitting && active ? "Redirigiendo a Mercado Pago…" : "Suscribirse"}
-                </Button>
-                {!terminosAceptados ? (
-                  <a href="#terminos" className={`text-center text-[13px] underline-offset-4 hover:underline ${tenue}`}>
-                    Acepta las condiciones de arriba para suscribirte
-                  </a>
-                ) : null}
-                {error && active && (
-                  <p className="text-sm text-destructive">{error}</p>
-                )}
-                </>
+                  <Button className={`min-h-11 w-full ${destacado ? botonDamasco : ""}`} disabled={submitting} onClick={() => pedirContratar(plan)}>
+                    Suscribirse
+                  </Button>
                 )}
               </CardFooter>
             </Card>
@@ -490,6 +446,21 @@ export function PricingView({ planes, planActual, campana, cupos, fundador, hoy,
           ? ` El precio fundador es solo para el plan Full y para las primeras ${cupos.total} personas que se anoten, y se mantiene mientras sigan suscritas.`
           : ""}
       </p>
+
+      {contratar ? (
+        <DialogoContratar
+          abierto={contratar.abierto}
+          alCerrar={() => setContratar({ ...contratar, abierto: false })}
+          alAceptar={() => void subscribe(contratar.plan.clave)}
+          plan={contratar.plan.nombre}
+          monto={descuentoContratar ? precioFundador(precioDe(contratar.plan, interval), descuentoContratar.descuentoPct) : precioDe(contratar.plan, interval)}
+          montoLista={precioDe(contratar.plan, interval)}
+          descuento={descuentoContratar}
+          periodo={interval}
+          enviando={submitting}
+          error={error}
+        />
+      ) : null}
 
       {campana && full ? (
         <DialogoFundador

@@ -68,7 +68,7 @@ export default function TerminosPage() {
       <P>
         Puedes poner término a la suscripción en cualquier momento desde tu perfil. Si
         contrataste un plan y te arrepientes dentro de los 10 días siguientes a la contratación
-        sin haber usado el servicio de pago, puedes ejercer el derecho de retracto escribiendo a
+        sin haber usado el servicio de pago, puedes ejercer el derecho de retracto escribiendo a{" "}
         {EMPRESA.correo}; devolveremos las sumas abonadas que correspondan a servicios no prestados.
       </P>
 

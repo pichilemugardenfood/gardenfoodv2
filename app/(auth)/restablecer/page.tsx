@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { KeyRound, Lock } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
@@ -86,40 +86,28 @@ export default function RestablecerPage() {
           <FieldGroup>
             <Field>
               <FieldLabel htmlFor="password">Nueva contraseña</FieldLabel>
-              <InputGroup>
-                <InputGroupAddon align="inline-start">
-                  <Lock aria-hidden />
-                </InputGroupAddon>
-                <InputGroupInput
-                  id="password"
-                  type="password"
-                  placeholder="Mínimo 8 caracteres"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  minLength={8}
-                  required
-                  autoComplete="new-password"
-                />
-              </InputGroup>
+              <PasswordInput
+                id="password"
+                placeholder="Mínimo 8 caracteres"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                minLength={8}
+                required
+                autoComplete="new-password"
+              />
               <FieldDescription>Mínimo 8 caracteres. Usa una clave segura.</FieldDescription>
             </Field>
             <Field data-invalid={hasError && password !== confirmacion ? true : undefined}>
               <FieldLabel htmlFor="confirmacion">Confirmar contraseña</FieldLabel>
-              <InputGroup>
-                <InputGroupAddon align="inline-start">
-                  <Lock aria-hidden />
-                </InputGroupAddon>
-                <InputGroupInput
-                  id="confirmacion"
-                  type="password"
-                  placeholder="Repite la clave"
-                  value={confirmacion}
-                  onChange={(e) => setConfirmacion(e.target.value)}
-                  minLength={8}
-                  required
-                  autoComplete="new-password"
-                />
-              </InputGroup>
+              <PasswordInput
+                id="confirmacion"
+                placeholder="Repite la clave"
+                value={confirmacion}
+                onChange={(e) => setConfirmacion(e.target.value)}
+                minLength={8}
+                required
+                autoComplete="new-password"
+              />
               {password.length > 0 && password !== confirmacion ? (
                 <FieldError>Las contraseñas no coinciden.</FieldError>
               ) : null}
