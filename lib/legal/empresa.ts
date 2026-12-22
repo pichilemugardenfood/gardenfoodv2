@@ -4,5 +4,5 @@ export const EMPRESA = {
   rut: "78.393.165-6",
   domicilio: "Camino Lo Gallardo S/N, Pichilemu, Chile",
   representante: "Hugo Andrés Montenegro Lagos",
-  correo: "pichilemugardenfood@gmail.com",
+  correo: "hugo@agrofrutal.cl",
 } as const;

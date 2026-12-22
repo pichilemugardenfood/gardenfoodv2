@@ -3,10 +3,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowRight, Mail, Lock, User, MapPinned } from "lucide-react";
+import { ArrowRight, Mail, User, MapPinned } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { PasswordInput } from "@/components/ui/password-input";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -270,28 +271,22 @@ export default function RegistroPage() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required
-                    autoComplete="email"
+                    autoComplete="username"
                   />
                 </InputGroup>
               </Field>
 
               <Field>
                 <FieldLabel htmlFor="password">Contraseña</FieldLabel>
-                <InputGroup>
-                  <InputGroupAddon align="inline-start">
-                    <Lock aria-hidden />
-                  </InputGroupAddon>
-                  <InputGroupInput
-                    id="password"
-                    type="password"
-                    placeholder="Mínimo 8 caracteres"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    minLength={8}
-                    required
-                    autoComplete="new-password"
-                  />
-                </InputGroup>
+                <PasswordInput
+                  id="password"
+                  placeholder="Mínimo 8 caracteres"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  minLength={8}
+                  required
+                  autoComplete="new-password"
+                />
                 <FieldDescription>Mínimo 8 caracteres. Usa una clave segura.</FieldDescription>
               </Field>
 

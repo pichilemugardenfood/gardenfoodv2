@@ -100,7 +100,7 @@ Las condiciones comerciales y los informes son confidenciales durante el contrat
 | Precio neto, más IVA | |
 | Forma de pago | |
 | Enlace de destino | |
-| Correo de GardenFood | pichilemugardenfood@gmail.com |
+| Correo de GardenFood | hugo@agrofrutal.cl |
 | Correo del Anunciante | |
 
 ## Anexo 2. Uso de datos en la publicidad

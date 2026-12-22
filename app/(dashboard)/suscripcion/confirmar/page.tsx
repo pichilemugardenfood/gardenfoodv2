@@ -9,6 +9,7 @@ type Result =
   | { status: "loading" }
   | { status: "ok"; grantsAccess: boolean; message: string; plan?: string; interval?: string; monto?: number }
   | { status: "error"; message: string };
+import { EMPRESA } from "@/lib/legal/empresa";
 import { NOMBRE_PLAN } from "@/lib/planes/logica";
 
 function formatCLP(n: number): string {
@@ -82,9 +83,9 @@ export default function ConfirmPage() {
                     <li>
                       Derecho de retracto: <strong className="text-foreground">10 días corridos</strong> desde la
                       contratación (art. 3 bis, Ley 19.496), escribiendo a{" "}
-                      <a className="underline" href="mailto:pichilemugardenfood@gmail.com">pichilemugardenfood@gmail.com</a>
+                      <a className="underline" href={`mailto:${EMPRESA.correo}`}>{EMPRESA.correo}</a>
                     </li>
-                    <li>Soporte: pichilemugardenfood@gmail.com</li>
+                    <li>Soporte: {EMPRESA.correo}</li>
                   </ul>
                 </div>
               ) : null}
