@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -36,9 +37,8 @@ function Section({ title, items, sinFicha = false, zonaNombre, sufijoFicha = "",
             return (
             <li key={e.slug} className={cerrada ? "overflow-hidden rounded-lg border border-dashed bg-muted/30" : "row-click overflow-hidden rounded-lg border bg-card"}>
               <FilaEspecie href={cerrada ? null : `/especies/${e.slug}${sufijoFicha}`}>
-                <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded bg-muted">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={e.imagen} alt={e.nombre} width={48} height={48} className="h-12 w-12 object-cover" />
+                <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded bg-stage">
+                  <Image src={e.imagen} alt="" width={48} height={48} className="size-12 object-contain p-0.5" />
                 </div>
                 <div className="flex min-w-0 flex-1 flex-col gap-1">
                   <div className="flex items-center justify-between gap-2">

@@ -116,7 +116,7 @@ export function MapaChile() {
                 <Link href={`/especies/${e.slug}`} className="group flex flex-col gap-2 outline-none">
                   <span className="relative block aspect-square overflow-hidden rounded-2xl bg-stage group-focus-visible:ring-3 group-focus-visible:ring-ring/50">
                     {e.imagen ? (
-                      <Image src={e.imagen} alt="" fill sizes="(min-width: 1024px) 15vw, 45vw" className="object-contain p-[12%] mix-blend-multiply dark:mix-blend-normal transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none" />
+                      <Image src={e.imagen} alt="" fill sizes="(min-width: 1024px) 15vw, 45vw" className="object-contain p-[7%] transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none" />
                     ) : null}
                   </span>
                   <span className="text-[15px] font-semibold tracking-tight">{e.nombre}</span>

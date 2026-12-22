@@ -16,13 +16,11 @@ export function FotoSobre({
   especie,
   sizes,
   prioridad = false,
-  bloqueada = false,
   className,
 }: {
   especie: Especie;
   sizes: string;
   prioridad?: boolean;
-  bloqueada?: boolean;
   className?: string;
 }) {
   const tipo = tipoFoto(especie.imagen);
@@ -42,8 +40,7 @@ export function FotoSobre({
       loading={prioridad ? "eager" : undefined}
       className={cn(
         "transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04] motion-reduce:transition-none",
-        tipo === "recorte" ? "object-contain p-[12%] mix-blend-multiply dark:mix-blend-normal" : "object-cover",
-        bloqueada && "opacity-85 grayscale-[30%]",
+        tipo === "recorte" ? "object-contain p-[7%]" : "object-cover",
         className,
       )}
     />
@@ -81,7 +78,7 @@ export function SobreEspecie({
       className={cn("group relative flex flex-col gap-3 outline-none", className)}
     >
       <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-stage group-focus-visible:ring-3 group-focus-visible:ring-ring/50">
-        <FotoSobre especie={especie} sizes={sizes} prioridad={prioridad} bloqueada={bloqueada} />
+        <FotoSobre especie={especie} sizes={sizes} prioridad={prioridad} />
         <span
           className={cn(
             "display absolute top-3 left-3 text-[1.35rem] tabular-nums",

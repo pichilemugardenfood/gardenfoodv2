@@ -7,6 +7,7 @@ import { esMuestraGratuis, getEspeciePorSlug, getFicha } from "@/lib/agronomy";
 import { getComunas, getZonas } from "@/lib/agronomy/catalogos";
 import { createClient } from "@/lib/supabase/server";
 import { asegurarBaseAgro } from "@/lib/agronomy/base-servidor";
+import { fotoParaRedes } from "@/lib/landing/catalogo";
 import { SITE_URL, metadatosPagina } from "@/lib/sitio";
 import { leerCupoEspecies } from "@/lib/planes/lectura";
 import { bloqueoDeEspecie } from "@/lib/planes/logica";
@@ -22,7 +23,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     titulo: `${especie.nombre}: cuándo podar, regar y fertilizar`,
     descripcion: `${especie.descripcion} Calendario de poda, riego, fertilización y cosecha del ${nombre} según tu comuna.`,
     ruta: `/especies/${especie.slug}`,
-    imagen: especie.imagen || undefined,
+    imagen: fotoParaRedes(especie.imagen),
   });
 }
 
