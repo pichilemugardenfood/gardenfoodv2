@@ -1,10 +1,9 @@
-# Atribución — imágenes de frutas
+# Imágenes de frutas
 
-Autor, licencia y enlace de cada foto de Wikimedia Commons: `lib/landing/creditos-fotos.ts`,
-publicado en /legal/creditos (las CC BY / CC BY-SA exigen crédito visible).
+- 30 fotos de estudio en un mismo estilo (`*-v3.webp`), entregadas por el equipo de GardenFood el 2026-12-22.
+  Se recortó el fondo: la fruta es opaca y su sombra es negro con transparencia, así que se ven bien en tema
+  claro y oscuro. 1080×1080, WebP.
+- `og/*.jpg` son las mismas fotos sobre fondo claro, para la tarjeta al compartir el enlace (1200×630).
 
-- 26 fotos de Commons: 25 reemplazadas el 2026-12-08 (archivos `*-v2.webp`) y el kiwi.
-- duraznero, almendro, arándano y nogal son capturas propias del proyecto
-  (`legacy/Gardenfood/ASSETS/IMG/frutas`).
-
-Las fotos se adaptaron (fondo blanqueado, recorte, webp); cada una mantiene su licencia.
+Las 26 fotos de Wikimedia Commons que se usaban antes se retiraron ese día, y con ellas la página /legal/creditos.
+Al cambiar una foto, subir el sufijo de versión (`-v4`): así la caché pide la nueva.

@@ -31,30 +31,29 @@ export function numeroDe(slug: string): number {
  * - "recorte": fruta aislada sobre blanco o transparente → centrada con aire.
  * - "campo": foto con fondo (árbol, mata) → a sangre completa, object-cover.
  * - "ninguna": la foto no muestra la fruta → escenario vacío con una hoja.
- * Clasificado midiendo las esquinas de cada webp de /public/frutas.
+ * Desde el 2026-12-22 todas son recortes transparentes del mismo estudio, así
+ * que las dos listas están vacías; se conservan para una foto futura distinta.
  */
-const FOTO_CAMPO = new Set([
-  "caqui",
-  "chirimoya",
-  "granado",
-  "higuera",
-  "lucuma",
-  "nectarino",
-  "olivo",
-  "papayo-chileno",
-  "peral",
-]);
-// Vacío desde que se reemplazaron las fotos (2026-12-08). Se conserva para
-// cuando una foto nueva no muestre la fruta.
+const FOTO_CAMPO = new Set<string>();
 const SIN_FOTO = new Set<string>();
 
 export type TipoFoto = "recorte" | "campo" | "ninguna";
 
+/** «/frutas/chirimoya-v3.webp» → «chirimoya»: sin carpeta, extensión ni el sufijo de
+    versión, que solo obliga a la caché a pedir la foto nueva. */
+const baseDe = (imagen: string) => imagen.split("/").pop()?.replace(/\.\w+$/, "").replace(/-v\d+$/, "") ?? "";
+
+/**
+ * La misma foto sobre fondo claro, para la tarjeta al compartir el enlace: las
+ * redes pintan de negro lo transparente.
+ */
+export function fotoParaRedes(imagen: string | null | undefined): string | undefined {
+  return imagen ? `/frutas/og/${baseDe(imagen)}.jpg` : undefined;
+}
+
 export function tipoFoto(imagen: string | null | undefined): TipoFoto {
   if (!imagen) return "ninguna";
-  // "chirimoya-v2.webp" → "chirimoya": el sufijo de versión fuerza a la
-  // caché de imágenes a pedir la foto nueva y no cambia el tipo.
-  const base = imagen.split("/").pop()?.replace(/\.\w+$/, "").replace(/-v\d+$/, "") ?? "";
+  const base = baseDe(imagen);
   if (SIN_FOTO.has(base)) return "ninguna";
   return FOTO_CAMPO.has(base) ? "campo" : "recorte";
 }

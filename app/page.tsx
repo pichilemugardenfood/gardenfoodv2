@@ -20,8 +20,8 @@ import { MundoHuerto, type ParadaMundo } from "@/components/landing/mundo/MundoH
 import { FraseRevelada } from "@/components/landing/mundo/FraseRevelada";
 import { asegurarBaseAgro } from "@/lib/agronomy/base-servidor";
 import { metadatosPagina } from "@/lib/sitio";
-import { leerCampanaVigente } from "@/lib/planes/lectura";
-import { textoDescuento } from "@/lib/planes/logica";
+import { leerCampanaVigente, leerPlanes } from "@/lib/planes/lectura";
+import { formatoCLP, textoDescuento } from "@/lib/planes/logica";
 import { plazoDeCampana } from "@/components/planes/SelloCampana";
 
 export const metadata = metadatosPagina({
@@ -41,7 +41,10 @@ export default async function Home() {
   const isAuthenticated = !!user;
   // Lanzamiento: mientras hay campaña y los pagos no abren, el cierre invita a ser fundador.
   // La campaña y la lista fundador siguen aunque los pagos estén abiertos.
-  const campana = await leerCampanaVigente();
+  const [campana, planes] = await Promise.all([leerCampanaVigente(), leerPlanes()]);
+  // El precio sale de la base, igual que en /pricing. Si no responde, no se muestra.
+  const mensuales = planes.filter((p) => p.dePago).map((p) => p.precioMensual);
+  const precioDesde = mensuales.length > 0 ? formatoCLP(Math.min(...mensuales)) : null;
 
   const mesActual = new Date().getMonth();
   const durazno = ESPECIES.find((e) => e.slug === "duraznero") ?? ESPECIES[0];
@@ -180,7 +183,7 @@ export default async function Home() {
                 </Button>
                 {!isAuthenticated ? (
                   <p className="text-[13px] text-muted-foreground">
-                    Gratis con 3 especies · Sin tarjeta · Desde $9.990/mes si necesitas más
+                    Gratis con 3 especies · Sin tarjeta{precioDesde ? ` · Desde ${precioDesde}/mes si necesitas más` : null}
                   </p>
                 ) : null}
               </div>
@@ -195,11 +198,11 @@ export default async function Home() {
                 {durazno.imagen ? (
                   <Image
                     src={durazno.imagen}
-                    alt={`${durazno.nombre}, fruta entera con hoja`}
+                    alt={`${durazno.nombre}, fruta entera y partida con hoja`}
                     fill
                     loading="eager"
                     sizes="(min-width: 1024px) 40vw, 92vw"
-                    className="object-contain p-[10%] mix-blend-multiply dark:mix-blend-normal transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03] motion-reduce:transition-none"
+                    className="object-contain p-[5%] transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03] motion-reduce:transition-none"
                   />
                 ) : null}
                 <span className="display absolute top-5 left-6 text-4xl tabular-nums">{String(numeroDe(durazno.slug)).padStart(2, "0")}</span>

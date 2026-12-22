@@ -19,12 +19,12 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
 
           <div className="relative flex min-h-0 flex-1 items-center justify-center">
             <Image
-              src="/frutas/duraznero.webp"
+              src="/frutas/duraznero-v3.webp"
               alt=""
               width={720}
               height={720}
               loading="eager"
-              className="h-auto max-h-[62vh] w-auto max-w-[78%] object-contain mix-blend-multiply"
+              className="h-auto max-h-[62vh] w-auto max-w-[78%] object-contain"
             />
           </div>
 
@@ -43,7 +43,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
               <BrandMark />
               <span className="font-heading text-[17px] font-bold tracking-[-0.03em]">AgroFrutal</span>
             </Link>
-            <Image src="/frutas/duraznero.webp" alt="" width={120} height={120} loading="eager" className="pointer-events-none absolute -right-3 -bottom-6 size-[104px] mix-blend-multiply dark:mix-blend-normal" />
+            <Image src="/frutas/duraznero-v3.webp" alt="" width={120} height={120} loading="eager" className="pointer-events-none absolute -right-3 -bottom-6 size-[104px]" />
           </div>
 
           <div className="flex min-h-0 flex-1 overflow-y-auto px-4 pt-8 pb-10 sm:p-8 lg:p-12">

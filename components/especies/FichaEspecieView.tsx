@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { Droplets, Leaf, Bug, Scissors, CalendarDays, Sprout, Info, Lightbulb, Flower2, MapPinned, ChevronDown, ChevronUp, Eye, Lock, Layers, Ban } from "lucide-react";
 import { SueloForm } from "@/components/perfil/SueloForm";
@@ -680,17 +681,13 @@ export function FichaEspecieView({
               <Leaf className="size-1/4" strokeWidth={1.25} />
             </span>
           ) : (
-            /* eslint-disable-next-line @next/next/no-img-element */
-            <img
+            <Image
               src={especie.imagen}
               alt={especie.nombre}
-              width={800}
-              height={800}
-              className={cn(
-                "h-full w-full",
-                foto === "recorte" ? "object-contain p-[12%] mix-blend-multiply dark:mix-blend-normal" : "object-cover",
-              )}
-              onError={(e) => { (e.currentTarget as HTMLImageElement).src = "/og.png"; }}
+              fill
+              loading="eager"
+              sizes="(min-width: 1280px) 560px, (min-width: 1024px) 46vw, 92vw"
+              className={foto === "recorte" ? "object-contain p-[7%]" : "object-cover"}
             />
           )}
           <span className={cn("display absolute top-5 left-5 text-4xl tabular-nums", foto === "campo" && "rounded-full bg-background px-3 pt-1.5 pb-0.5")}>{String(numero).padStart(2, "0")}</span>
