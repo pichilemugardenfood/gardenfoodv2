@@ -41,6 +41,7 @@ Cierra Expo antes de `pnpm install`: mientras corre, Windows no deja reemplazarl
 | La semana (labores, clima, árboles) | `GET /api/v1/semana`, el mismo motor de la web |
 | Qué se puede plantar y qué se da en la zona | `GET /api/v1/plantar` |
 | La ficha completa de un árbol | `GET /api/v1/ficha`, con los mismos cálculos de la ficha web |
+| Avisos (clima, lo pendiente, recomendaciones) | Los programa el mismo teléfono (`expo-notifications`) con la semana y `gf_tareas`. Cada unas 4 horas se ponen al día solos (`expo-background-task`). No hay servidor de avisos ni se registra el equipo |
 | Dónde está la persona | Solo en el teléfono (`expo-location`, mientras usa la app). No se guarda ni se manda a nuestro servidor |
 
 El contrato es `lib/movil/contrato.ts`; el detalle, en `docs/api/contratos-movil.md`.

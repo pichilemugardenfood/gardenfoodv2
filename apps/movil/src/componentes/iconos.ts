@@ -43,4 +43,6 @@ export { default as Info } from "lucide-react-native/icons/info";
 export { default as Lightbulb } from "lucide-react-native/icons/lightbulb";
 export { default as Scissors } from "lucide-react-native/icons/scissors";
 export { default as ShoppingBasket } from "lucide-react-native/icons/shopping-basket";
+export { default as Bell } from "lucide-react-native/icons/bell";
+export { default as BellRing } from "lucide-react-native/icons/bell-ring";
 export type { LucideIcon } from "lucide-react-native";

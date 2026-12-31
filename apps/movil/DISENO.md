@@ -58,7 +58,11 @@ cambiarse, y en la versión que se reparte fuera de las tiendas.
    a arreglarlo.
 12. **La ficha abre en lo de este mes.** Lo demás está a un toque, con los mismos
    verbos de la semana: Regar, Alimentar, Revisar.
-13. Tocar cómodo: 48 px mínimo. Texto de 15 px o más, y crece con el ajuste del
+13. **Un aviso se gana su lugar.** Se pregunta una vez, diciendo para qué. Solo se
+   interrumpe por algo que cambia lo que hay que hacer: helada, calor, lluvia que
+   ahorra un riego, algo pendiente. Recomendaciones, lunes y jueves. Nunca dos por
+   lo mismo el mismo día, ni para vender. Cada tipo se apaga por separado.
+14. Tocar cómodo: 48 px mínimo. Texto de 15 px o más, y crece con el ajuste del
    teléfono. El color nunca es la única señal.
 
 ## Piezas
