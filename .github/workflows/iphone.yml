@@ -22,8 +22,8 @@ jobs:
   ios:
     name: iPhone simulado
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-    # macos-26 tiene pocas máquinas y el trabajo se vencía en la fila; esta imagen también trae Xcode 26.
-    runs-on: macos-15
+    # Los Mac con chip Apple tienen fila y el trabajo se vencía sin partir. Los Intel también traen Xcode 26.
+    runs-on: macos-15-intel
     timeout-minutes: 60
     defaults:
       run:
@@ -58,7 +58,7 @@ jobs:
           set -o pipefail
           xcodebuild -workspace AgroFrutal.xcworkspace -scheme AgroFrutal -configuration Release \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
-            ARCHS=arm64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO -quiet 2>&1 | tail -60
+            ARCHS="$(uname -m)" ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO -quiet 2>&1 | tail -60
       - name: Encender un iPhone e instalar la app
         run: |
           ID=$(xcrun simctl list devices available -j | node scripts/elegir-iphone.mjs)
