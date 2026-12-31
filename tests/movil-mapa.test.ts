@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { anilloDe, aPantalla, areaM2, dePantalla, encuadrar, estaDentro, moverCamara, nivelesDe, posDe, puntoDe, repartir, seCruza, terrenoDe, teselas, textoArea, type Anillo } from "@/lib/movil/mapa";
+import { anilloDe, aPantalla, areaM2, dePantalla, encuadrar, estaDentro, metros, moverCamara, nivelesDe, pixelesPorMetro, posDe, puntoDe, repartir, seCruza, terrenoDe, teselas, textoArea, textoDistancia, type Anillo } from "@/lib/movil/mapa";
 import { latLngDesdePos, posDesdeLatLng, puntoEnPoligono } from "@/lib/huerto/plano";
 import { parseTerrenoFeature, terrenoAreaM2 } from "@/lib/huerto/terreno";
 
@@ -62,6 +62,23 @@ describe("mapa de la app: mover y acercar", () => {
       expect(Math.max(...t.map((x) => x.arriba + x.lado))).toBeGreaterThanOrEqual(M.alto);
       expect(t.length).toBeLessThan(20);
     }
+  });
+});
+
+describe("mapa de la app: dónde está la persona", () => {
+  it("mide distancias como un mapa", () => {
+    // De la Plaza de Armas de Santiago a Pichilemu, en línea recta.
+    expect(metros({ lat: -33.4378, lng: -70.6505 }, { lat: -34.3866, lng: -72.0034 }) / 1000).toBeCloseTo(163, -1);
+    expect(metros({ lat: -34, lng: -71 }, { lat: -34, lng: -71 })).toBe(0);
+  });
+  it("el círculo de margen mide lo que dice", () => {
+    const c = { centro: { lat: -34.385, lng: -72 }, zoom: 18 };
+    const b = { lat: -34.385, lng: -71.999 };
+    const px = aPantalla(b, c, M).x - aPantalla(c.centro, c, M).x;
+    expect(px / pixelesPorMetro(c)).toBeCloseTo(metros(c.centro, b), 0);
+  });
+  it("las distancias se leen fácil", () => {
+    expect([3, 84, 996, 1000, 1540, 12_400, 1_234_000].map(textoDistancia)).toEqual(["10 metros", "80 metros", "1 kilómetro", "1 kilómetro", "1,5 kilómetros", "12 kilómetros", "1.234 kilómetros"]);
   });
 });
 

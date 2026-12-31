@@ -20,12 +20,12 @@ const abrir = (ruta: string) => void WebBrowser.openBrowserAsync(`https://www.ag
  * del Consumidor. Tocar «Aceptar y pagar» es la aceptación que queda guardada.
  */
 export default function Contratar() {
-  const { plan: clave } = useLocalSearchParams<{ plan: string }>();
+  const { plan: clave, periodo: elegido } = useLocalSearchParams<{ plan: string; periodo?: string }>();
   const { data, error, isFetching, refetch } = useCobros();
   const contratar = useContratar();
   const { color } = useTema();
   const { bottom } = useSafeAreaInsets();
-  const [periodo, setPeriodo] = useState<Periodo>("anual");
+  const [periodo, setPeriodo] = useState<Periodo>(elegido === "mensual" ? "mensual" : "anual");
   const [pagando, setPagando] = useState(false);
 
   const plan = PAGOS_EN_APP && data?.abiertos ? data.planes.find((p) => p.clave === clave) : undefined;
@@ -84,10 +84,11 @@ export default function Contratar() {
                 </View>
                 <View className="flex-row flex-wrap items-baseline gap-x-2">
                   <Text variant="tarjeta">{pesos(c.monto)}</Text>
+                  <Text>{p === "anual" ? "al año" : "al mes"}</Text>
                   {c.monto < c.lista ? <Text variant="apoyo" className="line-through">{pesos(c.lista)}</Text> : null}
                 </View>
                 {c.descuento ? <Text>{c.descuento}</Text> : null}
-                {p === "anual" && ahorro > 0 ? <Text>Ahorras {pesos(ahorro)} al año.</Text> : null}
+                {p === "anual" ? <Text>Sale a {pesos(c.alMes)} al mes.{ahorro > 0 ? ` Ahorras ${pesos(ahorro)} al año.` : ""}</Text> : null}
               </Pressable>
             );
           })}

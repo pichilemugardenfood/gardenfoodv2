@@ -9,6 +9,8 @@ export interface MiPlan {
   /** Tipos de árbol que permite hoy, con la campaña ya sumada; null = todos. */
   tipos: number | null;
   yemaCompleto: boolean;
+  /** Huertos que permite; null = todos. */
+  huertos: number | null;
   elegidas: string[];
   planes: Plan[];
 }
@@ -20,10 +22,10 @@ async function leerPlan(): Promise<MiPlan> {
     supabase.from("gf_planes").select("clave, nombre, para_quien, limite_especies, limite_huertos, especies, incluye").eq("publico", true).order("orden"),
     supabase.from("gf_especies_elegidas").select("especie").order("created_at"),
   ]);
-  const a = (Array.isArray(acceso.data) ? acceso.data[0] : acceso.data) as { plan: string; limite_especies: number | null; yema_completo: boolean } | null;
+  const a = (Array.isArray(acceso.data) ? acceso.data[0] : acceso.data) as { plan: string; limite_especies: number | null; limite_huertos: number | null; yema_completo: boolean } | null;
   if (acceso.error || planes.error || elegidas.error || !a) throw new ErrorApp("No pudimos traer tu plan. Revisa tu conexión y vuelve a intentar.");
   return {
-    clave: a.plan, tipos: a.limite_especies, yemaCompleto: a.yema_completo,
+    clave: a.plan, tipos: a.limite_especies, yemaCompleto: a.yema_completo, huertos: a.limite_huertos,
     elegidas: elegidas.data.map((f) => f.especie as string),
     planes: planes.data.map((p) => ({ clave: p.clave, nombre: p.nombre, paraQuien: p.para_quien, tipos: p.limite_especies, soloFaciles: p.especies === "faciles", huertos: p.limite_huertos, incluye: p.incluye ?? [] })),
   };

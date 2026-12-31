@@ -2,7 +2,9 @@ import { readFileSync } from "node:fs";
 import type { Labor, SemanaMovil } from "@contrato";
 import { describe, expect, it } from "vitest";
 import ejemplo from "@/datos/ejemplo.json";
+import fichas from "@/datos/ejemplo-fichas.json";
 import { cuando, diasParaElegir, hoyEnChile, sumarDias } from "@/logica/fechas";
+import { medidaEnSimple, mesesEnPalabras, momentoDelMes, oNada, tamanoParaAbonar, tituloSimple } from "@/logica/ficha";
 import { aplicarCambio, avancePorTipo, hojasEncendidas, porHacer } from "@/logica/labores";
 import { enBaldes, fraseDeLaSemana, fraseRiego, plural, resumenDe, textoBaldes, tituloDe } from "@/logica/textos";
 
@@ -82,5 +84,35 @@ describe("datos de la app", () => {
       expect(Object.keys(enCss).length).toBeGreaterThan(20);
       expect(enTs).toEqual(enCss);
     }
+  });
+});
+
+describe("la ficha del árbol", () => {
+  it("dice los meses como se habla", () => {
+    expect([[7, 8], [10, 11, 12], [11, 12, 1], [3], [3, 9, 10, 11], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], []].map(mesesEnPalabras)).toEqual(["julio y agosto", "octubre a diciembre", "noviembre a enero", "marzo", "marzo y septiembre a noviembre", "todo el año", ""]);
+  });
+  it("con la edad en duda, abona como al más chico", () => {
+    expect([1, 2, 3, 4, null].map(tamanoParaAbonar)).toEqual(["chico", "chico", "mediano", "grande", "grande"]);
+  });
+  it("encuentra el abono de ahora o el próximo, también al cambiar de año", () => {
+    const m = [{ meses: [2, 3] }, { meses: [9, 10] }];
+    expect(momentoDelMes(m, 3)).toEqual({ momento: m[0], ahora: true });
+    expect(momentoDelMes(m, 12)).toEqual({ momento: m[0], ahora: false });
+    expect(momentoDelMes([], 1)).toBeNull();
+  });
+  it("«Ninguna» se lee como que no hay nada que hacer", () => {
+    expect(["Ninguna", "Nada", "—", "Urea 150 g"].map(oNada)).toEqual(["Nada este mes", "Nada este mes", "Nada este mes", "Urea 150 g"]);
+  });
+  it("las medidas se dicen como en la cocina", () => {
+    expect(["0,5 tazas de té", "1,5 tazas de té", "3,5 cucharadas soperas", "1,5 cucharadas soperas", "1 taza de té", "media cucharada", "pésalo en una pesa"].map(medidaEnSimple)).toEqual(["media taza de té", "1 taza de té y media", "3 cucharadas soperas y media", "1 cucharada sopera y media", "1 taza de té", "media cucharada", "pésalo en una pesa"]);
+    const todas = Object.values(fichas).flatMap((f) => f.cuidados.nutricion.programas.flatMap((p) => p.momentos.flatMap((m) => m.productos.flatMap((x) => Object.values(x.dosis).map((d) => d.medida)))));
+    expect(todas.map(medidaEnSimple).filter((m) => /,5/.test(m))).toEqual([]);
+  });
+  it("los datos se titulan en simple, sin dejar ninguno en técnico por olvido", () => {
+    const nombres = new Set(Object.values(fichas).flatMap((f) => [...f.cuidados.datos, ...f.cuidados.cosecha, ...f.resumen].map((d) => d.nombre)));
+    expect([...nombres].filter((n) => tituloSimple(n) === n).sort()).toEqual(["Polinización", "pH del suelo"]);
+  });
+  it("el huerto de ejemplo trae las fichas de sus árboles", () => {
+    for (const e of ["Duraznero", "Limonero", "Ciruelo"] as const) expect(fichas[e].cuidados.riego.porEdad).toHaveLength(4);
   });
 });

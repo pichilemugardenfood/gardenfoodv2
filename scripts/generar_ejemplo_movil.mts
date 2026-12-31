@@ -1,5 +1,6 @@
 /**
- * Huerto de ejemplo de la app móvil: `apps/movil/src/datos/ejemplo.json`.
+ * Huerto de ejemplo de la app móvil: `apps/movil/src/datos/ejemplo.json` y las
+ * fichas de sus árboles, `ejemplo-fichas.json`.
  *
  *   pnpm exec tsx scripts/generar_ejemplo_movil.mts
  *
@@ -8,12 +9,15 @@
  * Usa las copias de respaldo del repositorio: no consulta la base.
  */
 import { readFileSync, writeFileSync } from "node:fs";
+import { evaluarEspecieEnZona } from "@/lib/agronomy/aptitud";
 import { buscarComuna } from "@/lib/agronomy/comunas";
 import { armarSugerencias } from "@/lib/calendario/armar-sugerencias";
 import { gruposPlantados } from "@/lib/calendario/especies-plantadas";
 import { pronosticoDesdeMet, type RespuestaMet } from "@/lib/climate/met-norway";
+import { armarFicha } from "@/lib/movil/ficha";
 import { climaMovil, gruposDeArboles, laboresDeLaSemana } from "@/lib/movil/semana";
 import type { RiegoBasePayload } from "@/lib/riego/actions";
+import { ZONAS } from "../tests/helpers/zonas-desde-csv";
 
 const COMUNA = "Pichilemu";
 const ZONA_RIEGO = "C2"; // dim_comunas.zona_riego_id de Pichilemu
@@ -70,3 +74,10 @@ writeFileSync("apps/movil/src/datos/ejemplo.json", JSON.stringify({ comuna: COMU
 const enero = meses[1].labores;
 console.log(enero.map((l) => `${l.tipo} ${l.especie}: ${l.detalle} ${JSON.stringify(l.riego)} ${JSON.stringify(l.guia)}`).join("\n"));
 console.log("por mes:", Object.values(meses).map((m) => m.labores.length).join(" "));
+
+const fichas = Object.fromEntries(arboles.map(({ especie }) => {
+  const aptitud = evaluarEspecieEnZona(especie, COMUNA);
+  return [especie, armarFicha({ especie, comuna: COMUNA, aptitud, region: ZONAS[aptitud.zonaId].region, zonaRiego: ZONA_RIEGO, suelo: null, base: base(especie), cerrada: null, mes: 1 })];
+}));
+writeFileSync("apps/movil/src/datos/ejemplo-fichas.json", JSON.stringify(fichas) + "\n");
+console.log("fichas:", Object.entries(fichas).map(([e, f]) => `${e} ${f?.seDa} riego ${f?.cuidados?.riego ? "sí" : "NO"} abono ${f?.cuidados?.nutricion?.region ?? "NO"} etapas ${f?.cuidados?.etapas?.lista.length}`).join(" · "));

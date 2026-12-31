@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { aplicarEstadoPreapproval, type BorradorSuscripcion } from "@/lib/payments/aplicar";
 import { descuentoFundador, planesParaContratar, suscripcionMovil } from "@/lib/movil/planes";
+import { precioAlMes, precioFundador } from "@/lib/planes/logica";
 import type { Campana, Plan } from "@/lib/planes/tipos";
 
 const { avisar } = vi.hoisted(() => ({ avisar: vi.fn() }));
@@ -113,10 +114,17 @@ describe("lo que la app muestra para contratar", () => {
   it("el descuento fundador va solo en Full, y solo si le toca", () => {
     const con = planesParaContratar(PLANES, "gratuito", descuentoFundador(null, campana, { total: 50, ocupados: 1, quedan: 49 }), "2026-12-31");
     expect(con.map((p) => [p.clave, p.mensual.monto, p.anual.monto])).toEqual([["basico", 2990, 24990], ["intermedio", 5990, 47990], ["full", 9340, 74790]]);
-    expect(con[2].mensual).toEqual({ monto: 9340, lista: 10990, descuento: "15% de descuento para siempre" });
+    expect(con[2].mensual).toEqual({ monto: 9340, lista: 10990, alMes: 9340, descuento: "15% de descuento para siempre" });
     expect(con[0].mensual.descuento).toBeNull();
     const sin = planesParaContratar(PLANES, "gratuito", descuentoFundador(null, campana, { total: 50, ocupados: 50, quedan: 0 }), "2026-12-31");
-    expect(sin[2].mensual).toEqual({ monto: 10990, lista: 10990, descuento: null });
+    expect(sin[2].mensual).toEqual({ monto: 10990, lista: 10990, alMes: 10990, descuento: null });
+  });
+  it("el precio «al mes» del plan anual es el mismo que muestra la página de planes", () => {
+    const con = planesParaContratar(PLANES, "gratuito", descuentoFundador(null, campana, null), "2026-12-31");
+    expect(con.map((p) => p.anual.alMes)).toEqual([
+      precioAlMes(PLANES[1], "yearly"), precioAlMes(PLANES[2], "yearly"), precioFundador(precioAlMes(PLANES[3], "yearly"), 15),
+    ]);
+    expect(con.map((p) => p.anual.alMes)).toEqual([2080, 4000, 6230]);
   });
   it("no ofrece el plan que ya tiene, ni nada a un administrador", () => {
     expect(planesParaContratar(PLANES, "basico", null, "2026-12-31").map((p) => p.clave)).toEqual(["intermedio", "full"]);

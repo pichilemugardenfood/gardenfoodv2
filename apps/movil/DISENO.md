@@ -46,12 +46,19 @@ cambiarse, y en la versión que se reparte fuera de las tiendas.
    que se planta queda fija: se dice junto al botón, no después.
 9. **Antes de pagar se sabe todo.** Cuánto, cada cuánto, qué plan reemplaza, los
    días que se pierden y cómo arrepentirse, sobre el botón. Se paga lo que decía la
-   pantalla: si el precio cambió, se avisa y no se sigue.
+   pantalla: si el precio cambió, se avisa y no se sigue. En la lista de planes el
+   precio va «al mes» y parte en anual, igual que en la web; el total está en el
+   paso siguiente.
 10. **El mapa es del que lo cuida.** Primero se ve el huerto completo con sus
    árboles; mover, plantar o cambiar el borde son pasos aparte, para que nadie
    corra un árbol sin querer. Tan de cerca que la foto se vuelve una mancha, el
    huerto se dibuja.
-11. Tocar cómodo: 48 px mínimo. Texto de 15 px o más, y crece con el ajuste del
+11. **La ubicación se pide cuando sirve.** Nunca al abrir la app: la persona toca
+   «Ver dónde estoy». Si el teléfono no deja, se dice por qué y un solo botón lleva
+   a arreglarlo.
+12. **La ficha abre en lo de este mes.** Lo demás está a un toque, con los mismos
+   verbos de la semana: Regar, Alimentar, Revisar.
+13. Tocar cómodo: 48 px mínimo. Texto de 15 px o más, y crece con el ajuste del
    teléfono. El color nunca es la única señal.
 
 ## Piezas

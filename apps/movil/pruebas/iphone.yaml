@@ -37,3 +37,18 @@ appId: cl.agrofrutal.app
     visible: "Privacidad"
     timeout: 20000
 - takeScreenshot: 6-yo
+- tapOn: "Mi huerto"
+- extendedWaitUntil:
+    visible: "Tus árboles"
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Ver su ficha.*"
+- tapOn:
+    text: ".*Ver su ficha.*"
+    index: 0
+- extendedWaitUntil:
+    visible: "Este mes"
+    timeout: 20000
+- takeScreenshot: 7-ficha
+- tapOn: "Regar"
+- takeScreenshot: 8-ficha-regar

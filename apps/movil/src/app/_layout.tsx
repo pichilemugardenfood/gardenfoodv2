@@ -54,6 +54,10 @@ function Pantallas() {
             name="arbol/[id]"
             options={{ presentation: "formSheet", sheetAllowedDetents: [0.92], sheetGrabberVisible: true, sheetCornerRadius: 32, contentStyle: { backgroundColor: color.background } }}
           />
+          <Stack.Screen
+            name="especie/[clave]"
+            options={{ presentation: "formSheet", sheetAllowedDetents: [0.92], sheetGrabberVisible: true, sheetCornerRadius: 32, contentStyle: { backgroundColor: color.background } }}
+          />
           <Stack.Screen name="mapa" options={{ presentation: "fullScreenModal" }} />
           <Stack.Screen name="leccion/[id]" options={{ presentation: "fullScreenModal" }} />
           <Stack.Screen
@@ -63,6 +67,7 @@ function Pantallas() {
         </Stack.Protected>
         <Stack.Protected guard={sesion.estado === "cuenta"}>
           <Stack.Screen name="plantar" options={{ presentation: "fullScreenModal" }} />
+          <Stack.Screen name="aptas" options={{ presentation: "fullScreenModal" }} />
           <Stack.Screen name="marcar" options={{ presentation: "fullScreenModal", gestureEnabled: false }} />
           <Stack.Screen name="planes" options={{ presentation: "fullScreenModal" }} />
           <Stack.Screen

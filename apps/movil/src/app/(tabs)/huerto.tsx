@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAcciones } from "@/componentes/acciones";
 import { Cinta } from "@/componentes/Cinta";
 import { SinDatos, Vacio } from "@/componentes/Estados";
-import { ChevronRight, Map as Plano, Maximize, Plus } from "@/componentes/iconos";
+import { ChevronRight, Map as Plano, Maximize, Plus, Sprout } from "@/componentes/iconos";
 import { Mapa } from "@/componentes/Mapa";
 import { Button } from "@/componentes/ui/button";
 import { cn } from "@/componentes/ui/cn";
@@ -17,6 +17,7 @@ import { fechaCorta } from "@/logica/fechas";
 import { etapaEnSimple } from "@/logica/etapas";
 import { encuadrar, ZOOM_FOTO } from "@mapa";
 import { cuantos, enElMapa, sinLugar, useCambiarHuerto, useMiHuerto, type Arbol, type Huerto, type MiHuerto } from "@/servicios/huerto";
+import { usePlan } from "@/servicios/plan";
 import { useSemana } from "@/servicios/semana";
 import { useSesion } from "@/servicios/sesion";
 import { useTirar } from "@/servicios/tirar";
@@ -27,7 +28,8 @@ export default function PantallaHuerto() {
   const { data: mio, error: sinHuerto, refetch: refetchHuerto } = useMiHuerto();
   const { tirando, tirar } = useTirar(() => Promise.all([refetch(), refetchHuerto()]));
   const { sesion } = useSesion();
-  const { mensaje, cerrarMensaje } = useAcciones();
+  const { decir, mensaje, cerrarMensaje } = useAcciones();
+  const { data: plan } = usePlan();
   const [elegido, setElegido] = useState<string | null>(null);
   const { color } = useTema();
   const { top, bottom } = useSafeAreaInsets();
@@ -44,6 +46,12 @@ export default function PantallaHuerto() {
       </View>
     );
 
+  const otroHuerto = () => {
+    // Si no se alcanzó a saber el cupo, se deja seguir: la base lo revisa al guardar.
+    const tope = plan?.huertos ?? null;
+    if (tope !== null && mio && mio.huertos.length >= tope) return decir(`Tu plan trae ${tope === 1 ? "1 huerto" : `${tope} huertos`} y ya ${tope === 1 ? "lo tienes" : "los tienes"}.`);
+    router.push("/marcar");
+  };
   const total = data.arboles.reduce((n, g) => n + g.total, 0);
   const huertos = [...new Set(data.arboles.map((g) => g.huerto))];
   const deCuenta = sesion.estado === "cuenta";
@@ -83,6 +91,16 @@ export default function PantallaHuerto() {
             <Plus size={24} color={color[activo ? "primary-foreground" : "secondary-foreground"]} strokeWidth={3} />
             <Text>{total === 0 ? "Plantar mi primer árbol" : "Plantar otro árbol"}</Text>
           </Button>
+        ) : null}
+        {deCuenta && activo ? (
+          <Button variant="ghost" onPress={otroHuerto}><Plano size={22} color={color.foreground} strokeWidth={2.4} /><Text>Dibujar otro huerto</Text></Button>
+        ) : null}
+        {deCuenta && data.comuna ? (
+          <Pressable role="button" onPress={() => router.push(activo ? `/aptas?huerto=${activo.id}` : "/aptas")} className="bg-secondary min-h-16 flex-row items-center gap-4 rounded-3xl px-5 py-3 active:scale-[0.98]">
+            <Sprout size={28} color={color["secondary-foreground"]} strokeWidth={2.4} />
+            <Text variant="fila" className="text-secondary-foreground flex-1">¿Qué más se da aquí?</Text>
+            <ChevronRight size={22} color={color["secondary-foreground"]} strokeWidth={2.6} />
+          </Pressable>
         ) : null}
       </View>
 
@@ -160,10 +178,11 @@ function Ficha({ grupo, arboles }: { grupo: GrupoArboles; arboles: Arbol[] }) {
       {fruta ? <Image source={fruta.foto} style={{ width: "100%", aspectRatio: 1.15 }} contentFit="contain" alt="" /> : null}
       <Text variant="seccion" className="mt-2">{grupo.especieNombre}</Text>
       <Text>{grupo.total === 1 ? "1 árbol" : `${grupo.total} árboles`}</Text>
+      {fechas.length ? <Text className="text-[15px] leading-5">Desde {fechaCorta(fechas[0])}</Text> : null}
       {grupo.etapa ? <Text className="text-[15px] leading-5">{etapaEnSimple(grupo.etapa)}</Text> : null}
       {primero ? (
         <View className="mt-2 flex-row items-center">
-          <Text className="font-titulo flex-1 text-[15px] leading-5">{fechas.length ? `Desde ${fechaCorta(fechas[0])}` : "Poner fecha"}</Text>
+          <Text className="font-titulo flex-1 text-[15px] leading-5">Ver su ficha</Text>
           <ChevronRight size={20} color={color.foreground} strokeWidth={2.6} />
         </View>
       ) : null}

@@ -161,6 +161,23 @@ export function anilloDe(terreno: unknown): Anillo | null {
   return borde.every((p) => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1])) ? (borde as Anillo) : null;
 }
 
+/** Metros entre dos puntos cercanos o lejanos (haversine). */
+export function metros(a: Punto, b: Punto): number {
+  const h = Math.sin(rad(b.lat - a.lat) / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(rad(b.lng - a.lng) / 2) ** 2;
+  return 2 * RADIO_TIERRA_M * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+
+/** Cuántos píxeles mide un metro en el centro de la cámara. */
+export const pixelesPorMetro = (c: Camara) => (TESELA * 2 ** c.zoom) / (2 * Math.PI * RADIO_TIERRA_M * Math.cos(rad(c.centro.lat)));
+
+/** «80 metros», «1,5 kilómetros» o «320 kilómetros». */
+export function textoDistancia(m: number): string {
+  const cerca = Math.max(10, Math.round(m / 10) * 10);
+  if (cerca < 1000) return `${cerca} metros`;
+  const km = m < 10_000 ? Math.round(m / 100) / 10 : Math.round(m / 1000);
+  return `${String(km).replace(".", ",").replace(/\B(?=(\d{3})+$)/g, ".")} ${km === 1 ? "kilómetro" : "kilómetros"}`;
+}
+
 /** «320 m²» o «1,5 hectáreas». */
 export function textoArea(m2: number): string {
   const con = (n: number, dec: number) => {
