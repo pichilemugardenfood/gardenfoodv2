@@ -24,6 +24,8 @@ const RUTAS_PUBLICAS = [
   "/propuestas",
   // Marcador de consejos. Contenido que la aplicacion ya muestra al usuario.
   "/consejos",
+  // Adonde vuelve quien pagó desde la app: en el navegador no tiene sesión.
+  "/suscripcion/app",
 ];
 
 /* Secciones que piden sesión. Toda página nueva debe quedar aquí o en

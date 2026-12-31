@@ -28,8 +28,8 @@ cada pantalla: **¿la entiende un niño de 8 años sin ayuda?**
 Un personaje que acompaña, un solo indicador grande de avance, botones redondos
 y una acción a la vez. No se copian su oso, sus colores ni sus pantallas. Tampoco
 su venta insistente: **la app no muestra anuncios, precios ni ventanas de oferta.**
-La pantalla de planes dice qué trae cada uno, y nada más: Apple y Google no dejan
-llevar a pagar fuera de su tienda.
+Los precios están solo en la pantalla de planes, donde los busca quien quiere
+cambiarse, y en la versión que se reparte fuera de las tiendas.
 
 ## Reglas
 
@@ -44,11 +44,14 @@ llevar a pagar fuera de su tienda.
 7. **No se inventa agronomía.** Lo que la ficha no explica, se muestra como está.
 8. **Lo que no tiene vuelta se avisa antes.** En los planes con cupo, la especie
    que se planta queda fija: se dice junto al botón, no después.
-9. **El mapa es del que lo cuida.** Primero se ve el huerto completo con sus
+9. **Antes de pagar se sabe todo.** Cuánto, cada cuánto, qué plan reemplaza, los
+   días que se pierden y cómo arrepentirse, sobre el botón. Se paga lo que decía la
+   pantalla: si el precio cambió, se avisa y no se sigue.
+10. **El mapa es del que lo cuida.** Primero se ve el huerto completo con sus
    árboles; mover, plantar o cambiar el borde son pasos aparte, para que nadie
    corra un árbol sin querer. Tan de cerca que la foto se vuelve una mancha, el
    huerto se dibuja.
-10. Tocar cómodo: 48 px mínimo. Texto de 15 px o más, y crece con el ajuste del
+11. Tocar cómodo: 48 px mínimo. Texto de 15 px o más, y crece con el ajuste del
    teléfono. El color nunca es la única señal.
 
 ## Piezas

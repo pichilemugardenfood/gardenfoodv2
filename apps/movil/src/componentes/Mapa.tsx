@@ -162,7 +162,7 @@ export function Mapa({ medida, camara, alMirar, foto, anillo, arboles = [], nomb
         })}
       </View>
       {children}
-      {foto ? <Text pointerEvents="none" className="absolute right-3 text-[11px] leading-4 text-white" style={{ bottom: tapado + 6, textShadowColor: "#000", textShadowRadius: 4 }}>{CREDITO}</Text> : null}
+      {foto ? <Text pointerEvents="none" className="absolute right-5 text-[11px] leading-4 text-white" style={{ bottom: tapado + 8, textShadowColor: "#000", textShadowRadius: 4 }}>{CREDITO}</Text> : null}
     </View>
   );
 }

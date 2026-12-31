@@ -53,7 +53,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Missing user email" }, { status: 400 });
   }
 
-  let body: { tier?: string; interval?: string; aceptoTerminos?: unknown };
+  let body: { tier?: string; interval?: string; aceptoTerminos?: unknown; desde?: unknown };
   try {
     body = await request.json();
   } catch {
@@ -118,7 +118,9 @@ export async function POST(request: Request) {
   }
   const cobro = cobroDe(precioDe(plan, interval), usado ? null : fundador, hoyLocal());
   const amount = cobro.monto;
-  const backUrl = `${SITE_URL}/suscripcion/confirmar`;
+  // Quien paga desde la app no tiene sesión en el navegador: vuelve a una página
+  // pública que la devuelve a la app.
+  const backUrl = `${SITE_URL}/suscripcion/${body.desde === "app" ? "app" : "confirmar"}`;
 
   // Draft subscription row; its id is the Mercado Pago external_reference.
   const { data: draft, error: insertError } = await admin
@@ -211,6 +213,8 @@ export async function POST(request: Request) {
 
   // Record the pending subscription on the profile; the webhook upgrades the
   // plan to active once Mercado Pago authorizes the preapproval.
+  // Quien ya tiene una suscripción la conserva en su perfil hasta que la nueva
+  // se pague: si deja el pago a medias, sigue con su plan y puede cancelarlo.
   const { error: profileError } = await admin
     .from("perfiles")
     .update({
@@ -218,7 +222,8 @@ export async function POST(request: Request) {
       subscription_id: created.subscriptionId,
       payment_provider: "mercadopago",
     })
-    .eq("id", user.id);
+    .eq("id", user.id)
+    .or("subscription_status.is.null,subscription_status.not.in.(active,canceled)");
   if (profileError) {
     console.error("[payments/subscribe] profile update failed", profileError);
   }

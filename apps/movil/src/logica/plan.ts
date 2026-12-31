@@ -1,3 +1,6 @@
+/** «$24.990». */
+export const pesos = (n: number) => `$${String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, ".")}`;
+
 /** Lo que trae un plan, en frases. Los cupos salen de sus números; el resto lo escribe el equipo en la base. */
 export function loQueTrae(p: { tipos: number | null; soloFaciles: boolean; huertos: number | null; incluye: string[] }): string[] {
   const faciles = p.soloFaciles ? (p.tipos === 1 ? " fácil de cuidar" : " fáciles de cuidar") : "";

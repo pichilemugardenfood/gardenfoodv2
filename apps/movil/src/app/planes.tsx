@@ -1,22 +1,28 @@
 import { Image } from "expo-image";
 import { router } from "expo-router";
+import { useState } from "react";
 import { ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Vacio } from "@/componentes/Estados";
 import { Check, Plus } from "@/componentes/iconos";
+import { Button } from "@/componentes/ui/button";
 import { Text } from "@/componentes/ui/text";
 import { Volver } from "@/componentes/Volver";
 import { frutaDe } from "@/datos/especies";
-import { loQueTrae } from "@/logica/plan";
+import { fechaLarga } from "@/logica/fechas";
+import { loQueTrae, pesos } from "@/logica/plan";
+import { PAGOS_EN_APP, useCancelarPlan, useCobros } from "@/servicios/pagos";
 import { nombreDelPlan, usePlan, type MiPlan } from "@/servicios/plan";
 import { useTema } from "@/tema";
 
 /**
- * Qué plan tiene la persona y qué trae cada uno. Sin precios ni botón de
- * compra: Apple y Google exigen que en la app se venda solo con su sistema.
+ * Qué plan tiene la persona y qué trae cada uno. Precio y botón para cambiarse
+ * solo en la versión que se reparte fuera de las tiendas (`PAGOS_EN_APP`).
  */
 export default function Planes() {
   const { data, error, isFetching, refetch } = usePlan();
+  const { data: cobros } = useCobros();
+  const seVende = PAGOS_EN_APP && cobros?.abiertos;
   const { top, bottom } = useSafeAreaInsets();
   return (
     <View className="bg-background flex-1" style={{ paddingTop: top + 6 }}>
@@ -26,17 +32,26 @@ export default function Planes() {
           <MiTarjeta plan={data} />
           <View className="gap-4">
             <Text variant="seccion">{data.clave === "admin" ? "Los planes" : "Los otros planes"}</Text>
-            {data.planes.filter((p) => p.clave !== data.clave).map((p) => (
+            {data.planes.filter((p) => p.clave !== data.clave).map((p) => {
+              const cobro = seVende ? cobros.planes.find((c) => c.clave === p.clave) : undefined;
+              return (
               <View key={p.clave} className="bg-stage gap-3 rounded-[32px] p-5">
                 <View>
                   <Text variant="seccion">{p.nombre}</Text>
                   <Text>{p.paraQuien}.</Text>
                 </View>
                 <Lista items={loQueTrae(p)} />
+                {cobro ? (
+                  <View className="mt-1 gap-3">
+                    <Text><Text variant="tarjeta">{pesos(cobro.mensual.monto)}</Text> al mes, o {pesos(cobro.anual.monto)} al año{cobro.mensual.descuento ? `. Con ${cobro.mensual.descuento}` : ""}.</Text>
+                    <Button onPress={() => router.push(`/contratar/${p.clave}`)}><Text>Cambiarme a {p.nombre}</Text></Button>
+                  </View>
+                ) : null}
               </View>
-            ))}
+              );
+            })}
           </View>
-          <Text variant="apoyo" className="text-center">Por ahora, en la app no se puede cambiar de plan.</Text>
+          {seVende || data.clave === "admin" ? null : <Text variant="apoyo" className="text-center">Por ahora, en la app no se puede cambiar de plan.</Text>}
         </ScrollView>
       ) : error && !isFetching ? <Vacio animo="alerta" titulo="No pudimos traer tu plan" bajada={error.message} boton={{ texto: "Volver a intentar", alTocar: () => void refetch() }} /> : <Vacio animo="ganas" titulo="Buscando tu plan…" bajada="Ya casi." />}
     </View>
@@ -53,6 +68,35 @@ function MiTarjeta({ plan }: { plan: MiPlan }) {
       </View>
       {plan.tipos !== null ? <Cupo tipos={plan.tipos} elegidas={plan.elegidas} /> : <Text variant="fila" className="text-secondary-foreground">Puedes plantar todos los tipos de árbol.</Text>}
       {suyo ? <Lista items={loQueTrae({ ...suyo, tipos: plan.tipos }).slice(plan.tipos === null ? 1 : 0)} /> : null}
+      <Suscripcion />
+    </View>
+  );
+}
+
+/** Qué paga y cuándo, y cómo dejar de pagar. */
+function Suscripcion() {
+  const { data } = useCobros();
+  const cancelar = useCancelarPlan();
+  const [seguro, setSeguro] = useState(false);
+  const s = data?.suscripcion;
+  if (!s) return null;
+  if (s.estado === "cancelada") return <Text className="text-secondary-foreground">Cancelaste tu plan {s.nombre} y no se te cobra más.{s.hasta ? ` Lo sigues teniendo hasta el ${fechaLarga(s.hasta)}.` : ""}</Text>;
+  return (
+    <View className="border-border gap-3 border-t pt-5">
+      <Text className="text-secondary-foreground">
+        {s.monto ? `Pagas ${pesos(s.monto)} al ${s.periodo === "anual" ? "año" : "mes"} con Mercado Pago.` : "Pagas con Mercado Pago."}{s.hasta ? ` El próximo cobro es el ${fechaLarga(s.hasta)}.` : ""}
+      </Text>
+      {cancelar.error ? <Text className="text-destructive" role="alert">{cancelar.error.message}</Text> : null}
+      {seguro ? (
+        <>
+          <Text variant="fila" className="text-secondary-foreground">¿Cancelar tu plan {s.nombre}?</Text>
+          <Text className="text-secondary-foreground">No se te cobra más{s.hasta ? ` y lo sigues teniendo hasta el ${fechaLarga(s.hasta)}` : ""}. Después pasas al plan Gratis y tus árboles se quedan contigo.</Text>
+          <View className="flex-row gap-3">
+            <Button variant="outline" className="flex-1" disabled={cancelar.isPending} onPress={() => setSeguro(false)}><Text>No</Text></Button>
+            <Button className="bg-destructive flex-1" disabled={cancelar.isPending} onPress={() => cancelar.mutate(undefined, { onSuccess: () => setSeguro(false) })}><Text className="text-background">{cancelar.isPending ? "Cancelando…" : "Sí, cancelar"}</Text></Button>
+          </View>
+        </>
+      ) : <Button variant="outline" onPress={() => setSeguro(true)}><Text>Cancelar mi plan</Text></Button>}
     </View>
   );
 }

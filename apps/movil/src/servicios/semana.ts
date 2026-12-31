@@ -15,18 +15,20 @@ export class ErrorApp extends Error {
   }
 }
 
-async function pedirApi<T>(ruta: string): Promise<T> {
+/** Pide algo a la web con la sesión de la persona. Con `cuerpo`, es un POST. */
+export async function pedirApi<T>(ruta: string, { cuerpo, espera, siFalla = "Algo falló de nuestro lado. Vuelve a intentar en un rato." }: { cuerpo?: object; espera?: number; siFalla?: string } = {}): Promise<T> {
   const { data } = await supabase.auth.getSession();
   if (!data.session) throw new ErrorApp("Tu sesión terminó. Vuelve a entrar.", false);
   let r: Response;
   try {
-    r = await pedir(`${API_URL}/api/v1/${ruta}`, { headers: { Authorization: `Bearer ${data.session.access_token}`, Accept: "application/json" } });
+    const headers = { Authorization: `Bearer ${data.session.access_token}`, Accept: "application/json" };
+    r = await pedir(`${API_URL}/api/v1/${ruta}`, cuerpo ? { method: "POST", headers: { ...headers, "Content-Type": "application/json" }, body: JSON.stringify(cuerpo) } : { headers }, espera);
   } catch {
     throw new ErrorApp(__DEV__ ? `No llegamos a ${API_URL}. ¿Está corriendo "pnpm dev" en la carpeta gardenfoodv2?` : "No hay conexión. Cuando vuelva la señal, desliza hacia abajo.");
   }
   if (r.status === 401) throw new ErrorApp("Tu sesión terminó. Vuelve a entrar.", false);
   if (__DEV__ && r.status === 404) throw new ErrorApp(`${API_URL} todavía no tiene /api/v1/${ruta}.`, false);
-  if (!r.ok) throw new ErrorApp("Algo falló de nuestro lado. Vuelve a intentar en un rato.");
+  if (!r.ok) throw new ErrorApp(siFalla);
   return (await r.json()) as T;
 }
 

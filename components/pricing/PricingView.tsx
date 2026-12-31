@@ -457,6 +457,7 @@ export function PricingView({ planes, planActual, campana, cupos, fundador, hoy,
           montoLista={precioDe(contratar.plan, interval)}
           descuento={descuentoContratar}
           periodo={interval}
+          reemplaza={planes.find((p) => p.clave === planActual && p.dePago)?.nombre ?? null}
           enviando={submitting}
           error={error}
         />

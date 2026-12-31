@@ -1,15 +1,5 @@
-import { cancelSubscription, mercadoPagoProvider } from "@/lib/payments/mercadopago";
+import { cancelarSiSigue } from "@/lib/payments/cancelar";
 import type { createAdminClient } from "@/lib/supabase/admin";
-
-async function cancelarEnMercadoPago(id: string): Promise<void> {
-  try {
-    await cancelSubscription(id);
-  } catch (err) {
-    // Mercado Pago rechaza cancelar dos veces: si ya está cancelada, está bien.
-    const { status } = await mercadoPagoProvider.getSubscriptionStatus(id);
-    if (status !== "cancelled") throw err;
-  }
-}
 
 /**
  * Deja a la cuenta sin cobros futuros antes de borrarla. Si una suscripción que
@@ -28,7 +18,7 @@ export async function cancelarSuscripciones(admin: ReturnType<typeof createAdmin
   for (const s of data) {
     if (!s.provider_subscription_id) continue;
     try {
-      await cancelarEnMercadoPago(s.provider_subscription_id);
+      await cancelarSiSigue(s.provider_subscription_id);
     } catch (err) {
       if (s.status !== "pending") throw err;
       console.warn("[privacidad] checkout pendiente sin cancelar en Mercado Pago", err);

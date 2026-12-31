@@ -39,6 +39,8 @@ function serve(row = draft, preapproval: object = agreement) {
   const read = {
     eq: vi.fn().mockReturnThis(),
     not: vi.fn().mockReturnThis(),
+    // Sin otra suscripción activa que reemplazar (eso lo prueba cambio-de-plan.test.ts).
+    neq: async () => ({ data: [], error: null }),
     order: vi.fn().mockReturnThis(),
     limit: vi.fn().mockReturnThis(),
     maybeSingle: async () => ({ data: row }),

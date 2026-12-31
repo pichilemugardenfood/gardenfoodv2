@@ -35,7 +35,8 @@ export function ProveedorConsultas({ children }: { children: ReactNode }) {
       persistOptions={{
         persister: guardado,
         maxAge: SEMANA_MS,
-        dehydrateOptions: { shouldDehydrateQuery: (q) => q.state.status === "success" && !q.queryKey.includes("ejemplo") },
+        dehydrateOptions: { shouldDehydrateQuery: (q) => // Ni el ejemplo ni los cobros: un precio guardado puede ser viejo.
+          q.state.status === "success" && !q.queryKey.includes("ejemplo") && !["cobros", "pago"].includes(String(q.queryKey[0])) },
       }}
       onSuccess={() => void cliente.resumePausedMutations().then(() => cliente.invalidateQueries({ queryKey: ["semana"] }))}
     >

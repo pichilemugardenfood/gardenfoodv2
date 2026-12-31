@@ -37,6 +37,7 @@ Cierra Expo antes de `pnpm install`: mientras corre, Windows no deja reemplazarl
 | La foto del mapa | Esri World Imagery, la misma de la web. Exige mostrar el crédito |
 | Lecciones y avance de Yema | Directo a Supabase. El orden de los pasos y los dibujos se importan de la web (`@yema/*`) |
 | Tu plan | Directo a Supabase (`gf_mi_acceso`, `gf_planes`) |
+| Cambiar o cancelar el plan | `GET /api/v1/planes` y `POST /api/v1/payments/subscribe`, `/status` y `/cancel`: los mismos de la web |
 | La semana (labores, clima, árboles) | `GET /api/v1/semana`, el mismo motor de la web |
 | Qué se puede plantar | `GET /api/v1/plantar` |
 
@@ -51,6 +52,17 @@ Aquí van solo valores públicos: nunca la llave de servicio ni `DATABASE_URL`.
 | `pnpm typecheck` | Tipos, incluido el contrato con el servidor |
 | `pnpm assets` | Rehace fotos, fondos e íconos desde `public/` |
 | `pnpm exec tsx scripts/generar_ejemplo_movil.mts` (en la raíz) | Rehace el huerto de ejemplo |
+
+## Pagos
+
+`EXPO_PUBLIC_PAGOS=mercadopago` muestra precios y deja cambiar de plan. Va solo
+en la APK que se reparte directo. **La versión de las tiendas se compila sin esa
+variable**: Apple (3.1.1) y Google Play exigen cobrar las suscripciones con su
+propio sistema, y rechazan o retiran la app que no lo hace. Sin la variable, la
+app informa el plan y deja cancelarlo, pero no vende.
+
+Quien paga vuelve a `/suscripcion/app` en la web, y de ahí a `agrofrutal://pago`.
+La app no decide si el pago resultó: se lo pregunta al servidor.
 
 ## Instalarla sin Expo Go
 

@@ -20,6 +20,7 @@ import { fechaLarga, hoyEnChile } from "@/logica/fechas";
 import { repartir } from "@mapa";
 import { plural } from "@/logica/textos";
 import { enElMapa, MAXIMO_EN_MAPA, useMiHuerto } from "@/servicios/huerto";
+import { PAGOS_EN_APP } from "@/servicios/pagos";
 import { useOpcionesParaPlantar, usePlantar } from "@/servicios/semana";
 import { useTema } from "@/tema";
 
@@ -85,6 +86,7 @@ function Vivero({ comuna, especies, huertos, huerto, alCambiarHuerto, alElegir }
         <View className="gap-3">
           <Text variant="seccion">No están en tu plan</Text>
           <Rejilla especies={deOtroPlan} />
+          {PAGOS_EN_APP ? <Button variant="secondary" onPress={() => router.replace("/planes")}><Text>Ver los planes</Text></Button> : null}
         </View>
       ) : null}
       {noSeDa.length ? (

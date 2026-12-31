@@ -19,7 +19,7 @@ export const API_URL = (api !== "local" ? api : __DEV__ && equipo ? `http://${eq
 export const HAY_CUENTAS = Boolean(url && llave);
 
 export const supabase = createClient(url || "https://sin-configurar.supabase.co", llave || "sin-configurar", {
-  global: { fetch: pedir },
+  global: { fetch: (url, init) => pedir(url, init) },
   auth: { ...(Platform.OS !== "web" ? { storage: AsyncStorage } : {}), autoRefreshToken: true, persistSession: true, detectSessionInUrl: false, flowType: "pkce" },
 });
 

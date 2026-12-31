@@ -13,6 +13,8 @@ export default function Pestanas() {
     <NativeTabs
       tintColor={color.primary}
       minimizeBehavior="onScrollDown"
+      // Con cuatro pestañas, Android esconde los nombres si no se le pide.
+      labelVisibilityMode="labeled"
       // Android tiñe la barra con los colores del fondo de pantalla de cada persona.
       // En iPhone se deja el vidrio del sistema.
       {...(Platform.OS === "android" ? { backgroundColor: color.background, indicatorColor: color.secondary, rippleColor: color.secondary, iconColor: { default: color["muted-foreground"], selected: color.primary }, labelStyle: { default: { color: color["muted-foreground"] }, selected: { color: color.primary } } } : {})}

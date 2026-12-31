@@ -1,0 +1,39 @@
+# Recorrido en un iPhone simulado (.github/workflows/iphone.yml), con el huerto
+# de ejemplo: no necesita cuenta ni escribe en la base.
+appId: cl.agrofrutal.app
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Ver un huerto de ejemplo"
+    timeout: 60000
+- takeScreenshot: 1-bienvenida
+- tapOn: "Ver un huerto de ejemplo"
+- extendedWaitUntil:
+    visible: "Hay .* por hacer"
+    timeout: 20000
+- takeScreenshot: 2-mi-semana
+- tapOn: "Mi huerto"
+- extendedWaitUntil:
+    visible: "Tus árboles"
+    timeout: 20000
+- takeScreenshot: 3-mi-huerto
+- tapOn: "Abrir el mapa"
+- extendedWaitUntil:
+    visible: "Mover"
+    timeout: 20000
+- takeScreenshot: 4-mapa
+- tapOn: "Mover"
+- assertVisible: "Arrastra cada árbol a su lugar"
+- tapOn: "Ya están en su lugar"
+- tapOn: "Cerrar el mapa"
+- tapOn: "Yema"
+- extendedWaitUntil:
+    visible: "Todas las lecciones"
+    timeout: 30000
+- takeScreenshot: 5-yema
+- tapOn: "Yo"
+- extendedWaitUntil:
+    visible: "Privacidad"
+    timeout: 20000
+- takeScreenshot: 6-yo
