@@ -29,9 +29,9 @@ const MAXIMO = 99;
 /** Plantar en dos pasos: qué árbol, y cuántos, de qué tamaño y desde cuándo. */
 export default function Plantar() {
   const [pedido, setHuerto] = useState<string | null | undefined>(undefined);
-  const { huerto: pedidoEnMapa } = useLocalSearchParams<{ huerto?: string }>();
+  const { huerto: pedidoEnMapa, especie: yaElegida } = useLocalSearchParams<{ huerto?: string; especie?: string }>();
   const { data: mio } = useMiHuerto();
-  const [especie, setEspecie] = useState<string | null>(null);
+  const [especie, setEspecie] = useState<string | null>(yaElegida ?? null);
   // Se planta en el huerto que se estaba mirando.
   const huerto = pedido === undefined ? (pedidoEnMapa ?? mio?.huertos[0]?.id ?? null) : pedido;
   const { data, error, refetch, isFetching } = useOpcionesParaPlantar(huerto);

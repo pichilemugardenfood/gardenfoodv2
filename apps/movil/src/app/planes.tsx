@@ -1,17 +1,19 @@
+import type { CobroMovil } from "@contrato";
 import { Image } from "expo-image";
 import { router } from "expo-router";
 import { useState } from "react";
-import { ScrollView, View } from "react-native";
+import { Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Vacio } from "@/componentes/Estados";
 import { Check, Plus } from "@/componentes/iconos";
 import { Button } from "@/componentes/ui/button";
+import { cn } from "@/componentes/ui/cn";
 import { Text } from "@/componentes/ui/text";
 import { Volver } from "@/componentes/Volver";
 import { frutaDe } from "@/datos/especies";
 import { fechaLarga } from "@/logica/fechas";
 import { loQueTrae, pesos } from "@/logica/plan";
-import { PAGOS_EN_APP, useCancelarPlan, useCobros } from "@/servicios/pagos";
+import { PAGOS_EN_APP, useCancelarPlan, useCobros, type Periodo } from "@/servicios/pagos";
 import { nombreDelPlan, usePlan, type MiPlan } from "@/servicios/plan";
 import { useTema } from "@/tema";
 
@@ -23,6 +25,7 @@ export default function Planes() {
   const { data, error, isFetching, refetch } = usePlan();
   const { data: cobros } = useCobros();
   const seVende = PAGOS_EN_APP && cobros?.abiertos;
+  const [periodo, setPeriodo] = useState<Periodo>("anual");
   const { top, bottom } = useSafeAreaInsets();
   return (
     <View className="bg-background flex-1" style={{ paddingTop: top + 6 }}>
@@ -32,6 +35,7 @@ export default function Planes() {
           <MiTarjeta plan={data} />
           <View className="gap-4">
             <Text variant="seccion">{data.clave === "admin" ? "Los planes" : "Los otros planes"}</Text>
+            {seVende && cobros.planes.length > 0 ? <CadaCuanto periodo={periodo} ahorro={cobros.ahorroPct} alElegir={setPeriodo} /> : null}
             {data.planes.filter((p) => p.clave !== data.clave).map((p) => {
               const cobro = seVende ? cobros.planes.find((c) => c.clave === p.clave) : undefined;
               return (
@@ -40,13 +44,9 @@ export default function Planes() {
                   <Text variant="seccion">{p.nombre}</Text>
                   <Text>{p.paraQuien}.</Text>
                 </View>
+                {cobro ? <Precio cobro={cobro} periodo={periodo} /> : null}
                 <Lista items={loQueTrae(p)} />
-                {cobro ? (
-                  <View className="mt-1 gap-3">
-                    <Text><Text variant="tarjeta">{pesos(cobro.mensual.monto)}</Text> al mes, o {pesos(cobro.anual.monto)} al año{cobro.mensual.descuento ? `. Con ${cobro.mensual.descuento}` : ""}.</Text>
-                    <Button onPress={() => router.push(`/contratar/${p.clave}`)}><Text>Cambiarme a {p.nombre}</Text></Button>
-                  </View>
-                ) : null}
+                {cobro ? <Button className="mt-1" onPress={() => router.push(`/contratar/${p.clave}?periodo=${periodo}`)}><Text>Cambiarme a {p.nombre}</Text></Button> : null}
               </View>
               );
             })}
@@ -54,6 +54,40 @@ export default function Planes() {
           {seVende || data.clave === "admin" ? null : <Text variant="apoyo" className="text-center">Por ahora, en la app no se puede cambiar de plan.</Text>}
         </ScrollView>
       ) : error && !isFetching ? <Vacio animo="alerta" titulo="No pudimos traer tu plan" bajada={error.message} boton={{ texto: "Volver a intentar", alTocar: () => void refetch() }} /> : <Vacio animo="ganas" titulo="Buscando tu plan…" bajada="Ya casi." />}
+    </View>
+  );
+}
+
+/** Mensual o anual, como en la web: parte en anual, que sale más barato. */
+function CadaCuanto({ periodo, ahorro, alElegir }: { periodo: Periodo; ahorro: number; alElegir: (p: Periodo) => void }) {
+  return (
+    <View className="bg-stage flex-row rounded-full p-1" role="radiogroup" aria-label="Cada cuánto pagas">
+      {(["mensual", "anual"] as const).map((p) => {
+        const activo = periodo === p;
+        return (
+          <Pressable key={p} role="radio" aria-checked={activo} onPress={() => alElegir(p)} className={cn("min-h-12 flex-1 flex-row items-center justify-center gap-2 rounded-full px-3", activo && "bg-foreground")}>
+            <Text className={cn("font-titulo", activo && "text-background")}>{p === "mensual" ? "Mensual" : "Anual"}</Text>
+            {p === "anual" && ahorro > 0 ? <View className="bg-calor-suave rounded-full px-2.5 py-0.5"><Text className="font-titulo text-calor text-[15px] leading-5">−{ahorro}%</Text></View> : null}
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+/** El precio dicho «al mes»; el total que se cobra se ve entero antes de pagar. */
+function Precio({ cobro, periodo }: { cobro: { mensual: CobroMovil; anual: CobroMovil }; periodo: Periodo }) {
+  const { alMes, descuento } = cobro[periodo];
+  const sinRebaja = cobro.mensual.lista;
+  return (
+    <View>
+      <View className="flex-row flex-wrap items-baseline gap-x-2">
+        <Text className="font-fuerte text-[36px] leading-[42px]">{pesos(alMes)}</Text>
+        <Text>al mes</Text>
+        {alMes < sinRebaja ? <Text variant="apoyo" className="line-through" aria-label={`Antes ${pesos(sinRebaja)}`}>{pesos(sinRebaja)}</Text> : null}
+      </View>
+      {descuento ? <Text className="font-titulo text-calor">{descuento}</Text> : null}
+      <Text variant="apoyo">{periodo === "anual" ? "Facturado anualmente" : "Facturado cada mes"}</Text>
     </View>
   );
 }

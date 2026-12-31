@@ -4,6 +4,7 @@ import { Platform, Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAcciones } from "@/componentes/acciones";
 import { ElegirFecha } from "@/componentes/ElegirFecha";
+import { Ficha } from "@/componentes/Ficha";
 import { FotoFruta } from "@/componentes/FotoFruta";
 import { CalendarDays, Map as Plano, Trash, X } from "@/componentes/iconos";
 import { Tamanos } from "@/componentes/Tamanos";
@@ -16,9 +17,10 @@ import { useCambiarHuerto, useMiHuerto } from "@/servicios/huerto";
 import { useSemana } from "@/servicios/semana";
 import { useTema } from "@/tema";
 
-/** Un árbol: cuándo se plantó, su tamaño y dónde está. */
+/** Un árbol: su ficha completa y, al lado, lo suyo: cuándo se plantó, su tamaño y dónde está. */
 export default function PantallaArbol() {
-  const { id: pedido } = useLocalSearchParams<{ id: string }>();
+  const { id: pedido, ver } = useLocalSearchParams<{ id: string; ver?: string }>();
+  const [vista, setVista] = useState<"ficha" | "mio">(ver === "mio" ? "mio" : "ficha");
   const { data } = useMiHuerto();
   const { data: semana } = useSemana();
   const { decir } = useAcciones();
@@ -40,14 +42,28 @@ export default function PantallaArbol() {
   const varios = arbol.cantidad > 1;
   const cambiarA = (otro: string) => { setId(otro); setEligiendo(false); setSeguro(false); setFecha(null); setError(null); };
 
+  const cabecera = (
+    <View className="gap-5">
+      <View className="items-center gap-2">
+        <FotoFruta especie={arbol.especie} lado={132} />
+        <Text variant="titulo" className="mt-1 text-center">{varios ? `${arbol.cantidad} ${plural(nombre.toLocaleLowerCase("es-CL"))}` : nombre}</Text>
+        {huerto ? <Text className="text-center">{huerto.nombre}</Text> : null}
+      </View>
+      <View className="bg-stage flex-row rounded-full p-1" role="tablist">
+        {([["ficha", "Cómo cuidarlo"], ["mio", varios ? "Mis árboles" : "Mi árbol"]] as const).map(([v, texto]) => (
+          <Pressable key={v} role="tab" aria-selected={vista === v} onPress={() => setVista(v)} className={cn("min-h-12 flex-1 items-center justify-center rounded-full px-3", vista === v && "bg-primary")}>
+            <Text className={cn("font-titulo text-center", vista === v && "text-primary-foreground")}>{texto}</Text>
+          </Pressable>
+        ))}
+      </View>
+    </View>
+  );
+
   return (
     <View className="bg-background flex-1">
+      {vista === "ficha" ? <Ficha especie={arbol.especie} huerto={arbol.huertoId} edadN={arbol.edadN} cabecera={cabecera} /> : (
       <ScrollView contentContainerClassName="gap-7 px-5 pt-8" contentContainerStyle={{ paddingBottom: bottom + 32 }}>
-        <View className="items-center gap-2">
-          <FotoFruta especie={arbol.especie} lado={148} />
-          <Text variant="titulo" className="mt-1 text-center">{varios ? `${arbol.cantidad} ${plural(nombre.toLocaleLowerCase("es-CL"))}` : nombre}</Text>
-          {huerto ? <Text className="text-center">{huerto.nombre}</Text> : null}
-        </View>
+        {cabecera}
 
         {hermanos.length > 1 ? (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} className="-mx-5" contentContainerClassName="gap-2.5 px-5">
@@ -105,6 +121,7 @@ export default function PantallaArbol() {
           )}
         </View>
       </ScrollView>
+      )}
       {Platform.OS === "ios" ? null : (
         <Pressable role="button" aria-label="Cerrar" onPress={() => router.back()} className="bg-stage absolute top-4 right-4 h-12 w-12 items-center justify-center rounded-full active:scale-95">
           <X size={24} color={color.foreground} strokeWidth={2.6} />

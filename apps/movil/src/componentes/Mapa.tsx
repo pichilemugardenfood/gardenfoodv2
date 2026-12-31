@@ -1,9 +1,9 @@
 import { Image } from "expo-image";
 import { memo, useRef, useState, type ComponentRef, type ReactNode } from "react";
 import { Platform, Pressable, View, type GestureResponderEvent } from "react-native";
-import Svg, { Circle, ClipPath, Defs, G, Path, Rect } from "react-native-svg";
+import Svg, { ClipPath, Defs, G, Path, Rect } from "react-native-svg";
 import { frutaDe } from "@/datos/especies";
-import { aPantalla, dePantalla, estaDentro, moverCamara, nivelesDe, posDe, puntoDe, teselas, type Anillo, type Camara, type Medida, type Pixel, type Pos, type Punto } from "@mapa";
+import { aPantalla, dePantalla, estaDentro, moverCamara, nivelesDe, pixelesPorMetro, posDe, puntoDe, teselas, type Anillo, type Camara, type Medida, type Pixel, type Pos, type Punto } from "@mapa";
 import type { Arbol } from "@/servicios/huerto";
 import { useTema } from "@/tema";
 import { Text } from "./ui/text";
@@ -30,7 +30,7 @@ interface Props {
   esquinas?: Punto[];
   alMoverEsquina?: (i: number, p: Punto) => void;
   /** Dónde está el teléfono. */
-  aqui?: Punto | null;
+  aqui?: (Punto & { margen?: number }) | null;
   /** Alto de lo que tapa el pie del mapa: el crédito de la foto va más arriba. */
   tapado?: number;
   children?: ReactNode;
@@ -150,7 +150,7 @@ export function Mapa({ medida, camara, alMirar, foto, anillo, arboles = [], nomb
         <Suelo camara={camara} medida={medida} foto={foto} anillo={borde} />
       </View>
       <View pointerEvents="box-none" style={[TODO, corrido]}>
-        {aqui ? <Aqui en={aPantalla(aqui, viva, medida)} /> : null}
+        {aqui ? <Aqui en={aPantalla(aqui, viva, medida)} radio={(aqui.margen ?? 0) * pixelesPorMetro(viva)} /> : null}
         {enPantalla.map(({ a, p }) => (
           <Marca key={a.id} arbol={a} nombre={nombreDe(a.especie)} x={llevado?.id === a.id ? llevado.en.x - (gesto?.dx ?? 0) : p.x} y={llevado?.id === a.id ? llevado.en.y - (gesto?.dy ?? 0) : p.y} lado={lado} arriba={llevado?.id === a.id || destacado === a.id} suelto={Boolean(alSoltar)} alTocar={alSoltar ? undefined : alTocar} />
         ))}
@@ -237,10 +237,12 @@ function Marca({ arbol, nombre, x, y, lado, arriba, suelto, alTocar }: { arbol: 
   );
 }
 
-function Aqui({ en }: { en: Pixel }) {
+/** El punto azul. El círculo claro es lo que el teléfono se puede equivocar. */
+function Aqui({ en, radio }: { en: Pixel; radio: number }) {
+  const r = Math.min(600, Math.max(21, radio));
   return (
-    <View pointerEvents="none" aria-label="Aquí estás" style={{ position: "absolute", left: en.x - 22, top: en.y - 22 }}>
-      <Svg width={44} height={44}><Circle cx={22} cy={22} r={21} fill="#2f7fe0" fillOpacity={0.25} /><Circle cx={22} cy={22} r={9} fill="#2f7fe0" stroke="#ffffff" strokeWidth={3} /></Svg>
+    <View pointerEvents="none" aria-label="Aquí estás" style={{ position: "absolute", left: en.x - r, top: en.y - r, width: 2 * r, height: 2 * r, borderRadius: r, backgroundColor: "rgba(47,127,224,0.22)", borderWidth: 1, borderColor: "rgba(47,127,224,0.55)", alignItems: "center", justifyContent: "center" }}>
+      <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: "#2f7fe0", borderWidth: 4, borderColor: "#ffffff", boxShadow: "0 1px 4px rgba(0,0,0,0.4)" }} />
     </View>
   );
 }

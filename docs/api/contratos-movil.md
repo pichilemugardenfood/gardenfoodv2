@@ -99,11 +99,21 @@ Auth: **obligatoria**. `?huerto=<uuid>` opcional: evalúa las especies en la com
 
 En los planes con cupo, la especie elegida **queda fija** aunque después se borre el árbol. La app debe avisarlo antes de plantar una especie nueva (`tuya: false` con `cupo.limite` distinto de null).
 
+También trae el clima medido de la comuna (`clima`, null si no lo tenemos): con esto la app arma «¿Qué más se da aquí?», su versión de «Aptas para mi zona».
+
+## 6a. GET /api/v1/ficha — La ficha de una especie
+
+Auth: **obligatoria**. `?especie=<clave>` y `?huerto=<uuid>` opcional: se evalúa en la comuna de ese huerto; sin él, en la del perfil. Contrato: `FichaMovil`. Es la misma ficha de la web, con los mismos motores (`calcularRiego`, `guiaRegional`, `construirLineaVida`), ya calculada para los 4 tamaños de árbol y el suelo del perfil.
+
+- `cerrada` distinto de null: su plan no la abre. Llega solo la portada; `cuidados` es null y no sale del servidor. La de un árbol que ya tiene siempre está abierta, como en el mapa de la web.
+- `cuidados.riego`, `nutricion` o `etapas` en null: falta el dato para esa zona. Se dice; no se muestra el de otra.
+- `400` huerto inválido · `401` sin sesión · `404` especie desconocida.
+
 ## 6b. Cambiar de plan
 
 | Paso | Llamada |
 |---|---|
-| Precios y suscripción actual | `GET /api/v1/planes` → `PlanesMovil`. Los montos ya traen el descuento de esa persona |
+| Precios y suscripción actual | `GET /api/v1/planes` → `PlanesMovil`. Los montos ya traen el descuento de esa persona. `alMes` es para comparar, como en la página de planes; lo que se cobra es `monto` |
 | Preparar el cobro | `POST /api/v1/payments/subscribe` con `{ tier, interval, aceptoTerminos: true, desde: "app" }` → `{ url, amount }`. Si `amount` no es lo que mostró la pantalla, no se abre `url` |
 | Volver | Mercado Pago lleva a `/suscripcion/app` y esa página abre `agrofrutal://pago` |
 | ¿Resultó? | `POST /api/v1/payments/subscribe/status` → `{ grantsAccess, plan }`. Preguntar varias veces: el aviso puede tardar |
@@ -117,7 +127,7 @@ En los planes con cupo, la especie elegida **queda fija** aunque después se bor
 
 ## 8. Escrituras directas a Supabase
 
-La app escribe con la sesión de la persona en `gf_tareas` (tomar, terminar, mover o borrar una labor), en `gf_arboles` (plantar y deshacer) y en `perfiles.comuna`. RLS limita cada fila a su dueño y los triggers hacen cumplir los planes:
+La app escribe con la sesión de la persona en `gf_tareas` (tomar, terminar, mover o borrar una labor), en `gf_arboles` (plantar y deshacer) y en `perfiles` (`comuna` y `tipo_suelo`, con `suelo_origen: "manual"` y `suelo_at`). RLS limita cada fila a su dueño y los triggers hacen cumplir los planes:
 
 | Código | Significa |
 |---|---|

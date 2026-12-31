@@ -3,7 +3,7 @@
     "name": "AgroFrutal",
     "slug": "agrofrutal",
     "description": "Qué hacer esta semana con tus frutales, según tu comuna. By GardenFood.",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "orientation": "portrait",
     "icon": "./assets/icono.png",
     "scheme": "agrofrutal",
@@ -11,6 +11,7 @@
     "ios": { "bundleIdentifier": "cl.agrofrutal.app", "supportsTablet": true },
     "android": {
       "package": "cl.agrofrutal.app",
+      "versionCode": 3,
       "adaptiveIcon": { "foregroundImage": "./assets/icono-android.png", "backgroundColor": "#ffffff" }
     },
     "web": { "output": "single", "favicon": "./assets/favicon.png" },
@@ -19,6 +20,10 @@
       ["expo-location", { "locationWhenInUsePermission": "Para mostrarte tu huerto en el mapa.", "isAndroidBackgroundLocationEnabled": false }],
       ["expo-splash-screen", { "image": "./assets/inicio.png", "imageWidth": 180, "backgroundColor": "#c4e6f7", "dark": { "backgroundColor": "#0f2230" } }]
     ],
-    "experiments": { "typedRoutes": true, "reactCompiler": true }
+    "experiments": { "typedRoutes": true, "reactCompiler": true },
+    "owner": "johangutierrez",
+    "runtimeVersion": { "policy": "sdkVersion" },
+    "updates": { "url": "https://u.expo.dev/7d2ea322-fab7-4963-be00-527fa819ef3b" },
+    "extra": { "eas": { "projectId": "7d2ea322-fab7-4963-be00-527fa819ef3b" } }
   }
 }

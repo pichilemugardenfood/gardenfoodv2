@@ -36,12 +36,13 @@ export async function GET(request: Request) {
     huerto ? centroDeHuerto(supabase, user.id, huerto.data) : null,
   ]);
   const { comuna } = comunaDeUbicacion(centro, perfil?.comuna);
-  await asegurarComuna(comuna);
+  const { clima } = await asegurarComuna(comuna);
 
   const cupo = cupoDeEspecies(acceso, elegidas);
   return NextResponse.json(
     {
       comuna,
+      clima: clima && { horasFrio: clima.horasFrio, heladasAno: clima.heladasAno, minima: clima.tminTipica, maximaEnero: clima.tmaxEnero },
       huertos: huertos.map((h) => ({ id: h.id, nombre: h.nombre })),
       cupo: { limite: cupo.limite, elegidas: elegidas.length },
       especies: especiesParaPlantar(comuna, cupo),

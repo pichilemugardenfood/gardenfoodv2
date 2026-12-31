@@ -1,4 +1,4 @@
-import { PLAN_FUNDADOR, cobroDe, precioDe, textoDescuento } from "@/lib/planes/logica";
+import { PLAN_FUNDADOR, cobroDe, precioAlMes, precioDe, precioFundador, textoDescuento } from "@/lib/planes/logica";
 import type { Campana, CuposFundador, Fundador, Periodo, Plan } from "@/lib/planes/tipos";
 import type { CobroMovil, PlanesMovil } from "./contrato";
 
@@ -22,7 +22,8 @@ export function planesParaContratar(planes: Plan[], actual: string, descuento: {
   const cobro = (p: Plan, periodo: Periodo): CobroMovil => {
     const suyo = p.clave === PLAN_FUNDADOR ? descuento : null;
     const c = cobroDe(precioDe(p, periodo), suyo, hoy);
-    return { monto: c.monto, lista: c.precioLista, descuento: suyo && c.descuentoPct ? textoDescuento(c.descuentoPct, suyo.descuentoMeses) : null };
+    const alMes = precioAlMes(p, periodo);
+    return { monto: c.monto, lista: c.precioLista, alMes: suyo ? precioFundador(alMes, suyo.descuentoPct) : alMes, descuento: suyo && c.descuentoPct ? textoDescuento(c.descuentoPct, suyo.descuentoMeses) : null };
   };
   return planes.filter((p) => p.dePago && p.clave !== actual).map((p) => ({ clave: p.clave, nombre: p.nombre, mensual: cobro(p, "monthly"), anual: cobro(p, "yearly") }));
 }

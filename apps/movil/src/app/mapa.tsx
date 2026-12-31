@@ -1,19 +1,24 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { Pressable, useWindowDimensions, View } from "react-native";
+import { ActivityIndicator, Pressable, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAcciones } from "@/componentes/acciones";
+import { AvisoUbicacion } from "@/componentes/AvisoUbicacion";
 import { Cinta } from "@/componentes/Cinta";
-import { Maximize, Minus, Move, Plus, X, type LucideIcon } from "@/componentes/iconos";
+import { LocateFixed, Maximize, Minus, Move, Plus, X, type LucideIcon } from "@/componentes/iconos";
 import { Mapa } from "@/componentes/Mapa";
 import { Button } from "@/componentes/ui/button";
 import { cn } from "@/componentes/ui/cn";
 import { Text } from "@/componentes/ui/text";
-import { encuadrar, moverCamara, textoArea, ZOOM_FOTO, type Camara } from "@mapa";
+import { encuadrar, metros, moverCamara, textoArea, textoDistancia, ZOOM_FOTO, type Camara } from "@mapa";
 import { cuantos, enElMapa, sinLugar, useCambiarHuerto, useMiHuerto } from "@/servicios/huerto";
 import { useSemana } from "@/servicios/semana";
 import { useSesion } from "@/servicios/sesion";
+import { MARGEN_UTIL_M, useUbicacion } from "@/servicios/ubicacion";
 import { useTema } from "@/tema";
+
+/** Más lejos que esto, mostrar a la persona y su huerto juntos no sirve de nada. */
+const CERCA_M = 2000;
 
 /** El mapa en grande: mirar, tocar un árbol o llevarlo a su lugar. */
 export default function PantallaMapa() {
@@ -35,6 +40,7 @@ function EnGrande({ id, mover, nuevo }: { id: string; mover: boolean; nuevo: str
   const [moviendo, setMoviendo] = useState(mover);
   const [movida, setCamara] = useState<Camara | null>(null);
   const [vista, setVista] = useState<"foto" | "dibujo" | null>(null);
+  const { aqui, buscando, problema, buscar } = useUbicacion();
 
   const huerto = data?.huertos.find((h) => h.id === id);
   if (!data || !huerto?.anillo) return <View className="bg-background flex-1" />;
@@ -45,6 +51,14 @@ function EnGrande({ id, mover, nuevo }: { id: string; mover: boolean; nuevo: str
   const foto = deCuenta && (vista ?? (entero.zoom <= ZOOM_FOTO + 1.6 ? "foto" : "dibujo")) === "foto";
   const arboles = enElMapa(data, huerto.id);
   const faltan = cuantos(sinLugar(data, huerto.id));
+  const dondeEstoy = async () => {
+    const yo = aqui ?? (await buscar());
+    if (!yo) return;
+    const lejos = metros(yo, entero.centro);
+    if (lejos > CERCA_M) return decir(`Estás a ${textoDistancia(lejos)} de este huerto.`);
+    setCamara(encuadrar([...huerto.anillo!, [yo.lng, yo.lat]], medida, Math.max(56, top + 30)));
+    if (yo.margen > MARGEN_UTIL_M) decir("Tu teléfono no sabe bien dónde estás. Prende la «ubicación precisa».");
+  };
   const nombreDe = (e: string) => semana?.arboles.find((g) => g.especie === e)?.especieNombre ?? e;
 
   return (
@@ -56,6 +70,7 @@ function EnGrande({ id, mover, nuevo }: { id: string; mover: boolean; nuevo: str
         tapado={32}
         foto={foto}
         anillo={huerto.anillo}
+        aqui={deCuenta ? aqui : null}
         arboles={arboles}
         nombreDe={nombreDe}
         destacado={moviendo ? nuevo : null}
@@ -72,6 +87,7 @@ function EnGrande({ id, mover, nuevo }: { id: string; mover: boolean; nuevo: str
           <Redondo Icono={Plus} nombre="Acercar" alTocar={() => setCamara(moverCamara(camara, medida, 0, 0, 1.6))} />
           <Redondo Icono={Minus} nombre="Alejar" alTocar={() => setCamara(moverCamara(camara, medida, 0, 0, 1 / 1.6))} />
           <Redondo Icono={Maximize} nombre="Ver todo el huerto" alTocar={() => setCamara(null)} />
+          {deCuenta ? <Redondo Icono={LocateFixed} nombre="Ver dónde estoy" ocupado={buscando} activo={Boolean(aqui)} alTocar={() => void dondeEstoy()} /> : null}
         </View>
       </View>
 
@@ -94,6 +110,7 @@ function EnGrande({ id, mover, nuevo }: { id: string; mover: boolean; nuevo: str
             </View>
           ) : null}
         </View>
+        {problema ? <AvisoUbicacion problema={problema} alReintentar={() => void dondeEstoy()} /> : null}
         {moviendo ? (
           <Button onPress={() => setMoviendo(false)}><Text>Ya están en su lugar</Text></Button>
         ) : (
@@ -117,11 +134,11 @@ function EnGrande({ id, mover, nuevo }: { id: string; mover: boolean; nuevo: str
   );
 }
 
-function Redondo({ Icono, nombre, alTocar }: { Icono: LucideIcon; nombre: string; alTocar: () => void }) {
+function Redondo({ Icono, nombre, ocupado = false, activo = false, alTocar }: { Icono: LucideIcon; nombre: string; ocupado?: boolean; activo?: boolean; alTocar: () => void }) {
   const { color } = useTema();
   return (
-    <Pressable role="button" aria-label={nombre} onPress={alTocar} className="bg-background h-[52px] w-[52px] items-center justify-center rounded-full active:scale-95" style={{ boxShadow: "0 2px 8px rgba(0,0,0,0.22)" }}>
-      <Icono size={24} color={color.foreground} strokeWidth={2.7} />
+    <Pressable role="button" aria-label={nombre} aria-busy={ocupado} disabled={ocupado} onPress={alTocar} className="bg-background h-[52px] w-[52px] items-center justify-center rounded-full active:scale-95" style={{ boxShadow: "0 2px 8px rgba(0,0,0,0.22)" }}>
+      {ocupado ? <ActivityIndicator color={color.foreground} /> : <Icono size={24} color={activo ? color.agua : color.foreground} strokeWidth={2.7} />}
     </Pressable>
   );
 }

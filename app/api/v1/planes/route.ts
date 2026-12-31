@@ -5,6 +5,7 @@ import { EMPRESA } from "@/lib/legal/empresa";
 import type { PlanesMovil } from "@/lib/movil/contrato";
 import { descuentoFundador, planesParaContratar, suscripcionMovil } from "@/lib/movil/planes";
 import { PAGOS_HABILITADOS } from "@/lib/payments/plans";
+import { ahorroAnualPct } from "@/lib/planes/logica";
 import { leerAcceso, leerCampanaVigente, leerCuposFundador, leerFundador, leerPlanes } from "@/lib/planes/lectura";
 import { createClient } from "@/lib/supabase/server";
 
@@ -46,6 +47,7 @@ export async function GET() {
   return NextResponse.json(
     {
       abiertos: PAGOS_HABILITADOS,
+      ahorroPct: ahorroAnualPct(planes.filter((p) => p.dePago)),
       planes: PAGOS_HABILITADOS ? planesParaContratar(planes, acceso.plan, descuentoFundador(fundador, campana, cupos), hoy) : [],
       suscripcion: suscripcionMovil(suscripcion?.data ?? null, planes, hoy),
       correo: EMPRESA.correo,

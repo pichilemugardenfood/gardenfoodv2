@@ -39,7 +39,9 @@ Cierra Expo antes de `pnpm install`: mientras corre, Windows no deja reemplazarl
 | Tu plan | Directo a Supabase (`gf_mi_acceso`, `gf_planes`) |
 | Cambiar o cancelar el plan | `GET /api/v1/planes` y `POST /api/v1/payments/subscribe`, `/status` y `/cancel`: los mismos de la web |
 | La semana (labores, clima, árboles) | `GET /api/v1/semana`, el mismo motor de la web |
-| Qué se puede plantar | `GET /api/v1/plantar` |
+| Qué se puede plantar y qué se da en la zona | `GET /api/v1/plantar` |
+| La ficha completa de un árbol | `GET /api/v1/ficha`, con los mismos cálculos de la ficha web |
+| Dónde está la persona | Solo en el teléfono (`expo-location`, mientras usa la app). No se guarda ni se manda a nuestro servidor |
 
 El contrato es `lib/movil/contrato.ts`; el detalle, en `docs/api/contratos-movil.md`.
 Aquí van solo valores públicos: nunca la llave de servicio ni `DATABASE_URL`.
@@ -51,7 +53,7 @@ Aquí van solo valores públicos: nunca la llave de servicio ni `DATABASE_URL`.
 | `pnpm test` | Pruebas de textos, fechas, cambios y colores |
 | `pnpm typecheck` | Tipos, incluido el contrato con el servidor |
 | `pnpm assets` | Rehace fotos, fondos e íconos desde `public/` |
-| `pnpm exec tsx scripts/generar_ejemplo_movil.mts` (en la raíz) | Rehace el huerto de ejemplo |
+| `pnpm exec tsx scripts/generar_ejemplo_movil.mts` (en la raíz) | Rehace el huerto de ejemplo y sus fichas |
 
 ## Pagos
 

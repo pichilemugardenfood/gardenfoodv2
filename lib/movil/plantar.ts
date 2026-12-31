@@ -17,6 +17,7 @@ export function especiesParaPlantar(comuna: string | null, cupo: CupoEspecies): 
     return {
       especie: e.dbKey,
       especieNombre: e.nombre,
+      descripcion: e.descripcion,
       seDa: a.estado,
       razon: a.estado === "si" ? null : a.razon,
       tuya: cupo.elegidas.includes(e.dbKey),
