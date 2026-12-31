@@ -1,0 +1,63 @@
+import "../global.css";
+
+import { Gabarito_500Medium } from "@expo-google-fonts/gabarito/500Medium";
+import { Gabarito_700Bold } from "@expo-google-fonts/gabarito/700Bold";
+import { Gabarito_800ExtraBold } from "@expo-google-fonts/gabarito/800ExtraBold";
+import { useFonts } from "expo-font";
+import { Stack } from "expo-router";
+import * as SplashScreen from "expo-splash-screen";
+import { StatusBar } from "expo-status-bar";
+import { useEffect } from "react";
+import { ProveedorAcciones } from "@/componentes/acciones";
+import { ProveedorConsultas } from "@/servicios/consultas";
+import { ProveedorSesion, useSesion } from "@/servicios/sesion";
+import { useTema } from "@/tema";
+
+void SplashScreen.preventAutoHideAsync();
+
+export default function Raiz() {
+  return (
+    <ProveedorConsultas>
+      <ProveedorSesion>
+        <ProveedorAcciones>
+          <Pantallas />
+        </ProveedorAcciones>
+      </ProveedorSesion>
+    </ProveedorConsultas>
+  );
+}
+
+function Pantallas() {
+  const [listas, error] = useFonts({ Gabarito_500Medium, Gabarito_700Bold, Gabarito_800ExtraBold });
+  const { sesion } = useSesion();
+  const { color, oscuro } = useTema();
+  const lista = (listas || Boolean(error)) && sesion.estado !== "cargando";
+
+  useEffect(() => {
+    if (lista) void SplashScreen.hideAsync();
+  }, [lista]);
+
+  if (!lista) return null;
+  const adentro = sesion.estado === "cuenta" || sesion.estado === "ejemplo";
+  return (
+    <>
+      <StatusBar style={oscuro ? "light" : "dark"} />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.background } }}>
+        <Stack.Protected guard={adentro}>
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen
+            name="labor/[id]"
+            options={{ presentation: "formSheet", sheetAllowedDetents: [0.72, 1], sheetGrabberVisible: true, sheetCornerRadius: 32, contentStyle: { backgroundColor: color.background } }}
+          />
+          <Stack.Screen
+            name="comuna"
+            options={{ presentation: "modal", headerShown: true, title: "Tu comuna", headerStyle: { backgroundColor: color.background }, headerTintColor: color.foreground, headerTitleStyle: { fontFamily: "Gabarito_700Bold" }, headerShadowVisible: false }}
+          />
+        </Stack.Protected>
+        <Stack.Protected guard={!adentro}>
+          <Stack.Screen name="entrar" />
+        </Stack.Protected>
+      </Stack>
+    </>
+  );
+}

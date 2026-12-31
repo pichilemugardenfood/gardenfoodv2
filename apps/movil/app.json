@@ -1,0 +1,23 @@
+{
+  "expo": {
+    "name": "AgroFrutal",
+    "slug": "agrofrutal",
+    "description": "Qué hacer esta semana con tus frutales, según tu comuna. By GardenFood.",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icono.png",
+    "scheme": "agrofrutal",
+    "userInterfaceStyle": "automatic",
+    "ios": { "bundleIdentifier": "cl.agrofrutal.app", "supportsTablet": true },
+    "android": {
+      "package": "cl.agrofrutal.app",
+      "adaptiveIcon": { "foregroundImage": "./assets/icono-android.png", "backgroundColor": "#ffffff" }
+    },
+    "web": { "output": "single", "favicon": "./assets/favicon.png" },
+    "plugins": [
+      "expo-router",
+      ["expo-splash-screen", { "image": "./assets/inicio.png", "imageWidth": 180, "backgroundColor": "#c4e6f7", "dark": { "backgroundColor": "#0f2230" } }]
+    ],
+    "experiments": { "typedRoutes": true, "reactCompiler": true }
+  }
+}

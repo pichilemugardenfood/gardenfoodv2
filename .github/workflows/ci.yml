@@ -31,6 +31,24 @@ jobs:
       - run: pnpm lint
       - run: pnpm test
 
+  movil:
+    name: App móvil (tipos y pruebas)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/movil
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: apps/movil/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
+
   datos:
     name: Copia de respaldo y coherencia con la base
     runs-on: ubuntu-latest

@@ -2,6 +2,9 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
+/* La app móvil es otro proyecto: sus clases no van en el CSS de la web. */
+@source not "../apps";
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {

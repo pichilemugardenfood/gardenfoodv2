@@ -6,7 +6,7 @@ La app nativa consume los mismos endpoints y schemas que la web. Fuente única d
 
 - Generar un **identificador de instalación estable** al primer arranque (recomendado `expo-install-id` / `expo-application.getIosIdForVendor` + fallback UUID persistido en SecureStore) y enviarlo como `deviceId` en cada evento y en el registro CMP.
 - **Nativa sin id** (permisos restrictivos): omitir `deviceId` por completo; el servidor resuelve por escalera (cookie `gf_did` no aplica en nativo → genera uno nuevo por batch, sin persistencia). Preferible enviar siempre el install-id.
-- Sesión nativa: login con `@supabase/supabase-js` en el cliente (storage: SecureStore/AsyncStorage). La sesión viaja como token; el endpoint resuelve `user_id` server-side igual que en web (cookies o Authorization).
+- Sesión nativa: login con `@supabase/supabase-js` en el cliente (storage: AsyncStorage). Cada llamada lleva `Authorization: Bearer <access_token>`; `lib/supabase/server.ts` lo valida contra Supabase y las consultas corren con RLS, igual que con las cookies de la web.
 
 ## 1. POST /api/v1/telemetry — Ingesta de eventos
 
@@ -72,14 +72,38 @@ Respuesta: `200 {"consent": {"userId": ..., "consentString": ..., "expiresAt": "
 Auth: **obligatoria** (Bearer del cliente supabase nativo).
 
 ```json
-{ "tier": "basico", "interval": "monthly" }
+{ "tier": "basico", "interval": "monthly", "aceptoTerminos": true }
 ```
 
-Respuesta: `{"init_point": "https://www.mercadopago.cl/..."}` → abrir en WebView/browser (flujo hosted, sin SDK nativo de pagos).
+`aceptoTerminos` es obligatorio (Ley 19.496, art. 3 bis): sin `true` responde `400`.
+
+Respuesta: `{"status":"pending","subscriptionId":"...","url":"https://www.mercadopago.cl/...","tier":"basico","interval":"monthly","amount":2990}`. `url` es el checkout alojado.
+
+**Hoy la app no llama este endpoint.** En Chile, Apple y Google no permiten que una app lleve a pagar un plan digital por fuera de sus sistemas de compra. Para vender planes dentro de la app hay que integrar las compras de cada tienda.
 
 ## 4. POST /api/v1/payments/subscribe/status — Confirmación idempotente
 
 Auth: obligatoria. Sin body: sincroniza el plan del usuario con Mercado Pago (poll tras volver del checkout).
+
+## 5. GET /api/v1/semana — Mi semana
+
+Auth: **obligatoria**. Sin parámetros. Devuelve lo que dibuja la app: labores (agendadas y sugeridas), clima de la comuna y árboles por huerto. El contrato es `SemanaMovil` en `lib/movil/contrato.ts`; la app importa ese tipo, así que un cambio incompatible rompe su `typecheck`.
+
+- `401` sin sesión válida · `503` si no se pudieron leer las tareas (la app sigue con su última copia).
+- `clima: null` si la persona no tiene comuna o el servicio del clima no respondió. Hay que mostrar `clima.credito` (licencia CC BY 4.0).
+- Los teléfonos conservan versiones viejas de la app: se agregan campos, no se quitan.
+
+## 6. Escrituras directas a Supabase
+
+La app escribe con la sesión de la persona en `gf_tareas` (tomar, terminar, mover o borrar una labor) y en `perfiles.comuna`. RLS limita cada fila a su dueño y los triggers hacen cumplir los planes:
+
+| Código | Significa |
+|---|---|
+| `GF001` | cupo de huertos |
+| `GF002` | cupo de especies |
+| `GF005` | especie de cuidado mayor al que cubre el plan |
+| `GF006` | fecha posterior a la que permite el plan (migración 0078) |
+| `GF007` | la especie no se da en esa comuna (migración 0078) |
 
 ## Reglas transversales
 

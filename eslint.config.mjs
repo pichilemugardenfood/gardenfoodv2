@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // La app móvil es otro proyecto, con su propio chequeo.
+    "apps/**",
   ]),
 ]);
 

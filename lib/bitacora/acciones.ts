@@ -5,7 +5,7 @@ import { z } from "zod";
 import { sugerenciasDelMes } from "@/lib/calendario/sugerencias";
 import { hoyLocal } from "@/lib/climate/alertas";
 import { createClient } from "@/lib/supabase/server";
-import { huertoDeOrigen } from "./logica";
+import { anotarSugerenciasVistas } from "./vistas";
 
 const ENTRADA = z.object({ anio: z.number().int().min(2024).max(2100), mes: z.number().int().min(1).max(12) });
 
@@ -29,27 +29,6 @@ export async function registrarSugerenciasVistas(input: { anio: number; mes: num
   } = await supabase.auth.getUser();
   if (!user) return { ok: false };
 
-  const { anio, mes } = parsed.data;
-  const sugerencias = await sugerenciasDelMes(user.id, mes);
-  if (sugerencias.length === 0) return { ok: true };
-
-  const filas = sugerencias
-    .filter((s) => s.tipo !== "personalizada")
-    .map((s) => ({
-      user_id: user.id,
-      mes: `${anio}-${String(mes).padStart(2, "0")}-01`,
-      origen_id: s.origenId,
-      especie: s.dbKey,
-      tipo: s.tipo,
-      huerto_id: huertoDeOrigen(s.origenId),
-      texto: s.descripcion,
-    }));
-  const { error } = await supabase
-    .from("gf_sugerencias_vistas")
-    .upsert(filas, { onConflict: "user_id,mes,origen_id", ignoreDuplicates: true });
-  if (error) {
-    console.error("[bitacora] sugerencias vistas:", error.message);
-    return { ok: false };
-  }
-  return { ok: true };
+  const sugerencias = await sugerenciasDelMes(user.id, parsed.data.mes);
+  return { ok: await anotarSugerenciasVistas(supabase, user.id, hoyLocal(), sugerencias) };
 }
