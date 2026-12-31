@@ -19,6 +19,10 @@
       ["expo-location", { "locationWhenInUsePermission": "Para mostrarte tu huerto en el mapa.", "isAndroidBackgroundLocationEnabled": false }],
       ["expo-splash-screen", { "image": "./assets/inicio.png", "imageWidth": 180, "backgroundColor": "#c4e6f7", "dark": { "backgroundColor": "#0f2230" } }]
     ],
-    "experiments": { "typedRoutes": true, "reactCompiler": true }
+    "experiments": { "typedRoutes": true, "reactCompiler": true },
+    "owner": "johangutierrez",
+    "runtimeVersion": { "policy": "sdkVersion" },
+    "updates": { "url": "https://u.expo.dev/7d2ea322-fab7-4963-be00-527fa819ef3b" },
+    "extra": { "eas": { "projectId": "7d2ea322-fab7-4963-be00-527fa819ef3b" } }
   }
 }
