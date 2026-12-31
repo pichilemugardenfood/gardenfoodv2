@@ -10,6 +10,10 @@ on:
       - "lib/movil/**"
       - ".github/workflows/iphone.yml"
   workflow_dispatch:
+    inputs:
+      maquina:
+        description: "Mac donde correrla: macos-26 es rápido, pero suele tener fila"
+        default: macos-26
 
 permissions:
   contents: read
@@ -23,7 +27,7 @@ jobs:
     name: Compilar para iPhone
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     # Los Mac con chip Apple tienen fila y el trabajo se vencía sin partir. Expo SDK 58 no compila con Xcode 26.3 o anterior.
-    runs-on: macos-26-intel
+    runs-on: ${{ inputs.maquina || 'macos-26-intel' }}
     timeout-minutes: 60
     defaults:
       run:
@@ -40,12 +44,22 @@ jobs:
           node-version: 24
           cache: pnpm
           cache-dependency-path: apps/movil/pnpm-lock.yaml
-      - run: pnpm install --frozen-lockfile
+      # Compilar demora media hora: si la app no cambió, se usa la ya compilada.
+      - uses: actions/cache@v4
+        id: lista
+        with:
+          path: AgroFrutal.tgz
+          key: iphone-${{ runner.arch }}-${{ hashFiles('apps/movil/src/**', 'apps/movil/assets/**', 'apps/movil/*.js*', 'apps/movil/pnpm-lock.yaml', 'lib/movil/**', 'lib/aprende/**', 'components/aprende/**') }}
+      - if: steps.lista.outputs.cache-hit != 'true'
+        run: pnpm install --frozen-lockfile
       - name: Crear el proyecto de iOS
+        if: steps.lista.outputs.cache-hit != 'true'
         run: pnpm exec expo prebuild --platform ios --no-install
-      - run: pod install
+      - if: steps.lista.outputs.cache-hit != 'true'
+        run: pod install
         working-directory: apps/movil/ios
       - name: Compilar
+        if: steps.lista.outputs.cache-hit != 'true'
         working-directory: apps/movil/ios
         run: |
           set -o pipefail
@@ -53,19 +67,20 @@ jobs:
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
             ARCHS="$(uname -m)" ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO -quiet 2>&1 | tail -60
       # En un .tgz: subida suelta, la app pierde el permiso de ejecución.
-      - run: tar czf "$RUNNER_TEMP/AgroFrutal.tgz" -C ios/build/Build/Products/Release-iphonesimulator AgroFrutal.app
+      - if: steps.lista.outputs.cache-hit != 'true'
+        run: tar czf "$GITHUB_WORKSPACE/AgroFrutal.tgz" -C ios/build/Build/Products/Release-iphonesimulator AgroFrutal.app
       - uses: actions/upload-artifact@v4
         with:
           name: app-iphone
-          path: ${{ runner.temp }}/AgroFrutal.tgz
+          path: AgroFrutal.tgz
           retention-days: 3
 
   # Aparte, para poder repetir el recorrido sin volver a compilar.
   recorrer:
     name: iPhone simulado
     needs: compilar
-    runs-on: macos-26-intel
-    timeout-minutes: 45
+    runs-on: ${{ inputs.maquina || 'macos-26-intel' }}
+    timeout-minutes: 90
     defaults:
       run:
         working-directory: apps/movil
@@ -105,4 +120,6 @@ jobs:
         with:
           name: fotos-iphone
           path: apps/movil/fotos
+          # El registro de Maestro queda en una carpeta oculta.
+          include-hidden-files: true
           retention-days: 14
