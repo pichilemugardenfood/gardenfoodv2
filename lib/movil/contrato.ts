@@ -92,6 +92,38 @@ export interface GrupoArboles {
   etapa: string | null;
 }
 
+/**
+ * Lo que `GET /api/v1/planes` entrega para contratar o cambiar de plan. Los
+ * montos son los que se van a cobrar, con el descuento de esa persona ya puesto.
+ */
+export interface PlanesMovil {
+  /** false: los pagos están cerrados y no hay nada que contratar. */
+  abiertos: boolean;
+  /** Solo los planes que puede contratar: ni el suyo ni el gratis. */
+  planes: { clave: string; nombre: string; mensual: CobroMovil; anual: CobroMovil }[];
+  suscripcion: {
+    clave: string;
+    nombre: string;
+    /** cancelada: no se cobra más, pero el plan sigue hasta `hasta`. */
+    estado: "activa" | "cancelada";
+    periodo: "mensual" | "anual";
+    monto: number | null;
+    /** AAAA-MM-DD: el próximo cobro o, si está cancelada, el último día. */
+    hasta: string | null;
+  } | null;
+  /** A quién escribir para arrepentirse (retracto). */
+  correo: string;
+}
+
+export interface CobroMovil {
+  /** Pesos chilenos, IVA incluido, cada mes o cada año. */
+  monto: number;
+  /** Precio de lista; igual a `monto` si no hay descuento. */
+  lista: number;
+  /** «15% de descuento para siempre». */
+  descuento: string | null;
+}
+
 /** Lo que `GET /api/v1/plantar` entrega para elegir un árbol. */
 export interface PlantarMovil {
   /** Comuna donde se planta: la del huerto elegido o la del perfil. null si no tiene. */

@@ -1,0 +1,77 @@
+name: Prueba en iPhone
+
+# Compila la app para iOS, la abre en un iPhone simulado y la recorre con el
+# huerto de ejemplo. Las fotos quedan al pie de la ejecución, en «Artifacts».
+# Va sin pagos, igual que la versión que se publique en la App Store.
+on:
+  pull_request:
+    paths:
+      - "apps/movil/**"
+      - "lib/movil/**"
+      - ".github/workflows/iphone.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: iphone-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ios:
+    name: iPhone simulado
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: macos-26
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: apps/movil
+    env:
+      EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+      EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+      EXPO_PUBLIC_API_URL: https://www.agrofrutal.cl
+      MAESTRO_CLI_NO_ANALYTICS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: apps/movil/pnpm-lock.yaml
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: pnpm install --frozen-lockfile
+      - name: Crear el proyecto de iOS
+        run: pnpm exec expo prebuild --platform ios --no-install
+      - run: pod install
+        working-directory: apps/movil/ios
+      - name: Compilar
+        working-directory: apps/movil/ios
+        run: |
+          set -o pipefail
+          xcodebuild -workspace AgroFrutal.xcworkspace -scheme AgroFrutal -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO -quiet 2>&1 | tail -60
+      - name: Encender un iPhone e instalar la app
+        run: |
+          ID=$(xcrun simctl list devices available -j | node scripts/elegir-iphone.mjs)
+          xcrun simctl boot "$ID"
+          xcrun simctl bootstatus "$ID" -b
+          xcrun simctl install "$ID" ios/build/Build/Products/Release-iphonesimulator/AgroFrutal.app
+          echo "ID=$ID" >> "$GITHUB_ENV"
+      - name: Instalar Maestro, que toca la pantalla
+        run: curl -fsSL "https://get.maestro.mobile.dev" | bash
+      - name: Recorrer la app
+        run: |
+          mkdir -p fotos && cd fotos
+          "$HOME/.maestro/bin/maestro" --device "$ID" test --debug-output registro ../pruebas/iphone.yaml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fotos-iphone
+          path: apps/movil/fotos
+          retention-days: 14

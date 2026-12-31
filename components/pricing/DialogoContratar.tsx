@@ -24,6 +24,7 @@ export function DialogoContratar({
   montoLista,
   descuento,
   periodo,
+  reemplaza,
   enviando,
   error,
 }: {
@@ -36,6 +37,8 @@ export function DialogoContratar({
   montoLista: number;
   descuento: { descuentoPct: number; descuentoMeses: number | null } | null;
   periodo: Periodo;
+  /** Nombre del plan que ya paga y que este reemplaza. */
+  reemplaza: string | null;
   enviando: boolean;
   error: string | null;
 }) {
@@ -63,6 +66,7 @@ export function DialogoContratar({
 
         <ul className="flex flex-col gap-2.5 text-[14px] leading-snug">
           {[
+            ...(reemplaza ? [`Reemplaza tu plan ${reemplaza}: ese no se te cobra más. Los días que ya pagaste no se devuelven ni se suman al nuevo.`] : []),
             "Cancelas cuando quieras desde tu perfil.",
             <>
               Tienes 10 días corridos para arrepentirte (derecho de retracto, art. 3 bis de la Ley 19.496). Escríbenos a{" "}

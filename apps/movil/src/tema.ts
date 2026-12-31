@@ -26,10 +26,16 @@ export const PAISAJE = {
   dark: { despejado: "#0f2230", nublado: "#1a2329", lluvia: "#14212b", cerroAtras: "#2b3d1f", cerroMedio: "#1b4a2b", cerro: "#08592d", nube: "#2c3a44", sol: "#e8dc4b" },
 } as const;
 
+/** El huerto dibujado: pasto afuera, tierra trabajada adentro y su cerco. */
+export const DIBUJO = {
+  light: { fuera: "#dbe8b4", pasto: "#a8cf74", surco: "#98c363", cerco: "#ffffff", sombra: "#5b7a34" },
+  dark: { fuera: "#17221a", pasto: "#2d4a28", surco: "#274123", cerco: "#dbe9c8", sombra: "#0b120c" },
+} as const;
+
 export type NombreColor = keyof (typeof COLORES)["light"];
 
 export function useTema() {
   const oscuro = useColorScheme() === "dark";
   const modo = oscuro ? "dark" : "light";
-  return { oscuro, color: COLORES[modo] as Record<NombreColor, string>, paisaje: PAISAJE[modo] as Record<keyof (typeof PAISAJE)["light"], string> };
+  return { oscuro, color: COLORES[modo] as Record<NombreColor, string>, paisaje: PAISAJE[modo] as Record<keyof (typeof PAISAJE)["light"], string>, dibujo: DIBUJO[modo] as Record<keyof (typeof DIBUJO)["light"], string> };
 }

@@ -99,6 +99,18 @@ Auth: **obligatoria**. `?huerto=<uuid>` opcional: evalúa las especies en la com
 
 En los planes con cupo, la especie elegida **queda fija** aunque después se borre el árbol. La app debe avisarlo antes de plantar una especie nueva (`tuya: false` con `cupo.limite` distinto de null).
 
+## 6b. Cambiar de plan
+
+| Paso | Llamada |
+|---|---|
+| Precios y suscripción actual | `GET /api/v1/planes` → `PlanesMovil`. Los montos ya traen el descuento de esa persona |
+| Preparar el cobro | `POST /api/v1/payments/subscribe` con `{ tier, interval, aceptoTerminos: true, desde: "app" }` → `{ url, amount }`. Si `amount` no es lo que mostró la pantalla, no se abre `url` |
+| Volver | Mercado Pago lleva a `/suscripcion/app` y esa página abre `agrofrutal://pago` |
+| ¿Resultó? | `POST /api/v1/payments/subscribe/status` → `{ grantsAccess, plan }`. Preguntar varias veces: el aviso puede tardar |
+| Cancelar | `POST /api/v1/payments/subscribe/cancel` → `{ hasta }` |
+
+**Una persona paga una sola suscripción.** Al activarse la nueva, el servidor cancela la anterior en Mercado Pago. Un pago dejado a medias no toca el plan que ya tiene. Lo ya pagado del plan anterior no se devuelve ni se suma: hay que decirlo antes de pagar.
+
 ## 7. Registro desde la app
 
 `supabase.auth.signUp` con `data: { nombre, comuna }` (la base crea el perfil) y `emailRedirectTo: https://www.agrofrutal.cl/auth/confirm/app`. Esa página solo dice que vuelva a la app: la sesión se inicia ahí, con el correo y la clave.

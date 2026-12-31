@@ -7,6 +7,10 @@ on:
   pull_request:
     paths:
       - "apps/movil/**"
+      # Lo que la app comparte con la web.
+      - "lib/movil/**"
+      - "lib/aprende/**"
+      - "components/aprende/dibujos.ts"
       - ".github/workflows/apk.yml"
   workflow_dispatch:
 
@@ -32,6 +36,9 @@ jobs:
       EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
       EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
       EXPO_PUBLIC_API_URL: https://www.agrofrutal.cl
+      # Cambiar de plan con Mercado Pago. Esta APK se reparte directo; la que vaya
+      # a Google Play o a la App Store NO puede llevar esto.
+      EXPO_PUBLIC_PAGOS: mercadopago
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
