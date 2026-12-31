@@ -19,8 +19,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  ios:
-    name: iPhone simulado
+  compilar:
+    name: Compilar para iPhone
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     # Los Mac con chip Apple tienen fila y el trabajo se vencía sin partir. Expo SDK 58 no compila con Xcode 26.3 o anterior.
     runs-on: macos-26-intel
@@ -32,7 +32,6 @@ jobs:
       EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
       EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
       EXPO_PUBLIC_API_URL: https://www.agrofrutal.cl
-      MAESTRO_CLI_NO_ANALYTICS: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -41,10 +40,6 @@ jobs:
           node-version: 24
           cache: pnpm
           cache-dependency-path: apps/movil/pnpm-lock.yaml
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 17
       - run: pnpm install --frozen-lockfile
       - name: Crear el proyecto de iOS
         run: pnpm exec expo prebuild --platform ios --no-install
@@ -57,18 +52,53 @@ jobs:
           xcodebuild -workspace AgroFrutal.xcworkspace -scheme AgroFrutal -configuration Release \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
             ARCHS="$(uname -m)" ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO -quiet 2>&1 | tail -60
-      - name: Encender un iPhone e instalar la app
-        run: |
-          ID=$(xcrun simctl list devices available -j | node scripts/elegir-iphone.mjs)
-          xcrun simctl boot "$ID"
-          xcrun simctl bootstatus "$ID" -b
-          xcrun simctl install "$ID" ios/build/Build/Products/Release-iphonesimulator/AgroFrutal.app
-          echo "ID=$ID" >> "$GITHUB_ENV"
+      # En un .tgz: subida suelta, la app pierde el permiso de ejecución.
+      - run: tar czf "$RUNNER_TEMP/AgroFrutal.tgz" -C ios/build/Build/Products/Release-iphonesimulator AgroFrutal.app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-iphone
+          path: ${{ runner.temp }}/AgroFrutal.tgz
+          retention-days: 3
+
+  # Aparte, para poder repetir el recorrido sin volver a compilar.
+  recorrer:
+    name: iPhone simulado
+    needs: compilar
+    runs-on: macos-26-intel
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: apps/movil
+    env:
+      MAESTRO_CLI_NO_ANALYTICS: "1"
+      # En estos Mac el control de la pantalla demora varios minutos en partir.
+      MAESTRO_DRIVER_STARTUP_TIMEOUT: "600000"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: actions/download-artifact@v4
+        with:
+          name: app-iphone
+          path: ${{ runner.temp }}
       - name: Instalar Maestro, que toca la pantalla
         run: curl -fsSL "https://get.maestro.mobile.dev" | bash
-      - name: Recorrer la app
+      - name: Encender un iPhone, instalar la app y abrirla
         run: |
-          mkdir -p fotos && cd fotos
+          tar xzf "$RUNNER_TEMP/AgroFrutal.tgz" -C "$RUNNER_TEMP"
+          ID=$(xcrun simctl list devices available -j | node scripts/elegir-iphone.mjs)
+          echo "ID=$ID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$ID"
+          xcrun simctl bootstatus "$ID" -b
+          xcrun simctl install "$ID" "$RUNNER_TEMP/AgroFrutal.app"
+          xcrun simctl launch "$ID" cl.agrofrutal.app
+          sleep 45
+          mkdir -p fotos && xcrun simctl io "$ID" screenshot fotos/0-al-abrir.png
+      - name: Recorrer la app
+        working-directory: apps/movil/fotos
+        run: |
           "$HOME/.maestro/bin/maestro" --device "$ID" test --debug-output registro ../pruebas/iphone.yaml
       - uses: actions/upload-artifact@v4
         if: always()

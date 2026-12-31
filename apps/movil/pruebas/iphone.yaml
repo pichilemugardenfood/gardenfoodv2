@@ -11,17 +11,17 @@ appId: cl.agrofrutal.app
 - tapOn: "Ver un huerto de ejemplo"
 - extendedWaitUntil:
     visible: "Hay .* por hacer"
-    timeout: 20000
+    timeout: 60000
 - takeScreenshot: 2-mi-semana
 - tapOn: "Mi huerto"
 - extendedWaitUntil:
     visible: "Tus árboles"
-    timeout: 20000
+    timeout: 60000
 - takeScreenshot: 3-mi-huerto
 - tapOn: "Abrir el mapa"
 - extendedWaitUntil:
     visible: "Mover"
-    timeout: 20000
+    timeout: 60000
 - takeScreenshot: 4-mapa
 - tapOn: "Mover"
 - assertVisible: "Arrastra cada árbol a su lugar"
@@ -30,17 +30,17 @@ appId: cl.agrofrutal.app
 - tapOn: "Yema"
 - extendedWaitUntil:
     visible: "Todas las lecciones"
-    timeout: 30000
+    timeout: 60000
 - takeScreenshot: 5-yema
 - tapOn: "Yo"
 - extendedWaitUntil:
     visible: "Privacidad"
-    timeout: 20000
+    timeout: 60000
 - takeScreenshot: 6-yo
 - tapOn: "Mi huerto"
 - extendedWaitUntil:
     visible: "Tus árboles"
-    timeout: 20000
+    timeout: 60000
 - scrollUntilVisible:
     element: ".*Ver su ficha.*"
 - tapOn:
@@ -48,7 +48,7 @@ appId: cl.agrofrutal.app
     index: 0
 - extendedWaitUntil:
     visible: "Este mes"
-    timeout: 20000
+    timeout: 60000
 - takeScreenshot: 7-ficha
 - tapOn: "Regar"
 - takeScreenshot: 8-ficha-regar
