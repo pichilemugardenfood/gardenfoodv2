@@ -122,14 +122,14 @@ export function useCambiarLabor(alFallar: (mensaje: string) => void) {
       alFallar(e instanceof ErrorApp ? e.message : "No se pudo guardar. Vuelve a intentar.");
     },
     onSettled: () => {
-      if (sesion.userId && cliente.isMutating({ mutationKey: CLAVE_CAMBIO }) === 1) return cliente.invalidateQueries({ queryKey: clave });
+      if (sesion.userId && cliente.isMutating({ mutationKey: CLAVE_CAMBIO }) === 1) return Promise.all([clave, ["pendientes"]].map((queryKey) => cliente.invalidateQueries({ queryKey })));
     },
   });
   return (cambio: Cambio) => m.mutate({ userId: sesion.userId, cambio });
 }
 
 /** Lo que cambia al plantar, mover o quitar un árbol: la semana, el mapa, el vivero y el cupo del plan. */
-export const refrescarTodo = (cliente: QueryClient) => Promise.all(["semana", "huerto", "plantar", "plan"].map((k) => cliente.invalidateQueries({ queryKey: [k] })));
+export const refrescarTodo = (cliente: QueryClient) => Promise.all(["semana", "huerto", "plantar", "plan", "pendientes"].map((k) => cliente.invalidateQueries({ queryKey: [k] })));
 
 /* Plantar -------------------------------------------------------------------- */
 

@@ -81,4 +81,6 @@ await icono(1024, 0.66, "#ffffff", "icono.png");
 await icono(1024, 0.5, nada, "icono-android.png");
 await icono(512, 0.9, nada, "inicio.png");
 await icono(64, 0.94, nada, "favicon.png");
-console.log(`${filas.length} frutas, 4 íconos`);
+// Ícono de los avisos en Android: solo silueta blanca, que es lo que admite el sistema.
+await sharp(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="21 35 37 37"><path d="M40 71 L40 52" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/><path d="M40 57 C30 57 24 50 24 42 C35 42 40 48 40 57 Z M40 52 C50 52 55 46 55 38 C45 38 40 43 40 52 Z" fill="#fff"/></svg>')).png().toFile(join(movil, "assets", "aviso.png"));
+console.log(`${filas.length} frutas, 5 íconos`);

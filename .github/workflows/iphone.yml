@@ -3,16 +3,14 @@ name: Prueba en iPhone
 # Compila la app para iOS, la abre en un iPhone simulado y la recorre con el
 # huerto de ejemplo. Las fotos quedan al pie de la ejecución, en «Artifacts».
 # Va sin pagos, igual que la versión que se publique en la App Store.
+#
+# Solo a mano: los Mac de GitHub demoran más de una hora o no aparecen, y no
+# puede atrasar cada cambio. Actions › «Prueba en iPhone» › Run workflow.
 on:
-  pull_request:
-    paths:
-      - "apps/movil/**"
-      - "lib/movil/**"
-      - ".github/workflows/iphone.yml"
   workflow_dispatch:
     inputs:
       maquina:
-        description: "Mac donde correrla: macos-26 es rápido, pero suele tener fila"
+        description: "macos-26 es rápido, pero suele tener fila. macos-26-intel parte al tiro y es muy lento"
         default: macos-26
 
 permissions:
@@ -25,9 +23,8 @@ concurrency:
 jobs:
   compilar:
     name: Compilar para iPhone
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     # Los Mac con chip Apple tienen fila y el trabajo se vencía sin partir. Expo SDK 58 no compila con Xcode 26.3 o anterior.
-    runs-on: ${{ inputs.maquina || 'macos-26-intel' }}
+    runs-on: ${{ inputs.maquina }}
     timeout-minutes: 60
     defaults:
       run:
@@ -79,7 +76,7 @@ jobs:
   recorrer:
     name: iPhone simulado
     needs: compilar
-    runs-on: ${{ inputs.maquina || 'macos-26-intel' }}
+    runs-on: ${{ inputs.maquina }}
     timeout-minutes: 90
     defaults:
       run:

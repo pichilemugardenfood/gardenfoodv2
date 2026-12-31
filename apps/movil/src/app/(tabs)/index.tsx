@@ -10,6 +10,7 @@ import { cieloDe, Paisaje } from "@/arte/Paisaje";
 import { useAcciones } from "@/componentes/acciones";
 import { AvisoClima } from "@/componentes/AvisoClima";
 import { Cinta } from "@/componentes/Cinta";
+import { InvitaAvisos } from "@/componentes/InvitaAvisos";
 import { SinDatos } from "@/componentes/Estados";
 import { FilaLabor } from "@/componentes/FilaLabor";
 import { Primera } from "@/componentes/Primera";
@@ -130,6 +131,8 @@ export default function MiSemana() {
               <Text>Plantar mi primer árbol</Text>
             </Button>
           ) : null}
+
+          {sesion.estado === "cuenta" && data.comuna && data.arboles.length > 0 ? <InvitaAvisos hoy={hoy} /> : null}
 
           {aviso ? <AvisoClima aviso={aviso} hoy={hoy} /> : null}
 

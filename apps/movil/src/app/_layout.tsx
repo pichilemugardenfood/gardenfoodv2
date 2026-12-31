@@ -4,11 +4,13 @@ import { Gabarito_500Medium } from "@expo-google-fonts/gabarito/500Medium";
 import { Gabarito_700Bold } from "@expo-google-fonts/gabarito/700Bold";
 import { Gabarito_800ExtraBold } from "@expo-google-fonts/gabarito/800ExtraBold";
 import { useFonts } from "expo-font";
-import { Stack } from "expo-router";
+import { router, Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
-import { useEffect } from "react";
+import { useCallback, useEffect } from "react";
 import { ProveedorAcciones } from "@/componentes/acciones";
+import { useAvisoTocado } from "@/servicios/avisador";
+import { useAvisosAlDia } from "@/servicios/avisos";
 import { ProveedorConsultas } from "@/servicios/consultas";
 import { ProveedorSesion, useSesion } from "@/servicios/sesion";
 import { useTema } from "@/tema";
@@ -31,6 +33,7 @@ function Pantallas() {
   const [listas, error] = useFonts({ Gabarito_500Medium, Gabarito_700Bold, Gabarito_800ExtraBold });
   const { sesion } = useSesion();
   const { color, oscuro } = useTema();
+  useAvisosAlDia();
   const lista = (listas || Boolean(error)) && sesion.estado !== "cargando";
 
   useEffect(() => {
@@ -41,6 +44,7 @@ function Pantallas() {
   const adentro = sesion.estado === "cuenta" || sesion.estado === "ejemplo";
   return (
     <>
+      {sesion.estado === "cuenta" ? <AlTocarUnAviso /> : null}
       <StatusBar style={oscuro ? "light" : "dark"} />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.background } }}>
         <Stack.Protected guard={adentro}>
@@ -69,6 +73,7 @@ function Pantallas() {
           <Stack.Screen name="plantar" options={{ presentation: "fullScreenModal" }} />
           <Stack.Screen name="aptas" options={{ presentation: "fullScreenModal" }} />
           <Stack.Screen name="marcar" options={{ presentation: "fullScreenModal", gestureEnabled: false }} />
+          <Stack.Screen name="avisos" options={{ presentation: "fullScreenModal" }} />
           <Stack.Screen name="planes" options={{ presentation: "fullScreenModal" }} />
           <Stack.Screen
             name="contratar/[plan]"
@@ -82,4 +87,10 @@ function Pantallas() {
       </Stack>
     </>
   );
+}
+
+/** Todo aviso lleva a «Mi semana»: ahí está lo que dijo. */
+function AlTocarUnAviso() {
+  useAvisoTocado(useCallback(() => router.navigate("/"), []));
+  return null;
 }
