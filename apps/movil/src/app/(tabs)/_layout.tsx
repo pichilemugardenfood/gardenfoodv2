@@ -28,6 +28,10 @@ export default function Pestanas() {
         <NativeTabs.Trigger.Label>Mi huerto</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf={{ default: "tree", selected: "tree.fill" }} md="park" />
       </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="yema">
+        <NativeTabs.Trigger.Label>Yema</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf={{ default: "graduationcap", selected: "graduationcap.fill" }} md="school" />
+      </NativeTabs.Trigger>
       <NativeTabs.Trigger name="yo">
         <NativeTabs.Trigger.Label>Yo</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf={{ default: "person", selected: "person.fill" }} md="person" />

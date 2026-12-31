@@ -3,6 +3,7 @@ import { QueryClient, useMutation, useQuery, useQueryClient } from "@tanstack/re
 import ejemplo from "@/datos/ejemplo.json";
 import { hoyEnChile, sumarDias } from "@/logica/fechas";
 import { aplicarCambio, type Cambio } from "@/logica/labores";
+import type { Pos } from "@/logica/mapa";
 import { pedir } from "./red";
 import { API_URL, supabase } from "./supabase";
 import { useSesion } from "./sesion";
@@ -125,6 +126,9 @@ export function useCambiarLabor(alFallar: (mensaje: string) => void) {
   return (cambio: Cambio) => m.mutate({ userId: sesion.userId, cambio });
 }
 
+/** Lo que cambia al plantar, mover o quitar un árbol: la semana, el mapa, el vivero y el cupo del plan. */
+export const refrescarTodo = (cliente: QueryClient) => Promise.all(["semana", "huerto", "plantar", "plan"].map((k) => cliente.invalidateQueries({ queryKey: [k] })));
+
 /* Plantar -------------------------------------------------------------------- */
 
 export function useOpcionesParaPlantar(huerto: string | null) {
@@ -147,17 +151,28 @@ const NO_SE_PLANTO: Record<string, string> = {
   GF007: "Ese árbol no se da en ese lugar.",
 };
 
-export type Plantacion = { id: string; especie: string; cantidad: number; huertoId: string | null; edadN: number | null };
+export type Plantacion = {
+  /** Un id por árbol, puestos aquí: un reintento no planta dos veces. */
+  ids: string[];
+  especie: string;
+  huertoId: string | null;
+  edadN: number | null;
+  plantado: string | null;
+  /** Un lugar por árbol si su huerto tiene mapa; si no, se anotan juntos en una fila. */
+  lugares: Pos[] | null;
+};
 
 export function usePlantar() {
   const cliente = useQueryClient();
   const { sesion } = useSesion();
-  const refrescar = () => Promise.all([cliente.invalidateQueries({ queryKey: claveDe(sesion.userId) }), cliente.invalidateQueries({ queryKey: ["plantar"] })]);
+  const refrescar = () => refrescarTodo(cliente);
   const plantar = useMutation({
     mutationFn: async (p: Plantacion) => {
       if (!sesion.userId) throw new ErrorApp("Entra con tu cuenta para plantar.", false);
-      // Con el id puesto aquí, un reintento no planta dos veces.
-      const { error } = await supabase.from("gf_arboles").upsert({ id: p.id, user_id: sesion.userId, especie: p.especie, cantidad: p.cantidad, huerto_id: p.huertoId, edad_n: p.edadN });
+      const comun = { user_id: sesion.userId, especie: p.especie, huerto_id: p.huertoId, edad_n: p.edadN, fecha_plantacion: p.plantado };
+      const { error } = await supabase.from("gf_arboles").upsert(
+        (p.lugares ? p.ids : p.ids.slice(0, 1)).map((id, i) => ({ id, ...comun, cantidad: p.lugares ? 1 : p.ids.length, pos_x: p.lugares?.[i].x ?? null, pos_y: p.lugares?.[i].y ?? null })),
+      );
       if (error) throw new ErrorApp(NO_SE_PLANTO[error.code] ?? "No se pudo plantar. Revisa tu conexión y vuelve a intentar.");
     },
     // Sin señal se avisa al tiro: el cupo y la zona los decide la base.
@@ -165,8 +180,8 @@ export function usePlantar() {
     onSuccess: refrescar,
   });
   const arrancar = useMutation({
-    mutationFn: async (id: string) => {
-      const { error } = await supabase.from("gf_arboles").delete().eq("id", id);
+    mutationFn: async (ids: string[]) => {
+      const { error } = await supabase.from("gf_arboles").delete().in("id", ids);
       if (error) throw new ErrorApp("No se pudo deshacer.");
     },
     onSuccess: refrescar,

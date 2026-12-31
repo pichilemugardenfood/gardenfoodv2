@@ -1,11 +1,12 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
-import { ChevronRight, CloudSun, LogOut, MapPin, ShieldCheck, type LucideIcon } from "@/componentes/iconos";
+import { ChevronRight, CloudSun, Leaf, LogOut, MapPin, ShieldCheck, type LucideIcon } from "@/componentes/iconos";
 import { Alert, Platform, Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Hortelano } from "@/arte/Hortelano";
 import { Text } from "@/componentes/ui/text";
+import { nombreDelPlan, usePlan } from "@/servicios/plan";
 import { useSemana } from "@/servicios/semana";
 import { useSesion } from "@/servicios/sesion";
 import { useTema } from "@/tema";
@@ -15,6 +16,7 @@ export default function Yo() {
   const { sesion, salir } = useSesion();
   const cliente = useQueryClient();
   const { top, bottom } = useSafeAreaInsets();
+  const { data: plan } = usePlan();
   const deEjemplo = sesion.estado === "ejemplo";
 
   const cerrarSesion = () => {
@@ -35,6 +37,7 @@ export default function Yo() {
         {sesion.correo ? <Text className="text-center">{sesion.correo}</Text> : null}
       </View>
       <View>
+        {deEjemplo ? null : <Opcion Icono={Leaf} titulo={plan ? `Tu plan: ${nombreDelPlan(plan)}` : "Tu plan"} detalle={plan && plan.tipos !== null ? `${plan.elegidas.length} de ${plan.tipos} tipos de árbol` : "Mira lo que trae"} alTocar={() => router.push("/planes")} />}
         <Opcion Icono={MapPin} titulo="Tu comuna" detalle={data?.comuna ?? "Aún no la eliges"} alTocar={deEjemplo ? undefined : () => router.push("/comuna")} />
         <Opcion Icono={ShieldCheck} titulo="Privacidad" detalle="Cómo cuidamos tus datos" alTocar={() => void WebBrowser.openBrowserAsync("https://www.agrofrutal.cl/legal/privacidad")} />
         {data?.clima ? <Opcion Icono={CloudSun} titulo="El clima" detalle={`Datos de ${data.clima.credito.texto} (CC BY 4.0)`} alTocar={() => void WebBrowser.openBrowserAsync(data.clima!.credito.url)} /> : null}

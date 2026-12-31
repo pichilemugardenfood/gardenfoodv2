@@ -1,5 +1,5 @@
 import { TabList, Tabs, TabSlot, TabTrigger, type TabTriggerSlotProps } from "expo-router/ui";
-import { ListChecks, TreeDeciduous, UserRound, type LucideIcon } from "@/componentes/iconos";
+import { GraduationCap, ListChecks, TreeDeciduous, UserRound, type LucideIcon } from "@/componentes/iconos";
 import { Pressable, View } from "react-native";
 import { Text } from "@/componentes/ui/text";
 import { useTema } from "@/tema";
@@ -18,6 +18,7 @@ export default function PestanasWeb() {
       <TabList style={{ flexDirection: "row", justifyContent: "space-around", height: 76, borderTopWidth: 1, borderTopColor: color.border, backgroundColor: color.background }}>
         <TabTrigger name="index" href="/" asChild><Pestana Icono={ListChecks} nombre="Mi semana" /></TabTrigger>
         <TabTrigger name="huerto" href="/huerto" asChild><Pestana Icono={TreeDeciduous} nombre="Mi huerto" /></TabTrigger>
+        <TabTrigger name="yema" href="/yema" asChild><Pestana Icono={GraduationCap} nombre="Yema" /></TabTrigger>
         <TabTrigger name="yo" href="/yo" asChild><Pestana Icono={UserRound} nombre="Yo" /></TabTrigger>
       </TabList>
     </Tabs>

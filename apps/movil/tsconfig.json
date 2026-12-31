@@ -5,7 +5,10 @@
     "types": ["uniwind/types"],
     "paths": {
       "@/*": ["./src/*"],
-      "@contrato": ["../../lib/movil/contrato.ts"]
+      "@contrato": ["../../lib/movil/contrato.ts"],
+      "@yema/logica": ["../../lib/aprende/logica.ts"],
+      "@yema/tipos": ["../../lib/aprende/tipos.ts"],
+      "@yema/dibujos": ["../../components/aprende/dibujos.ts"]
     }
   },
   "include": ["src/**/*.ts", "src/**/*.tsx", ".expo/types/**/*.ts", "expo-env.d.ts"]

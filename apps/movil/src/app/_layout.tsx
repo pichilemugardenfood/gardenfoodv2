@@ -51,12 +51,20 @@ function Pantallas() {
               sheetAllowedDetents: [0.92], sheetGrabberVisible: true, sheetCornerRadius: 32, contentStyle: { backgroundColor: color.background } }}
           />
           <Stack.Screen
+            name="arbol/[id]"
+            options={{ presentation: "formSheet", sheetAllowedDetents: [0.92], sheetGrabberVisible: true, sheetCornerRadius: 32, contentStyle: { backgroundColor: color.background } }}
+          />
+          <Stack.Screen name="mapa" options={{ presentation: "fullScreenModal" }} />
+          <Stack.Screen name="leccion/[id]" options={{ presentation: "fullScreenModal" }} />
+          <Stack.Screen
             name="comuna"
             options={{ presentation: "modal", headerShown: true, title: "Tu comuna", headerStyle: { backgroundColor: color.background }, headerTintColor: color.foreground, headerTitleStyle: { fontFamily: "Gabarito_700Bold" }, headerShadowVisible: false }}
           />
         </Stack.Protected>
         <Stack.Protected guard={sesion.estado === "cuenta"}>
           <Stack.Screen name="plantar" options={{ presentation: "fullScreenModal" }} />
+          <Stack.Screen name="marcar" options={{ presentation: "fullScreenModal", gestureEnabled: false }} />
+          <Stack.Screen name="planes" options={{ presentation: "fullScreenModal" }} />
         </Stack.Protected>
         <Stack.Protected guard={!adentro}>
           <Stack.Screen name="(afuera)" />
