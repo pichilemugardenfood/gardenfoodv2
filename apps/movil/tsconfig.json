@@ -6,6 +6,7 @@
     "paths": {
       "@/*": ["./src/*"],
       "@contrato": ["../../lib/movil/contrato.ts"],
+      "@mapa": ["../../lib/movil/mapa.ts"],
       "@yema/logica": ["../../lib/aprende/logica.ts"],
       "@yema/tipos": ["../../lib/aprende/tipos.ts"],
       "@yema/dibujos": ["../../components/aprende/dibujos.ts"]

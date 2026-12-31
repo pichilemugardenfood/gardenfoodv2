@@ -3,9 +3,10 @@ const { getDefaultConfig } = require("expo/metro-config");
 const { withUniwindConfig } = require("uniwind/metro");
 
 const config = getDefaultConfig(__dirname);
-// Yema es la misma en la web y en la app: el orden de los pasos y los dibujos
-// se leen de la web en vez de copiarse. Son archivos sin dependencias.
-config.watchFolders = [...(config.watchFolders ?? []), path.resolve(__dirname, "../../lib/aprende"), path.resolve(__dirname, "../../components/aprende")];
+// Lo que debe ser igual en la web y en la app se lee de la web en vez de
+// copiarse: los pasos y dibujos de Yema y la geometría del mapa. Son archivos
+// sin dependencias.
+config.watchFolders = [...(config.watchFolders ?? []), ...["lib/movil", "lib/aprende", "components/aprende"].map((c) => path.resolve(__dirname, "../..", c))];
 
 module.exports = withUniwindConfig(config, {
   cssEntryFile: "./src/global.css",

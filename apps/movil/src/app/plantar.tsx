@@ -17,7 +17,7 @@ import { Tamanos } from "@/componentes/Tamanos";
 import { Volver } from "@/componentes/Volver";
 import { frutaDe } from "@/datos/especies";
 import { fechaLarga, hoyEnChile } from "@/logica/fechas";
-import { repartir } from "@/logica/mapa";
+import { repartir } from "@mapa";
 import { plural } from "@/logica/textos";
 import { enElMapa, MAXIMO_EN_MAPA, useMiHuerto } from "@/servicios/huerto";
 import { useOpcionesParaPlantar, usePlantar } from "@/servicios/semana";

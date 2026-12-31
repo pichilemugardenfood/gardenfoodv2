@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { anilloDe, aPantalla, areaM2, dePantalla, encuadrar, estaDentro, moverCamara, nivelesDe, posDe, puntoDe, repartir, seCruza, terrenoDe, teselas, textoArea, type Anillo } from "@/apps/movil/src/logica/mapa";
+import { anilloDe, aPantalla, areaM2, dePantalla, encuadrar, estaDentro, moverCamara, nivelesDe, posDe, puntoDe, repartir, seCruza, terrenoDe, teselas, textoArea, type Anillo } from "@/lib/movil/mapa";
 import { latLngDesdePos, posDesdeLatLng, puntoEnPoligono } from "@/lib/huerto/plano";
 import { parseTerrenoFeature, terrenoAreaM2 } from "@/lib/huerto/terreno";
 

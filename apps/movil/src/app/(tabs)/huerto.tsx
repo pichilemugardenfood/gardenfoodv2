@@ -15,7 +15,7 @@ import { Text } from "@/componentes/ui/text";
 import { frutaDe } from "@/datos/especies";
 import { fechaCorta } from "@/logica/fechas";
 import { etapaEnSimple } from "@/logica/etapas";
-import { encuadrar, ZOOM_FOTO } from "@/logica/mapa";
+import { encuadrar, ZOOM_FOTO } from "@mapa";
 import { cuantos, enElMapa, sinLugar, useCambiarHuerto, useMiHuerto, type Arbol, type Huerto, type MiHuerto } from "@/servicios/huerto";
 import { useSemana } from "@/servicios/semana";
 import { useSesion } from "@/servicios/sesion";

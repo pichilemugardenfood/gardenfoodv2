@@ -10,7 +10,7 @@ import { Mapa } from "@/componentes/Mapa";
 import { Button } from "@/componentes/ui/button";
 import { Text } from "@/componentes/ui/text";
 import { Volver } from "@/componentes/Volver";
-import { AREA_MAXIMA_M2, areaM2, dePantalla, encuadrar, moverCamara, seCruza, textoArea, type Camara, type Punto } from "@/logica/mapa";
+import { AREA_MAXIMA_M2, areaM2, dePantalla, encuadrar, moverCamara, seCruza, textoArea, type Camara, type Punto } from "@mapa";
 import { useCambiarHuerto, useCentroDeComuna, useMiHuerto } from "@/servicios/huerto";
 import { useSemana } from "@/servicios/semana";
 import { useTema } from "@/tema";

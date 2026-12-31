@@ -9,7 +9,7 @@ import { Mapa } from "@/componentes/Mapa";
 import { Button } from "@/componentes/ui/button";
 import { cn } from "@/componentes/ui/cn";
 import { Text } from "@/componentes/ui/text";
-import { encuadrar, moverCamara, textoArea, ZOOM_FOTO, type Camara } from "@/logica/mapa";
+import { encuadrar, moverCamara, textoArea, ZOOM_FOTO, type Camara } from "@mapa";
 import { cuantos, enElMapa, sinLugar, useCambiarHuerto, useMiHuerto } from "@/servicios/huerto";
 import { useSemana } from "@/servicios/semana";
 import { useSesion } from "@/servicios/sesion";

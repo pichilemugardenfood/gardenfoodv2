@@ -3,7 +3,7 @@ import { QueryClient, useMutation, useQuery, useQueryClient } from "@tanstack/re
 import ejemplo from "@/datos/ejemplo.json";
 import { hoyEnChile, sumarDias } from "@/logica/fechas";
 import { aplicarCambio, type Cambio } from "@/logica/labores";
-import type { Pos } from "@/logica/mapa";
+import type { Pos } from "@mapa";
 import { pedir } from "./red";
 import { API_URL, supabase } from "./supabase";
 import { useSesion } from "./sesion";

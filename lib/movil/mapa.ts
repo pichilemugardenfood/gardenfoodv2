@@ -4,7 +4,7 @@
  * huerto, con x hacia el este e y hacia el norte. `tests/movil-mapa.test.ts`
  * exige que las dos coincidan.
  *
- * Sin imports: esa prueba corre en el proyecto de la web.
+ * La usa la app (`@mapa`). Sin imports: la app solo empaqueta este archivo.
  */
 export interface Punto { lat: number; lng: number }
 /** De 0 a 1 dentro del rectángulo del huerto. */

@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { randomUUID } from "expo-crypto";
 import { hoyEnChile, sumarDias } from "@/logica/fechas";
-import { anilloDe, areaM2, estaDentro, posDe, puntoDe, repartir, terrenoDe, type Anillo, type Pos, type Punto } from "@/logica/mapa";
+import { anilloDe, areaM2, estaDentro, posDe, puntoDe, repartir, terrenoDe, type Anillo, type Pos, type Punto } from "@mapa";
 import { ErrorApp, refrescarTodo } from "./semana";
 import { useSesion } from "./sesion";
 import { supabase } from "./supabase";

@@ -7,7 +7,8 @@ on:
   pull_request:
     paths:
       - "apps/movil/**"
-      # Yema: la app usa la misma lógica y los mismos dibujos de la web.
+      # Lo que la app comparte con la web.
+      - "lib/movil/**"
       - "lib/aprende/**"
       - "components/aprende/dibujos.ts"
       - ".github/workflows/apk.yml"

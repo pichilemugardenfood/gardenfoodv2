@@ -3,7 +3,7 @@ import { memo, useRef, useState, type ComponentRef, type ReactNode } from "react
 import { Platform, Pressable, View, type GestureResponderEvent } from "react-native";
 import Svg, { Circle, ClipPath, Defs, G, Path, Rect } from "react-native-svg";
 import { frutaDe } from "@/datos/especies";
-import { aPantalla, dePantalla, estaDentro, moverCamara, nivelesDe, posDe, puntoDe, teselas, type Anillo, type Camara, type Medida, type Pixel, type Pos, type Punto } from "@/logica/mapa";
+import { aPantalla, dePantalla, estaDentro, moverCamara, nivelesDe, posDe, puntoDe, teselas, type Anillo, type Camara, type Medida, type Pixel, type Pos, type Punto } from "@mapa";
 import type { Arbol } from "@/servicios/huerto";
 import { useTema } from "@/tema";
 import { Text } from "./ui/text";
