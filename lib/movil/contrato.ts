@@ -91,3 +91,29 @@ export interface GrupoArboles {
   total: number;
   etapa: string | null;
 }
+
+/** Lo que `GET /api/v1/plantar` entrega para elegir un árbol. */
+export interface PlantarMovil {
+  /** Comuna donde se planta: la del huerto elegido o la del perfil. null si no tiene. */
+  comuna: string | null;
+  huertos: { id: string; nombre: string }[];
+  cupo: {
+    /** Cuántas especies distintas permite su plan; null = todas. */
+    limite: number | null;
+    /** Cuántas ya eligió. Quedan fijas: quitar el árbol no devuelve el cupo. */
+    elegidas: number;
+  };
+  especies: EspecieParaPlantar[];
+}
+
+export interface EspecieParaPlantar {
+  especie: string;
+  especieNombre: string;
+  /** Si se da en esa comuna. null: no hay dato, y sin dato no se bloquea. */
+  seDa: "si" | "riesgo" | "no" | null;
+  razon: string | null;
+  /** Ya es una de sus especies: plantar más no gasta cupo. */
+  tuya: boolean;
+  /** Por qué su plan no la permite; null si puede. */
+  cerrada: "dificultad" | "cupo" | null;
+}

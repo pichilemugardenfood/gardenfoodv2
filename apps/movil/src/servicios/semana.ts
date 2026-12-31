@@ -1,4 +1,4 @@
-import type { GrupoArboles, Labor, SemanaMovil } from "@contrato";
+import type { GrupoArboles, Labor, PlantarMovil, SemanaMovil } from "@contrato";
 import { QueryClient, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import ejemplo from "@/datos/ejemplo.json";
 import { hoyEnChile, sumarDias } from "@/logica/fechas";
@@ -14,20 +14,22 @@ export class ErrorApp extends Error {
   }
 }
 
-async function pedirSemana(): Promise<SemanaMovil> {
+async function pedirApi<T>(ruta: string): Promise<T> {
   const { data } = await supabase.auth.getSession();
   if (!data.session) throw new ErrorApp("Tu sesión terminó. Vuelve a entrar.", false);
   let r: Response;
   try {
-    r = await pedir(`${API_URL}/api/v1/semana`, { headers: { Authorization: `Bearer ${data.session.access_token}`, Accept: "application/json" } });
+    r = await pedir(`${API_URL}/api/v1/${ruta}`, { headers: { Authorization: `Bearer ${data.session.access_token}`, Accept: "application/json" } });
   } catch {
     throw new ErrorApp(__DEV__ ? `No llegamos a ${API_URL}. ¿Está corriendo "pnpm dev" en la carpeta gardenfoodv2?` : "No hay conexión. Cuando vuelva la señal, desliza hacia abajo.");
   }
   if (r.status === 401) throw new ErrorApp("Tu sesión terminó. Vuelve a entrar.", false);
-  if (__DEV__ && r.status === 404) throw new ErrorApp(`${API_URL} todavía no tiene /api/v1/semana.`, false);
+  if (__DEV__ && r.status === 404) throw new ErrorApp(`${API_URL} todavía no tiene /api/v1/${ruta}.`, false);
   if (!r.ok) throw new ErrorApp("Algo falló de nuestro lado. Vuelve a intentar en un rato.");
-  return (await r.json()) as SemanaMovil;
+  return (await r.json()) as T;
 }
+
+const pedirSemana = () => pedirApi<SemanaMovil>("semana");
 
 function semanaDeEjemplo(): SemanaMovil {
   const hoy = hoyEnChile();
@@ -121,6 +123,55 @@ export function useCambiarLabor(alFallar: (mensaje: string) => void) {
     },
   });
   return (cambio: Cambio) => m.mutate({ userId: sesion.userId, cambio });
+}
+
+/* Plantar -------------------------------------------------------------------- */
+
+export function useOpcionesParaPlantar(huerto: string | null) {
+  const { sesion } = useSesion();
+  return useQuery({
+    queryKey: ["plantar", sesion.userId, huerto],
+    queryFn: () => pedirApi<PlantarMovil>(huerto ? `plantar?huerto=${huerto}` : "plantar"),
+    enabled: sesion.estado === "cuenta",
+    // El cupo cambia al plantar: cada vez que se abre, se pregunta.
+    staleTime: 0,
+    // Al cambiar de huerto se siguen viendo las frutas mientras llega lo nuevo.
+    placeholderData: (antes) => antes,
+    retry: (n, e) => n < 1 && !(e instanceof ErrorApp && !e.reintentable),
+  });
+}
+
+const NO_SE_PLANTO: Record<string, string> = {
+  GF002: "Ya elegiste todos los tipos de árbol de tu plan.",
+  GF005: "Ese árbol no está en tu plan.",
+  GF007: "Ese árbol no se da en ese lugar.",
+};
+
+export type Plantacion = { id: string; especie: string; cantidad: number; huertoId: string | null; edadN: number | null };
+
+export function usePlantar() {
+  const cliente = useQueryClient();
+  const { sesion } = useSesion();
+  const refrescar = () => Promise.all([cliente.invalidateQueries({ queryKey: claveDe(sesion.userId) }), cliente.invalidateQueries({ queryKey: ["plantar"] })]);
+  const plantar = useMutation({
+    mutationFn: async (p: Plantacion) => {
+      if (!sesion.userId) throw new ErrorApp("Entra con tu cuenta para plantar.", false);
+      // Con el id puesto aquí, un reintento no planta dos veces.
+      const { error } = await supabase.from("gf_arboles").upsert({ id: p.id, user_id: sesion.userId, especie: p.especie, cantidad: p.cantidad, huerto_id: p.huertoId, edad_n: p.edadN });
+      if (error) throw new ErrorApp(NO_SE_PLANTO[error.code] ?? "No se pudo plantar. Revisa tu conexión y vuelve a intentar.");
+    },
+    // Sin señal se avisa al tiro: el cupo y la zona los decide la base.
+    networkMode: "always",
+    onSuccess: refrescar,
+  });
+  const arrancar = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from("gf_arboles").delete().eq("id", id);
+      if (error) throw new ErrorApp("No se pudo deshacer.");
+    },
+    onSuccess: refrescar,
+  });
+  return { plantar, arrancar };
 }
 
 /* Comuna --------------------------------------------------------------------- */

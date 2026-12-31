@@ -93,9 +93,19 @@ Auth: **obligatoria**. Sin parámetros. Devuelve lo que dibuja la app: labores (
 - `clima: null` si la persona no tiene comuna o el servicio del clima no respondió. Hay que mostrar `clima.credito` (licencia CC BY 4.0).
 - Los teléfonos conservan versiones viejas de la app: se agregan campos, no se quitan.
 
-## 6. Escrituras directas a Supabase
+## 6. GET /api/v1/plantar — Qué se puede plantar
 
-La app escribe con la sesión de la persona en `gf_tareas` (tomar, terminar, mover o borrar una labor) y en `perfiles.comuna`. RLS limita cada fila a su dueño y los triggers hacen cumplir los planes:
+Auth: **obligatoria**. `?huerto=<uuid>` opcional: evalúa las especies en la comuna de ese huerto; sin él, en la del perfil. Contrato: `PlantarMovil` en `lib/movil/contrato.ts`.
+
+En los planes con cupo, la especie elegida **queda fija** aunque después se borre el árbol. La app debe avisarlo antes de plantar una especie nueva (`tuya: false` con `cupo.limite` distinto de null).
+
+## 7. Registro desde la app
+
+`supabase.auth.signUp` con `data: { nombre, comuna }` (la base crea el perfil) y `emailRedirectTo: https://www.agrofrutal.cl/auth/confirm/app`. Esa página solo dice que vuelva a la app: la sesión se inicia ahí, con el correo y la clave.
+
+## 8. Escrituras directas a Supabase
+
+La app escribe con la sesión de la persona en `gf_tareas` (tomar, terminar, mover o borrar una labor), en `gf_arboles` (plantar y deshacer) y en `perfiles.comuna`. RLS limita cada fila a su dueño y los triggers hacen cumplir los planes:
 
 | Código | Significa |
 |---|---|

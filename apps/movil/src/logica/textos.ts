@@ -90,7 +90,7 @@ export const minuscula = (s: string) => s.charAt(0).toLocaleLowerCase("es-CL") +
 /** Lo que dice el hortelano, según cómo va la semana. */
 export function fraseDeLaSemana(hechas: number, total: number, arboles: number): { titulo: string; bajada: string } {
   const quedan = total - hechas;
-  if (arboles === 0 && total === 0) return { titulo: "Aún no tienes árboles", bajada: "Plántalos en agrofrutal.cl y aquí te digo qué hacer." };
+  if (arboles === 0 && total === 0) return { titulo: "Aún no tienes árboles", bajada: "Planta el primero y te digo qué hacer." };
   if (total === 0) return { titulo: "¡A descansar!", bajada: "Tu huerto no necesita nada esta semana." };
   if (quedan === 0) return { titulo: "¡Todo listo!", bajada: "Tu huerto está feliz. Nos vemos pronto." };
   if (hechas === 0) return { titulo: total === 1 ? "Hay 1 cosa por hacer" : `Hay ${total} cosas por hacer`, bajada: "Empieza por la primera. De a una se puede." };

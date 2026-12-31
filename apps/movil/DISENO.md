@@ -40,7 +40,9 @@ su venta insistente: **la app no muestra anuncios, precios ni ventanas de oferta
 5. **Un aviso de clima, el más serio.** Y siempre con qué hacer.
 6. **Sin señal también sirve.** Se muestra lo último guardado y los cambios esperan.
 7. **No se inventa agronomía.** Lo que la ficha no explica, se muestra como está.
-8. Tocar cómodo: 48 px mínimo. Texto de 15 px o más, y crece con el ajuste del
+8. **Lo que no tiene vuelta se avisa antes.** En los planes con cupo, la especie
+   que se planta queda fija: se dice junto al botón, no después.
+9. Tocar cómodo: 48 px mínimo. Texto de 15 px o más, y crece con el ajuste del
    teléfono. El color nunca es la única señal.
 
 ## Piezas

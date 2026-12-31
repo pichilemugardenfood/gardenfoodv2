@@ -1,6 +1,6 @@
 import type { IconoClima, Labor } from "@contrato";
 import { router } from "expo-router";
-import { ChevronDown, CloudFog, CloudRain, Cloudy, MapPin, Snowflake, Sun, WifiOff } from "@/componentes/iconos";
+import { ChevronDown, CloudFog, CloudRain, Cloudy, MapPin, Plus, Snowflake, Sun, WifiOff } from "@/componentes/iconos";
 import { useState } from "react";
 import { RefreshControl, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -21,13 +21,15 @@ import { avancePorTipo, hechas as soloHechas, porHacer } from "@/logica/labores"
 import { fraseDeLaSemana } from "@/logica/textos";
 import { useSemana } from "@/servicios/semana";
 import { useSesion } from "@/servicios/sesion";
+import { useTirar } from "@/servicios/tirar";
 import { useTema } from "@/tema";
 
 const A_LA_VISTA = 4;
 const abrir = (l: Labor) => router.push({ pathname: "/labor/[id]", params: { id: l.id } });
 
 export default function MiSemana() {
-  const { data, isRefetching, refetch, fetchStatus } = useSemana();
+  const { data, refetch, fetchStatus } = useSemana();
+  const { tirando, tirar } = useTirar(refetch);
   const { sesion, salir } = useSesion();
   const { mensaje, cerrarMensaje, brincos, terminar, desmarcar } = useAcciones();
   const { color, paisaje, oscuro } = useTema();
@@ -60,13 +62,13 @@ export default function MiSemana() {
       <ScrollView
         contentInsetAdjustmentBehavior="never"
         contentContainerStyle={{ paddingBottom: bottom + 96 }}
-        refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => void refetch()} tintColor={color.primary} colors={[color.primary]} progressViewOffset={top} />}
+        refreshControl={<RefreshControl refreshing={tirando} onRefresh={tirar} tintColor={color.primary} colors={[color.primary]} progressViewOffset={top} />}
       >
         <View style={{ paddingTop: top + 14 }}>
           <Paisaje cielo={cieloDe(deHoy?.icono)} alCerro={ALTO_CERRO} />
           <View className="flex-row items-start justify-between gap-3 px-5">
             <View className="flex-1">
-              <Text variant="titulo">{data.nombre ? `Hola, ${data.nombre}` : "¡Hola!"}</Text>
+              <Text variant="titulo" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.65}>{data.nombre ? `Hola, ${data.nombre}` : "¡Hola!"}</Text>
               {data.comuna ? (
                 <View className="mt-0.5 flex-row items-center gap-1">
                   <MapPin size={17} color={color.foreground} strokeWidth={2.4} />
@@ -120,6 +122,13 @@ export default function MiSemana() {
                 <Text>Elegir mi comuna</Text>
               </Button>
             </View>
+          ) : null}
+
+          {data.comuna && data.arboles.length === 0 && labores.length === 0 ? (
+            <Button onPress={() => router.push("/plantar")}>
+              <Plus size={24} color={color["primary-foreground"]} strokeWidth={3} />
+              <Text>Plantar mi primer árbol</Text>
+            </Button>
           ) : null}
 
           {aviso ? <AvisoClima aviso={aviso} hoy={hoy} /> : null}

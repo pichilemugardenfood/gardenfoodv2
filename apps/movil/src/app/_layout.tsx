@@ -47,15 +47,19 @@ function Pantallas() {
           <Stack.Screen name="(tabs)" />
           <Stack.Screen
             name="labor/[id]"
-            options={{ presentation: "formSheet", sheetAllowedDetents: [0.72, 1], sheetGrabberVisible: true, sheetCornerRadius: 32, contentStyle: { backgroundColor: color.background } }}
+            options={{ presentation: "formSheet", // Un solo alto: con varios, Android dibuja el pie (el botón «¡Listo!») fuera de la vista.
+              sheetAllowedDetents: [0.92], sheetGrabberVisible: true, sheetCornerRadius: 32, contentStyle: { backgroundColor: color.background } }}
           />
           <Stack.Screen
             name="comuna"
             options={{ presentation: "modal", headerShown: true, title: "Tu comuna", headerStyle: { backgroundColor: color.background }, headerTintColor: color.foreground, headerTitleStyle: { fontFamily: "Gabarito_700Bold" }, headerShadowVisible: false }}
           />
         </Stack.Protected>
+        <Stack.Protected guard={sesion.estado === "cuenta"}>
+          <Stack.Screen name="plantar" options={{ presentation: "fullScreenModal" }} />
+        </Stack.Protected>
         <Stack.Protected guard={!adentro}>
-          <Stack.Screen name="entrar" />
+          <Stack.Screen name="(afuera)" />
         </Stack.Protected>
       </Stack>
     </>

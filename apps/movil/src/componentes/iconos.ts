@@ -22,4 +22,9 @@ export { default as TreeDeciduous } from "lucide-react-native/icons/tree-deciduo
 export { default as UserRound } from "lucide-react-native/icons/user-round";
 export { default as WifiOff } from "lucide-react-native/icons/wifi-off";
 export { default as X } from "lucide-react-native/icons/x";
+export { default as ArrowLeft } from "lucide-react-native/icons/arrow-left";
+export { default as Mail } from "lucide-react-native/icons/mail";
+export { default as Minus } from "lucide-react-native/icons/minus";
+export { default as Plus } from "lucide-react-native/icons/plus";
+export { default as TriangleAlert } from "lucide-react-native/icons/triangle-alert";
 export type { LucideIcon } from "lucide-react-native";

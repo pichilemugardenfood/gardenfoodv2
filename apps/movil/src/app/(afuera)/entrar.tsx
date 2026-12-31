@@ -1,3 +1,4 @@
+import { router, useLocalSearchParams } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { Eye, EyeOff } from "@/componentes/iconos";
 import { useRef, useState, type ComponentRef } from "react";
@@ -18,8 +19,10 @@ export default function Entrar() {
   const { verEjemplo } = useSesion();
   const { color } = useTema();
   const { top, bottom } = useSafeAreaInsets();
-  const [conCuenta, setConCuenta] = useState(false);
-  const [correo, setCorreo] = useState("");
+  // Desde el registro se llega con el correo que ya tenía cuenta.
+  const { correo: deRegistro } = useLocalSearchParams<{ correo?: string }>();
+  const [conCuenta, setConCuenta] = useState(Boolean(deRegistro));
+  const [correo, setCorreo] = useState(deRegistro ?? "");
   const [clave, setClave] = useState("");
   const [visible, setVisible] = useState(false);
   const [enviando, setEnviando] = useState(false);
@@ -83,7 +86,7 @@ export default function Entrar() {
             <>
               <Text variant="tarjeta" className="text-center">Te digo qué hacer hoy con tus árboles</Text>
               <Text className="mb-3 text-center">Cuándo regar, qué darles y qué mirar, según tu comuna.</Text>
-              <Button onPress={() => abrirWeb("/registro")}>
+              <Button onPress={() => router.push("/crear")}>
                 <Text>Crear mi huerto</Text>
               </Button>
               <Button variant="secondary" onPress={() => setConCuenta(true)}>

@@ -32,8 +32,9 @@ Cierra Expo antes de `pnpm install`: mientras corre, Windows no deja reemplazarl
 
 | Qué | Por dónde |
 |---|---|
-| Entrar, tareas, comuna | Directo a Supabase, con RLS y los triggers de planes |
+| Crear cuenta, entrar, tareas, árboles, comuna | Directo a Supabase, con RLS y los triggers de planes |
 | La semana (labores, clima, árboles) | `GET /api/v1/semana`, el mismo motor de la web |
+| Qué se puede plantar | `GET /api/v1/plantar` |
 
 El contrato es `lib/movil/contrato.ts`; el detalle, en `docs/api/contratos-movil.md`.
 Aquí van solo valores públicos: nunca la llave de servicio ni `DATABASE_URL`.
@@ -46,5 +47,12 @@ Aquí van solo valores públicos: nunca la llave de servicio ni `DATABASE_URL`.
 | `pnpm typecheck` | Tipos, incluido el contrato con el servidor |
 | `pnpm assets` | Rehace fotos, fondos e íconos desde `public/` |
 | `pnpm exec tsx scripts/generar_ejemplo_movil.mts` (en la raíz) | Rehace el huerto de ejemplo |
+
+## Revisar siempre en un teléfono
+
+El navegador esconde errores propios de Android: la barra de abajo, la hoja de
+detalle, el botón Atrás y las animaciones de SVG solo se prueban en un equipo
+real. Con el teléfono por USB y la depuración activa, `adb exec-out screencap -p`
+saca la captura.
 
 El diseño está explicado en [DISENO.md](DISENO.md).

@@ -1,4 +1,5 @@
 import { NativeTabs } from "expo-router/native-tabs";
+import { Platform } from "react-native";
 import { porHacer } from "@/logica/labores";
 import { useSemana } from "@/servicios/semana";
 import { useTema } from "@/tema";
@@ -9,7 +10,15 @@ export default function Pestanas() {
   const { data } = useSemana();
   const quedan = data ? porHacer(data.labores, data.hoy).length : 0;
   return (
-    <NativeTabs tintColor={color.primary} minimizeBehavior="onScrollDown">
+    <NativeTabs
+      tintColor={color.primary}
+      minimizeBehavior="onScrollDown"
+      // Android tiñe la barra con los colores del fondo de pantalla de cada persona.
+      // En iPhone se deja el vidrio del sistema.
+      {...(Platform.OS === "android" ? { backgroundColor: color.background, indicatorColor: color.secondary, rippleColor: color.secondary, iconColor: { default: color["muted-foreground"], selected: color.primary }, labelStyle: { default: { color: color["muted-foreground"] }, selected: { color: color.primary } } } : {})}
+      badgeBackgroundColor={color.primary}
+      badgeTextColor={color["primary-foreground"]}
+    >
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Label>Mi semana</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf={{ default: "checklist", selected: "checklist" }} md="checklist" />

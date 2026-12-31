@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Pressable, View } from "react-native";
+import { Platform, Pressable, View } from "react-native";
 import Animated, { FadeInDown, FadeOutDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Text } from "./ui/text";
@@ -12,7 +12,9 @@ export interface Mensaje {
 
 /** Mensaje breve al pie, con «Deshacer». Se va solo; más lento si se puede deshacer. */
 export function Cinta({ mensaje, alCerrar }: { mensaje: Mensaje | null; alCerrar: () => void }) {
-  const { bottom } = useSafeAreaInsets();
+  // En Android el contenido termina donde empieza la barra; en iPhone sigue por debajo.
+  const abajo = useSafeAreaInsets().bottom;
+  const bottom = Platform.OS === "android" ? 0 : abajo;
   const id = mensaje?.id;
   const espera = mensaje?.deshacer ? 6000 : 4000;
   useEffect(() => {

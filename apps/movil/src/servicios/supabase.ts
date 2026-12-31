@@ -20,7 +20,7 @@ export const HAY_CUENTAS = Boolean(url && llave);
 
 export const supabase = createClient(url || "https://sin-configurar.supabase.co", llave || "sin-configurar", {
   global: { fetch: pedir },
-  auth: { ...(Platform.OS !== "web" ? { storage: AsyncStorage } : {}), autoRefreshToken: true, persistSession: true, detectSessionInUrl: false },
+  auth: { ...(Platform.OS !== "web" ? { storage: AsyncStorage } : {}), autoRefreshToken: true, persistSession: true, detectSessionInUrl: false, flowType: "pkce" },
 });
 
 // Renovar la sesión solo con la app a la vista.

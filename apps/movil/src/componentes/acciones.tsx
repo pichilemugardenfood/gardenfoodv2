@@ -13,6 +13,7 @@ interface Acciones {
   cerrarMensaje: () => void;
   /** Sube cada vez que se termina algo: el hortelano da un brinco. */
   brincos: number;
+  decir: (texto: string, deshacer?: () => void) => void;
   terminar: (l: Labor) => void;
   desmarcar: (l: Labor) => void;
   dejarPara: (l: Labor, fecha: string) => void;
@@ -67,7 +68,7 @@ export function ProveedorAcciones({ children }: { children: ReactNode }) {
     }
   };
 
-  return <Ctx value={{ mensaje, cerrarMensaje, brincos, terminar, desmarcar, dejarPara }}>{children}</Ctx>;
+  return <Ctx value={{ mensaje, cerrarMensaje, brincos, decir, terminar, desmarcar, dejarPara }}>{children}</Ctx>;
 }
 
 export function useAcciones(): Acciones {
