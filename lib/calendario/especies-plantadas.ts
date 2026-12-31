@@ -67,6 +67,21 @@ export function origenDe(g: Pick<GrupoPlantado, "especie" | "huertoId">, tipo: s
 
 export type RiegoArbol = { litros: number; cadaDias: number; baldes: number; horasGoteo: number | null };
 
+/** El mismo cálculo en números, para quien lo dibuja en vez de escribirlo (la app). */
+export type ResumenRiego = { litrosMin: number; litrosMax: number; diasMin: number; diasMax: number };
+
+export function resumenRiego(riegos: RiegoArbol[]): ResumenRiego | null {
+  if (riegos.length === 0) return null;
+  const litros = riegos.map((r) => r.litros);
+  const dias = riegos.map((r) => r.cadaDias);
+  return {
+    litrosMin: Math.min(...litros),
+    litrosMax: Math.max(...litros),
+    diasMin: Math.min(...dias),
+    diasMax: Math.max(...dias),
+  };
+}
+
 const num = (n: number) => String(n).replace(".", ",");
 
 /**

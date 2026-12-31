@@ -34,6 +34,8 @@ export interface Sugerencia {
   lugar: string | null;
   /** Etapa del mes en la macrozona del huerto. */
   etapa: string | null;
+  /** Litros y días del riego calculado, en números. Solo en las de riego. */
+  riego?: { litrosMin: number; litrosMax: number; diasMin: number; diasMax: number };
 }
 
 export type SugerenciaConNombre = Sugerencia & { especieNombre: string };

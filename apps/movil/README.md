@@ -1,0 +1,58 @@
+# AgroFrutal by GardenFood · app móvil
+
+App para Android y iPhone, un solo código (Expo SDK 58, React Native). Es un
+proyecto aparte de la web: tiene su propio `package.json` y su propio lockfile.
+
+## Verla en tu teléfono
+
+1. Instala **Expo Go** en el teléfono, desde la tienda.
+2. En el computador, en la misma red wifi:
+
+   ```bash
+   cd apps/movil
+   pnpm install
+   pnpm start
+   ```
+
+3. Escanea el código QR (Android: desde Expo Go; iPhone: con la cámara).
+4. Toca «Ver un huerto de ejemplo». Funciona sin cuenta.
+
+**Con tu cuenta** la app necesita `GET /api/v1/semana`. Mientras ese cambio no
+esté publicado en agrofrutal.cl, pon `EXPO_PUBLIC_API_URL=local` en
+`apps/movil/.env.local` y corre también la web en otra terminal:
+
+```bash
+pnpm dev     # en la raíz del repositorio
+```
+
+El teléfono debe estar en la misma wifi. Al cambiar `.env.local`, reinicia Expo.
+Cierra Expo antes de `pnpm install`: mientras corre, Windows no deja reemplazarlo.
+
+## Cómo se conecta
+
+| Qué | Por dónde |
+|---|---|
+| Crear cuenta, entrar, tareas, árboles, comuna | Directo a Supabase, con RLS y los triggers de planes |
+| La semana (labores, clima, árboles) | `GET /api/v1/semana`, el mismo motor de la web |
+| Qué se puede plantar | `GET /api/v1/plantar` |
+
+El contrato es `lib/movil/contrato.ts`; el detalle, en `docs/api/contratos-movil.md`.
+Aquí van solo valores públicos: nunca la llave de servicio ni `DATABASE_URL`.
+
+## Comandos
+
+| Comando | Qué hace |
+|---|---|
+| `pnpm test` | Pruebas de textos, fechas, cambios y colores |
+| `pnpm typecheck` | Tipos, incluido el contrato con el servidor |
+| `pnpm assets` | Rehace fotos, fondos e íconos desde `public/` |
+| `pnpm exec tsx scripts/generar_ejemplo_movil.mts` (en la raíz) | Rehace el huerto de ejemplo |
+
+## Revisar siempre en un teléfono
+
+El navegador esconde errores propios de Android: la barra de abajo, la hoja de
+detalle, el botón Atrás y las animaciones de SVG solo se prueban en un equipo
+real. Con el teléfono por USB y la depuración activa, `adb exec-out screencap -p`
+saca la captura.
+
+El diseño está explicado en [DISENO.md](DISENO.md).

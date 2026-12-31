@@ -1,0 +1,65 @@
+@import 'tailwindcss';
+@import 'uniwind';
+
+/* Tokens de la app. Los mismos valores están en src/tema.ts para lo que se
+   dibuja fuera de las clases (SVG, íconos); una prueba exige que coincidan. */
+@theme {
+  --font-medio: 'Gabarito_500Medium';
+  --font-titulo: 'Gabarito_700Bold';
+  --font-fuerte: 'Gabarito_800ExtraBold';
+}
+
+@layer theme {
+  :root {
+    @variant light {
+      --color-background: #ffffff;
+      --color-foreground: #111111;
+      --color-stage: #f5f5f5;
+      --color-muted-foreground: #5b5d5c;
+      --color-primary: #0a7d3e;
+      --color-primary-foreground: #ffffff;
+      --color-secondary: #e3f3e9;
+      --color-secondary-foreground: #075c2d;
+      --color-border: #e5e5e5;
+      --color-input: #8f8f91;
+      --color-destructive: #c80005;
+      --color-agua: #0f68a6;
+      --color-agua-suave: #dcedfb;
+      --color-abono: #9a4a06;
+      --color-abono-suave: #fdead2;
+      --color-revisar: #a31f52;
+      --color-revisar-suave: #fde2eb;
+      --color-propia: #4f45a5;
+      --color-propia-suave: #e9e6fb;
+      --color-helada: #0f4c81;
+      --color-helada-suave: #dbeafb;
+      --color-calor: #97400a;
+      --color-calor-suave: #ffe8cf;
+    }
+    @variant dark {
+      --color-background: #0b0b0c;
+      --color-foreground: #f5f5f7;
+      --color-stage: #1d1d1f;
+      --color-muted-foreground: #b0b1b5;
+      --color-primary: #3ccf74;
+      --color-primary-foreground: #06140b;
+      --color-secondary: #12301f;
+      --color-secondary-foreground: #9be8b9;
+      --color-border: #2c2c2f;
+      --color-input: #7c7c81;
+      --color-destructive: #ff7b7e;
+      --color-agua: #7cc4f5;
+      --color-agua-suave: #10283a;
+      --color-abono: #f2ab63;
+      --color-abono-suave: #38240f;
+      --color-revisar: #f78fb3;
+      --color-revisar-suave: #3a1524;
+      --color-propia: #b3abf5;
+      --color-propia-suave: #221e40;
+      --color-helada: #9dd0fb;
+      --color-helada-suave: #11293f;
+      --color-calor: #f6b27a;
+      --color-calor-suave: #3a220e;
+    }
+  }
+}

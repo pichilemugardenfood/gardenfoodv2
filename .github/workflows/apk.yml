@@ -1,0 +1,60 @@
+name: APK de prueba
+
+# Arma la app de Android lista para instalar, sin Expo Go. Queda al pie de la
+# ejecución, en «Artifacts». Es para probar: va firmada con la llave de
+# desarrollo, que no sirve para publicar en Google Play.
+on:
+  pull_request:
+    paths:
+      - "apps/movil/**"
+      - ".github/workflows/apk.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    name: APK de Android
+    # Un PR desde otro repositorio no recibe los valores de Supabase.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: apps/movil
+    env:
+      # Valores públicos: van dentro de la app. Nunca la llave de servicio.
+      EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+      EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+      EXPO_PUBLIC_API_URL: https://www.agrofrutal.cl
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: apps/movil/pnpm-lock.yaml
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - run: pnpm install --frozen-lockfile
+      - name: Crear el proyecto de Android
+        run: pnpm exec expo prebuild --platform android --no-install
+      - name: Compilar
+        working-directory: apps/movil/android
+        # Solo arm64, el procesador de casi todos los teléfonos desde 2017.
+        run: ./gradlew :app:assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a "-Dorg.gradle.jvmargs=-Xmx5g -XX:MaxMetaspaceSize=1g"
+      - run: mv android/app/build/outputs/apk/release/app-release.apk AgroFrutal.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AgroFrutal-apk
+          path: apps/movil/AgroFrutal.apk
+          retention-days: 30

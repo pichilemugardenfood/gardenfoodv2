@@ -1,0 +1,2363 @@
+{
+ "comuna": "Pichilemu",
+ "clima": {
+  "ahora": {
+   "temp": 21,
+   "etiqueta": "Despejado",
+   "icono": "sol"
+  },
+  "dias": [
+   {
+    "fecha": "2026-12-14",
+    "max": 21,
+    "min": 16,
+    "etiqueta": "Despejado",
+    "icono": "sol",
+    "llueve": false,
+    "lluvia": "0,0 mm"
+   },
+   {
+    "fecha": "2026-12-15",
+    "max": 22,
+    "min": 15,
+    "etiqueta": "Parcialmente nublado",
+    "icono": "parcial-nublado",
+    "llueve": false,
+    "lluvia": "0,0 mm"
+   },
+   {
+    "fecha": "2026-12-16",
+    "max": 21,
+    "min": 14,
+    "etiqueta": "Parcialmente nublado",
+    "icono": "parcial-nublado",
+    "llueve": false,
+    "lluvia": "0,0 mm"
+   },
+   {
+    "fecha": "2026-12-17",
+    "max": 21,
+    "min": 15,
+    "etiqueta": "Parcialmente nublado",
+    "icono": "parcial-nublado",
+    "llueve": false,
+    "lluvia": "0,8 mm"
+   },
+   {
+    "fecha": "2026-12-18",
+    "max": 22,
+    "min": 15,
+    "etiqueta": "Despejado",
+    "icono": "sol",
+    "llueve": false,
+    "lluvia": "0,2 mm"
+   },
+   {
+    "fecha": "2026-12-19",
+    "max": 19,
+    "min": 14,
+    "etiqueta": "Nublado",
+    "icono": "nublado",
+    "llueve": false,
+    "lluvia": "0,0 mm"
+   },
+   {
+    "fecha": "2026-12-20",
+    "max": 20,
+    "min": 14,
+    "etiqueta": "Nublado",
+    "icono": "nublado",
+    "llueve": false,
+    "lluvia": "0,0 mm"
+   }
+  ],
+  "avisos": [],
+  "credito": {
+   "texto": "MET Norway",
+   "url": "https://www.met.no/en/free-meteorological-data/Licensing-and-crediting"
+  }
+ },
+ "meses": {
+  "1": {
+   "labores": [
+    {
+     "id": "Duraznero-riego",
+     "estado": "sugerida",
+     "tipo": "riego",
+     "origenId": "Duraznero-riego",
+     "especie": "Duraznero",
+     "especieNombre": "Duraznero",
+     "arboles": 2,
+     "huerto": null,
+     "detalle": "70 litros por árbol, cada 4 días.",
+     "riego": {
+      "litrosMin": 70,
+      "litrosMax": 70,
+      "diasMin": 4,
+      "diasMax": 4
+     },
+     "guia": [],
+     "estimado": false,
+     "etapa": "Maduración y cosecha",
+     "fecha": null
+    },
+    {
+     "id": "Duraznero-nutricion",
+     "estado": "sugerida",
+     "tipo": "nutricion",
+     "origenId": "Duraznero-nutricion",
+     "especie": "Duraznero",
+     "especieNombre": "Duraznero",
+     "arboles": 2,
+     "huerto": null,
+     "detalle": "Sulfato de potasio",
+     "riego": null,
+     "guia": [],
+     "estimado": false,
+     "etapa": "Maduración y cosecha",
+     "fecha": null
+    },
+    {
+     "id": "Duraznero-sanidad",
+     "estado": "sugerida",
+     "tipo": "sanidad",
+     "origenId": "Duraznero-sanidad",
+     "especie": "Duraznero",
+     "especieNombre": "Duraznero",
+     "arboles": 2,
+     "huerto": null,
+     "detalle": "Monilia, Mosca fruta",
+     "riego": null,
+     "guia": [
+      {
+       "nombre": "Monilia",
+       "mira": "Frutos pudridos manchas marrones",
+       "haz": "Caldo sulfocálcico"
+      },
+      {
+       "nombre": "Mosca fruta",
+       "mira": "Pinchaduras, larvas blancas",
+       "haz": "Trampas McPhail"
+      }
+     ],
+     "estimado": false,
+     "etapa": "Maduración y cosecha",
+     "fecha": null
+    },
+    {
+     "id": "Limonero-riego",
+     "estado": "sugerida",
+     "tipo": "riego",
+     "origenId": "Limonero-riego",
+     "especie": "Limonero",
+     "especieNombre": "Limonero",
+     "arboles": 1,
+     "huerto": null,
+     "detalle": "48 litros por árbol, cada 6 días.",
+     "riego": {
+      "litrosMin": 48,
+      "litrosMax": 48,
+      "diasMin": 6,
+      "diasMax": 6
+     },
+     "guia": [],
+     "estimado": false,
+     "etapa": "Crecimiento del fruto",
+     "fecha": null
+    },
+    {
+     "id": "Limonero-sanidad",
+     "estado": "sugerida",
+     "tipo": "sanidad",
+     "origenId": "Limonero-sanidad",
+     "especie": "Limonero",
+     "especieNombre": "Limonero",
+     "arboles": 1,
+     "huerto": null,
+     "detalle": "Chanchito, Cochinilla",
+     "riego": null,
+     "guia": [
+      {
+       "nombre": "Cochinilla",
+       "mira": "Costras café/blancas en hojas y ramas",
+       "haz": "Aceite mineral 2% mensual"
+      }
+     ],
+     "estimado": false,
+     "etapa": "Crecimiento del fruto",
+     "fecha": null
+    },
+    {
+     "id": "Ciruelo-riego",
+     "estado": "sugerida",
+     "tipo": "riego",
+     "origenId": "Ciruelo-riego",
+     "especie": "Ciruelo",
+     "especieNombre": "Ciruelo",
+     "arboles": 1,
+     "huerto": null,
+     "detalle": "65 litros por árbol, cada 4 días.",
+     "riego": {
+      "litrosMin": 65,
+      "litrosMax": 65,
+      "diasMin": 4,
+      "diasMax": 4
+     },
+     "guia": [],
+     "estimado": false,
+     "etapa": "Maduración y cosecha",
+     "fecha": null
+    },
+    {
+     "id": "Ciruelo-nutricion",
+     "estado": "sugerida",
+     "tipo": "nutricion",
+     "origenId": "Ciruelo-nutricion",
+     "especie": "Ciruelo",
+     "especieNombre": "Ciruelo",
+     "arboles": 1,
+     "huerto": null,
+     "detalle": "Sulfato de potasio",
+     "riego": null,
+     "guia": [],
+     "estimado": false,
+     "etapa": "Maduración y cosecha",
+     "fecha": null
+    },
+    {
+     "id": "Ciruelo-sanidad",
+     "estado": "sugerida",
+     "tipo": "sanidad",
+     "origenId": "Ciruelo-sanidad",
+     "especie": "Ciruelo",
+     "especieNombre": "Ciruelo",
+     "arboles": 1,
+     "huerto": null,
+     "detalle": "Monilia, Mosca fruta",
+     "riego": null,
+     "guia": [
+      {
+       "nombre": "Monilia",
+       "mira": "Frutos pudridos color marrón con polvo gris",
+       "haz": "Caldo bordelés"
+      },
+      {
+       "nombre": "Mosca de la fruta",
+       "mira": "Pinchaduras, larvas en frutos",
+       "haz": "Trampas vinagre"
+      }
+     ],
+     "estimado": false,
+     "etapa": "Maduración y cosecha",
+     "fecha": null
+    }
+   ],
+   "arboles": [
+    {
+     "especie": "Duraznero",
+     "especieNombre": "Duraznero",
+     "huertoId": null,
+     "huerto": null,
+     "total": 2,
+     "etapa": "Maduración y cosecha"
+    },
+    {
+     "especie": "Limonero",
+     "especieNombre": "Limonero",
+     "huertoId": null,
+     "huerto": null,
+     "total": 1,
+     "etapa": "Crecimiento del fruto"
+    },
+    {
+     "especie": "Ciruelo",
+     "especieNombre": "Ciruelo",
+     "huertoId": null,
+     "huerto": null,
+     "total": 1,
+     "etapa": "Maduración y cosecha"
+    }
+   ]
+  },
+  "2": {
+   "labores": [
+    {
+     "id": "Duraznero-riego",
+     "estado": "sugerida",
+     "tipo": "riego",
+     "origenId": "Duraznero-riego",
+     "especie": "Duraznero",
+     "especieNombre": "Duraznero",
+     "arboles": 2,
+     "huerto": null,
+     "detalle": "53 litros por árbol, cada 8 días.",
+     "riego": {
+      "litrosMin": 53,
+      "litrosMax": 53,
+      "diasMin": 8,
+      "diasMax": 8
+     },
+     "guia": [],
+     "estimado": false,
+     "etapa": "Maduración y cosecha",
+     "fecha": null
+    },
+    {
+     "id": "Duraznero-nutricion",
+     "estado": "sugerida",
+     "tipo": "nutricion",
+     "origenId": "Duraznero-nutricion",
+     "especie": "Duraznero",
+     "especieNombre": "Duraznero",
+     "arboles": 2,
+     "huerto": null,
+     "detalle": "Compost postcosecha",
+     "riego": null,
+     "guia": [],
+     "estimado": false,
+     "etapa": "Maduración y cosecha",
+     "fecha": null
+    },
+    {
+     "id": "Duraznero-sanidad",
+     "estado": "sugerida",
+     "tipo": "sanidad",
+     "origenId": "Duraznero-sanidad",
+     "especie": "Duraznero",
+     "especieNombre": "Duraznero",
+     "arboles": 2,
+     "huerto": null,
+     "detalle": "Monilia",
+     "riego": null,
+     "guia": [
+      {
+       "nombre": "Monilia",
+       "mira": "Frutos pudridos manchas marrones",
+       "haz": "Caldo sulfocálcico"
+      }
+     ],
+     "estimado": false,
+     "etapa": "Maduración y cosecha",
+     "fecha": null
+    },
+    {
+     "id": "Limonero-riego",
+     "estado": "sugerida",
+     "tipo": "riego",
+     "origenId": "Limonero-riego",
+     "especie": "Limonero",
+     "especieNombre": "Limonero",
+     "arboles": 1,
+     "huerto": null,
+     "detalle": "48 litros por árbol, cada 6 días.",
+     "riego": {
+      "litrosMin": 48,
+      "litrosMax": 48,
+      "diasMin": 6,
+      "diasMax": 6
+     },
+     "guia": [],
+     "estimado": false,
+     "etapa": "Crecimiento del fruto",
+     "fecha": null
+    },
+    {
+     "id": "Limonero-nutricion",
+     "estado": "sugerida",
+     "tipo": "nutricion",
+     "origenId": "Limonero-nutricion",
+     "especie": "Limonero",
+     "especieNombre": "Limonero",
+     "arboles": 1,
+     "huerto": null,
+     "detalle": "Sulfato de potasio",
+     "riego": null,
+     "guia": [],
+     "estimado": false,
+     "etapa": "Crecimiento del fruto",
+     "fecha": null
+    },
+    {
+     "id": "Limonero-sanidad",
+     "estado": "sugerida",
+     "tipo": "sanidad",
+     "origenId": "Limonero-sanidad",
+     "especie": "Limonero",
+     "especieNombre": "Limonero",
+     "arboles": 1,
+     "huerto": null,
+     "detalle": "Mosca del mediterráneo",
+     "riego": null,
+     "guia": [],
+     "estimado": false,
+     "etapa": "Crecimiento del fruto",
+     "fecha": null
+    },
+    {
+     "id": "Ciruelo-riego",
+     "estado": "sugerida",
+     "tipo": "riego",
+     "origenId": "Ciruelo-riego",
+     "especie": "Ciruelo",
+     "especieNombre": "Ciruelo",
+     "arboles": 1,
+     "huerto": null,
+     "detalle": "48 litros por árbol, cada 8 días.",
+     "riego": {
+      "litrosMin": 48,
+      "litrosMax": 48,
+      "diasMin": 8,
+      "diasMax": 8
+     },
+     "guia": [],
+     "estimado": false,
+     "etapa": "Maduración y cosecha",
+     "fecha": null
+    },
+    {
+     "id": "Ciruelo-nutricion",
+     "estado": "sugerida",
+     "tipo": "nutricion",
+     "origenId": "Ciruelo-nutricion",
+     "especie": "Ciruelo",
+     "especieNombre": "Ciruelo",
+     "arboles": 1,
+     "huerto": null,
+     "detalle": "Postcosecha compost",
+     "riego": null,
+     "guia": [],
+     "estimado": false,
+     "etapa": "Maduración y cosecha",
+     "fecha": null
+    },
+    {
+     "id": "Ciruelo-sanidad",
+     "estado": "sugerida",
+     "tipo": "sanidad",
+     "origenId": "Ciruelo-sanidad",
+     "especie": "Ciruelo",
+     "especieNombre": "Ciruelo",
+     "arboles": 1,
+     "huerto": null,
+     "detalle": "Mosca fruta",
+     "riego": null,
+     "guia": [
+      {
+       "nombre": "Mosca de la fruta",
+       "mira": "Pinchaduras, larvas en frutos",
+       "haz": "Trampas vinagre"
+      }
+     ],
+     "estimado": false,
+     "etapa": "Maduración y cosecha",
+     "fecha": null
+    }
+   ],
+   "arboles": [
+    {
+     "especie": "Duraznero",
+     "especieNombre": "Duraznero",
+     "huertoId": null,
+     "huerto": null,
+     "total": 2,
+     "etapa": "Maduración y cosecha"
+    },
+    {
+     "especie": "Limonero",
+     "especieNombre": "Limonero",
+     "huertoId": null,
+     "huerto": null,
+     "total": 1,
+     "etapa": "Crecimiento del fruto"
+    },
+    {
+     "especie": "Ciruelo",
+     "especieNombre": "Ciruelo",
+     "huertoId": null,
+     "huerto": null,
+     "total": 1,
+     "etapa": "Maduración y cosecha"
+    }
+   ]
+  },
+  "3": {
+   "labores": [
+    {
+     "id": "Duraznero-riego",
+     "estado": "sugerida",
+     "tipo": "riego",
+     "origenId": "Duraznero-riego",
+     "especie": "Duraznero",
+     "especieNombre": "Duraznero",
+     "arboles": 2,
+     "huerto": null,
+     "detalle": "35 litros por árbol, cada 11 días.",
+     "riego": {
+      "litrosMin": 35,
+      "litrosMax": 35,
+      "diasMin": 11,
+      "diasMax": 11
+     },
+     "guia": [],
+     "estimado": false,
+     "etapa": "Maduración y cosecha",
+     "fecha": null
+    },
+    {
+     "id": "Duraznero-nutricion",
+     "estado": "sugerida",
+     "tipo": "nutricion",
+     "origenId": "Duraznero-nutricion",
+     "especie": "Duraznero",
+     "especieNombre": "Duraznero",
+     "arboles": 2,
+     "huerto": null,
+     "detalle": "Compost 10-15 kg",
+     "riego": null,
+     "guia": [],
+     "estimado": false,
+     "etapa": "Maduración y cosecha",
+     "fecha": null
+    },
+    {
+     "id": "Duraznero-sanidad",
+     "estado": "sugerida",
+     "tipo": "sanidad",
+     "origenId": "Duraznero-sanidad",
+     "especie": "Duraznero",
+     "especieNombre": "Duraznero",
+     "arboles": 2,
+     "huerto": null,
+     "detalle": "Áfidos residuales",
+     "riego": null,
+     "guia": [
+      {
+       "nombre": "Pulgón verde",
+       "mira": "Hojas enrolladas bichos verdes",
+       "haz": "Jabón potásico 2% + ajo"
+      }
+     ],
+     "estimado": false,
+     "etapa": "Maduración y cosecha",
+     "fecha": null
+    },
+    {
+     "id": "Limonero-riego",
+     "estado": "sugerida",
+     "tipo": "riego",
+     "origenId": "Limonero-riego",
+     "especie": "Limonero",
+     "especieNombre": "Limonero",
+     "arboles": 1,
+     "huerto": null,
+     "detalle": "28 litros por árbol, cada 12 días.",
+     "riego": {
+      "litrosMin": 28,
+      "litrosMax": 28,
+      "diasMin": 12,
+      "diasMax": 12
+     },
+     "guia": [],
+     "estimado": false,
+     "etapa": "Crecimiento del fruto",
+     "fecha": null
+    },
+    {
+     "id": "Limonero-sanidad",
+     "estado": "sugerida",
+     "tipo": "sanidad",
+     "origenId": "Limonero-sanidad",
+     "especie": "Limonero",
+     "especieNombre": "Limonero",
+     "arboles": 1,
+     "huerto": null,
+     "detalle": "Mosca del mediterráneo",
+     "riego": null,
+     "guia": [],
+     "estimado": false,
+     "etapa": "Crecimiento del fruto",
+     "fecha": null
+    },
+    {
+     "id": "Ciruelo-riego",
+     "estado": "sugerida",
+     "tipo": "riego",
+     "origenId": "Ciruelo-riego",
+     "especie": "Ciruelo",
+     "especieNombre": "Ciruelo",
+     "arboles": 1,
+     "huerto": null,
+     "detalle": "30 litros por árbol, cada 13 días.",
+     "riego": {
+      "litrosMin": 30,
+      "litrosMax": 30,
+      "diasMin": 13,
+      "diasMax": 13
+     },
+     "guia": [],
+     "estimado": false,
+     "etapa": "Maduración y cosecha",
+     "fecha": null
+    },
+    {
+     "id": "Ciruelo-nutricion",
+     "estado": "sugerida",
+     "tipo": "nutricion",
+     "origenId": "Ciruelo-nutricion",
+     "especie": "Ciruelo",
+     "especieNombre": "Ciruelo",
+     "arboles": 1,
+     "huerto": null,
+     "detalle": "Compost 10-15 kg",
+     "riego": null,
+     "guia": [],
+     "estimado": false,
+     "etapa": "Maduración y cosecha",
+     "fecha": null
+    },
+    {
+     "id": "Ciruelo-sanidad",
+     "estado": "sugerida",
+     "tipo": "sanidad",
+     "origenId": "Ciruelo-sanidad",
+     "especie": "Ciruelo",
+     "especieNombre": "Ciruelo",
+     "arboles": 1,
+     "huerto": null,
+     "detalle": "Roya residual",
+     "riego": null,
+     "guia": [],
+     "estimado": false,
+     "etapa": "Maduración y cosecha",
+     "fecha": null
+    }
+   ],
+   "arboles": [
+    {
+     "especie": "Duraznero",
+     "especieNombre": "Duraznero",
+     "huertoId": null,
+     "huerto": null,
+     "total": 2,
+     "etapa": "Maduración y cosecha"
+    },
+    {
+     "especie": "Limonero",
+     "especieNombre": "Limonero",
+     "huertoId": null,
+     "huerto": null,
+     "total": 1,
+     "etapa": "Crecimiento del fruto"
+    },
+    {
+     "especie": "Ciruelo",
+     "especieNombre": "Ciruelo",
+     "huertoId": null,
+     "huerto": null,
+     "total": 1,
+     "etapa": "Maduración y cosecha"
+    }
+   ]
+  },
+  "4": {
+   "labores": [
+    {
+     "id": "Duraznero-riego",
+     "estado": "sugerida",
+     "tipo": "riego",
+     "origenId": "Duraznero-riego",
+     "especie": "Duraznero",
+     "especieNombre": "Duraznero",
+     "arboles": 2,
+     "huerto": null,
+     "detalle": "35 litros por árbol, cada 11 días.",
+     "riego": {
+      "litrosMin": 35,
+      "litrosMax": 35,
+      "diasMin": 11,
+      "diasMax": 11
+     },
+     "guia": [],
+     "estimado": false,
+     "etapa": "Postcosecha y caída de hojas",
+     "fecha": null
+    },
+    {
+     "id": "Duraznero-sanidad",
+     "estado": "sugerida",
+     "tipo": "sanidad",
+     "origenId": "Duraznero-sanidad",
+     "especie": "Duraznero",
+     "especieNombre": "Duraznero",
+     "arboles": 2,
+     "huerto": null,
+     "detalle": "Revisión general",
+     "riego": null,
+     "guia": [],
+     "estimado": false,
+     "etapa": "Postcosecha y caída de hojas",
+     "fecha": null
+    },
+    {
+     "id": "Limonero-riego",
+     "estado": "sugerida",
+     "tipo": "riego",
+     "origenId": "Limonero-riego",
+     "especie": "Limonero",
+     "especieNombre": "Limonero",
+     "arboles": 1,
+     "huerto": null,
+     "detalle": "28 litros por árbol, cada 12 días.",
+     "riego": {
+      "litrosMin": 28,
+      "litrosMax": 28,
+      "diasMin": 12,
+      "diasMax": 12
+     },
+     "guia": [],
+     "estimado": false,
+     "etapa": "Crecimiento del fruto",
+     "fecha": null
+    },
+    {
+     "id": "Limonero-nutricion",
+     "estado": "sugerida",
+     "tipo": "nutricion",
+     "origenId": "Limonero-nutricion",
+     "especie": "Limonero",
+     "especieNombre": "Limonero",
+     "arboles": 1,
+     "huerto": null,
+     "detalle": "Urea 100-150 g",
+     "riego": null,
+     "guia": [],
+     "estimado": false,
+     "etapa": "Crecimiento del fruto",
+     "fecha": null
+    },
+    {
+     "id": "Limonero-sanidad",
+     "estado": "sugerida",
+     "tipo": "sanidad",
+     "origenId": "Limonero-sanidad",
+     "especie": "Limonero",
+     "especieNombre": "Limonero",
+     "arboles": 1,
+     "huerto": null,
+     "detalle": "Chanchito",
+     "riego": null,
+     "guia": [],
+     "estimado": false,
+     "etapa": "Crecimiento del fruto",
+     "fecha": null
+    },
+    {
+     "id": "Ciruelo-riego",
+     "estado": "sugerida",
+     "tipo": "riego",
+     "origenId": "Ciruelo-riego",
+     "especie": "Ciruelo",
+     "especieNombre": "Ciruelo",
+     "arboles": 1,
+     "huerto": null,
+     "detalle": "30 litros por árbol, cada 13 días.",
+     "riego": {
+      "litrosMin": 30,
+      "litrosMax": 30,
+      "diasMin": 13,
+      "diasMax": 13
+     },
+     "guia": [],
+     "estimado": false,
+     "etapa": "Postcosecha y caída de hojas",
+     "fecha": null
+    },
+    {
+     "id": "Ciruelo-sanidad",
+     "estado": "sugerida",
+     "tipo": "sanidad",
+     "origenId": "Ciruelo-sanidad",
+     "especie": "Ciruelo",
+     "especieNombre": "Ciruelo",
+     "arboles": 1,
+     "huerto": null,
+     "detalle": "Revisión",
+     "riego": null,
+     "guia": [],
+     "estimado": false,
+     "etapa": "Postcosecha y caída de hojas",
+     "fecha": null
+    }
+   ],
+   "arboles": [
+    {
+     "especie": "Duraznero",
+     "especieNombre": "Duraznero",
+     "huertoId": null,
+     "huerto": null,
+     "total": 2,
+     "etapa": "Postcosecha y caída de hojas"
+    },
+    {
+     "especie": "Limonero",
+     "especieNombre": "Limonero",
+     "huertoId": null,
+     "huerto": null,
+     "total": 1,
+     "etapa": "Crecimiento del fruto"
+    },
+    {
+     "especie": "Ciruelo",
+     "especieNombre": "Ciruelo",
+     "huertoId": null,
+     "huerto": null,
+     "total": 1,
+     "etapa": "Postcosecha y caída de hojas"
+    }
+   ]
+  },
+  "5": {
+   "labores": [
+    {
+     "id": "Duraznero-riego",
+     "estado": "sugerida",
+     "tipo": "riego",
+     "origenId": "Duraznero-riego",
+     "especie": "Duraznero",
+     "especieNombre": "Duraznero",
+     "arboles": 2,
+     "huerto": null,
+     "detalle": "18 litros por árbol, cada 19 días.",
+     "riego": {
+      "litrosMin": 18,
+      "litrosMax": 18,
+      "diasMin": 19,
+      "diasMax": 19
+     },
+     "guia": [],
+     "estimado": false,
+     "etapa": "Postcosecha y caída de hojas",
+     "fecha": null
+    },
+    {
+     "id": "Duraznero-sanidad",
+     "estado": "sugerida",
+     "tipo": "sanidad",
+     "origenId": "Duraznero-sanidad",
+     "especie": "Duraznero",
+     "especieNombre": "Duraznero",
+     "arboles": 2,
+     "huerto": null,
+     "detalle": "Aplicar caldo bordelés",
+     "riego": null,
+     "guia": [],
+     "estimado": false,
+     "etapa": "Postcosecha y caída de hojas",
+     "fecha": null
+    },
+    {
+     "id": "Limonero-riego",
+     "estado": "sugerida",
+     "tipo": "riego",
+     "origenId": "Limonero-riego",
+     "especie": "Limonero",
+     "especieNombre": "Limonero",
+     "arboles": 1,
+     "huerto": null,
+     "detalle": "28 litros por árbol, cada 12 días.",
+     "riego": {
+      "litrosMin": 28,
+      "litrosMax": 28,
+      "diasMin": 12,
+      "diasMax": 12
+     },
+     "guia": [],
+     "estimado": false,
+     "etapa": "Maduración y cosecha",
+     "fecha": null
+    },
+    {
+     "id": "Limonero-nutricion",
+     "estado": "sugerida",
+     "tipo": "nutricion",
+     "origenId": "Limonero-nutricion",
+     "especie": "Limonero",
+     "especieNombre": "Limonero",
+     "arboles": 1,
+     "huerto": null,
+     "detalle": "NPK 15-15-15",
+     "riego": null,
+     "guia": [],
+     "estimado": false,
+     "etapa": "Maduración y cosecha",
+     "fecha": null
+    },
+    {
+     "id": "Limonero-sanidad",
+     "estado": "sugerida",
+     "tipo": "sanidad",
+     "origenId": "Limonero-sanidad",
+     "especie": "Limonero",
+     "especieNombre": "Limonero",
+     "arboles": 1,
+     "huerto": null,
+     "detalle": "Minador de hoja",
+     "riego": null,
+     "guia": [
+      {
+       "nombre": "Minador de hojas",
+       "mira": "Galerías plateadas serpentinas en hojas nuevas",
+       "haz": "Aceite neem"
+      }
+     ],
+     "estimado": false,
+     "etapa": "Maduración y cosecha",
+     "fecha": null
+    },
+    {
+     "id": "Ciruelo-riego",
+     "estado": "sugerida",
+     "tipo": "riego",
+     "origenId": "Ciruelo-riego",
+     "especie": "Ciruelo",
+     "especieNombre": "Ciruelo",
+     "arboles": 1,
+     "huerto": null,
+     "detalle": "15 litros por árbol, cada 26 días.",
+     "riego": {
+      "litrosMin": 15,
+      "litrosMax": 15,
+      "diasMin": 26,
+      "diasMax": 26
+     },
+     "guia": [],
+     "estimado": false,
+     "etapa": "Postcosecha y caída de hojas",
+     "fecha": null
+    },
+    {
+     "id": "Ciruelo-sanidad",
+     "estado": "sugerida",
+     "tipo": "sanidad",
+     "origenId": "Ciruelo-sanidad",
+     "especie": "Ciruelo",
+     "especieNombre": "Ciruelo",
+     "arboles": 1,
+     "huerto": null,
+     "detalle": "Caldo bordelés",
+     "riego": null,
+     "guia": [],
+     "estimado": false,
+     "etapa": "Postcosecha y caída de hojas",
+     "fecha": null
+    }
+   ],
+   "arboles": [
+    {
+     "especie": "Duraznero",
+     "especieNombre": "Duraznero",
+     "huertoId": null,
+     "huerto": null,
+     "total": 2,
+     "etapa": "Postcosecha y caída de hojas"
+    },
+    {
+     "especie": "Limonero",
+     "especieNombre": "Limonero",
+     "huertoId": null,
+     "huerto": null,
+     "total": 1,
+     "etapa": "Maduración y cosecha"
+    },
+    {
+     "especie": "Ciruelo",
+     "especieNombre": "Ciruelo",
+     "huertoId": null,
+     "huerto": null,
+     "total": 1,
+     "etapa": "Postcosecha y caída de hojas"
+    }
+   ]
+  },
+  "6": {
+   "labores": [
+    {
+     "id": "Duraznero-riego",
+     "estado": "sugerida",
+     "tipo": "riego",
+     "origenId": "Duraznero-riego",
+     "especie": "Duraznero",
+     "especieNombre": "Duraznero",
+     "arboles": 2,
+     "huerto": null,
+     "detalle": "18 litros por árbol, cada 19 días.",
+     "riego": {
+      "litrosMin": 18,
+      "litrosMax": 18,
+      "diasMin": 19,
+      "diasMax": 19
+     },
+     "guia": [],
+     "estimado": false,
+     "etapa": "Postcosecha y caída de hojas",
+     "fecha": null
+    },
+    {
+     "id": "Duraznero-nutricion",
+     "estado": "sugerida",
+     "tipo": "nutricion",
+     "origenId": "Duraznero-nutricion",
+     "especie": "Duraznero",
+     "especieNombre": "Duraznero",
+     "arboles": 2,
+     "huerto": null,
+     "detalle": "Superfosfato al suelo",
+     "riego": null,
+     "guia": [],
+     "estimado": false,
+     "etapa": "Postcosecha y caída de hojas",
+     "fecha": null
+    },
+    {
+     "id": "Duraznero-sanidad",
+     "estado": "sugerida",
+     "tipo": "sanidad",
+     "origenId": "Duraznero-sanidad",
+     "especie": "Duraznero",
+     "especieNombre": "Duraznero",
+     "arboles": 2,
+     "huerto": null,
+     "detalle": "Aceite mineral invernal",
+     "riego": null,
+     "guia": [],
+     "estimado": false,
+     "etapa": "Postcosecha y caída de hojas",
+     "fecha": null
+    },
+    {
+     "id": "Limonero-riego",
+     "estado": "sugerida",
+     "tipo": "riego",
+     "origenId": "Limonero-riego",
+     "especie": "Limonero",
+     "especieNombre": "Limonero",
+     "arboles": 1,
+     "huerto": null,
+     "detalle": "20 litros por árbol, cada 17 días.",
+     "riego": {
+      "litrosMin": 20,
+      "litrosMax": 20,
+      "diasMin": 17,
+      "diasMax": 17
+     },
+     "guia": [],
+     "estimado": false,
+     "etapa": "Postcosecha",
+     "fecha": null
+    },
+    {
+     "id": "Limonero-nutricion",
+     "estado": "sugerida",
+     "tipo": "nutricion",
+     "origenId": "Limonero-nutricion",
+     "especie": "Limonero",
+     "especieNombre": "Limonero",
+     "arboles": 1,
+     "huerto": null,
+     "detalle": "Quelato de hierro si clorosis",
+     "riego": null,
+     "guia": [],
+     "estimado": false,
+     "etapa": "Postcosecha",
+     "fecha": null
+    },
+    {
+     "id": "Limonero-sanidad",
+     "estado": "sugerida",
+     "tipo": "sanidad",
+     "origenId": "Limonero-sanidad",
+     "especie": "Limonero",
+     "especieNombre": "Limonero",
+     "arboles": 1,
+     "huerto": null,
+     "detalle": "Cochinilla",
+     "riego": null,
+     "guia": [
+      {
+       "nombre": "Cochinilla",
+       "mira": "Costras café/blancas en hojas y ramas",
+       "haz": "Aceite mineral 2% mensual"
+      }
+     ],
+     "estimado": false,
+     "etapa": "Postcosecha",
+     "fecha": null
+    },
+    {
+     "id": "Ciruelo-riego",
+     "estado": "sugerida",
+     "tipo": "riego",
+     "origenId": "Ciruelo-riego",
+     "especie": "Ciruelo",
+     "especieNombre": "Ciruelo",
+     "arboles": 1,
+     "huerto": null,
+     "detalle": "15 litros por árbol, cada 26 días.",
+     "riego": {
+      "litrosMin": 15,
+      "litrosMax": 15,
+      "diasMin": 26,
+      "diasMax": 26
+     },
+     "guia": [],
+     "estimado": false,
+     "etapa": "Postcosecha y caída de hojas",
+     "fecha": null
+    },
+    {
+     "id": "Ciruelo-nutricion",
+     "estado": "sugerida",
+     "tipo": "nutricion",
+     "origenId": "Ciruelo-nutricion",
+     "especie": "Ciruelo",
+     "especieNombre": "Ciruelo",
+     "arboles": 1,
+     "huerto": null,
+     "detalle": "Superfosfato",
+     "riego": null,
+     "guia": [],
+     "estimado": false,
+     "etapa": "Postcosecha y caída de hojas",
+     "fecha": null
+    },
+    {
+     "id": "Ciruelo-sanidad",
+     "estado": "sugerida",
+     "tipo": "sanidad",
+     "origenId": "Ciruelo-sanidad",
+     "especie": "Ciruelo",
+     "especieNombre": "Ciruelo",
+     "arboles": 1,
+     "huerto": null,
+     "detalle": "Aceite mineral",
+     "riego": null,
+     "guia": [],
+     "estimado": false,
+     "etapa": "Postcosecha y caída de hojas",
+     "fecha": null
+    }
+   ],
+   "arboles": [
+    {
+     "especie": "Duraznero",
+     "especieNombre": "Duraznero",
+     "huertoId": null,
+     "huerto": null,
+     "total": 2,
+     "etapa": "Postcosecha y caída de hojas"
+    },
+    {
+     "especie": "Limonero",
+     "especieNombre": "Limonero",
+     "huertoId": null,
+     "huerto": null,
+     "total": 1,
+     "etapa": "Postcosecha"
+    },
+    {
+     "especie": "Ciruelo",
+     "especieNombre": "Ciruelo",
+     "huertoId": null,
+     "huerto": null,
+     "total": 1,
+     "etapa": "Postcosecha y caída de hojas"
+    }
+   ]
+  },
+  "7": {
+   "labores": [
+    {
+     "id": "Duraznero-riego",
+     "estado": "sugerida",
+     "tipo": "riego",
+     "origenId": "Duraznero-riego",
+     "especie": "Duraznero",
+     "especieNombre": "Duraznero",
+     "arboles": 2,
+     "huerto": null,
+     "detalle": "18 litros por árbol, cada 19 días.",
+     "riego": {
+      "litrosMin": 18,
+      "litrosMax": 18,
+      "diasMin": 19,
+      "diasMax": 19
+     },
+     "guia": [],
+     "estimado": false,
+     "etapa": "Receso invernal",
+     "fecha": null
+    },
+    {
+     "id": "Duraznero-sanidad",
+     "estado": "sugerida",
+     "tipo": "sanidad",
+     "origenId": "Duraznero-sanidad",
+     "especie": "Duraznero",
+     "especieNombre": "Duraznero",
+     "arboles": 2,
+     "huerto": null,
+     "detalle": "Revisión de escamas",
+     "riego": null,
+     "guia": [
+      {
+       "nombre": "Escama San José",
+       "mira": "Costras circulares ramas",
+       "haz": "Aceite mineral 2-3% invernal"
+      }
+     ],
+     "estimado": false,
+     "etapa": "Receso invernal",
+     "fecha": null
+    },
+    {
+     "id": "Limonero-riego",
+     "estado": "sugerida",
+     "tipo": "riego",
+     "origenId": "Limonero-riego",
+     "especie": "Limonero",
+     "especieNombre": "Limonero",
+     "arboles": 1,
+     "huerto": null,
+     "detalle": "20 litros por árbol, cada 17 días.",
+     "riego": {
+      "litrosMin": 20,
+      "litrosMax": 20,
+      "diasMin": 17,
+      "diasMax": 17
+     },
+     "guia": [],
+     "estimado": false,
+     "etapa": "Reposo relativo",
+     "fecha": null
+    },
+    {
+     "id": "Limonero-nutricion",
+     "estado": "sugerida",
+     "tipo": "nutricion",
+     "origenId": "Limonero-nutricion",
+     "especie": "Limonero",
+     "especieNombre": "Limonero",
+     "arboles": 1,
+     "huerto": null,
+     "detalle": "NPK 15-15-15",
+     "riego": null,
+     "guia": [],
+     "estimado": false,
+     "etapa": "Reposo relativo",
+     "fecha": null
+    },
+    {
+     "id": "Limonero-sanidad",
+     "estado": "sugerida",
+     "tipo": "sanidad",
+     "origenId": "Limonero-sanidad",
+     "especie": "Limonero",
+     "especieNombre": "Limonero",
+     "arboles": 1,
+     "huerto": null,
+     "detalle": "Minador, Trips",
+     "riego": null,
+     "guia": [
+      {
+       "nombre": "Minador de hojas",
+       "mira": "Galerías plateadas serpentinas en hojas nuevas",
+       "haz": "Aceite neem"
+      }
+     ],
+     "estimado": false,
+     "etapa": "Reposo relativo",
+     "fecha": null
+    },
+    {
+     "id": "Ciruelo-riego",
+     "estado": "sugerida",
+     "tipo": "riego",
+     "origenId": "Ciruelo-riego",
+     "especie": "Ciruelo",
+     "especieNombre": "Ciruelo",
+     "arboles": 1,
+     "huerto": null,
+     "detalle": "15 litros por árbol, cada 26 días.",
+     "riego": {
+      "litrosMin": 15,
+      "litrosMax": 15,
+      "diasMin": 26,
+      "diasMax": 26
+     },
+     "guia": [],
+     "estimado": false,
+     "etapa": "Receso invernal",
+     "fecha": null
+    },
+    {
+     "id": "Ciruelo-sanidad",
+     "estado": "sugerida",
+     "tipo": "sanidad",
+     "origenId": "Ciruelo-sanidad",
+     "especie": "Ciruelo",
+     "especieNombre": "Ciruelo",
+     "arboles": 1,
+     "huerto": null,
+     "detalle": "Inspección escamas",
+     "riego": null,
+     "guia": [],
+     "estimado": false,
+     "etapa": "Receso invernal",
+     "fecha": null
+    }
+   ],
+   "arboles": [
+    {
+     "especie": "Duraznero",
+     "especieNombre": "Duraznero",
+     "huertoId": null,
+     "huerto": null,
+     "total": 2,
+     "etapa": "Receso invernal"
+    },
+    {
+     "especie": "Limonero",
+     "especieNombre": "Limonero",
+     "huertoId": null,
+     "huerto": null,
+     "total": 1,
+     "etapa": "Reposo relativo"
+    },
+    {
+     "especie": "Ciruelo",
+     "especieNombre": "Ciruelo",
+     "huertoId": null,
+     "huerto": null,
+     "total": 1,
+     "etapa": "Receso invernal"
+    }
+   ]
+  },
+  "8": {
+   "labores": [
+    {
+     "id": "Duraznero-riego",
+     "estado": "sugerida",
+     "tipo": "riego",
+     "origenId": "Duraznero-riego",
+     "especie": "Duraznero",
+     "especieNombre": "Duraznero",
+     "arboles": 2,
+     "huerto": null,
+     "detalle": "18 litros por árbol, cada 19 días.",
+     "riego": {
+      "litrosMin": 18,
+      "litrosMax": 18,
+      "diasMin": 19,
+      "diasMax": 19
+     },
+     "guia": [],
+     "estimado": false,
+     "etapa": "Receso invernal",
+     "fecha": null
+    },
+    {
+     "id": "Duraznero-nutricion",
+     "estado": "sugerida",
+     "tipo": "nutricion",
+     "origenId": "Duraznero-nutricion",
+     "especie": "Duraznero",
+     "especieNombre": "Duraznero",
+     "arboles": 2,
+     "huerto": null,
+     "detalle": "Urea 150-200 g",
+     "riego": null,
+     "guia": [],
+     "estimado": false,
+     "etapa": "Receso invernal",
+     "fecha": null
+    },
+    {
+     "id": "Duraznero-sanidad",
+     "estado": "sugerida",
+     "tipo": "sanidad",
+     "origenId": "Duraznero-sanidad",
+     "especie": "Duraznero",
+     "especieNombre": "Duraznero",
+     "arboles": 2,
+     "huerto": null,
+     "detalle": "Caldo bordelés en yema",
+     "riego": null,
+     "guia": [],
+     "estimado": false,
+     "etapa": "Receso invernal",
+     "fecha": null
+    },
+    {
+     "id": "Limonero-riego",
+     "estado": "sugerida",
+     "tipo": "riego",
+     "origenId": "Limonero-riego",
+     "especie": "Limonero",
+     "especieNombre": "Limonero",
+     "arboles": 1,
+     "huerto": null,
+     "detalle": "20 litros por árbol, cada 17 días.",
+     "riego": {
+      "litrosMin": 20,
+      "litrosMax": 20,
+      "diasMin": 17,
+      "diasMax": 17
+     },
+     "guia": [],
+     "estimado": false,
+     "etapa": "Reposo relativo",
+     "fecha": null
+    },
+    {
+     "id": "Limonero-nutricion",
+     "estado": "sugerida",
+     "tipo": "nutricion",
+     "origenId": "Limonero-nutricion",
+     "especie": "Limonero",
+     "especieNombre": "Limonero",
+     "arboles": 1,
+     "huerto": null,
+     "detalle": "Nitrato de potasio",
+     "riego": null,
+     "guia": [],
+     "estimado": false,
+     "etapa": "Reposo relativo",
+     "fecha": null
+    },
+    {
+     "id": "Limonero-sanidad",
+     "estado": "sugerida",
+     "tipo": "sanidad",
+     "origenId": "Limonero-sanidad",
+     "especie": "Limonero",
+     "especieNombre": "Limonero",
+     "arboles": 1,
+     "huerto": null,
+     "detalle": "Minador, Trips",
+     "riego": null,
+     "guia": [
+      {
+       "nombre": "Minador de hojas",
+       "mira": "Galerías plateadas serpentinas en hojas nuevas",
+       "haz": "Aceite neem"
+      }
+     ],
+     "estimado": false,
+     "etapa": "Reposo relativo",
+     "fecha": null
+    },
+    {
+     "id": "Ciruelo-riego",
+     "estado": "sugerida",
+     "tipo": "riego",
+     "origenId": "Ciruelo-riego",
+     "especie": "Ciruelo",
+     "especieNombre": "Ciruelo",
+     "arboles": 1,
+     "huerto": null,
+     "detalle": "25 litros por árbol, cada 13 días.",
+     "riego": {
+      "litrosMin": 25,
+      "litrosMax": 25,
+      "diasMin": 13,
+      "diasMax": 13
+     },
+     "guia": [],
+     "estimado": false,
+     "etapa": "Receso invernal",
+     "fecha": null
+    },
+    {
+     "id": "Ciruelo-nutricion",
+     "estado": "sugerida",
+     "tipo": "nutricion",
+     "origenId": "Ciruelo-nutricion",
+     "especie": "Ciruelo",
+     "especieNombre": "Ciruelo",
+     "arboles": 1,
+     "huerto": null,
+     "detalle": "Urea 150 g",
+     "riego": null,
+     "guia": [],
+     "estimado": false,
+     "etapa": "Receso invernal",
+     "fecha": null
+    },
+    {
+     "id": "Ciruelo-sanidad",
+     "estado": "sugerida",
+     "tipo": "sanidad",
+     "origenId": "Ciruelo-sanidad",
+     "especie": "Ciruelo",
+     "especieNombre": "Ciruelo",
+     "arboles": 1,
+     "huerto": null,
+     "detalle": "Caldo bordelés en yema",
+     "riego": null,
+     "guia": [],
+     "estimado": false,
+     "etapa": "Receso invernal",
+     "fecha": null
+    }
+   ],
+   "arboles": [
+    {
+     "especie": "Duraznero",
+     "especieNombre": "Duraznero",
+     "huertoId": null,
+     "huerto": null,
+     "total": 2,
+     "etapa": "Receso invernal"
+    },
+    {
+     "especie": "Limonero",
+     "especieNombre": "Limonero",
+     "huertoId": null,
+     "huerto": null,
+     "total": 1,
+     "etapa": "Reposo relativo"
+    },
+    {
+     "especie": "Ciruelo",
+     "especieNombre": "Ciruelo",
+     "huertoId": null,
+     "huerto": null,
+     "total": 1,
+     "etapa": "Receso invernal"
+    }
+   ]
+  },
+  "9": {
+   "labores": [
+    {
+     "id": "Duraznero-riego",
+     "estado": "sugerida",
+     "tipo": "riego",
+     "origenId": "Duraznero-riego",
+     "especie": "Duraznero",
+     "especieNombre": "Duraznero",
+     "arboles": 2,
+     "huerto": null,
+     "detalle": "25 litros por árbol, cada 11 días.",
+     "riego": {
+      "litrosMin": 25,
+      "litrosMax": 25,
+      "diasMin": 11,
+      "diasMax": 11
+     },
+     "guia": [],
+     "estimado": false,
+     "etapa": "Yema hinchada",
+     "fecha": null
+    },
+    {
+     "id": "Duraznero-nutricion",
+     "estado": "sugerida",
+     "tipo": "nutricion",
+     "origenId": "Duraznero-nutricion",
+     "especie": "Duraznero",
+     "especieNombre": "Duraznero",
+     "arboles": 2,
+     "huerto": null,
+     "detalle": "NPK 15-15-15",
+     "riego": null,
+     "guia": [],
+     "estimado": false,
+     "etapa": "Yema hinchada",
+     "fecha": null
+    },
+    {
+     "id": "Duraznero-sanidad",
+     "estado": "sugerida",
+     "tipo": "sanidad",
+     "origenId": "Duraznero-sanidad",
+     "especie": "Duraznero",
+     "especieNombre": "Duraznero",
+     "arboles": 2,
+     "huerto": null,
+     "detalle": "Taphrina, Áfidos",
+     "riego": null,
+     "guia": [
+      {
+       "nombre": "Cloca",
+       "mira": "Hojas arrugadas rojo-violeta, caen",
+       "haz": "Caldo bordelés 1%"
+      },
+      {
+       "nombre": "Pulgón verde",
+       "mira": "Hojas enrolladas bichos verdes",
+       "haz": "Jabón potásico 2% + ajo"
+      }
+     ],
+     "estimado": false,
+     "etapa": "Yema hinchada",
+     "fecha": null
+    },
+    {
+     "id": "Limonero-riego",
+     "estado": "sugerida",
+     "tipo": "riego",
+     "origenId": "Limonero-riego",
+     "especie": "Limonero",
+     "especieNombre": "Limonero",
+     "arboles": 1,
+     "huerto": null,
+     "detalle": "28 litros por árbol, cada 10 días.",
+     "riego": {
+      "litrosMin": 28,
+      "litrosMax": 28,
+      "diasMin": 10,
+      "diasMax": 10
+     },
+     "guia": [],
+     "estimado": false,
+     "etapa": "Brotación",
+     "fecha": null
+    },
+    {
+     "id": "Limonero-nutricion",
+     "estado": "sugerida",
+     "tipo": "nutricion",
+     "origenId": "Limonero-nutricion",
+     "especie": "Limonero",
+     "especieNombre": "Limonero",
+     "arboles": 1,
+     "huerto": null,
+     "detalle": "Nitrato de calcio",
+     "riego": null,
+     "guia": [],
+     "estimado": false,
+     "etapa": "Brotación",
+     "fecha": null
+    },
+    {
+     "id": "Limonero-sanidad",
+     "estado": "sugerida",
+     "tipo": "sanidad",
+     "origenId": "Limonero-sanidad",
+     "especie": "Limonero",
+     "especieNombre": "Limonero",
+     "arboles": 1,
+     "huerto": null,
+     "detalle": "Minador, Chanchito",
+     "riego": null,
+     "guia": [
+      {
+       "nombre": "Minador de hojas",
+       "mira": "Galerías plateadas serpentinas en hojas nuevas",
+       "haz": "Aceite neem"
+      }
+     ],
+     "estimado": false,
+     "etapa": "Brotación",
+     "fecha": null
+    },
+    {
+     "id": "Ciruelo-riego",
+     "estado": "sugerida",
+     "tipo": "riego",
+     "origenId": "Ciruelo-riego",
+     "especie": "Ciruelo",
+     "especieNombre": "Ciruelo",
+     "arboles": 1,
+     "huerto": null,
+     "detalle": "28 litros por árbol, cada 10 días.",
+     "riego": {
+      "litrosMin": 28,
+      "litrosMax": 28,
+      "diasMin": 10,
+      "diasMax": 10
+     },
+     "guia": [],
+     "estimado": false,
+     "etapa": "Yema hinchada",
+     "fecha": null
+    },
+    {
+     "id": "Ciruelo-nutricion",
+     "estado": "sugerida",
+     "tipo": "nutricion",
+     "origenId": "Ciruelo-nutricion",
+     "especie": "Ciruelo",
+     "especieNombre": "Ciruelo",
+     "arboles": 1,
+     "huerto": null,
+     "detalle": "NPK 12-24-12",
+     "riego": null,
+     "guia": [],
+     "estimado": false,
+     "etapa": "Yema hinchada",
+     "fecha": null
+    },
+    {
+     "id": "Ciruelo-sanidad",
+     "estado": "sugerida",
+     "tipo": "sanidad",
+     "origenId": "Ciruelo-sanidad",
+     "especie": "Ciruelo",
+     "especieNombre": "Ciruelo",
+     "arboles": 1,
+     "huerto": null,
+     "detalle": "Monilia en flor, Áfidos",
+     "riego": null,
+     "guia": [
+      {
+       "nombre": "Monilia",
+       "mira": "Frutos pudridos color marrón con polvo gris",
+       "haz": "Caldo bordelés"
+      },
+      {
+       "nombre": "Pulgón ceniciento",
+       "mira": "Hojas con polvo blanco-gris, enrolladas",
+       "haz": "Jabón potásico"
+      }
+     ],
+     "estimado": false,
+     "etapa": "Yema hinchada",
+     "fecha": null
+    }
+   ],
+   "arboles": [
+    {
+     "especie": "Duraznero",
+     "especieNombre": "Duraznero",
+     "huertoId": null,
+     "huerto": null,
+     "total": 2,
+     "etapa": "Yema hinchada"
+    },
+    {
+     "especie": "Limonero",
+     "especieNombre": "Limonero",
+     "huertoId": null,
+     "huerto": null,
+     "total": 1,
+     "etapa": "Brotación"
+    },
+    {
+     "especie": "Ciruelo",
+     "especieNombre": "Ciruelo",
+     "huertoId": null,
+     "huerto": null,
+     "total": 1,
+     "etapa": "Yema hinchada"
+    }
+   ]
+  },
+  "10": {
+   "labores": [
+    {
+     "id": "Duraznero-riego",
+     "estado": "sugerida",
+     "tipo": "riego",
+     "origenId": "Duraznero-riego",
+     "especie": "Duraznero",
+     "especieNombre": "Duraznero",
+     "arboles": 2,
+     "huerto": null,
+     "detalle": "35 litros por árbol, cada 8 días.",
+     "riego": {
+      "litrosMin": 35,
+      "litrosMax": 35,
+      "diasMin": 8,
+      "diasMax": 8
+     },
+     "guia": [],
+     "estimado": false,
+     "etapa": "Floración",
+     "fecha": null
+    },
+    {
+     "id": "Duraznero-nutricion",
+     "estado": "sugerida",
+     "tipo": "nutricion",
+     "origenId": "Duraznero-nutricion",
+     "especie": "Duraznero",
+     "especieNombre": "Duraznero",
+     "arboles": 2,
+     "huerto": null,
+     "detalle": "Nitrato de calcio",
+     "riego": null,
+     "guia": [],
+     "estimado": false,
+     "etapa": "Floración",
+     "fecha": null
+    },
+    {
+     "id": "Duraznero-sanidad",
+     "estado": "sugerida",
+     "tipo": "sanidad",
+     "origenId": "Duraznero-sanidad",
+     "especie": "Duraznero",
+     "especieNombre": "Duraznero",
+     "arboles": 2,
+     "huerto": null,
+     "detalle": "Monilia en flor",
+     "riego": null,
+     "guia": [
+      {
+       "nombre": "Monilia",
+       "mira": "Frutos pudridos manchas marrones",
+       "haz": "Caldo sulfocálcico"
+      }
+     ],
+     "estimado": false,
+     "etapa": "Floración",
+     "fecha": null
+    },
+    {
+     "id": "Limonero-riego",
+     "estado": "sugerida",
+     "tipo": "riego",
+     "origenId": "Limonero-riego",
+     "especie": "Limonero",
+     "especieNombre": "Limonero",
+     "arboles": 1,
+     "huerto": null,
+     "detalle": "28 litros por árbol, cada 10 días.",
+     "riego": {
+      "litrosMin": 28,
+      "litrosMax": 28,
+      "diasMin": 10,
+      "diasMax": 10
+     },
+     "guia": [],
+     "estimado": false,
+     "etapa": "Floración",
+     "fecha": null
+    },
+    {
+     "id": "Limonero-nutricion",
+     "estado": "sugerida",
+     "tipo": "nutricion",
+     "origenId": "Limonero-nutricion",
+     "especie": "Limonero",
+     "especieNombre": "Limonero",
+     "arboles": 1,
+     "huerto": null,
+     "detalle": "Nitrato de potasio",
+     "riego": null,
+     "guia": [],
+     "estimado": false,
+     "etapa": "Floración",
+     "fecha": null
+    },
+    {
+     "id": "Limonero-sanidad",
+     "estado": "sugerida",
+     "tipo": "sanidad",
+     "origenId": "Limonero-sanidad",
+     "especie": "Limonero",
+     "especieNombre": "Limonero",
+     "arboles": 1,
+     "huerto": null,
+     "detalle": "Chanchito, Cochinilla",
+     "riego": null,
+     "guia": [
+      {
+       "nombre": "Cochinilla",
+       "mira": "Costras café/blancas en hojas y ramas",
+       "haz": "Aceite mineral 2% mensual"
+      }
+     ],
+     "estimado": false,
+     "etapa": "Floración",
+     "fecha": null
+    },
+    {
+     "id": "Ciruelo-riego",
+     "estado": "sugerida",
+     "tipo": "riego",
+     "origenId": "Ciruelo-riego",
+     "especie": "Ciruelo",
+     "especieNombre": "Ciruelo",
+     "arboles": 1,
+     "huerto": null,
+     "detalle": "35 litros por árbol, cada 8 días.",
+     "riego": {
+      "litrosMin": 35,
+      "litrosMax": 35,
+      "diasMin": 8,
+      "diasMax": 8
+     },
+     "guia": [],
+     "estimado": false,
+     "etapa": "Floración",
+     "fecha": null
+    },
+    {
+     "id": "Ciruelo-nutricion",
+     "estado": "sugerida",
+     "tipo": "nutricion",
+     "origenId": "Ciruelo-nutricion",
+     "especie": "Ciruelo",
+     "especieNombre": "Ciruelo",
+     "arboles": 1,
+     "huerto": null,
+     "detalle": "Nitrato de calcio",
+     "riego": null,
+     "guia": [],
+     "estimado": false,
+     "etapa": "Floración",
+     "fecha": null
+    },
+    {
+     "id": "Ciruelo-sanidad",
+     "estado": "sugerida",
+     "tipo": "sanidad",
+     "origenId": "Ciruelo-sanidad",
+     "especie": "Ciruelo",
+     "especieNombre": "Ciruelo",
+     "arboles": 1,
+     "huerto": null,
+     "detalle": "Áfidos, Cloca",
+     "riego": null,
+     "guia": [
+      {
+       "nombre": "Pulgón ceniciento",
+       "mira": "Hojas con polvo blanco-gris, enrolladas",
+       "haz": "Jabón potásico"
+      }
+     ],
+     "estimado": false,
+     "etapa": "Floración",
+     "fecha": null
+    }
+   ],
+   "arboles": [
+    {
+     "especie": "Duraznero",
+     "especieNombre": "Duraznero",
+     "huertoId": null,
+     "huerto": null,
+     "total": 2,
+     "etapa": "Floración"
+    },
+    {
+     "especie": "Limonero",
+     "especieNombre": "Limonero",
+     "huertoId": null,
+     "huerto": null,
+     "total": 1,
+     "etapa": "Floración"
+    },
+    {
+     "especie": "Ciruelo",
+     "especieNombre": "Ciruelo",
+     "huertoId": null,
+     "huerto": null,
+     "total": 1,
+     "etapa": "Floración"
+    }
+   ]
+  },
+  "11": {
+   "labores": [
+    {
+     "id": "Duraznero-riego",
+     "estado": "sugerida",
+     "tipo": "riego",
+     "origenId": "Duraznero-riego",
+     "especie": "Duraznero",
+     "especieNombre": "Duraznero",
+     "arboles": 2,
+     "huerto": null,
+     "detalle": "53 litros por árbol, cada 6 días.",
+     "riego": {
+      "litrosMin": 53,
+      "litrosMax": 53,
+      "diasMin": 6,
+      "diasMax": 6
+     },
+     "guia": [],
+     "estimado": false,
+     "etapa": "Cuaja",
+     "fecha": null
+    },
+    {
+     "id": "Duraznero-nutricion",
+     "estado": "sugerida",
+     "tipo": "nutricion",
+     "origenId": "Duraznero-nutricion",
+     "especie": "Duraznero",
+     "especieNombre": "Duraznero",
+     "arboles": 2,
+     "huerto": null,
+     "detalle": "Nitrato de potasio",
+     "riego": null,
+     "guia": [
+      {
+       "nombre": "Nitrato potasio",
+       "mira": null,
+       "haz": "200g · Bajo copa"
+      }
+     ],
+     "estimado": false,
+     "etapa": "Cuaja",
+     "fecha": null
+    },
+    {
+     "id": "Duraznero-sanidad",
+     "estado": "sugerida",
+     "tipo": "sanidad",
+     "origenId": "Duraznero-sanidad",
+     "especie": "Duraznero",
+     "especieNombre": "Duraznero",
+     "arboles": 2,
+     "huerto": null,
+     "detalle": "Oídio, Áfidos",
+     "riego": null,
+     "guia": [
+      {
+       "nombre": "Oidio",
+       "mira": "Polvo blanco hojas y frutos",
+       "haz": "Azufre mojable + bicarbonato"
+      },
+      {
+       "nombre": "Pulgón verde",
+       "mira": "Hojas enrolladas bichos verdes",
+       "haz": "Jabón potásico 2% + ajo"
+      }
+     ],
+     "estimado": false,
+     "etapa": "Cuaja",
+     "fecha": null
+    },
+    {
+     "id": "Limonero-riego",
+     "estado": "sugerida",
+     "tipo": "riego",
+     "origenId": "Limonero-riego",
+     "especie": "Limonero",
+     "especieNombre": "Limonero",
+     "arboles": 1,
+     "huerto": null,
+     "detalle": "28 litros por árbol, cada 10 días.",
+     "riego": {
+      "litrosMin": 28,
+      "litrosMax": 28,
+      "diasMin": 10,
+      "diasMax": 10
+     },
+     "guia": [],
+     "estimado": false,
+     "etapa": "Cuaja",
+     "fecha": null
+    },
+    {
+     "id": "Limonero-sanidad",
+     "estado": "sugerida",
+     "tipo": "sanidad",
+     "origenId": "Limonero-sanidad",
+     "especie": "Limonero",
+     "especieNombre": "Limonero",
+     "arboles": 1,
+     "huerto": null,
+     "detalle": "Chanchito, Trips",
+     "riego": null,
+     "guia": [],
+     "estimado": false,
+     "etapa": "Cuaja",
+     "fecha": null
+    },
+    {
+     "id": "Ciruelo-riego",
+     "estado": "sugerida",
+     "tipo": "riego",
+     "origenId": "Ciruelo-riego",
+     "especie": "Ciruelo",
+     "especieNombre": "Ciruelo",
+     "arboles": 1,
+     "huerto": null,
+     "detalle": "48 litros por árbol, cada 6 días.",
+     "riego": {
+      "litrosMin": 48,
+      "litrosMax": 48,
+      "diasMin": 6,
+      "diasMax": 6
+     },
+     "guia": [],
+     "estimado": false,
+     "etapa": "Cuaja",
+     "fecha": null
+    },
+    {
+     "id": "Ciruelo-nutricion",
+     "estado": "sugerida",
+     "tipo": "nutricion",
+     "origenId": "Ciruelo-nutricion",
+     "especie": "Ciruelo",
+     "especieNombre": "Ciruelo",
+     "arboles": 1,
+     "huerto": null,
+     "detalle": "Nitrato de potasio",
+     "riego": null,
+     "guia": [
+      {
+       "nombre": "Nitrato potasio",
+       "mira": null,
+       "haz": "200g · Bajo copa"
+      }
+     ],
+     "estimado": false,
+     "etapa": "Cuaja",
+     "fecha": null
+    },
+    {
+     "id": "Ciruelo-sanidad",
+     "estado": "sugerida",
+     "tipo": "sanidad",
+     "origenId": "Ciruelo-sanidad",
+     "especie": "Ciruelo",
+     "especieNombre": "Ciruelo",
+     "arboles": 1,
+     "huerto": null,
+     "detalle": "Roya inicial, Chanchito",
+     "riego": null,
+     "guia": [],
+     "estimado": false,
+     "etapa": "Cuaja",
+     "fecha": null
+    }
+   ],
+   "arboles": [
+    {
+     "especie": "Duraznero",
+     "especieNombre": "Duraznero",
+     "huertoId": null,
+     "huerto": null,
+     "total": 2,
+     "etapa": "Cuaja"
+    },
+    {
+     "especie": "Limonero",
+     "especieNombre": "Limonero",
+     "huertoId": null,
+     "huerto": null,
+     "total": 1,
+     "etapa": "Cuaja"
+    },
+    {
+     "especie": "Ciruelo",
+     "especieNombre": "Ciruelo",
+     "huertoId": null,
+     "huerto": null,
+     "total": 1,
+     "etapa": "Cuaja"
+    }
+   ]
+  },
+  "12": {
+   "labores": [
+    {
+     "id": "Duraznero-riego",
+     "estado": "sugerida",
+     "tipo": "riego",
+     "origenId": "Duraznero-riego",
+     "especie": "Duraznero",
+     "especieNombre": "Duraznero",
+     "arboles": 2,
+     "huerto": null,
+     "detalle": "65 litros por árbol, cada 4 días.",
+     "riego": {
+      "litrosMin": 65,
+      "litrosMax": 65,
+      "diasMin": 4,
+      "diasMax": 4
+     },
+     "guia": [],
+     "estimado": false,
+     "etapa": "Crecimiento del fruto",
+     "fecha": null
+    },
+    {
+     "id": "Duraznero-nutricion",
+     "estado": "sugerida",
+     "tipo": "nutricion",
+     "origenId": "Duraznero-nutricion",
+     "especie": "Duraznero",
+     "especieNombre": "Duraznero",
+     "arboles": 2,
+     "huerto": null,
+     "detalle": "Nitrato de potasio",
+     "riego": null,
+     "guia": [],
+     "estimado": false,
+     "etapa": "Crecimiento del fruto",
+     "fecha": null
+    },
+    {
+     "id": "Duraznero-sanidad",
+     "estado": "sugerida",
+     "tipo": "sanidad",
+     "origenId": "Duraznero-sanidad",
+     "especie": "Duraznero",
+     "especieNombre": "Duraznero",
+     "arboles": 2,
+     "huerto": null,
+     "detalle": "Mosca fruta",
+     "riego": null,
+     "guia": [
+      {
+       "nombre": "Mosca fruta",
+       "mira": "Pinchaduras, larvas blancas",
+       "haz": "Trampas McPhail"
+      }
+     ],
+     "estimado": false,
+     "etapa": "Crecimiento del fruto",
+     "fecha": null
+    },
+    {
+     "id": "Limonero-riego",
+     "estado": "sugerida",
+     "tipo": "riego",
+     "origenId": "Limonero-riego",
+     "especie": "Limonero",
+     "especieNombre": "Limonero",
+     "arboles": 1,
+     "huerto": null,
+     "detalle": "48 litros por árbol, cada 6 días.",
+     "riego": {
+      "litrosMin": 48,
+      "litrosMax": 48,
+      "diasMin": 6,
+      "diasMax": 6
+     },
+     "guia": [],
+     "estimado": false,
+     "etapa": "Cuaja",
+     "fecha": null
+    },
+    {
+     "id": "Limonero-nutricion",
+     "estado": "sugerida",
+     "tipo": "nutricion",
+     "origenId": "Limonero-nutricion",
+     "especie": "Limonero",
+     "especieNombre": "Limonero",
+     "arboles": 1,
+     "huerto": null,
+     "detalle": "Nitrato de potasio",
+     "riego": null,
+     "guia": [],
+     "estimado": false,
+     "etapa": "Cuaja",
+     "fecha": null
+    },
+    {
+     "id": "Limonero-sanidad",
+     "estado": "sugerida",
+     "tipo": "sanidad",
+     "origenId": "Limonero-sanidad",
+     "especie": "Limonero",
+     "especieNombre": "Limonero",
+     "arboles": 1,
+     "huerto": null,
+     "detalle": "Mosca mediterránea",
+     "riego": null,
+     "guia": [],
+     "estimado": false,
+     "etapa": "Cuaja",
+     "fecha": null
+    },
+    {
+     "id": "Ciruelo-riego",
+     "estado": "sugerida",
+     "tipo": "riego",
+     "origenId": "Ciruelo-riego",
+     "especie": "Ciruelo",
+     "especieNombre": "Ciruelo",
+     "arboles": 1,
+     "huerto": null,
+     "detalle": "60 litros por árbol, cada 5 días.",
+     "riego": {
+      "litrosMin": 60,
+      "litrosMax": 60,
+      "diasMin": 5,
+      "diasMax": 5
+     },
+     "guia": [],
+     "estimado": false,
+     "etapa": "Crecimiento del fruto",
+     "fecha": null
+    },
+    {
+     "id": "Ciruelo-nutricion",
+     "estado": "sugerida",
+     "tipo": "nutricion",
+     "origenId": "Ciruelo-nutricion",
+     "especie": "Ciruelo",
+     "especieNombre": "Ciruelo",
+     "arboles": 1,
+     "huerto": null,
+     "detalle": "Nitrato de potasio",
+     "riego": null,
+     "guia": [],
+     "estimado": false,
+     "etapa": "Crecimiento del fruto",
+     "fecha": null
+    },
+    {
+     "id": "Ciruelo-sanidad",
+     "estado": "sugerida",
+     "tipo": "sanidad",
+     "origenId": "Ciruelo-sanidad",
+     "especie": "Ciruelo",
+     "especieNombre": "Ciruelo",
+     "arboles": 1,
+     "huerto": null,
+     "detalle": "Mosca fruta",
+     "riego": null,
+     "guia": [
+      {
+       "nombre": "Mosca de la fruta",
+       "mira": "Pinchaduras, larvas en frutos",
+       "haz": "Trampas vinagre"
+      }
+     ],
+     "estimado": false,
+     "etapa": "Crecimiento del fruto",
+     "fecha": null
+    }
+   ],
+   "arboles": [
+    {
+     "especie": "Duraznero",
+     "especieNombre": "Duraznero",
+     "huertoId": null,
+     "huerto": null,
+     "total": 2,
+     "etapa": "Crecimiento del fruto"
+    },
+    {
+     "especie": "Limonero",
+     "especieNombre": "Limonero",
+     "huertoId": null,
+     "huerto": null,
+     "total": 1,
+     "etapa": "Cuaja"
+    },
+    {
+     "especie": "Ciruelo",
+     "especieNombre": "Ciruelo",
+     "huertoId": null,
+     "huerto": null,
+     "total": 1,
+     "etapa": "Crecimiento del fruto"
+    }
+   ]
+  }
+ }
+}

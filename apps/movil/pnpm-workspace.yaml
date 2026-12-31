@@ -1,0 +1,6 @@
+# Proyecto independiente de la web: su propio lockfile y sus propias versiones
+# de React y TypeScript. Así instalar o actualizar la app no toca el despliegue
+# de agrofrutal.cl.
+nodeLinker: hoisted
+allowBuilds:
+  esbuild: true
